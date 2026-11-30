@@ -39,9 +39,10 @@ test('任意継続：20日目が土日・祝日・連休のときは翌営業日
   assert.ok(nini('2026-10-26').sure);
 });
 test('任意継続：年末年始や祝日の表がない年は「確かな期限」として出さない', () => {
-  // 20日目 2026-12-29（火）：年末年始の扱いは公式資料に書かれていない
+  // 20日目 2026-12-29（火）。通常休業で計算した翌営業日は 2027-01-04（月）、今年の確定期限とはしない。
   const ye = nini('2026-12-09');
-  assert.match(api.label(ye.date), /2026年12月29日/);
+  assert.match(api.label(api.niniDeadline(D('2026-12-09')).day20), /2026年12月29日（火）/);
+  assert.match(api.label(ye.date), /2027年1月4日（月）/);
   assert.equal(ye.sure, false);
   assert.match(ye.note, /年末年始/);
   // 2028年の祝日はまだ公表されていない
@@ -49,8 +50,8 @@ test('任意継続：年末年始や祝日の表がない年は「確かな期�
   assert.equal(y28.sure, false);
   assert.match(y28.note, /公表されていない/);
 });
-test('期限：郵送は20日以内に届くようにと書く', () => {
-  assert.match(nini('2026-11-30').note, /郵送は20日以内に届く/);
+test('期限：休日調整後の申出期限までに支部必着。消印ではない', () => {
+  assert.match(nini('2026-11-30').note, /申出期限までに支部に届くように（必着・消印ではありません）/);
 });
 test('期限：健康保険が「分からない」・未回答なら「会社の健康保険だった場合」と断る', () => {
   for (const kenpo of ['unknown', '']) {
@@ -153,7 +154,7 @@ test('ページは外のサーバーから読み込まず、入力を送る仕�
 test('本文：外部点検（2026-11-19）で直した文が残っている', () => {
   assert.match(html, /年金の手続きと、保険料の免除（切り替えは14日以内）/);
   assert.match(html, /期限は14日とは別/);
-  assert.match(html, /2年1か月前まで/);
+  assert.match(html, /その月の保険料の納付期限から2年以内/);
   assert.match(html, /世帯主と配偶者の所得も審査されます/);
   assert.match(html, /テキスト代は自己負担/);
   assert.match(html, /配偶者の勤め先を通して/);
@@ -194,6 +195,19 @@ test('今日やることの各行から、相談先を探すページと言う�
   assert.match(api.links(hw), /koyou\/hellowork\.html/);
   assert.match(api.links(hw), /#say_hw_d/);
   for (const id of ['say_jiritsu_d', 'say_hw_d', 'say_kaisha_d', 'say_yakusho_d', 'kyushoku', 'hatarakenai']) assert.match(html, new RegExp(`id="${id}"`), id);
+});
+test('still employed with a shortfall links to a script and copy text that do not assume job loss', () => {
+  const p=api.plan({why:'notyet',money:'short'},null,D('2026-11-18'));
+  const at=[p.today,...p.next].findIndex(x=>/自立相談支援機関/.test(x));
+  assert.notEqual(at,-1);
+  const id=api.links(p.keys[at],true).match(/href="#(say_\w+)_d"/)?.[1];
+  assert.equal(id,'say_jiritsu');
+  const target=html.match(new RegExp(`<details[^>]*id="${id}_d"[^>]*>([\\s\\S]*?)</details>`))[1];
+  const copyId=target.match(/data-copy="([^"]+)"/)[1];
+  assert.equal(copyId,id);
+  const text=target.match(new RegExp(`<p id="${copyId}">([^<]+)</p>`))[1];
+  assert.match(text,/家賃や生活費の支払いが難しく/);
+  assert.doesNotMatch(text,/仕事を失|退職|離職|辞め/);
 });
 test('離職票が届かないときは会社だけで止めずハローワークへ。受付時間に16時前を添える', () => {
   const p = api.plan({why: 'self', kenpo: 'kokuho', ins: 'yes'}, D('2026-11-10'), D('2026-11-18'));
@@ -247,4 +261,66 @@ test('本文：14日の根拠・給付制限1か月・通所手当のみ・扶�
   assert.match(html, /国民健康保険法施行規則第3条/); assert.doesNotMatch(html, /14日以内とする自治体があります/);
   assert.match(html, /原則1か月/); assert.match(html, /通所手当）だけ受けられる/); assert.match(html, /扶養から外れる届出/);
   assert.match(html, /soudan\/sns\//);
+});
+
+test('2026–27の年末年始：通常営業日と20日目を区別し、補正候補を確定にしない', () => {
+  for (const [leave, raw, candidate, sure] of [
+    ['2026-12-08', /12月28日（月）/, /12月28日（月）/, true],
+    ['2026-12-09', /12月29日（火）/, /1月4日（月）/, false],
+    ['2026-12-12', /1月1日（金）/, /1月4日（月）/, false],
+    ['2026-12-14', /1月3日（日）/, /1月4日（月）/, false],
+    ['2026-12-15', /1月4日（月）/, /1月4日（月）/, true],
+  ]) {
+    const n = api.niniDeadline(D(leave));
+    assert.match(api.label(n.day20), raw, leave);
+    assert.match(api.label(n.date), candidate, leave);
+    assert.equal(n.sure, sure, leave);
+    if (!sure) {
+      assert.match(nini(leave).note, /確定した申出期限ではありません/);
+      for (const today of ['2026-12-22', '2026-12-30', '2027-01-05']) {
+        const p = api.plan({kenpo: 'company'}, D(leave), D(today));
+        assert.match(p.today, /任意継続・家族の扶養/);
+        assert.match(p.today, /支部か健康保険組合に確かめる/);
+        assert.doesNotMatch(p.today, /20日は過ぎています/);
+      }
+    }
+  }
+  const future = api.niniDeadline(D('2027-12-24'));
+  assert.equal(future.sure, false);
+  assert.equal(future.date.getTime(), future.day20.getTime());
+});
+test('国保・国民年金：14日目が土休日・年末年始なら期限切れと断定しない', () => {
+  for (const [leave, raw, sure] of [
+    ['2026-12-09', /2026年12月23日（水）/, true],
+    ['2026-12-12', /2026年12月26日（土）/, false],
+    ['2026-12-15', /2026年12月29日（火）/, false],
+    ['2026-12-18', /2027年1月1日（金）/, false],
+    ['2026-12-21', /2027年1月4日（月）/, true],
+  ]) {
+    const [kokuho, nenkin] = api.deadlines({kenpo:'company'}, D(leave));
+    for (const entry of [kokuho, nenkin]) {
+      assert.match(api.label(entry.date), raw);
+      assert.equal(entry.sure, sure);
+      if (!sure) assert.match(entry.note, /市区町村に期限と届け出方法を確かめて/);
+    }
+    if (!sure) {
+      const p = api.plan({kenpo:'company'}, D(leave), D('2027-01-05'));
+      assert.match(p.today, /市区町村に確認/);
+      assert.doesNotMatch(p.today, /14日を過ぎていても/);
+    }
+  }
+});
+
+test('未確定の日付の表示には残日数や期限切れバッジを付けない', () => {
+  const today = D('2027-01-05');
+  const niniRow = api.deadlineRow(nini('2026-12-09'), today);
+  assert.match(niniRow, /休業明けの目安。期限は支部に確認/);
+  assert.doesNotMatch(niniRow, /class="tag"|過ぎています|今日まで|あと\d+日/);
+  const rows = api.deadlines({kenpo:'company'}, D('2026-12-15')).slice(0, 2);
+  for (const d of rows) {
+    const htmlRow = api.deadlineRow(d, today);
+    assert.match(htmlRow, /14日目の目安。市区町村に確認/);
+    assert.doesNotMatch(htmlRow, /class="tag"|過ぎています|今日まで|あと\d+日/);
+  }
+  assert.match(api.deadlineRow(nini('2026-12-15'), today), /class="tag">過ぎています/);
 });

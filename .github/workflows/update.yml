@@ -40,26 +40,9 @@ jobs:
           python-version: "3.12"
       - name: テスト
         run: python -m unittest discover -s tests
-      - name: 新着を取得
-        run: python scripts/update.py
-      - name: サイトを作る
-        run: python scripts/build.py --out site
-      - name: 取得結果を保存（変化があるときだけ）
-        run: |
-          git config user.name "shien-news-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # 同じ時間に別の run が data/ を保存していたら、その上で取り直して保存し直す（3回まで）
-          for i in 1 2 3; do
-            git add data/items.json data/health.json
-            git diff --cached --quiet && exit 0
-            git commit -q -m "新着の取得 $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')"
-            git push -q && exit 0
-            echo "push が衝突したので、最新の main の上で取り直します（$i 回目）"
-            git fetch -q origin main && git reset -q --hard origin/main
-            SHIEN_SLEEP=1 python scripts/update.py > /dev/null
-            python scripts/build.py --out site
-          done
-          exit 1
+      - name: 新着を取得し、記事または障害の記録を保存
+        id: collect
+        run: bash scripts/update_and_save.sh
       - name: 取れない情報源があれば Issue で知らせる（3回続けて失敗したとき）
         env:
           GH_TOKEN: ${{ github.token }}
@@ -72,6 +55,13 @@ jobs:
               gh issue create --title "情報源から新着が取れていません" --label "情報源の不調" --body-file health_report.md
             fi
           fi
+      - name: 全情報源が失敗した場合は公開せず異常終了
+        if: ${{ steps.collect.outputs.all_failed == 'true' }}
+        run: |
+          echo "::error::全情報源の取得に失敗しました。障害の記録は保存済みです。前回の公開版を維持します。"
+          exit 1
+      - name: サイトを作る
+        run: python scripts/build.py --out site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

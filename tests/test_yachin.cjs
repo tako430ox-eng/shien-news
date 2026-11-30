@@ -149,3 +149,38 @@ test('ordinary first step: action, then city search, then the script to say (ext
   // 退去・DV・緊急では、選んだ状況の文と連絡先を先頭にまとめる
   a.setState({a:{rent:'evict'}});a.renderFirst();assert.equal(el('firstSay').innerHTML,'');assert.match(el('firstOut').innerHTML,/法テラス/);
 });
+test('passing a saved payday does not turn future rent worries into arrears on reload', () => {
+  const before = appAt('2026-11-30T03:00:00Z');
+  before.a.setState({a:{rent:'soon'},payday:'2026-11-30'});
+  before.a.save();
+  const {a,el} = appAt('2026-12-01T03:00:00Z',before.mem.get('yachin-tsugi-no-ippo-v1'));
+  assert.equal(a.load(),true);
+  assert.equal(a.daysLeft(),-1);
+  a.renderPlan(a.decide());
+  assert.match(el('daysOut').innerHTML,/現在の支払い状況を確認/);
+  assert.match(a.memoText(a.decide()),/保存した家賃の支払日/);
+  for (const text of [a.memoText(a.decide()),a.landlordScript(),el('planOut').innerHTML]) {
+    assert.doesNotMatch(text,/まだ払えていません|申し訳ありません|滞納しています/);
+  }
+  assert.doesNotMatch(el('planOut').innerHTML,/id="say_landlord"/);
+  a.setState({a:{rent:'late1'},payday:'2026-11-30'});
+  assert.match(a.memoText(a.decide()),/1か月分滞納/);
+  assert.match(a.landlordScript(),/支払いが遅れて/);
+});
+test('welfare recipients find their caseworker, with urgent intake still taking priority', () => {
+  const {a,el}=appAt();
+  a.setState({a:{welfare:'yes'},city:'例市'});
+  a.renderFirst(); a.renderFind();
+  assert.match(el('firstOut').innerHTML,/担当のケースワーカー/);
+  let found=el('findOut').innerHTML;
+  assert.match(found,/検索：例市 福祉事務所 生活保護/);
+  assert.match(found,/fukusijimusyo\/index\.html/);
+  assert.match(found,/生活保護を受けています。担当のケースワーカーにつないでください/);
+  assert.doesNotMatch(found,/minna-tunagaru|自立相談支援機関/);
+  a.setState({a:{welfare:'yes'},supporter:true});
+  a.renderFind();
+  assert.match(el('findOut').innerHTML,/生活保護を受けている方の相談を手伝っています/);
+  a.setState({a:{welfare:'yes'},safety:{night:true}});
+  a.renderFind(); found=el('findOut').innerHTML;
+  assert.match(found,/今夜泊まる場所がありません。今日対応できる福祉事務所/);
+});

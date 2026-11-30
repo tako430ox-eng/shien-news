@@ -853,6 +853,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     var s = [];
     var r = { soon: "今月は払えますが、来月以降の家賃が払えなくなりそうです", now: "次の家賃が払えません", late1: "家賃を1か月分滞納しています", late2: "家賃を2か月分以上滞納しています", evict: "大家さん（管理会社・保証会社）から、出ていくよう言われています" }[state.a.rent];
     var why = { jobloss: "仕事を失った（辞めた）ため、収入が減りました", cut: "仕事やシフトが減ったため、収入が減りました", sick: "病気やけがで働けなくなり、収入が減りました", pension: "年金だけでは生活費と家賃が足りません", other: "" }[state.a.reason];
+    if (has("rent", "soon") && daysLeft() < 0) r = "今後の家賃を払えなくなりそうです";
     if (why) s.push(why);
     if (r) s.push(r);
     return s.length ? s.join("。") + "。" : "家賃の支払いのことで困っています。"; // 選んでいない事情を、事実のように足さない
@@ -885,8 +886,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   }
   var DAIHYO = "生活のことで困っています。家賃が払えないので、相談できる窓口につないでいただけますか。（「自立相談支援機関」や「生活困窮者の相談窓口」と呼ばれる窓口です）";
   function isLate() {
-    var dl = daysLeft();
-    return any("rent", ["late1", "late2", "evict"]) || (dl !== null && dl < 0);
+    return any("rent", ["late1", "late2"]);
   }
   // 大家さんへの文の「理由」は、選んだことだけから作る。年金だけでは足りない人に「収入が減った」と書かない。
   function landlordReason() {
@@ -902,6 +902,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     if (has("rent", "evict")) return intro + "退去について連絡を受けました。内容を確認し、役所の窓口や法律の相談窓口に相談してから、お返事します。";
     if (isLate()) return intro + "家賃のお支払いが遅れていて、申し訳ありません。" + r.why + "役所の窓口で、家賃を補助する制度について相談を進めたいと考えています。結果がわかり次第ご連絡します。お支払いの方法について、ご相談させてください。";
     if (has("rent", "soon")) return intro + r.lead + "来月以降の家賃のお支払いが難しくなりそうです。役所の窓口で、家賃を補助する制度について相談を進めたいと考えています。結果がわかり次第ご連絡します。お支払いについてご相談させてください。";
+    if (daysLeft() < 0) return intro + r.lead + "家賃のお支払いについて相談したいです。";
     return intro + (r.lead || "") + "次の家賃を期日までにお支払いできない見込みです。役所の窓口で、家賃を補助する制度について相談を進めたいと考えています。結果がわかり次第ご連絡します。お支払いについてご相談させてください。";
   }
   function sayBox(id, text, label) {
@@ -1032,13 +1033,19 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   }
   function renderFind() {
     var urgentNow = (state.safety.night || state.safety.food);
-    var terms = (urgentNow || has("welfare", "yes")) ? ["福祉事務所 生活保護", "代表電話"] : ["自立相談支援機関", "代表電話"];
-    // 今夜・今日困っている人は福祉事務所へ。総合窓口（自立相談支援機関）の一覧と取次ぎの文は、急がない人向け
+    var onHogo = has("welfare", "yes");
+    var terms = (urgentNow || onHogo) ? ["福祉事務所 生活保護", "代表電話"] : ["自立相談支援機関", "代表電話"];
+    // 緊急時の取次ぎを優先。受給中は担当者、それ以外は総合窓口へ。
     var list = urgentNow
       ? '<p class="small">福祉事務所の電話番号は、市区町村の公式ページで確かめてください（検索結果では広告を飛ばします）。生活保護の申請は、ほかの給付の入金や書類がそろうのを待たずに、今日困っていることを先に伝えてかまいません。必要な書類がそろっていなくても申請できます（厚生労働省）。</p>'
-      : '<p class="small"><a href="https://minna-tunagaru.jp/ichiran/" target="_blank" rel="noopener">全国の総合窓口の一覧（都道府県別）</a></p>';
+      : onHogo
+        ? '<p class="small"><a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/fukusijimusyo/index.html" target="_blank" rel="noopener">厚生労働省：福祉事務所の案内（全国の一覧の表もここから開けます）</a>。電話番号は担当する自治体の公式ページで確かめてください。</p>'
+        : '<p class="small"><a href="https://minna-tunagaru.jp/ichiran/" target="_blank" rel="noopener">全国の総合窓口の一覧（都道府県別）</a></p>';
+    var welfareScript = callerIsSupporter()
+      ? "生活保護を受けている方の相談を手伝っています。担当のケースワーカーにつないでください。"
+      : "生活保護を受けています。担当のケースワーカーにつないでください。";
     $("findOut").innerHTML = '<div class="stack"><strong>窓口の電話番号の探し方</strong>' + searchLinks(terms) + list +
-      '<details' + (urgentNow ? ' open' : '') + '><summary>番号が見つからないとき</summary><p style="margin-top:8px">市役所・区役所・町村役場の<strong>代表番号</strong>（役所のホームページのいちばん下や、ごみの日の案内などに載っている番号）に電話して、こう言ってください。' + (urgentNow ? '夜間・休日に取り次いでもらえるかは自治体によって違い、その夜の宿が必ず用意されるわけではありません。' : '') + '</p>' + sayBox("daihyo", urgentNow ? daihyoUrgent() : DAIHYO, "代表番号で言うこと") + '</details></div>';
+      '<details' + (urgentNow ? ' open' : '') + '><summary>番号が見つからないとき</summary><p style="margin-top:8px">市役所・区役所・町村役場の<strong>代表番号</strong>（役所のホームページのいちばん下や、ごみの日の案内などに載っている番号）に電話して、こう言ってください。' + (urgentNow ? '夜間・休日に取り次いでもらえるかは自治体によって違い、その夜の宿が必ず用意されるわけではありません。' : '') + '</p>' + sayBox("daihyo", urgentNow ? daihyoUrgent() : onHogo ? welfareScript : DAIHYO, "代表番号で言うこと") + '</details></div>';
   }
 
   // ---- first step (top card) ----
@@ -1102,7 +1109,8 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     var urgent = state.safety.night || state.safety.food;
     var evict = has("rent", "evict");
     var firstIsCall = !state.safety.life && !has("welfare", "yes") && !urgent && !(state.safety.dv || has("move", "flee")) && !evict;
-    var rentTrouble = any("rent", ["now", "late1", "late2", "evict"]) || isLate();
+    var pastPayday = daysLeft() < 0;
+    var rentTrouble = any("rent", ["now", "late1", "late2", "evict"]);
     var lawScript = evict ? EVICT_SCRIPT : "借金があって返せなくなっています。収入が少なく、無料で相談できる方法を教えてください。";
     var lawBody = '<p class="phone-row">' + telBtn("0570-078374", "に電話する") + '<button class="copy" type="button" data-copy="0570-078374">番号をコピー</button></p><p class="small muted">' + esc(LAW_NOTE) + '</p>' + sayBox("law", lawScript) +
       (evict ? '<p class="small"><strong>出ていくよう言われた・鍵を替えられたとき：</strong>その場で書類にサインせず、言われたことと日時をメモしておきます。</p>' + LAW_CLOSED : "");
@@ -1136,8 +1144,8 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
 
     if (rentTrouble) {
       var lateNow = isLate();
-      steps.push({ id: "landlord", when: evict ? "法律相談のあと" : (lateNow ? "早めに（今週中）" : "支払日の前に"), title: evict ? "大家さん・管理会社・保証会社と話す" : "大家さん・管理会社に連絡する", body:
-        (evict ? '<p>まず法テラスなどで相談してから連絡すると安心です。書類にはその場でサインしないでください。</p>' : lateNow ? '<p>遅れていても、黙っているより連絡した方が話し合いの余地が残りやすくなります。払えない金額の約束は、無理にしないでください。</p><p class="small"><strong>住居確保給付金は、たまった家賃（滞納分）にはあてられません。</strong>これからの家賃の補助と、たまった家賃の払い方は、それぞれ相談できます。給付が決まったら滞納分も払える、という約束はしないでください。</p>' : '<p>払えないとわかった時点で、支払日より前に伝える方が、話し合いの余地が残りやすくなります。払えない金額の約束は、無理にしないでください。</p>') +
+      steps.push({ id: "landlord", when: evict ? "法律相談のあと" : (lateNow ? "早めに（今週中）" : pastPayday ? "支払い状況を確かめてから" : "支払日の前に"), title: evict ? "大家さん・管理会社・保証会社と話す" : "大家さん・管理会社に連絡する", body:
+        (evict ? '<p>まず法テラスなどで相談してから連絡すると安心です。書類にはその場でサインしないでください。</p>' : lateNow ? '<p>遅れていても、黙っているより連絡した方が話し合いの余地が残りやすくなります。払えない金額の約束は、無理にしないでください。</p><p class="small"><strong>住居確保給付金は、たまった家賃（滞納分）にはあてられません。</strong>これからの家賃の補助と、たまった家賃の払い方は、それぞれ相談できます。給付が決まったら滞納分も払える、という約束はしないでください。</p>' : pastPayday ? '<p>保存した支払日を過ぎています。実際に支払ったかを確認し、連絡が必要なときは下の文を使ってください。</p>' : '<p>払えないとわかった時点で、支払日より前に伝える方が、話し合いの余地が残りやすくなります。払えない金額の約束は、無理にしないでください。</p>') +
         ((state.room.trim() || state.name.trim()) ? "" : '<p class="small muted">はじめに、自分の名前と部屋番号を言ってください（「1 今の状況を選ぶ」の中の欄に入れると、下の文に入ります）。</p>') +
         sayBox("landlord", landlordScript()) });
     }
@@ -1186,7 +1194,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     var dl = daysLeft();
     if (dl === null) $("daysOut").innerHTML = "";
     else if (dl >= 0) $("daysOut").innerHTML = '<span class="daysleft num">支払日（' + esc(jpDate(state.payday)) + '）まで あと ' + dl + ' 日</span> <span class="small muted">住居確保給付金は、申請から決まるまでに時間がかかることがあります。早めに相談してください。</span><br>' + calLink(state.payday, "家賃の支払日（その前に大家さんへ連絡）");
-    else $("daysOut").innerHTML = '<span class="daysleft num">支払日（' + esc(jpDate(state.payday)) + '）を ' + (-dl) + ' 日過ぎています</span> <span class="small muted">過ぎていても相談できます。総合窓口への相談と、大家さん・管理会社への連絡を急いでください。</span>';
+    else $("daysOut").innerHTML = '<span class="daysleft num">支払日（' + esc(jpDate(state.payday)) + '）を ' + (-dl) + ' 日過ぎています</span> <span class="small muted">保存した支払日です。現在の支払い状況を確認してください。</span>';
   }
 
   // ---- after ----
@@ -1279,7 +1287,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     if (has("reason", "jobloss") && has("when", "over2")) lines.push("仕事を失ったのは2年より前です。病気などで仕事を探せなかった期間の扱いも含めて、住居確保給付金の対象になるか確かめたいです。");
     var dl = daysLeft();
     if (state.payday) {
-      if (dl !== null && dl < 0) lines.push("家賃の支払日（" + jpDate(state.payday) + "）を過ぎていて、まだ払えていません。");
+      if (dl !== null && dl < 0) lines.push("保存した家賃の支払日：" + jpDate(state.payday) + "（日付は過ぎています）。");
       else lines.push("次の家賃の支払日：" + jpDate(state.payday) + (dl !== null ? "（あと" + dl + "日）" : ""));
     }
     if (state.dvNote) { lines.push(""); lines.push("【大切なお願い】家族や相手に、私がここに相談していることや居場所を伝えないでください。家族や相手に連絡する前に、私に相談してください。"); }
