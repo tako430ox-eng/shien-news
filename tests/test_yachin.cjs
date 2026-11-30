@@ -7,12 +7,13 @@ const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const html = fs.readFileSync(path.join(__dirname, '../pages/yachin/index.html'), 'utf8');
 const inline = html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
-const hooks = `globalThis.app={freshState,decide,renderFirst,renderUrgent,renderCandidates,renderFind,renderPlan,renderAfter,memoText,callScript,landlordScript,checkList,officeOpen,nextWeekdayLabel,daysLeft,calLink,load,save,clearAll,copyText,setMemo,getState:()=>state,setState:s=>{state=Object.assign(freshState(),s)}};`;
+const hooks = `globalThis.app={timeState,refreshIfTimeChanged,renderAll,freshState,decide,renderFirst,renderUrgent,renderCandidates,renderFind,renderPlan,renderAfter,memoText,callScript,landlordScript,checkList,officeOpen,nextWeekdayLabel,daysLeft,calLink,load,save,clearAll,copyText,setMemo,getState:()=>state,setState:s=>{state=Object.assign(freshState(),s)}};`;
 const source = inline.slice(0, inline.lastIndexOf('  renderQuestions();')) + hooks + '\n})();';
 function appAt(when='2026-11-16T01:00:00Z', saved=null) {
   const elements = new Map(); const handlers = {};
   function el(id) { if (!elements.has(id)) elements.set(id,{id,innerHTML:'',textContent:'',value:'',hidden:false,checked:false,style:{},scrollHeight:100,children:[],classList:{toggle(){},add(){},remove(){}},querySelectorAll(){return []},addEventListener(){}}); return elements.get(id); }
-  class Clock extends Date { constructor(...a) { super(...(a.length?a:[when])); } static now(){return new Date(when).getTime();} }
+  const at=()=>typeof when==='function'?when():when; // 関数を渡すと、テストの途中で時計を進められる
+  class Clock extends Date { constructor(...a) { super(...(a.length?a:[at()])); } static now(){return new Date(at()).getTime();} }
   const mem = new Map(saved===null?[]:[['yachin-tsugi-no-ippo-v1',saved]]);
   const context = {Date:Clock,console,setTimeout:()=>0,clearTimeout(){},navigator:{},document:{getElementById:el,querySelectorAll:()=>[],addEventListener:(type,fn)=>{handlers[type]=fn}},window:{addEventListener(){}},localStorage:{getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)}};
   vm.createContext(context); vm.runInContext(source,context);
@@ -183,4 +184,36 @@ test('welfare recipients find their caseworker, with urgent intake still taking 
   a.setState({a:{welfare:'yes'},safety:{night:true}});
   a.renderFind(); found=el('findOut').innerHTML;
   assert.match(found,/今夜泊まる場所がありません。今日対応できる福祉事務所/);
+});
+
+// 2026-11-30 外部レビュー 1：「家を出たい（暴力などの事情）」と「命の危険」を一緒に選ぶと、DV の番号がどこにも出なかった
+test('DV numbers stay on the page for every emergency combination with "flee", and the plan step points to where they are',()=>{const {a,el}=appAt();
+  for(let bits=0;bits<16;bits++)for(const move of ['','flee','ok']){const safety=Object.fromEntries(['night','food','life','dv'].map((k,i)=>[k,!!(bits&(1<<i))]));
+    a.setState({a:{move},safety});a.renderFirst();a.renderUrgent();a.renderPlan(a.decide());
+    const need=safety.dv||move==='flee'; const first=el('firstOut').innerHTML, urgent=el('urgentOut').innerHTML, plan=el('planOut').innerHTML;
+    const name=JSON.stringify({move,safety});
+    if(!need){assert.doesNotMatch(first+urgent,/0120-279-889/,name);continue;}
+    assert.match(first+urgent,/0120-279-889/,name); assert.match(first+urgent,/#8008/,name);
+    if(safety.life) assert.match(first,/まず命と体/,name); // 命の安全がいちばん上のまま
+    const target=(plan.match(/番号は<a href="#(\w+)">/)||[])[1]; assert.ok(target,name);
+    const where=target==='safety'?urgent:first; assert.match(where,/0120-279-889/,name+' -> #'+target);
+  }});
+// 2026-11-30 外部レビュー 7：支える人と使っているとき、だれが読む文かをそろえる
+test('supporter mode: caseworker script is in the supporter voice, and person-voice scripts say who reads them',()=>{const {a,el}=appAt();
+  a.setState({supporter:true,a:{welfare:'yes'}});a.renderFirst();a.renderFind();
+  const say=el('firstSay').innerHTML; assert.match(say,/手伝/); assert.match(say,/本人は生活保護を受けています/); assert.match(say,/支える人が話すときの文/);
+  assert.match(el('findOut').innerHTML,/生活保護を受けている方の相談を手伝っています/);
+  a.setState({supporter:true,a:{rent:'evict'}});a.renderFirst();assert.match(el('firstOut').innerHTML,/本人が話すときの文です/);
+  a.setState({supporter:true,safety:{night:true}});a.renderUrgent();assert.match(el('urgentOut').innerHTML,/本人が話すときの文です/);
+  a.setState({supporter:true,a:{rent:'now'}});a.renderFirst();assert.match(el('firstSay').innerHTML,/支える人が話すときの文/);assert.doesNotMatch(el('firstSay').innerHTML,/本人が話すときの文/);
+  a.setState({a:{welfare:'yes'}});a.renderFirst();assert.doesNotMatch(el('firstSay').innerHTML,/話すときの文/); // 一人で使うときは書き添えない
+});
+// 2026-11-30 外部レビュー 2：開いたまま受付時間や日付をまたいだら、案内を出し直す
+test('crossing office hours or midnight with the page open re-renders the guidance',()=>{let now='2026-11-30T07:59:00Z';const {a,el}=appAt(()=>now);
+  a.setState({payday:'2026-12-02'});a.renderAll();assert.match(el('daysOut').innerHTML,/あと 2 日/);
+  assert.equal(a.refreshIfTimeChanged(),false); // 時刻で変わるものが同じなら出し直さない
+  now='2026-11-30T08:00:00Z'; // 日本時間 17:00：窓口が閉まる
+  assert.equal(a.refreshIfTimeChanged(),true);assert.match(el('firstOut').innerHTML+el('firstSay').innerHTML,/閉まっている時間/);
+  now='2026-11-30T15:00:00Z'; // 日本時間 0:00：日付が変わる
+  assert.equal(a.refreshIfTimeChanged(),true);assert.match(el('daysOut').innerHTML,/あと 1 日/);
 });

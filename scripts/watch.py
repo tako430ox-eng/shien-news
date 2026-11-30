@@ -27,6 +27,10 @@ from watch_extract import extract_html  # noqa: E402
 VERSION = 2
 # 旧方式（〜2026-11）の除外語。移行の回に、旧方式の基準と同じ条件で比べるためだけに使う。
 LEGACY_IGNORE = ("閲覧数", "アクセス数", "ページ番号", r"^\d+$")
+# 1回の見張りで使ってよい時間（秒）。ワークフローの上限（15分）で途中で打ち切られると、
+# 報告も Issue も出ないため、その前に止めて、見られなかったページを報告に書く。
+# 1ページは最長で約65秒（30秒の待ち×2回＋再試行の待ち＋ページ間の待ち）かかるので、上限との間をあけてある
+DEFAULT_BUDGET = 600
 REPORT_LIMIT = 60000  # GitHub の Issue 本文の上限（65,536文字）より小さくする
 POLICY_KEYS = ("content_selectors", "peripheral", "min_body_chars", "required_text", "format")
 
@@ -174,7 +178,8 @@ def review_reason(old: dict, new: dict) -> str | None:
     return None
 
 
-def run(cfg_path: Path, state_path: Path, report_path: Path, *, accept_baselines=()) -> list[dict]:
+def run(cfg_path: Path, state_path: Path, report_path: Path, *, accept_baselines=(),
+        budget: float | None = None, clock=time.monotonic) -> list[dict]:
     cfg = load_json(cfg_path, {"pages": []})
     state = load_json(state_path, {"pages": {}})
     now = now_jst().isoformat(timespec="seconds")
@@ -188,8 +193,14 @@ def run(cfg_path: Path, state_path: Path, report_path: Path, *, accept_baselines
     accepted = set(accept_baselines)
     if accepted - {page["url"] for page in cfg["pages"]}:
         raise ValueError("--accept-baseline には設定済みのURLを正確に指定してください。")
+    started = clock()
+    skipped = []
     for p in cfg["pages"]:
         url = p["url"]
+        if budget is not None and clock() - started >= budget:
+            # 時間切れ。このページの状態（基準）には触らず、次回あらためて見る
+            skipped.append(p)
+            continue
         st = state["pages"].setdefault(url, {})
         base = {"url": url, "what": p["what"]}
         st["checked"] = now
@@ -240,6 +251,9 @@ def run(cfg_path: Path, state_path: Path, report_path: Path, *, accept_baselines
                     st.pop("digest", None)
                     st.pop("lines", None)
         time.sleep(float(os.environ.get("SHIEN_SLEEP", "2")))
+    if skipped:
+        changes.append({"type": "not_checked", "url": "", "what": "時間内に確かめられなかったページ",
+                        "pages": [{"url": p["url"], "what": p["what"]} for p in skipped]})
     state.update({"schema_version": VERSION, "checked": now})
     save_json(state_path, state)
     if changes:
@@ -319,6 +333,10 @@ def render_change(c: dict, labels: dict, zones: dict) -> list[str]:
     elif c["type"] == "unreachable":
         out += [f"- 開けませんでした（{c['since']} から）：{quote(c['error'], 200)}",
                 "- 最後の正常な基準を保持しています。継続する場合は移動・削除を確認してください。"]
+    elif c["type"] == "not_checked":
+        out = [f"### {quote(c['what'])}",
+               f"- 時間の上限に近づいたため、次の {len(c['pages'])} ページは今回確かめていません（開けないページが多く、待ち時間が長くなった可能性があります）。基準はそのままにして、次回あらためて見ます。"]
+        out += [f"  - {quote(x['what'])}：{x['url']}" for x in c["pages"]]
     elif c["type"] == "inspection_error":
         out += [f"- 取得内容を安全に比較できません：{quote(c['error'], 200)}",
                 "- 最後の正常な基準を保持しています。本文が空・範囲が不明な状態を無変化とは扱いません。"]
@@ -335,8 +353,10 @@ def main():
     ap.add_argument("--report", default=str(ROOT / "watch_report.md"))
     ap.add_argument("--accept-baseline", action="append", default=[], metavar="URL",
                     help="公式ページを確認済みのURLだけ、新しい正常な基準を明示的に受け入れる")
+    ap.add_argument("--budget", type=float, default=DEFAULT_BUDGET,
+                    help="使ってよい時間（秒）。超えたら残りのページは見ずに、そのことを報告に書く")
     a = ap.parse_args()
-    ch = run(Path(a.config), Path(a.state), Path(a.report), accept_baselines=a.accept_baseline)
+    ch = run(Path(a.config), Path(a.state), Path(a.report), accept_baselines=a.accept_baseline, budget=a.budget)
     print(f"changes: {len(ch)}")
 
 

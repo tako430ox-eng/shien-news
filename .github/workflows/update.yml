@@ -43,23 +43,40 @@ jobs:
       - name: 新着を取得し、記事または障害の記録を保存
         id: collect
         run: bash scripts/update_and_save.sh
+      # 知らせ方：開いている「情報源の不調」の Issue がなければ作る。あれば本文を今の状態に書き替え（通知は出ない）、
+      # 本文に載っていない情報源が新しく3回つづけて失敗したときだけ、コメントを足して知らせる。
+      # 全部直ったときは、本文を「今は失敗している情報源はない」に書き替える（Issue は人が確かめて閉じる）
       - name: 取れない情報源があれば Issue で知らせる（3回続けて失敗したとき）
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python scripts/health_report.py > health_report.md || true
+          n=$(gh issue list --state open --label "情報源の不調" --json number --jq '.[0].number')
           if [ -s health_report.md ]; then
-            n=$(gh issue list --state open --label "情報源の不調" --json number --jq '.[0].number')
             if [ -z "$n" ]; then
               gh label create "情報源の不調" --color B42318 --force >/dev/null 2>&1 || true
               gh issue create --title "情報源から新着が取れていません" --label "情報源の不調" --body-file health_report.md
+            else
+              gh issue view "$n" --json body --jq .body > health_issue_old.md
+              python scripts/health_report.py --new-since health_issue_old.md > health_new.md
+              gh issue edit "$n" --body-file health_report.md
+              if [ -s health_new.md ]; then gh issue comment "$n" --body-file health_new.md; fi
             fi
+          elif [ -n "$n" ]; then
+            printf '%s\n' "今は、3回以上つづけて取れていない情報源はありません（$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') の取得）。" "原因と直し方を確かめたら、この Issue を閉じてください。" > health_ok.md
+            gh issue edit "$n" --body-file health_ok.md
           fi
       - name: 全情報源が失敗した場合は公開せず異常終了
         if: ${{ steps.collect.outputs.all_failed == 'true' }}
         run: |
           echo "::error::全情報源の取得に失敗しました。障害の記録は保存済みです。前回の公開版を維持します。"
           exit 1
+      # 保存の途中で main が進んでいたときは、最新の main に切り替えて取り直している（update_and_save.sh）。
+      # そのときはページやスクリプトも、最初にテストしたものから変わっているので、公開する前にもう一度テストする
+      - name: 公開する作業ツリーで、もう一度テスト
+        run: |
+          node --test tests/test_yachin.cjs tests/test_shitsugyo.cjs
+          python -m unittest discover -s tests
       - name: サイトを作る
         run: python scripts/build.py --out site
       - uses: actions/configure-pages@v5

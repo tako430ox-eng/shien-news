@@ -390,7 +390,8 @@
       ? late + "退職後の健康保険を、国民健康保険・任意継続・家族の扶養から選ぶ。任意継続の申し出の期限は、年末年始や祝日の扱いで変わるため、今日のうちに協会けんぽの支部か健康保険組合に確かめる"
       : late + "退職後の健康保険を、国民健康保険・任意継続・家族の扶養から選ぶ。保険料と条件を比べて決める（国民健康保険は役所、任意継続は協会けんぽの支部か健康保険組合で聞けます）";
     var check = late + "辞める前の健康保険と年金を確かめる。会社の健康保険と厚生年金だった人は、退職日の翌日から14日・20日の期限があります（保険証や資格確認書の保険の名前を見るか、会社に聞く）";
-    var nenkin = late + "年金の手続きをする。次の会社にすぐ入らない人は、役所で国民年金に切り替える（下の「市区町村の役所で」の文が使えます）。配偶者の扶養に入る人は、配偶者の勤め先を通して手続きする";
+    // 国民年金への切り替え・配偶者の扶養（第3号）は、20歳以上60歳未満の人が対象（日本年金機構）。年齢は聞いていないので、条件を文に残す
+    var nenkin = late + "年金の手続きをする（厚生年金に入っていた20歳以上60歳未満の人）。次の会社にすぐ入らない人は、役所で国民年金に切り替える（下の「市区町村の役所で」の文が使えます）。配偶者の扶養に入る人は、配偶者の勤め先を通して手続きする。60歳以上の人は、国民年金に入る義務はありません（受給資格期間が足りないときなどは、65歳まで任意で加入できます）";
     var hw = "離職票が届いていれば、住所地のハローワークで求職の申込みをする（平日8時30分〜17時15分。16時前に行くのがおすすめ）。まだ届いていなければ、会社にいつ届くか聞き、届かないときや会社と連絡が取れないときは、住所地のハローワークに相談する";
     var kyu = "住所地のハローワークで、求職者支援制度について聞く（受講料が無料の職業訓練。テキスト代は自己負担。条件に合えば月10万円の給付金があります）";
     var jiritsu = "市区町村の自立相談支援機関に電話して、相談の予約を取る（下の「自立相談支援機関に電話で」の文が使えます）";
@@ -489,6 +490,7 @@
     var seen = city ? {} : null;
     var leave = parseDate($("leave").value);
     var today = todayJst();
+    shownDay = today.getTime();
     var any = a.why || a.ins || a.kenpo || a.money || leave;
     $("toolBtns").hidden = !any && !city;
     if (!any) {
@@ -528,6 +530,7 @@
     return;
   }
   var DEFAULT_TODAY = $("todayOut").innerHTML;
+  var shownDay = null;
 
   // ---- 押すと選択肢が開く質問（家賃編と同じ形）----
   // スクリプトが動かないときは、HTML の open のまま全部開いている。動くときは、まだ答えていない最初の質問だけを開く。
@@ -603,6 +606,19 @@
   });
   $("leave").addEventListener("input", render);
   $("city").addEventListener("input", render);
+  // ページを開いたまま日付が変わったら（夜をまたいだ、翌日に画面に戻った）、残りの日数と「今日やること」を出し直す。
+  // 出し直すのは今日やること・期限の欄だけで、入力欄や選んだ答えは変えない。その欄の中にフォーカスがあるときは、離れてから出し直す
+  function refreshIfDayChanged() {
+    if (shownDay === null || todayJst().getTime() === shownDay) return;
+    var f = document.activeElement;
+    if (f && ($("todayOut").contains(f) || $("datesOut").contains(f))) return;
+    render();
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") refreshIfDayChanged(); });
+  window.addEventListener("pageshow", refreshIfDayChanged);
+  window.addEventListener("focus", refreshIfDayChanged);
+  document.addEventListener("focusout", function () { setTimeout(refreshIfDayChanged, 0); });
+  setInterval(refreshIfDayChanged, 60000);
   Array.prototype.forEach.call(document.querySelectorAll(".copy-row"), function (el) { el.hidden = false; });
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-copy]");

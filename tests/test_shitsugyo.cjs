@@ -324,3 +324,11 @@ test('未確定の日付の表示には残日数や期限切れバッジを付�
   }
   assert.match(api.deadlineRow(nini('2026-12-15'), today), /class="tag">過ぎています/);
 });
+// 2026-11-30 外部レビュー 3：年齢を聞いていないので、「今日やること」の年金の行にも対象年齢を残す（日本年金機構で確認）
+test('年金の行：20歳以上60歳未満の条件と、60歳以上は加入の義務がないことを、今日やることの行にも書く', () => {
+  const p = api.plan({kenpo: 'company', ins: 'yes', why: 'self'}, D('2026-11-30'), D('2026-12-01'));
+  const line = [p.today, ...p.next].find(x => /国民年金に切り替える/.test(x));
+  assert.ok(line);
+  assert.match(line, /20歳以上60歳未満/);
+  assert.match(line, /60歳以上の人は、国民年金に入る義務はありません/);
+});

@@ -49,3 +49,32 @@ jobs:
             git commit -m "出典ページの確認 $(TZ=Asia/Tokyo date '+%Y-%m-%d')"
             git pull --rebase && git push
           fi
+
+  # 見張りそのものが失敗した・時間切れで止まったときは、報告の Issue が出ないので、別の仕事で知らせる。
+  # 同じ知らせの Issue が開いたままなら、新しく作らずにコメントを足す
+  notify-failure:
+    needs: watch
+    if: ${{ always() && needs.watch.result != 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: 見張りが最後まで動かなかったことを Issue で知らせる
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.watch.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          printf '%s\n' "出典ページの見張りが最後まで動きませんでした（結果：${RESULT}、$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')）。" "" \
+            "今回は、出典の変化を知らせられていない可能性があります。どこで止まったかは下の記録で確かめてください。状態の保存より前に止まったときは、基準は前回のままで、次回もう一度、前回の基準と比べます。" \
+            "記録：${RUN_URL}" "" \
+            "動かし直すときは、Actions の「出典ページの変化の見張り」から手動で実行してください。原因を確かめたら、この Issue を閉じてください。" > failure.md
+          gh label create "見張りの不調" --color B42318 --force >/dev/null 2>&1 || true
+          n=$(gh issue list --state open --label "見張りの不調" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body-file failure.md
+          else
+            gh issue create --title "出典ページの見張りが最後まで動きませんでした" --label "見張りの不調" --body-file failure.md
+          fi
