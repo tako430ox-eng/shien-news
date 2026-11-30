@@ -75,7 +75,7 @@ SRC = {
     "nenkinKikan": ("日本年金機構：国民年金保険料の免除等の申請が可能な期間（2026年8月3日更新。2年1か月前まで、世帯主・配偶者の所得審査）",
                     "https://www.nenkin.go.jp/service/kokunen/menjo/20150402-01.html", "2026-11-19"),
     "hogoSeido": ("厚生労働省：生活保護制度",
-                  "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/seikatuhogo/index.html", "2026-11-17"),
+                  "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/seikatuhogo/index.html", "2026-11-30"),
     "hogoApply": ("厚生労働省：生活保護を申請したい方へ",
                   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/seikatsuhogopage.html", "2026-11-25"),
     "konkyu": ("厚生労働省：生活困窮者自立支援制度",
