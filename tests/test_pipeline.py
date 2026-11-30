@@ -14,8 +14,10 @@ import threading
 import unittest
 from copy import deepcopy
 from datetime import datetime
+from html.parser import HTMLParser
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 FX = ROOT / "tests" / "fixtures"
@@ -1572,6 +1574,61 @@ class TestSurvey(unittest.TestCase):
         self.assertIn(f'href="{self.FORM}" target="_blank"', self.read(out, "yachin/index.html"))
         self.assertNotIn("このページの種類", self.read(out, "yachin/index.html"))
 
+    def test_public_config_has_only_the_plain_form_link_on_all_survey_pages(self):
+        # 模擬フォームに差し替えず、実際の公開設定で生成して確かめる。
+        survey = self.site.cfg["survey"]
+        self.assertEqual(survey.get("page_entry"), "")
+        url = survey["url"]
+        self.assertRegex(url, r"\Ahttps://docs\.google\.com/forms/d/e/[A-Za-z0-9_-]+/viewform\Z")
+        out = self.tmp / "site"
+        self.site.build(out)
+
+        # 主要ページを明示し、各場面・分野別ページも漏らさない。「そのほか」は掲載があるときに生成される。
+        expected = {
+            "index.html", "about.html", "talk.html", "unei.html",
+            "yachin/index.html", "shitsugyo/index.html", "sasaeru/index.html",
+        }
+        expected.update((p.relative_to(ROOT / "pages")).as_posix()
+                        for p in (ROOT / "pages" / "sasaeru").rglob("index.html"))
+        expected.update(f"t/{slug}.html" for slug in self.site.topics)
+        if self.site.other:
+            expected.add("other.html")
+
+        class FormLinks(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.hrefs = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag != "a":
+                    return
+                attrs = dict(attrs)
+                href = attrs.get("href") or ""
+                parts = urlsplit(href)
+                if (parts.hostname == "forms.gle"
+                        or (parts.hostname == "docs.google.com" and parts.path.startswith("/forms/"))
+                        or "survey-link" in (attrs.get("class") or "").split()):
+                    self.hrefs.append(href)
+
+        seen = set()
+        for page in sorted(out.rglob("*.html")):
+            rel = page.relative_to(out).as_posix()
+            parser = FormLinks()
+            parser.feed(self.read(out, rel))
+            parser.close()
+            with self.subTest(page=rel):
+                if rel in expected:
+                    self.assertEqual(parser.hrefs, [url])
+                # 将来リンクが別のHTMLに追加された場合にも、見つけたリンクを全部確認する。
+                for href in parser.hrefs:
+                    self.assertEqual(href, url)
+            seen.add(rel)
+        self.assertFalse(expected - seen, f"公開用HTMLがない: {sorted(expected - seen)}")
+        operator = self.read(out, "unei.html")
+        self.assertIn("何も選ばれていない状態で開きます", operator)
+        self.assertIn("どのページを使ったかは、答える人が選びます", operator)
+        self.assertNotIn("最初から選んだ状態で開きます", operator)
+
     def test_rejects_bad_settings(self):
         for bad in ("javascript:alert(1)", "http://docs.google.com/forms/x", 'https://x.example/"><script>', "<iframe src=x>"):
             self.configure(url=bad)
@@ -1679,6 +1736,20 @@ class TestShitsugyo(unittest.TestCase):
             self.assertRegex(checked, r"^\d{4}-\d{2}-\d{2}$")
 
 
+    def test_yearend_filing_and_pension_exemption_are_separate(self):
+        text = self.pages["index.html"]
+        pension = text.split('<h2 id="nenkin">', 1)[1].split('<h2 id="hellowork">', 1)[0]
+        exemptions, visible = pension.split("</div></details>", 1)
+        self.assertIn("翌年度の7月以降に改めて申請", exemptions)
+        self.assertIn("一部免除は無効となり、未納扱い", exemptions)
+        self.assertIn("その月の保険料の納付期限から2年以内", visible)
+        self.assertIn('href="https://www.nenkin.go.jp/service/kokunen/menjo/20150402-01.html"', visible)
+        self.assertNotIn("2年1か月", pension)
+        insurance = text.split("<h3>任意継続", 1)[1].split("</ul>", 1)[0]
+        self.assertIn("17時15分以降に送信を完了すると翌営業日受付", insurance)
+        self.assertIn("退職日を確認できる書類がまだなくても", insurance)
+        self.assertIn("資格喪失記録が届いてから処理", insurance)
+
     def test_folding_keeps_deadlines_and_emergency_visible(self):
         """畳むのは一部の人向けの補足だけ（docs/design-standard.md の C6）。緊急の案内・期限・条件・してはいけないことは畳まない。"""
         import re
@@ -1687,7 +1758,7 @@ class TestShitsugyo(unittest.TestCase):
         folded = "".join(re.findall(r'<details class="more"[^>]*>.*?</details>', main, re.S))
         outside = re.sub(r'<details class="more"[^>]*>.*?</details>', "", main, flags=re.S)
         self.assertNotIn("<details", "".join(re.findall(r'<details class="more"[^>]*>(.*?)</details>', main, re.S)), "畳んだ中に畳んだ欄")
-        for must in ("退職日の翌日から20日以内", "20日以内に<b>届く</b>", "退職日の翌日から14日以内", "その場で署名しないでください",
+        for must in ("退職日の翌日から20日以内", "住所地を担当する支部に届く必要があります", "退職日の翌日から14日以内", "その場で署名しないでください",
                      "離職した日の翌日から1年", "不正受給", "払うのが難しいときは、早めに免除を申請できます"):
             self.assertIn(must, outside, f"「{must}」を畳んだ中に入れない")
         self.assertNotIn("今夜寝る場所がない", folded)

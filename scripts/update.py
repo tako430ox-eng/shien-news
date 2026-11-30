@@ -272,7 +272,7 @@ def main():
     print(json.dumps(s, ensure_ascii=False, indent=1))
     # すべての情報源が失敗したときだけ異常終了にする（一部の失敗はサイトに表示して続ける）
     if s["sources"] and not any(v["ok"] for v in s["sources"].values()):
-        sys.exit(1)
+        sys.exit(10)  # 障害の記録は完了。update_and_save.sh と共有する終了コード。
 
 
 if __name__ == "__main__":
