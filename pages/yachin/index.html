@@ -905,8 +905,12 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     if (daysLeft() < 0) return intro + r.lead + "家賃のお支払いについて相談したいです。";
     return intro + (r.lead || "") + "次の家賃を期日までにお支払いできない見込みです。役所の窓口で、家賃を補助する制度について相談を進めたいと考えています。結果がわかり次第ご連絡します。お支払いについてご相談させてください。";
   }
-  function sayBox(id, text, label) {
-    return '<div class="say"><span class="small muted">' + esc(label || "言うこと（そのまま読んでかまいません）") + '</span><p class="text" id="say_' + id + '">' + esc(text) + '</p><div class="row"><button class="copy" type="button" data-copy-from="say_' + id + '">この文をコピー</button></div></div>';
+  // supVoice：文が「支える人が話す文」になっているとき true。
+  // 「支える人と一緒に使っている」を選んでも、実際にだれが話すかは決まらないので、本人の言葉の文には、だれが読む文かを書き添える
+  function sayBox(id, text, label, supVoice) {
+    var who = !callerIsSupporter() ? "" : supVoice ? '<span class="small muted">支える人が話すときの文です。</span>'
+      : '<span class="small muted">本人が話すときの文です。支える人が代わりに話すときは、はじめに「本人の相談を手伝っている者です」と伝え、「本人は〜」と言いかえてください。</span>';
+    return '<div class="say"><span class="small muted">' + esc(label || "言うこと（そのまま読んでかまいません）") + '</span>' + who + '<p class="text" id="say_' + id + '">' + esc(text) + '</p><div class="row"><button class="copy" type="button" data-copy-from="say_' + id + '">この文をコピー</button></div></div>';
   }
 
   // ---- urgent ----
@@ -921,14 +925,18 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
       '<li>' + esc(nextWeekdayLabel()) + 'いちばんに、福祉事務所へ行く（上の文を言う）。</li>' +
       '</ol></div>';
   }
+  // DVの相談先が要るか（緊急で「暴力」を選んだ、または「暴力などの事情で家を出たい」を選んだ）
+  function needDv() { return !!(state.safety.dv || has("move", "flee")); }
   function renderUrgent() {
     var s = state.safety, parts = [];
+    // 「今日やること」は命の危険を最優先にして DV の番号を出さないので、そのときは DV の番号をここに出す
+    var dvHere = s.dv || (s.life && needDv());
     if (s.life || s.dv) parts.push(call110119());
     if (s.life) {
       parts.push(yorisoiContact("死にたいほどつらいとき・話を聞いてほしいとき"));
       parts.push(contact("", "0120-783-556", "いのちの電話。毎日16時〜21時、無料。毎月10日は朝8時から翌朝8時まで（厚生労働省のページで2026年11月13日確認）"));
     }
-    if (s.dv) {
+    if (dvHere) {
       parts.push(contact("暴力から逃げたいとき", "#8008", "DV相談ナビ。近くの相談窓口につながります（内閣府）。受付時間は窓口ごとに違います"));
       parts.push(dvContact());
       parts.push('<span class="small">相手にこのページを見られそうなときは、画面の下の「すぐ閉じる」を押してください。画面と選んだ内容、この端末に保存した内容を消して、天気予報のページに切り替えます。このページを開いたことはブラウザの閲覧履歴に残るので、必要なら履歴も消してください。「この端末に保存」は押さないでください。</span>');
@@ -1045,14 +1053,14 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
       ? "生活保護を受けている方の相談を手伝っています。担当のケースワーカーにつないでください。"
       : "生活保護を受けています。担当のケースワーカーにつないでください。";
     $("findOut").innerHTML = '<div class="stack"><strong>窓口の電話番号の探し方</strong>' + searchLinks(terms) + list +
-      '<details' + (urgentNow ? ' open' : '') + '><summary>番号が見つからないとき</summary><p style="margin-top:8px">市役所・区役所・町村役場の<strong>代表番号</strong>（役所のホームページのいちばん下や、ごみの日の案内などに載っている番号）に電話して、こう言ってください。' + (urgentNow ? '夜間・休日に取り次いでもらえるかは自治体によって違い、その夜の宿が必ず用意されるわけではありません。' : '') + '</p>' + sayBox("daihyo", urgentNow ? daihyoUrgent() : onHogo ? welfareScript : DAIHYO, "代表番号で言うこと") + '</details></div>';
+      '<details' + (urgentNow ? ' open' : '') + '><summary>番号が見つからないとき</summary><p style="margin-top:8px">市役所・区役所・町村役場の<strong>代表番号</strong>（役所のホームページのいちばん下や、ごみの日の案内などに載っている番号）に電話して、こう言ってください。' + (urgentNow ? '夜間・休日に取り次いでもらえるかは自治体によって違い、その夜の宿が必ず用意されるわけではありません。' : '') + '</p>' + sayBox("daihyo", urgentNow ? daihyoUrgent() : onHogo ? welfareScript : DAIHYO, "代表番号で言うこと", !urgentNow && onHogo) + '</details></div>';
   }
 
   // ---- first step (top card) ----
   function renderFirst() {
     var urgent = state.safety.night || state.safety.food;
     var open = officeOpen();
-    var dvFirst = state.safety.dv || has("move", "flee");
+    var dvFirst = needDv();
     var html = "", say = "";
     if (state.safety.life) {
       html += '<p class="lead2">まず命と体の安全を確保する</p><p>今すぐ命に危険があるときは119、暴力などの危険が迫っているときは110へ。つらい気持ちの相談先は、<a href="#safety">上の「今すぐの相談先」</a>にあります。家賃の手続きは、安全が確保できてからで大丈夫です。</p>';
@@ -1069,10 +1077,12 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
         LAW_CLOSED + '<p>市区町村の総合窓口にも、その窓口の受付時間内に早めに連絡してください（下の手順）。法テラスの受付を待つ必要はありません。</p>';
     } else if (has("welfare", "yes")) {
       html += '<p class="lead2">担当のケースワーカー（福祉事務所）に家賃のことを伝える</p>';
-      say = sayBox("first_case", "生活保護を受けています。" + situationSentence() + "担当の方に、家賃と住まいのことを相談したいです。");
+      say = callerIsSupporter()
+        ? sayBox("first_case", supIntro() + "本人は生活保護を受けています。" + situationSentence() + "担当のケースワーカーに、家賃と住まいのことを相談したいです。", null, true)
+        : sayBox("first_case", "生活保護を受けています。" + situationSentence() + "担当の方に、家賃と住まいのことを相談したいです。");
     } else {
       html += '<p class="lead2">' + (callerIsSupporter() ? "支える人が" : "") + '市区町村の総合窓口（自立相談支援機関）に電話して、相談の予約をする</p>';
-      say = sayBox("first_call", callScript());
+      say = sayBox("first_call", callScript(), null, true);
     }
     // 2026-11-28 外部レビュー 2：ふだんの家賃の相談は「やること → 市区町村を入れて窓口を探す → 電話で言う文（コピー）→ 時間の補足」の順。
     // 言う文は市区町村の欄と検索の下（#firstSay）に出す。閉まっている時間は、その時間にできることを先に（やることのすぐ下に）出す。
@@ -1108,7 +1118,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     var steps = [];
     var urgent = state.safety.night || state.safety.food;
     var evict = has("rent", "evict");
-    var firstIsCall = !state.safety.life && !has("welfare", "yes") && !urgent && !(state.safety.dv || has("move", "flee")) && !evict;
+    var firstIsCall = !state.safety.life && !has("welfare", "yes") && !urgent && !needDv() && !evict;
     var pastPayday = daysLeft() < 0;
     var rentTrouble = any("rent", ["now", "late1", "late2", "evict"]);
     var lawScript = evict ? EVICT_SCRIPT : "借金があって返せなくなっています。収入が少なく、無料で相談できる方法を教えてください。";
@@ -1122,8 +1132,10 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
         checkList("sup", ["本人に、どこまで手伝ってほしいかを聞いた", "電話のときに隣にいる（または本人の了解を得て代わりにかける）", "相談の日に付き添えるか決めた", "書類を一緒にそろえる日を決めた", "お金を個人的に貸さないことを決めた", "自分が無理なく関われる範囲を決めた"]) });
     }
 
-    if (state.safety.dv || has("move", "flee")) {
-      steps.push({ id: "dv", when: "まず", title: "DVの相談窓口に電話する", body: '<p>家を出ること、逃げた先の住まいやお金のことを相談できます。番号は<a href="#first">いちばん上の「今日やること」</a>にあります。家賃の給付金や生活保護は、逃げた先の市区町村でも相談できます。</p>' });
+    if (needDv()) {
+      // 命の危険を選んだときは、DV の番号は「今日やること」ではなく「今すぐの相談先」に出している
+      var dvWhere = state.safety.life ? '<a href="#safety">上の「今すぐの相談先」</a>' : '<a href="#first">いちばん上の「今日やること」</a>';
+      steps.push({ id: "dv", when: "まず", title: "DVの相談窓口に電話する", body: '<p>家を出ること、逃げた先の住まいやお金のことを相談できます。番号は' + dvWhere + 'にあります。家賃の給付金や生活保護は、逃げた先の市区町村でも相談できます。</p>' });
     }
     if (urgent) {
       steps.push({ id: "fukushi", when: officeOpen() ? "今日" : nextWeekdayLabel(), title: "福祉事務所に行く", body:
@@ -1133,7 +1145,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
 
     if (has("welfare", "yes")) steps.push({ id: "case", when: "早めに", title: "担当のケースワーカーに相談する", body: '<p>家賃の不足、滞納、転居の必要があることを担当者へ伝えてください。急に食べ物や寝る場所がなくなったときは、そのことも先に伝えてください。</p>' });
     else steps.push({ id: "call", when: urgent ? "福祉事務所のあと" : (evict ? "総合窓口の受付時間内に早めに" : "今日か明日（平日の昼間）"), title: "総合窓口（自立相談支援機関）に電話して、相談の予約をする", body:
-      '<p>家賃の給付金も、生活保護以外の多くの制度も、ここが入口です。' + (firstIsCall ? '言うことと、番号の探し方は、<a href="#first">いちばん上の「今日やること」</a>にあります。' : '番号の探し方は、<a href="#first">いちばん上の「今日やること」</a>にあります。') + '電話がこわいときは、支える人に隣にいてもらうか、直接窓口に行ってもかまいません。</p>' + (firstIsCall ? '' : sayBox("call", callScript())) +
+      '<p>家賃の給付金も、生活保護以外の多くの制度も、ここが入口です。' + (firstIsCall ? '言うことと、番号の探し方は、<a href="#first">いちばん上の「今日やること」</a>にあります。' : '番号の探し方は、<a href="#first">いちばん上の「今日やること」</a>にあります。') + '電話がこわいときは、支える人に隣にいてもらうか、直接窓口に行ってもかまいません。</p>' + (firstIsCall ? '' : sayBox("call", callScript(), null, true)) +
       checkList("call", ["相談の日時をメモした", "担当の人の名前をメモした", "持っていくものを聞いた"]) });
 
     if (ids.indexOf("hogo") >= 0 && !urgent) {
@@ -1315,7 +1327,21 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     }).join("");
   }
 
+  // 時刻で変わる案内（役所が開いている時間か、次に開く日、支払日までの日数）を決めるもの
+  function timeState() { return japanNow().toISOString().slice(0, 10) + "|" + officeOpen() + "|" + nextWeekdayLabel(); }
+  var shownTime = null;
+  // ページを開いたまま日付や受付時間をまたいだら、案内を出し直す。選んだ答え・入力・手で直したメモはそのまま。
+  // 出し直す欄の中にフォーカスがあるときは、読んでいる途中で消さないよう、離れてから出し直す
+  var TIME_REGIONS = ["urgentOut", "firstOut", "firstSay", "findOut", "candOut", "planOut", "daysOut", "afterOut", "logOut", "memoOut"];
+  function refreshIfTimeChanged() {
+    if (shownTime === null || !$("planOut") || timeState() === shownTime) return false;
+    var f = document.activeElement;
+    if (f && TIME_REGIONS.some(function (id) { var r = $(id); return r && r.contains && (r === f || r.contains(f)); })) return false;
+    renderAll();
+    return true;
+  }
   function renderAll() {
+    shownTime = timeState();
     updateQSummaries();
     renderUrgent();
     var d = decide();
@@ -1325,7 +1351,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     renderPlan(d);
     renderAfter();
     renderLog();
-    $("dvNoteWrap").hidden = !(state.safety.dv || has("move", "flee"));
+    $("dvNoteWrap").hidden = !needDv();
     if ($("dvNoteWrap").hidden) state.dvNote = false;
     $("dvNote").checked = !!state.dvNote;
     $("relField").hidden = !state.supporter;
@@ -1470,6 +1496,11 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   syncInputs();
   renderAll();
   openFirstUnanswered();
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") refreshIfTimeChanged(); });
+  window.addEventListener("pageshow", refreshIfTimeChanged);
+  window.addEventListener("focus", refreshIfTimeChanged);
+  document.addEventListener("focusout", function () { setTimeout(refreshIfTimeChanged, 0); });
+  setInterval(refreshIfTimeChanged, 60000);
   // 印刷では、たたんだ中身もすべて出す
   window.addEventListener("beforeprint", function () { Array.prototype.forEach.call(document.querySelectorAll("details.step, details.cand"), function (d) { d.setAttribute("data-was", d.open ? "1" : ""); d.open = true; }); });
   window.addEventListener("afterprint", function () { Array.prototype.forEach.call(document.querySelectorAll("details[data-was]"), function (d) { d.open = d.getAttribute("data-was") === "1"; d.removeAttribute("data-was"); }); });
