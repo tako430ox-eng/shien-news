@@ -30,7 +30,7 @@ SRC = {
     "hogoApply": ("厚生労働省：生活保護を申請したい方へ",
                   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/seikatsuhogopage.html", "2026-11-16"),
     "hogoSeido": ("厚生労働省：生活保護制度",
-                  "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/seikatuhogo/index.html", "2026-11-16"),
+                  "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/seikatuhogo/index.html", "2026-11-30"),
     "fuyo": ("厚生労働省 社会・援護局保護課：事務連絡「扶養義務履行が期待できない者の判断基準の留意点等について」（令和3年2月26日）",
              "https://www.mhlw.go.jp/content/000746078.pdf", "2026-11-16"),
     "fuyoQA": ("厚生労働省 社会・援護局保護課長：事務連絡「『生活保護問答集について』の一部改正について」（令和3年2月26日、3月1日から適用）",
