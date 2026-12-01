@@ -641,6 +641,8 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     dvPlus: { t: "内閣府男女共同参画局：配偶者等からの暴力の被害者への支援（DV相談＋の電話・チャットの受付時間、外国語のチャットは24時間）", u: "https://www.gender.go.jp/policy/sokushin/ouen/safe/dv/", c: "2026-11-21" },
     soudanplus: { t: "DV相談＋（運営元）：電話・チャット・プラス相談箱（返信は1週間をめど）", u: "https://soudanplus.jp/", c: "2026-11-21" },
     yorisoiForeign: { t: "よりそいホットライン（運営元）：外国語の相談（毎日10時〜22時、ガイダンスで2、10言語）", u: "https://www.since2011.net/yorisoi/n2/", c: "2026-11-21" },
+    sumakoma: { t: "すまこま。（主催：厚生労働省、運営：ホームレス支援全国ネットワーク）：初めての方へ（メール相談は24時間、困りごとの整理、窓口へのつなぎ・つなぎ直し）", u: "https://sumakoma.mhlw.go.jp/first-time_users/", c: "2026-12-01" },
+    sumakomaForm: { t: "すまこま。：住まいの困りごと相談窓口（相談のフォームの入力欄）", u: "https://sumakoma.mhlw.go.jp/contact/", c: "2026-12-01" },
     houterasuFaq: { t: "法テラス よくある相談：家賃不払を理由に、賃貸人から部屋の明渡しを求められました", u: "https://www.houterasu.or.jp/site/faq/sumai-kaiyakukoushin-001.html", c: "2026-11-21" }
   };
 
@@ -1145,7 +1147,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
 
     if (has("welfare", "yes")) steps.push({ id: "case", when: "早めに", title: "担当のケースワーカーに相談する", body: '<p>家賃の不足、滞納、転居の必要があることを担当者へ伝えてください。急に食べ物や寝る場所がなくなったときは、そのことも先に伝えてください。</p>' });
     else steps.push({ id: "call", when: urgent ? "福祉事務所のあと" : (evict ? "総合窓口の受付時間内に早めに" : "今日か明日（平日の昼間）"), title: "総合窓口（自立相談支援機関）に電話して、相談の予約をする", body:
-      '<p>家賃の給付金も、生活保護以外の多くの制度も、ここが入口です。' + (firstIsCall ? '言うことと、番号の探し方は、<a href="#first">いちばん上の「今日やること」</a>にあります。' : '番号の探し方は、<a href="#first">いちばん上の「今日やること」</a>にあります。') + '電話がこわいときは、支える人に隣にいてもらうか、直接窓口に行ってもかまいません。</p>' + (firstIsCall ? '' : sayBox("call", callScript(), null, true)) +
+      '<p>家賃の給付金も、生活保護以外の多くの制度も、ここが入口です。' + (firstIsCall ? '言うことと、番号の探し方は、<a href="#first">いちばん上の「今日やること」</a>にあります。' : '番号の探し方は、<a href="#first">いちばん上の「今日やること」</a>にあります。') + '電話がこわいときは、支える人に隣にいてもらうか、直接窓口に行ってもかまいません。電話も外出もむずかしいときは、<a href="#after">「相談のあとで」</a>の「まだ行けていない・電話できていない」に、メールで相談を始める方法があります。</p>' + (firstIsCall ? '' : sayBox("call", callScript(), null, true)) +
       checkList("call", ["相談の日時をメモした", "担当の人の名前をメモした", "持っていくものを聞いた"]) });
 
     if (ids.indexOf("hogo") >= 0 && !urgent) {
@@ -1230,6 +1232,16 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     }).join("");
   }
   var INTENT = "福祉事務所長　様\n\n私は、生活保護の申請をします。\n\n申請する日：　　年　　月　　日\n住所：\n氏名：\n連絡先：\n\n今の状況：";
+  // 電話も外出もむずかしく、頼める人もいないときの入口（すまこま。の公式案内で確かめた役割だけを書く。返事の時期や受け入れは約束しない）
+  function sumakomaNote() {
+    return '<p><strong>電話も外出もむずかしく、頼める人もいないとき</strong>　厚生労働省の「すまこま。」に、メールのフォームで相談を始める方法もあります。メールは24時間送れます。返事がいつ来るかは、案内に書かれていません。</p>' +
+      '<ul><li>困りごとの整理と、住んでいる地域の相談窓口探しを手伝います。</li>' +
+      '<li>問題を直接解決するところではなく、相談窓口へつなぐ役です。窓口へつなぐときは、名前や電話番号を聞かれます。</li>' +
+      '<li>前に窓口でうまく相談できなかった人の「つなぎ直し」もしています。</li>' +
+      (has("welfare", "yes") ? '<li>生活保護を受けている人は、基本的に担当のケースワーカーへつなぎ戻す形になると案内されています。</li>' : '') +
+      '<li>フォームには、困りごと、住んでいる都道府県と市区町村、メールアドレスや電話番号などを書く欄があります。</li></ul>' +
+      '<p class="small"><a href="https://sumakoma.mhlw.go.jp/first-time_users/" target="_blank" rel="noopener">すまこま。「初めての方へ」</a>　<a href="https://sumakoma.mhlw.go.jp/contact/" target="_blank" rel="noopener">相談のフォーム</a>（厚生労働省の事業。2026年12月1日確認）</p>';
+  }
   function renderAfter() {
     var k = state.after;
     var a = AFTER.filter(function (o) { return o[0] === k; })[0];
@@ -1241,7 +1253,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
       extra = '<p class="small"><strong>生活保護を申請したいときに見せるメモ（下書き）</strong>　空いているところは自分で書きます。正式な申請書は窓口でもらえます（<a href="https://top.com-pass.site/" target="_blank" rel="noopener">もやいの PASS</a> で前もって作ることもできます）。このメモは、申請したい気持ちをはっきり伝えるためのものです。' + (has("nat", "foreign") ? "外国籍の人は、在留資格によって対象にならない場合があります。" : "") + '</p>' +
         '<div class="say"><p class="text" id="say_intent">' + esc(INTENT + situationSentence()) + '</p><div class="row"><button class="copy" type="button" data-copy-from="say_intent">この文をコピー</button></div></div>';
     }
-    if (k === "notyet") extra = yorisoiContact("気持ちがつらいとき");
+    if (k === "notyet") extra = sumakomaNote() + yorisoiContact("気持ちがつらいとき");
     $("afterOut").innerHTML = '<div class="after-out"><strong>「' + esc(label) + '」のときの次の一歩</strong><ul>' + AFTER_TEXT[k].map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + '</ul>' + extra + '</div>';
   }
 
