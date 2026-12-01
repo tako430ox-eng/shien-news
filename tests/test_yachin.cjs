@@ -217,3 +217,4 @@ test('crossing office hours or midnight with the page open re-renders the guidan
   now='2026-11-30T15:00:00Z'; // 日本時間 0:00：日付が変わる
   assert.equal(a.refreshIfTimeChanged(),true);assert.match(el('daysOut').innerHTML,/あと 1 日/);
 });
+test('notyet offers sumakoma by mail without promising a reply time',()=>{const {a,el}=appAt();a.setState({after:'notyet'});a.renderAfter();const h=el('afterOut').innerHTML;assert.match(h,/sumakoma\.mhlw\.go\.jp\/first-time_users\//);assert.match(h,/sumakoma\.mhlw\.go\.jp\/contact\//);assert.match(h,/返事がいつ来るかは、案内に書かれていません/);assert.doesNotMatch(h,/ケースワーカーへつなぎ戻す/);a.setState({after:'notyet',a:{welfare:'yes'}});a.renderAfter();assert.match(el('afterOut').innerHTML,/ケースワーカーへつなぎ戻す/);});
