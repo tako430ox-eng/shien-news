@@ -161,7 +161,8 @@ th, td { border: 1px solid var(--c-line-strong); padding: var(--s-2); text-align
 .hero-sub .lead { font-size: var(--fs-body); }
 .prose ol { margin: 0; padding-left: 1.4em; display: grid; gap: var(--s-2); }
 .prose ul ul { margin-top: var(--s-2); }
-.say { background: var(--c-primary-soft); border-left: 6px solid var(--c-primary); border-radius: var(--r-sm); padding: var(--sp-card); display: grid; gap: var(--sp-pair); }
+/* 窓口でそのまま言う文：家賃編と同じ見た目（沈んだ面＋黄色い線）。今日やること（緑の面）と見分ける（2026-12-02） */
+.say { background: var(--c-sunken); border-left: 6px solid var(--c-path); border-radius: var(--r-sm); padding: var(--sp-card); display: grid; gap: var(--sp-pair); }
 .say-h { font-size: var(--fs-small); font-weight: 700; color: var(--c-ink-soft); }
 .cta { justify-self: start; display: inline-flex; align-items: center; min-height: 48px; background: var(--c-primary); color: var(--c-primary-ink); text-decoration: none; font-weight: 700; border-radius: var(--r-sm); padding: 8px 24px; margin-top: var(--s-3); line-height: 1.5; }
 .cta:hover { text-decoration: underline; }
