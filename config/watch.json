@@ -269,6 +269,18 @@
   {
    "url": "https://www.city.fukuoka.lg.jp/fukushi/hogo/health/001.html",
    "what": "福岡市：生活保護のあらまし（決定の通知と不服の申し立て先）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000118788.html",
+   "what": "雇用保険の審査請求の期間等（厚生労働省のリーフレット）"
+  },
+  {
+   "url": "https://kouseikyoku.mhlw.go.jp/kinki/faq/shinsakan_00001.html",
+   "what": "社会保険審査官 よくある質問（近畿厚生局、期限と経由先）"
+  },
+  {
+   "url": "https://kouseikyoku.mhlw.go.jp/shikoku/gyomu/bu_ka/shakaihoken/001.html",
+   "what": "審査請求の前に確かめること（四国厚生局）"
   }
  ],
  "ignore": [
