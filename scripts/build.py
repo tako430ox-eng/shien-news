@@ -465,7 +465,7 @@ class Site:
                          f'<p>{e(note["text"])}</p></div>')
         src = self.sources.get(it["source"], {})
         return f"""<li class="card kind-{e(it['kind'])}">
- <p class="meta"><span class="kind" title="{e(k['hint'])}">{e(k['label'])}</span><span class="src">{e(it['source_name'])}</span></p>
+ <p class="meta"><span class="kind" title="{e(k['hint'])}">{e(k['label'])}</span><span class="sr-only">、</span><span class="src">{e(it['source_name'])}</span></p>
  <h3 class="title"><a href="{e(it['url'])}" rel="noopener">{e(it['title'])}</a></h3>
  {f'<p class="hint">{e(k["hint"])}</p>' if k.get('hint') else ''}
  {note_html}

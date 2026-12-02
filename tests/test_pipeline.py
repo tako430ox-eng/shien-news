@@ -518,6 +518,12 @@ class TestClassify(unittest.TestCase):
         # 2026-11-26 外部レビュー 9：劇の公演は行事、窓口（分室）の開設は相談窓口のお知らせ
         self.assertEqual(self.c("みて かんじて つながる劇体験～優良児童劇等公演事業～令和8年12月19日（土）鳥取県琴浦町にて開催")["kind"], "event")
         self.assertEqual(self.c("【福岡出入国在留管理局】「天神分室」開設のお知らせ（PDF：157KB）")["kind"], "consult")
+        # 2026-12-02 外部レビュー：美術展・写真展・競技大会・フォーラムは行事、ワクチンの「議論のまとめ」は話し合い
+        for t in ["第45回「肢体不自由児・者の美術展／デジタル写真展」が行われます",
+                  "「第46回全国障害者技能競技大会（アビリンピック）」を12月４日～６日に開催します",
+                  "社会総がかりで取り組むいじめ・不登校対策に向けた全国フォーラムの開催について掲載しました"]:
+            self.assertEqual(self.c(t)["kind"], "event", t)
+        self.assertEqual(self.c("おたふくかぜワクチンについての議論のまとめ")["kind"], "discussion")
 
     def test_excluded(self):
         self.assertTrue(self.c("上野厚生労働大臣 閣議後記者会見のお知らせ")["excluded"])
