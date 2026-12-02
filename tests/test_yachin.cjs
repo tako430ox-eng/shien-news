@@ -110,7 +110,7 @@ test('Yorisoi shows the Fukushima and IP-phone numbers wherever offered (recheck
     const {a,el}=appAt(time);a.setState(state);a[method]();const out=el(id).innerHTML+(id==='firstOut'?el('firstSay').innerHTML:'');
     assert.match(out,/福島県からは 0120-279-226/);assert.match(out,/IP電話からは 050-3655-0279/);
   }
-  assert.match(html,/第6\.[2-9]版、2026年11月2\d日更新/);
+  assert.match(html,/第6\.[2-9]版、2026年1[12]月\d{1,2}日更新/);
 });
 
 // ---- 2026-11-26 外部レビューの反映 ----

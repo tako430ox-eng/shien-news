@@ -116,10 +116,12 @@ SRC = {
                     "https://www.mhlw.go.jp/web/t_doc?dataId=82ab4498&dataType=0&pageNo=1", "2026-11-21"),
     "aichiShakyo": ("愛知県社会福祉協議会：緊急小口資金のご案内（2025年7月版。条件は都道府県で違う場合があります）",
                     "https://www.aichi-fukushi.or.jp/wp-content/uploads/kinkyukoguchishikin_pamphlet_250710.pdf", "2026-11-16"),
-    "mhlwTel": ("厚生労働省「まもろうよ こころ」電話相談",
-                "https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel", "2026-11-13"),
+    "mhlwTel": ("厚生労働省「まもろうよ こころ」電話相談（よりそいホットライン 0120-279-338、24時間対応）",
+                "https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel", "2026-12-02"),
     "dv": ("内閣府 男女共同参画局：DV相談ナビ #8008・DV相談＋",
            "https://www.gender.go.jp/policy/sokushin/ouen/safe/dv/", "2026-11-14"),
+    "dvPlus": ("内閣府：DV相談＋（電話 0120-279-889 は24時間受付、チャットは12時〜22時）",
+               "https://soudanplus.jp/", "2026-12-02"),
 }
 
 TITLE = "仕事を失った・辞めたとき、まずやる手続きと期限"
@@ -156,9 +158,10 @@ def radio(name: str, opts: list[tuple[str, str]], legend: str) -> str:
     スクリプトが動くときは、まだ答えていない最初の質問だけを開き、答えると閉じて、選んだ答えを見出しの下に出す。"""
     items = "".join(
         f'<label class="opt"><input type="radio" name="{name}" value="{v}"><span>{opt_text(t)}</span></label>' for v, t in opts)
-    return (f'<details class="q" id="qd_{name}" open><summary><span class="q-label">{legend}</span>'
+    return (f'<details class="q" id="qd_{name}" open><summary><span class="q-label" id="ql_{name}">{legend}</span>'
             f'<span class="q-ans" id="qa_{name}"></span></summary>'
-            f'<fieldset><legend class="sr-only">{legend}</legend><div class="opts">{items}</div></fieldset></details>')
+            # 質問の文は summary に1回だけ置き、選択肢のまとまりの名前はそこから取る（読み上げで同じ文が2回続かないように。2026-12-02）
+            f'<fieldset aria-labelledby="ql_{name}"><div class="opts">{items}</div></fieldset></details>')
 
 
 SAY_SUMMARY = {"yakusho": "市区町村の役所（国民健康保険・国民年金の窓口）で言う文", "hw": "ハローワークで言う文",
@@ -185,13 +188,14 @@ SAFETY = """<div class="notice" id="kinkyu">
 <li>伝えること：「生活保護の相談をしたい」「今日困っている」。予約がなくてもかまいません。</li>
 <li>探し方：<a href="#city">市区町村名を入力する</a>と、検索ボタンが出ます（ほかの質問は飛ばせます）。<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/fukusijimusyo/index.html" rel="noopener">福祉事務所の一覧（厚生労働省。Excelの一覧があります）</a>もあります。</li>
 <li>電話番号は、市区町村の公式ページで確かめます。見つからないときは、役所の代表番号に電話します。</li>
+<li>役所が閉まっている時間は、代表番号に電話して「今夜泊まる場所がありません（今日・明日の食べ物やお金がありません）。今日対応できる担当の方につないでください」と伝えます。夜間・休日に対応しているかは、自治体によって違います。</li>
 </ul>
 <p class="notice-h">命の危険があるとき</p>
 <ul>
 <li>暴力などの危険が迫っていて、警察にすぐ来てほしいとき：<a href="tel:110">110番</a></li>
 <li>けがや急病で、救急車が必要なとき：<a href="tel:119">119番</a></li>
-<li>死にたいほどつらいとき：<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>、声を出せないときは<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/sns/" rel="noopener">SNS・チャットの相談窓口</a>（どちらも、まもろうよ こころ・厚生労働省）</li>
-<li>暴力から逃げたいとき：<a href="tel:%238008">#8008</a>（DV相談ナビ・内閣府）</li>
+<li>死にたいほどつらいとき・話を聞いてほしいとき：よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間。福島県からは <a href="tel:0120279226">0120-279-226</a>、050で始まるIP電話からは <a href="tel:05036550279">050-3655-0279</a>）。ほかの<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>、声を出せないときは<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/sns/" rel="noopener">SNS・チャットの相談窓口</a>もあります（どちらも、まもろうよ こころ・厚生労働省）。</li>
+<li>暴力から逃げたいとき：DV相談＋ <a href="tel:0120279889">0120-279-889</a>（電話は24時間受付。<a href="https://soudanplus.jp/" rel="noopener">チャット</a>は12時〜22時）。近くの相談窓口につながる DV相談ナビは <a href="tel:%238008">#8008</a>（受付時間は窓口ごとに違います）。どちらも内閣府です。</li>
 </ul>
 </div>"""
 
