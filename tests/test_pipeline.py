@@ -605,7 +605,11 @@ class TestEndToEnd(unittest.TestCase):
         useful_part = index.split("国で話し合っていること")[0]
         self.assertNotIn("ひとり親家庭支援ワーキンググループ", useful_part)
         self.assertIn("ひとり親家庭支援ワーキンググループ", (out / "talk.html").read_text(encoding="utf-8"))
-        self.assertIn("検討段階の案と、すでに公表された調査結果などを含みます", index)
+        # 2026-12-02：話し合い・そのほかの囲みは新着の一覧（news.html）へ移した。トップは直近の数件と一覧へのリンク
+        news = (out / "news.html").read_text(encoding="utf-8")
+        self.assertIn("検討段階の案と、すでに公表された調査結果などを含みます", news)
+        self.assertIn('href="news.html"', index)
+        self.assertNotIn("ひとり親家庭支援ワーキンググループ", news.split("国で話し合っていること")[0])
         self.assertNotIn("ワーキンググループ", (out / "feed.xml").read_text(encoding="utf-8"))
         # 2回続けて失敗した情報源は画面に警告を出す
         self.assertIn("デジタル庁の新着が、いま自動で取れていません", index)
@@ -1404,9 +1408,32 @@ class TestSearch(unittest.TestCase):
         index = (out / "index.html").read_text(encoding="utf-8")
         base = self.site.cfg["base_url"]
         g = index.index('id="guides-h"')
-        self.assertLess(g, index.index('class="chips"'))
+        self.assertLess(g, index.index('id="news"'))
         for path in ("yachin/", "sasaeru/"):
             self.assertIn(f'href="{base}{path}"', index[g:index.index("</section>", g)])
+
+    def test_home_shows_latest_news_and_links_to_full_list(self):
+        """2026-12-02：トップは3つの入口のあとに直近の数件（HOME_NEWS）だけ。すべては news.html。
+        日付は掲載日と分かるように書き、見出しは公式のまま（省略しない）。分野の「すべて」は一覧へ。"""
+        import re
+        out = self.tmp / "site"
+        self.site.build(out)
+        index = (out / "index.html").read_text(encoding="utf-8")
+        news = (out / "news.html").read_text(encoding="utf-8")
+        self.assertLessEqual(index.count('<li class="card'), self.site.HOME_NEWS)
+        self.assertGreater(news.count('<li class="card'), 0)
+        self.assertIn('<a class="btn" href="news.html">新着をすべて見る', index)
+        self.assertLess(index.index('id="guides-h"'), index.index('id="news"'))
+        self.assertIn('id="help"', index)  # メニューの「困ったときの相談先」（#help）の行き先はトップに残す
+        for it in self.site.useful[: self.site.HOME_NEWS]:
+            self.assertIn(">" + build.e(it["title"]) + "</a>", index)
+        self.assertRegex(index, r'<h2 class="day">[^<]+ 掲載</h2>')
+        self.assertIn('class="chip" href="news.html" aria-current="page">すべて', news)
+        topic = sorted((out / "t").glob("*.html"))[0].read_text(encoding="utf-8")
+        self.assertIn('class="chip" href="../news.html">すべて', topic)
+        sm = (out / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertIn("news.html</loc>", sm)
+        self.assertNotRegex(index + news, r"text-overflow|line-clamp")
 
     def test_site_menu_on_every_page(self):
         # 看板の右上の「メニュー」が全ページにあり、行き先がすべて実在し、今のページに印が付く
