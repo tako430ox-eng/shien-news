@@ -243,3 +243,32 @@ test('今日やることの枠は行動ごとの小見出しで分け、入力�
   assert.equal(el('firstSay').innerHTML, '');
   assert.match(html, /\.first-step:has\(> #firstSay:empty\) \{ display: none; \}/);
 });
+
+// 2026-12-02 公開後レビュー1・2：相談後の「まだ食べ物や寝る場所がない」で、選んでいない事情を本人の事実として出さない。
+// 緊急の相談先へのリンクは説明の前。つなぎ資金は対象の条件（住居のない離職者・申請の受理・本人名義の口座）を添える。
+test('crisis branch tells only the hardships the person chose, links to emergency contacts first, and states loan conditions',()=>{
+  const {a,el}=appAt();
+  const run=safety=>{a.setState({after:'crisis',safety});a.renderAfter();return el('afterOut').innerHTML;};
+  const tellLine=h=>(h.match(/<li>福祉事務所（役所の生活保護の担当）に、[^<]*<\/li>/)||[''])[0];
+  let h=run({food:true});
+  assert.match(tellLine(h),/「今日・明日の食べ物やお金がない」と、はっきり伝えます/);assert.doesNotMatch(tellLine(h),/寝る場所/);
+  h=run({night:true});
+  assert.match(tellLine(h),/「今夜寝る場所がない」と、はっきり伝えます/);assert.doesNotMatch(tellLine(h),/食べ物/);
+  h=run({night:true,food:true});
+  assert.match(tellLine(h),/「今日・明日の食べ物やお金がない」「今夜寝る場所がない」と、はっきり伝えます/);
+  h=run({});
+  assert.match(tellLine(h),/たとえば/);assert.match(tellLine(h),/当てはまることだけ/);assert.doesNotMatch(tellLine(h),/と、はっきり伝えます/);
+  assert.match(h,/「いま、こんなことはありますか」で、当てはまるものを選んでください/);
+  for(const s of [{food:true},{night:true},{night:true,food:true},{}]){
+    h=run(s);
+    assert.ok(h.indexOf('href="#safety"')>=0&&h.indexOf('href="#safety"')<h.indexOf('<ul>'),'緊急の相談先へのリンクが説明の前にある');
+    assert.match(h,/住まいのない離職者/);assert.match(h,/申請が受理されている/);assert.match(h,/本人名義/);assert.match(h,/返す必要があります/);
+  }
+  a.setState({after:'crisis',safety:null});assert.doesNotThrow(()=>a.renderAfter());
+});
+
+// 2026-12-02 公開後レビュー4：審査請求の期限は原則3か月。行政不服審査法の1年の上限と、正当な理由による例外も書く
+test('notice branch states the 1-year limit and the good-reason exception for administrative appeals',()=>{
+  const {a,el}=appAt();a.setState({after:'notice'});a.renderAfter();const h=el('afterOut').innerHTML;
+  assert.match(h,/決定の日の翌日から1年/);assert.match(h,/正当な理由があるときは例外/);assert.match(h,/行政不服審査法第18条/);assert.match(h,/期限を過ぎてしまっても/);
+});

@@ -1833,6 +1833,99 @@ class TestShitsugyo(unittest.TestCase):
         self.assertNotIn("<table", kenpo)
 
 
+    def test_kokuho_who_and_deadline_start(self):
+        """2026-12-02 公開後レビュー3：国保の「使える人」は加入資格に沿う（国内の住所、除かれる人）。14日の起点を添える。"""
+        text = self.pages["index.html"]
+        dd = re.search(r'<h4 id="opt-kokuho">.*?<dt>使える人</dt><dd>(.*?)</dd>.*?<dt>期限</dt><dd>(.*?)</dd>', text, re.S)
+        self.assertIsNotNone(dd)
+        who, limit = dd.group(1), dd.group(2)
+        self.assertIn("国内に住所", who)
+        self.assertIn("生活保護を受けている人", who)
+        self.assertIn("後期高齢者医療制度", who)
+        self.assertIn("退職日の翌日", limit)
+        self.assertIn("https://www.mhlw.go.jp/stf/newpage_21539.html", text)
+
+    def test_kenpo_section_starts_with_routes(self):
+        """2026-12-02 公開後レビュー5：健康保険の節の先頭に、辞める前の保険ごとの行き先。扶養と失業給付の注意は扶養の人の説明の隣。"""
+        text = self.pages["index.html"]
+        start = text.index('<h2 id="kenpo">')
+        first_h3 = text.index("<h3", start)
+        routes = text[start:first_h3]
+        for anchor in ("#kenpo-company", "#kenpo-kokuho-fuyo", "#kenpo-kumiai", "#kenpo-unknown"):
+            self.assertIn(f'href="{anchor}"', routes)
+            self.assertIn(f'id="{anchor[1:]}"', text)
+        fuyo = text.index('id="kenpo-kokuho-fuyo"')
+        nxt = re.search(r"<h3", text[fuyo + 10:]).start() + fuyo + 10
+        self.assertEqual(text.index('<h3 id="fuyo-kyufu"'), nxt)
+
+    def test_appeal_deadlines_have_exceptions_per_system(self):
+        """2026-12-02 公開後レビュー4：雇用保険・健康保険の給付の審査請求に、正当な理由による例外。
+        行政不服審査法の「処分の日の翌日から1年」は、雇用保険・健康保険の給付の文に流用しない。"""
+        text = self.pages["index.html"]
+        sec = text[text.index('<h2 id="tomatta">'):]
+        sec = sec[:sec.index("<h2", 10)]
+        koyo = re.search(r"<li><b>雇用保険（失業給付など）の決定</b>.*?</li>", sec, re.S).group(0)
+        kenpo = re.search(r"<li><b>健康保険の給付（傷病手当金など）の決定</b>.*?</li>", sec, re.S).group(0)
+        self.assertIn("正当な理由", koyo)
+        self.assertIn("労働保険審査官及び労働保険審査会法第8条", koyo)
+        self.assertIn("正当な理由", kenpo)
+        for li in (koyo, kenpo):
+            self.assertNotIn("1年", li)
+        self.assertIn("期限を過ぎてしまっても", sec)
+        # 決まるまでの食べ物や寝る場所：例であることを示し、当てはまることだけを伝える
+        self.assertIn("当てはまることだけを伝えます", sec)
+
+
+class TestNewsPaging(unittest.TestCase):
+    """2026-12-02 公開後レビュー6：「新着をすべて見る」の先で、暮らしに役立つお知らせを全件たどれる（60件ずつ）。"""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.site = build.Site(ROOT / "data")
+        self.assertTrue(self.site.useful, "data に暮らしに役立つお知らせが要る")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def fake(self, n):
+        base = self.site.useful[0]
+        return [dict(base, id=f"fake-{i}", url=f"https://www.mhlw.go.jp/fake/{i}.html", title=f"見本のお知らせ その{i:03d}")
+                for i in range(n)]
+
+    def build_with(self, n):
+        self.site.useful = self.fake(n)
+        out = self.tmp / f"site{n}"
+        self.site.build(out)
+        return out
+
+    def titles(self, text):
+        return re.findall(r"見本のお知らせ その(\d{3})", text)
+
+    def test_60_items_fit_one_page(self):
+        out = self.build_with(60)
+        news = (out / "news.html").read_text(encoding="utf-8")
+        self.assertEqual(len(self.titles(news)), 60)
+        self.assertFalse((out / "news-2.html").exists())
+        self.assertNotIn('class="pager', news)
+
+    def test_61_items_continue_on_second_page(self):
+        out = self.build_with(61)
+        news = (out / "news.html").read_text(encoding="utf-8")
+        page2 = (out / "news-2.html").read_text(encoding="utf-8")
+        self.assertEqual(len(self.titles(news)), 60)
+        self.assertEqual(self.titles(page2), ["060"])
+        self.assertIn('href="news-2.html"', news)
+        self.assertIn('href="news.html"', page2)
+        self.assertIn('<a class="chip" href="news-2.html" aria-current="page">61件目</a>', page2)
+        self.assertIn("（2ページ目）", page2)
+        base = self.site.cfg["base_url"]
+        self.assertIn(f'<link rel="canonical" href="{base}news-2.html">', page2)
+        sm = (out / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertIn("news-2.html</loc>", sm)
+        # 全件がどこかのページに1回ずつ出る
+        self.assertEqual(sorted(self.titles(news) + self.titles(page2)), [f"{i:03d}" for i in range(61)])
+
+
 class TestDesignStandard(unittest.TestCase):
     """docs/design-standard.md の決まりのうち、ブラウザなしで確かめられるもの（ブラウザで測る分は scripts/design_audit.cjs）。"""
 
