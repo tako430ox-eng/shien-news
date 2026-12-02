@@ -29,6 +29,8 @@
   --fs-small: 0.9375rem; --fs-body: 1.0625rem; --fs-lead: 1.1875rem; --fs-h3: 1.25rem; --fs-h2: 1.5rem; --fs-h1: clamp(1.875rem, 7vw, 2.5rem);
   --lh-body: 1.8; --lh-tight: 1.45;
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
+  /* 余白の使い分け（assets/tokens.css の --sp-* と同じ。docs/design-standard.md の S5） */
+  --sp-pair: 8px; --sp-head: 12px; --sp-para: 16px; --sp-group: 32px; --sp-section: 48px; --sp-card: 16px;
   --r-sm: 10px; --r-md: 16px; --r-pill: 999px; --tap: 44px;
   --shadow-1: 0 1px 2px rgba(30,36,51,0.06), 0 6px 20px rgba(30,36,51,0.06);
 }
@@ -377,6 +379,19 @@ html { scroll-padding-bottom: calc(5.5rem + 16px); }
 .plan > li { grid-template-columns: minmax(0, 1fr); }
 .plan > li > *, fieldset, legend { min-width: 0; max-width: 100%; }
 legend, summary, .step-body { overflow-wrap: anywhere; }
+/* ==== 見つけやすさの改修（2026-12-02。docs/design-standard.md の「情報の3段階」S5・E1〜E3）====
+   「今日やること」の枠の中を、行動の単位（相談先を探す／相談で伝える／相談前に準備する）で区切る。
+   区切りは線と小見出し（囲みを重ねない）。見出しは直後に近く（12px）、まとまりどうしは 32px（線の上下 16px） */
+@media (min-width: 40.0625rem) { :root { --sp-section: 64px; --sp-card: 24px; } }
+.first { gap: var(--sp-para); padding: calc(var(--sp-card) + 8px) var(--sp-card) var(--sp-card); }
+.first-step { display: grid; gap: var(--sp-head); padding-top: var(--sp-para); border-top: 1px solid var(--c-line-strong); min-width: 0; }
+.first-step > h3 { font-size: var(--fs-h3); margin: 0; }
+.first-step:has(> #firstSay:empty) { display: none; } /* 緊急・退去など、言う文を上（#firstOut）に出す場面では、この段を出さない */
+.first .field { gap: var(--sp-pair); }
+.first .field label { font-weight: 700; }
+/* 言う文：独立した引用として見せ、コピーは文のすぐ下（左）に */
+.say { padding: var(--sp-card); }
+.say .row { justify-content: flex-start; }
 </style>
 </head>
 <body>
@@ -427,14 +442,24 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   <section id="first" class="first" aria-labelledby="first-h">
     <h2 id="first-h">今日やること</h2>
     <div id="firstOut" class="stack" aria-live="polite"></div>
-    <div class="field">
-      <label for="city">住んでいる、または今いる市区町村（市区町村名だけ。番地は入れないでください）</label>
-      <input type="text" id="city" autocomplete="off" placeholder="例：〇〇市、〇〇区、〇〇町">
-      <span class="small muted">検索ボタンを押したときだけ、検索する言葉が Google に送られます。</span>
+    <!-- 2026-12-02 見つけやすさの改修：やることの下を「相談先を探す → 相談で伝える → 相談前に準備する」の行動ごとに分ける -->
+    <div class="first-step">
+      <h3 id="find-h">相談先を探す</h3>
+      <div class="field">
+        <label for="city">市区町村名</label>
+        <span class="small muted" id="cityHint">住んでいる、または今いる市区町村。例：八王子市、東京都中央区。番地は入れないでください。</span>
+        <input type="text" id="city" autocomplete="off" aria-describedby="cityHint" placeholder="例：〇〇市、〇〇区、〇〇町">
+      </div>
+      <div id="findOut"></div>
     </div>
-    <div id="findOut"></div>
-    <div id="firstSay" class="stack"></div>
-    <p><a class="more" href="#situation">もっとくわしく：状況に合わせて、手順・持ち物・窓口で聞くことを出す ↓</a></p>
+    <div class="first-step first-say">
+      <h3 id="say-h">相談で伝える</h3>
+      <div id="firstSay" class="stack"></div>
+    </div>
+    <div class="first-step">
+      <h3 id="prep-h">相談前に準備する</h3>
+      <p><a class="more" href="#situation">状況に合わせて、手順・持ち物・窓口で聞くことを出す ↓</a></p>
+    </div>
   </section>
 
   <section id="situation" class="stack-lg" aria-labelledby="situation-h">
@@ -1043,7 +1068,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     if (!city) return '<p class="small muted">上の欄に市区町村名を入れると、ここに検索ボタンが出ます。</p>';
     return '<div class="find-links">' + terms.map(function (t) {
       return '<a href="https://www.google.com/search?q=' + encodeURIComponent(city + " " + t) + '" target="_blank" rel="noopener">検索：' + esc(city + " " + t) + '</a>';
-    }).join("") + '</div>';
+    }).join("") + '</div><p class="small muted">検索ボタンを押したときだけ、ボタンに書いた言葉（市区町村名と用件）が Google に送られ、新しいタブで検索結果が開きます。</p>';
   }
   function renderFind() {
     var urgentNow = (state.safety.night || state.safety.food);
@@ -1058,7 +1083,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     var welfareScript = callerIsSupporter()
       ? "生活保護を受けている方の相談を手伝っています。担当のケースワーカーにつないでください。"
       : "生活保護を受けています。担当のケースワーカーにつないでください。";
-    $("findOut").innerHTML = '<div class="stack"><strong>窓口の電話番号の探し方</strong>' + searchLinks(terms) + list +
+    $("findOut").innerHTML = '<div class="stack">' + searchLinks(terms) + list +
       '<details' + (urgentNow ? ' open' : '') + '><summary>番号が見つからないとき</summary><p style="margin-top:8px">市役所・区役所・町村役場の<strong>代表番号</strong>（役所のホームページのいちばん下や、ごみの日の案内などに載っている番号）に電話して、こう言ってください。' + (urgentNow ? '夜間・休日に取り次いでもらえるかは自治体によって違い、その夜の宿が必ず用意されるわけではありません。' : '') + '</p>' + sayBox("daihyo", urgentNow ? daihyoUrgent() : onHogo ? welfareScript : DAIHYO, "代表番号で言うこと", !urgentNow && onHogo) + '</details></div>';
   }
 

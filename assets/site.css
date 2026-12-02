@@ -5,11 +5,11 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--c-bg); color: var(--c-ink); font-family: var(--f-body); font-size: var(--fs-body); line-height: var(--lh-body); letter-spacing: var(--ls-body); line-break: strict; }
 /* 見出しは本文と同じ書体の太字（デジタル庁 Std-xxB-150）。丸ゴシックは看板の名前と大見出し（h1）だけに使う */
-h1, h2, h3 { font-family: var(--f-body); font-weight: 700; line-height: var(--lh-tight); margin: 0; text-wrap: balance; font-feature-settings: "palt"; letter-spacing: 0.02em; }
+h1, h2, h3, h4 { font-family: var(--f-body); font-weight: 700; line-height: var(--lh-tight); margin: 0; text-wrap: balance; font-feature-settings: "palt"; letter-spacing: 0.02em; }
 h2 { font-size: var(--fs-h2); }
 h3 { font-size: var(--fs-h3); }
 /* 日本語の改行：見出しや短い文は文節で折り返す（Chrome 119 以降。lang="ja" が必要。対応しないブラウザは今までどおり） */
-h1, h2, h3, legend, summary, .lead, .title, .links a, .opt span, .say-h, .promise li, .notice-h, .navlist a, .chip, .cta, .btn { word-break: auto-phrase; overflow-wrap: anywhere; } /* 文節が欄より長いとき（文字拡大＋狭い幅）だけ文節の中で折り返す（WCAG 1.4.10） */
+h1, h2, h3, h4, legend, summary, .lead, .title, .links a, .opt span, .say-h, .promise li, .notice-h, .navlist a, .chip, .cta, .btn { word-break: auto-phrase; overflow-wrap: anywhere; } /* 文節が欄より長いとき（文字拡大＋狭い幅）だけ文節の中で折り返す（WCAG 1.4.10） */
 p, li, dd { text-wrap: pretty; overflow-wrap: anywhere; }
 p { margin: 0; }
 a { color: var(--c-link); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
@@ -38,11 +38,12 @@ a:hover { text-decoration-thickness: 3px; }
 /* ---- 注意の帯 ---- */
 /* 緊急の案内：赤い面で全体を塗らず、左の太い線と見出しで示す（GOV.UK の警告文・デジタル庁の通知バナーの考え方。
    トラウマインフォームド・デザインの「驚かせない・落ち着いた見た目」）。中身は「見出し＋短い箇条」にする */
-.notice { background: var(--c-surface); border: 1px solid var(--c-line-strong); border-left: 6px solid var(--c-warn); border-radius: var(--r-sm); padding: var(--s-4); display: grid; gap: var(--s-2); }
+.notice { background: var(--c-surface); border: 1px solid var(--c-line-strong); border-left: 6px solid var(--c-warn); border-radius: var(--r-sm); padding: var(--sp-card); display: grid; gap: var(--s-2); }
 .notice-h { font-weight: 700; color: var(--c-ink); }
 .notice ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s-1); }
 .notice a[href^="tel:"] { font-weight: 700; }
 .notice + .notice { margin-top: calc(-1 * var(--s-2)); }
+.notice > :is(ul, p) + .notice-h { margin-top: var(--s-3); } /* 2つ目の見出しは、前の箇条から離し、後ろの箇条に近づける（上 20px・下 8px） */
 
 /* ---- 分野ボタン ---- */
 .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
@@ -65,7 +66,7 @@ details.filter > .chips { margin-top: var(--s-3); }
 .day { font-size: var(--fs-h3); display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-4); }
 .day::before { content: ""; width: 10px; height: 22px; border-radius: 3px; background-color: var(--c-path); background-image: repeating-linear-gradient(0deg, transparent 0 4px, var(--c-path-groove) 4px 6px); flex: none; }
 .cards { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; gap: var(--s-3); }
-.card { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-md); padding: var(--s-4); display: grid; gap: var(--s-2); min-width: 0; }
+.card { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-md); padding: var(--sp-card); display: grid; gap: var(--s-2); min-width: 0; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); font-size: var(--fs-small); color: var(--c-ink-soft); line-height: 1.5; }
 .kind { font-weight: 700; color: var(--c-ink); background: var(--c-info-bg); padding: 0 8px; border-radius: 4px; }
 .kind-warning .kind { background: var(--c-warn-bg); color: var(--c-warn); }
@@ -85,7 +86,7 @@ details.filter > .chips { margin-top: var(--s-3); }
 .empty, .more { color: var(--c-ink-soft); }
 
 /* ---- 囲み（締め切り・相談先） ---- */
-.box { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-md); padding: var(--s-4); display: grid; gap: var(--s-3); }
+.box { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-md); padding: var(--sp-card); display: grid; gap: var(--s-3); }
 .box h2 { font-size: var(--fs-h3); }
 .help { border-top: 6px solid var(--c-primary); }
 .links { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
@@ -105,10 +106,18 @@ details.filter > .chips { margin-top: var(--s-3); }
 .dl { font-weight: 700; color: var(--c-warn); }
 
 /* ---- このページについて ---- */
-.prose { display: grid; gap: var(--s-3); }
-/* 本文の見出し：h2（節）22px と h3（小見出し）18px で段を分ける */
-.prose h2 { font-size: var(--fs-h2); margin-top: var(--s-5); }
-.prose h3 { font-size: var(--fs-h3); margin-top: var(--s-2); }
+.prose { display: grid; gap: var(--sp-para); }
+/* 本文の見出し：h2（節）22px と h3（小見出し）18px、h4（項目名）17px で段を分ける。
+   余白は関係で決める（docs/design-standard.md の S5）：節の境目（h2・節ごとの nav/section の上）48px（広い画面 64px）、
+   別の行動のまとまり（h3 の上）32px、項目名（h4 の上）24px。見出しと直後の本文は 12px（見出しを直後に近づける）。
+   値は「親の gap（16px）＋子の margin」で作る。gap に margin を足して倍にしない */
+.prose h2 { font-size: var(--fs-h2); }
+.prose h3 { font-size: var(--fs-h3); }
+.prose h4 { font-size: var(--fs-body); }
+.prose > h2, .prose > nav, .prose > section { margin-top: calc(var(--sp-section) - var(--sp-para)); }
+.prose > h3 { margin-top: calc(var(--sp-group) - var(--sp-para)); }
+.prose > :is(h2, h3, h4) + * { margin-top: calc(var(--sp-head) - var(--sp-para)); }
+.prose > :first-child { margin-top: 0; }
 .prose ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s-2); }
 .tablewrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); background: var(--c-surface); }
@@ -152,7 +161,8 @@ th, td { border: 1px solid var(--c-line-strong); padding: var(--s-2); text-align
 .hero-sub .lead { font-size: var(--fs-body); }
 .prose ol { margin: 0; padding-left: 1.4em; display: grid; gap: var(--s-2); }
 .prose ul ul { margin-top: var(--s-2); }
-.say { background: var(--c-primary-soft); border-left: 6px solid var(--c-primary); border-radius: var(--r-sm); padding: var(--s-3) var(--s-4); display: grid; gap: var(--s-1); }
+/* 窓口でそのまま言う文：家賃編と同じ見た目（沈んだ面＋黄色い線）。今日やること（緑の面）と見分ける（2026-12-02） */
+.say { background: var(--c-sunken); border-left: 6px solid var(--c-path); border-radius: var(--r-sm); padding: var(--sp-card); display: grid; gap: var(--sp-pair); }
 .say-h { font-size: var(--fs-small); font-weight: 700; color: var(--c-ink-soft); }
 .cta { justify-self: start; display: inline-flex; align-items: center; min-height: 48px; background: var(--c-primary); color: var(--c-primary-ink); text-decoration: none; font-weight: 700; border-radius: var(--r-sm); padding: 8px 24px; margin-top: var(--s-3); line-height: 1.5; }
 .cta:hover { text-decoration: underline; }
@@ -174,7 +184,8 @@ th, td { border: 1px solid var(--c-line-strong); padding: var(--s-2); text-align
 .guides .promise-plain { margin: var(--s-4) 0 0; padding-left: 1.2em; display: grid; gap: var(--s-1); color: var(--c-ink-soft); } /* トップの約束：入口の下に、ふつうの箇条で */
 
 /* ---- 仕事を失ったとき（pages/shitsugyo/）：あなたの場合を選ぶ道具（家賃編の選択肢と同じ見た目） ---- */
-.choose { background: var(--c-surface); border: 1px solid var(--c-line-strong); border-radius: var(--r-md); padding: var(--s-5) var(--s-4); display: grid; gap: var(--s-5); }
+.choose { display: grid; gap: var(--sp-para); } /* 2026-12-02：外枠をやめた（質問・選択肢・結果の枠が重なっていた）。スマホは 2026-11-28 から外枠なし */
+.choose > :is(#todayOut, #datesOut:not(:empty), #nextOut:not(:empty)) { margin-top: calc(var(--sp-group) - var(--sp-para)); } /* 今日やること・期限・続けてやることは、別の行動のまとまり（32px） */
 .choose h2 { margin-top: 0; }
 .choose fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: var(--s-2); min-width: 0; }
 .choose legend { font-weight: 700; padding: 0; margin-bottom: var(--s-2); line-height: 1.6; }
@@ -191,13 +202,36 @@ th, td { border: 1px solid var(--c-line-strong); padding: var(--s-2); text-align
 .choose .opt input:focus-visible + span { outline: 3px solid var(--c-link); outline-offset: 2px; }
 /* 長い選択肢は主文＋補足（2026-11-28 外部レビュー 3）。補足は下の行に、補足の大きさ（16px）で */
 .opt .opt-sub { display: block; font-size: var(--fs-small); line-height: 1.6; color: var(--c-ink-soft); font-weight: 400; }
-.choose .field { display: grid; gap: var(--s-1); }
+.choose .field { display: grid; gap: var(--sp-pair); }
 .choose .field label { font-weight: 700; }
 .choose .field input[type="date"], .choose .field input[type="text"] { font: inherit; width: 100%; max-width: 20em; min-height: 48px; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--c-ink); background: var(--c-surface); color: var(--c-ink); }
-.today { background: var(--c-primary-soft); border-left: 6px solid var(--c-primary); border-radius: var(--r-sm); padding: var(--s-4); }
-.today .big { font-weight: 700; font-size: var(--fs-lead); }
-.today ol { margin: 0; padding-left: 1.4em; display: grid; gap: var(--s-2); }
-.today .act-links { display: block; margin-top: var(--s-1); } /* 今日やることの行から、相談先と言う文へ直接進むリンク */
+/* 今日やること（2026-12-02 見つけやすさの改修）：色の枠には、最優先の行動と、その行動に要ることだけを入れる。
+   「見出し（今日やること）→ 行動の名前 → 対象・期限・相談先・すること → 主な操作（塗りのボタン）→ 補助のリンク」の順。
+   続けてやることは枠の外（.next-list）に置く */
+.today { background: var(--c-primary-soft); border-left: 6px solid var(--c-primary); border-radius: var(--r-sm); padding: var(--sp-card); display: grid; gap: var(--sp-head); }
+.today > h3 { font-size: var(--fs-small); color: var(--c-ink); }
+.today > h3 + * { margin-top: calc(-1 * var(--s-1)); }
+.today .today-title { font-size: var(--fs-h2); line-height: var(--lh-tight); }
+.today ul, .today ol { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s-2); }
+.today .act { margin: var(--s-1) 0 0; }
+.act-aux { margin: 0; }
+.act-aux .act-main { font-weight: 700; }
+/* 手続きの要点（dl.facts）：手続き名の下に、見出し語（対象・期限・相談先・すること など）と中身を、同じ順で縦に並べる。
+   スマホでは見出し語の下に中身（横に並べると1行の字数が減って折り返しが増える）、広い画面では2列 */
+.facts { margin: 0; display: grid; gap: var(--sp-pair); }
+.facts > div { display: grid; }
+.facts dt { font-size: var(--fs-small); font-weight: 700; line-height: 1.5; color: var(--c-ink-soft); }
+.facts dd { margin: 0; }
+@media (min-width: 40.0625rem) { .facts > div { grid-template-columns: 8.5em minmax(0, 1fr); gap: var(--s-4); } .facts dt { line-height: var(--lh-body); font-size: var(--fs-small); } }
+/* 続けてやること：枠で囲まず、項目ごとに上の線で区切る（囲みの中に囲みを重ねない）。項目どうしは 32px（線の上下 16px） */
+.next-list { list-style: none; margin: 0; padding: 0 !important; display: grid; }
+.next-list > li { display: grid; gap: var(--sp-head); padding-block: var(--sp-para); border-top: 1px solid var(--c-line-strong); }
+.next-list > li:last-child { border-bottom: 1px solid var(--c-line-strong); }
+.next-list h4 { font-size: var(--fs-h3); }
+/* 本文の選択肢（健康保険の3つなど）：同じ形で並べ、上の線で区切る */
+.options { display: grid; }
+.option { display: grid; gap: var(--sp-head); padding-block: var(--sp-para); border-top: 1px solid var(--c-line-strong); }
+.option:last-child { border-bottom: 1px solid var(--c-line-strong); }
 .dates { list-style: none; padding: 0 !important; display: grid; gap: var(--s-3); }
 .dates li { border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); padding: var(--s-3) var(--s-4); background: var(--c-surface); }
 .dates .d { font-weight: 700; }
@@ -206,6 +240,7 @@ th, td { border: 1px solid var(--c-line-strong); padding: var(--s-2); text-align
 /* ボタン：塗り（主）・枠（副）の2種類（デジタル庁のボタンの考え方）。角は入力欄と同じ */
 .btn { font: inherit; cursor: pointer; min-height: 48px; padding: 8px 20px; border-radius: var(--r-sm); border: 2px solid var(--c-primary); background: var(--c-surface); color: var(--c-primary); font-weight: 700; }
 .btn.ghost { border: 1px solid var(--c-line-strong); color: var(--c-ink); font-weight: 400; }
+.btn.primary { background: var(--c-primary); border-color: var(--c-primary); color: var(--c-primary-ink); } /* その場面の主な操作（塗り）。1つの場面に1つ */
 a.btn { display: inline-flex; align-items: center; text-decoration: none; } /* ページ内の近道など、リンクをボタンの形で出すとき */
 .btn:hover, .copy:hover { text-decoration: underline; }
 .copy { font: inherit; font-size: var(--fs-small); cursor: pointer; min-height: var(--tap); padding: 6px 16px; border-radius: var(--r-sm); border: 1px solid var(--c-line-strong); background: var(--c-surface); color: var(--c-ink); }
@@ -226,7 +261,6 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; } /* �
 .q-ans:empty { display: none; }
 /* スマホでは「選ぶ道具」の外枠をやめ、枠の重なりを1段減らして選択肢の文の幅を確保する（外側の枠・質問の枠・選択肢の枠の3重だった） */
 @media (max-width: 40rem) {
-  .choose { background: transparent; border: 0; border-radius: 0; padding: 0; }
   .choose details.q > summary { padding-left: 12px; }
   .choose details.q > fieldset { padding: 0 12px 12px; }
   .choose .opt span { padding: 11px 12px 11px 48px; }

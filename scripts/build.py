@@ -85,7 +85,8 @@ SITE_MENU = [
         ("#help", "困ったときの相談先"),
     ]),
     ("新着とこのサイト", [
-        ("", "支援の新着（トップ）"),
+        ("", "トップ"),
+        ("news.html", "支援の新着の一覧"),
         ("talk.html", "国で話し合っていること"),
         ("about.html", "新着のしくみと出典"),
         ("unei.html", "運営者と連絡先"),
@@ -442,7 +443,7 @@ class Site:
         out = [f'<details class="filter"><summary>分野で絞る<span class="now">いま：{e(now)}</span></summary>',
                '<nav class="chips" aria-label="分野で絞る">']
         cls = ' aria-current="page"' if current is None else ""
-        out.append(f'<a class="chip" href="{up}index.html"{cls}>すべて</a>')
+        out.append(f'<a class="chip" href="{up}news.html"{cls}>すべて</a>')
         for slug, t in self.topics.items():
             if not counts.get(slug) and not any(slug in it["topics"] for it in self.talk + self.other):
                 continue
@@ -504,11 +505,13 @@ class Site:
         out = []
         cur = None
         for it in items[:limit] if limit else items:
-            d = it.get("published") or it["first_seen"][:10]
+            # 掲載日（各機関のページの日付）で分ける。掲載日が取れなかったものは、取得した日と分かるように書く（混同させない）
+            d = it.get("published") or ("取得" + it["first_seen"][:10])
             if d != cur:
                 if cur is not None:
                     out.append("</ol>")
-                out.append(f'<h2 class="day">{e(jdate(d))}</h2><ol class="cards">')
+                label = f"{jdate(d)} 掲載" if it.get("published") else f"{jdate(d[2:])} に取得（掲載日が分からないもの）"
+                out.append(f'<h2 class="day">{e(label)}</h2><ol class="cards">')
                 cur = d
             out.append(self.card(it, depth))
         out.append("</ol>")
@@ -525,8 +528,9 @@ class Site:
             for d in live)
         return f'<section class="box"><h2>もうすぐ締め切り（人が確かめたもの）</h2><ul class="deadlines">{rows}</ul></section>'
 
-    def help_html(self, depth: int, topic: str | None = None) -> str:
-        tools = [t for t in self.cfg.get("tools", []) if topic is None or topic in t.get("topics", [])]
+    def help_html(self, depth: int, topic: str | None = None, with_tools: bool = True) -> str:
+        # トップでは、上の「困りごとを選ぶ」に同じ3つの入口があるので繰り返さない（2026-12-02）
+        tools = [t for t in self.cfg.get("tools", []) if with_tools and (topic is None or topic in t.get("topics", []))]
         tool_html = "".join(f'<li class="tool"><a href="{e(t["url"])}" rel="noopener">{e(t["label"])}</a></li>' for t in tools)
         links = "".join(f'<li><a href="{e(l["url"])}" rel="noopener">{e(l["label"])}</a><span class="small">（{e(l["by"])}）</span></li>' for l in self.cfg.get("help_links", []))
         return f"""<section class="box help" id="help">
@@ -555,6 +559,15 @@ class Site:
 </section>"""
 
     # ------------------------------------------------------------ ページ
+    HOME_NEWS = 5  # トップに出す新着の件数（2026-12-02 コタローさんの初期案「直近3〜5件」。表示を見て調整する）
+
+    def news_about(self) -> str:
+        """新着の説明（1か所にまとめる。2026-12-02 見つけやすさの改修）。"""
+        sep = ("行事や広報は「そのほかのお知らせ」、会議の開催や意見募集は「国で話し合っていること」に分けています。"
+               if self.other else "会議の開催や意見募集は「国で話し合っていること」に分けています。")
+        return ('<p class="small">国の機関の公式ページから1日2回、暮らしに関わる新着（制度の変更、申請や募集、相談窓口、注意の呼びかけなど）を自動で集めています。'
+                f'見出しは公式のままです。日付は各機関のページに載った掲載日です。種類と分野はプログラムが見出しの言葉で付けたもので、間違うことがあります。{sep}</p>')
+
     def page_index(self) -> str:
         desc = "家賃が払えない、仕事を失った、家族や友人を支えたいときに、今日やることと相談先、窓口で言える文を案内します。あわせて、生活・住まい・仕事・障害・子ども・高齢・外国籍の人に関わる国のお知らせの新着を、公式ページから毎日自動で集めて並べています。"
         body = [self.head("家賃・失業・支える人の今日やることと、支援制度の新着｜" + self.cfg.get("brand", self.cfg["name"]), desc, "index.html", 0), self.header(0, "", hero=True)]
@@ -562,10 +575,29 @@ class Site:
         body.append(self.source_warnings())
         body.append(self.guides_html())
         # 2026-11-21 コタローさんの判断：トップの主役は3つの入口。新着はその下に続ける
-        body.append('<h2 class="sec" id="news">国の支援の新着</h2><p class="small">国の機関の公式ページから1日2回、暮らしに関わる新着を自動で集めています。見出しは公式のままです。種類と分野はプログラムが見出しの言葉で付けたもので、間違うことがあります。</p>')
+        # 2026-12-02：トップには直近の数件だけを出し、すべては新着の一覧（news.html）へ
+        body.append('<section class="news-top stack" aria-labelledby="news">')
+        body.append('<h2 class="sec" id="news">国の支援の新着</h2>' + self.news_about())
+        body.append(self.deadlines_html())
+        body.append(self.list_by_day(self.useful, 0, limit=self.HOME_NEWS))
+        body.append(f'<p><a class="btn" href="news.html">新着をすべて見る（暮らしに役立つお知らせ {len(self.useful)}件・分野で絞れます）</a></p>')
+        body.append('<p class="small"><a href="other.html">そのほかのお知らせ</a> ・ <a href="talk.html">国で話し合っていること</a></p>' if self.other else '<p class="small"><a href="talk.html">国で話し合っていること</a></p>')
+        body.append('</section>')
+        body.append(self.help_html(0, with_tools=False))
+        body.append("</main>")
+        body.append(self.footer(0))
+        return "\n".join(body)
+
+    def page_news(self) -> str:
+        """新着の一覧（2026-12-02 にトップから分けた）。並び・件数・分野の絞り込みは、以前のトップの新着の欄と同じ。"""
+        desc = "国の機関の公式ページから毎日自動で集めた、暮らしに関わる支援制度やお知らせの新着の一覧です。見出しは公式のままです。"
+        body = [self.head(f"支援制度・お知らせの新着の一覧｜{self.cfg.get('brand', self.cfg['name'])}", desc, "news.html", 0), self.header(0, "news.html")]
+        body.append('<main id="main" class="stack">')
+        body.append(self.source_warnings())
+        body.append(f'<h1 class="h1">国の支援の新着</h1>' + self.news_about())
         body.append(self.chips(0, None))
         body.append(self.deadlines_html())
-        body.append(f'<h2 class="sec">暮らしに役立つお知らせ</h2><p class="small">{("制度の変更、申請や募集、相談窓口、注意の呼びかけの4種類だけを載せています。行事や広報は「そのほかのお知らせ」に、会議の開催は「国で話し合っていること」に分けています。" if self.rules.get("useful_kinds") else "制度の変更、申請や募集、相談窓口、注意の呼びかけなど。行事は「そのほかのお知らせ」、会議の開催は「国で話し合っていること」に分けています。") if self.other else "制度の変更、申請や募集、相談窓口、注意の呼びかけなど。会議の開催は下の「国で話し合っていること」に分けています。"}</p>')
+        body.append('<h2 class="sec">暮らしに役立つお知らせ</h2>')
         body.append(self.list_by_day(self.useful, 0, limit=60))
         if len(self.useful) > 60:
             body.append('<p class="more">もっと前のお知らせは、「分野で絞る」から分野を選ぶと見られます。</p>')
@@ -735,10 +767,12 @@ class Site:
         (out / "index.html").write_text(self.page_index(), encoding="utf-8")
         (out / "about.html").write_text(self.page_about(), encoding="utf-8")
         (out / "talk.html").write_text(self.page_talk(), encoding="utf-8")
+        (out / "news.html").write_text(self.page_news(), encoding="utf-8")
         # サイトマップの lastmod は「中身が実際に変わった日」に近づける（毎回の生成日にすると Google が当てにしなくなる）。
         # お知らせの一覧は載っている中でいちばん新しい日付、情報源の状態を出す about は生成日、
         # pages/ から写すページは変わった日をここでは知れないので書かない（書かなくてもよい項目）。
         pages = [("index.html", self.newest(self.useful + self.other + self.talk)),
+                 ("news.html", self.newest(self.useful + self.other + self.talk)),
                  ("talk.html", self.newest(self.talk)),
                  ("about.html", self.built.date().isoformat())]
         if self.other:

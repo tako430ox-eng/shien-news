@@ -83,18 +83,25 @@ test('全消去で地域名・検索リンクが消え、再入力で新しい�
   assert.ok(p.searches().every(a => new URL(a.href).searchParams.get('q').startsWith('埼玉県東秩父村 ')));
 });
 
-test('年金免除の行には年金への近道があり、国保への近道は混ざらない', () => {
+test('年金免除の行には年金の窓口の検索があり、国保の検索は混ざらない（主な操作は用件に合わせる）', () => {
   const p = page();
   p.fill('八王子市');
   p.choose('money', 'short');
-  const row = [...p.id('todayOut').querySelectorAll('li')].find(li => li.textContent.includes('免除を申請'));
+  const qs = el => [...el.querySelectorAll('a[href^="https://www.google.com/search?"]')].map(a => new URL(a.getAttribute('href')).searchParams.get('q'));
+  const row = [...p.id('nextOut').querySelectorAll('li')].find(li => li.textContent.includes('免除を申請'));
   assert.ok(row);
-  assert.ok(row.querySelector('a[href="#officeNenkin"]'));
-  assert.equal(row.querySelector('a[href="#officeKokuho"]'), null);
+  assert.deepEqual(qs(row), ['八王子市 国民年金 窓口']);
+  // 今日やること（生活費の相談）の枠には、生活費の窓口の検索が塗りのボタンで出る
+  assert.deepEqual(qs(p.id('todayOut')), ['八王子市 生活困窮 自立相談 窓口 電話']);
+  assert.ok(p.id('todayOut').querySelector('a.btn.primary[href^="https://www.google.com/search?"]'));
   p.choose('kenpo', 'company');
-  assert.equal(p.searches().length, 4);
-  assert.equal(p.id('todayOut').querySelectorAll('a[href="#officeNenkin"]').length, 1);
-  assert.equal(p.id('todayOut').querySelectorAll('a[href="#officeKokuho"]').length, 1);
+  // 市区町村の欄の下のボタンは4つのまま
+  assert.equal(p.document.querySelectorAll('[data-office-query][href]').length, 4);
+  const rows = [...p.id('nextOut').querySelectorAll('li')];
+  const kenpo = rows.find(li => li.querySelector('h4').textContent === '健康保険の加入先を選ぶ');
+  const nenkin = rows.find(li => li.querySelector('h4').textContent === '年金の手続きをする');
+  assert.deepEqual(qs(kenpo), ['八王子市 国民健康保険 退職 加入 窓口']);
+  assert.deepEqual(qs(nenkin), ['八王子市 国民年金 窓口']);
 });
 
 test('記号や空白を含む入力と退職日は別に扱い、検索語は1個に保つ', () => {

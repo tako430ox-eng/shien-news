@@ -9,7 +9,7 @@ const html = fs.readFileSync(path.join(__dirname, '../pages/shitsugyo/index.html
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 assert.equal(scripts.length, 1);
 let api;
-vm.runInNewContext(scripts[0], {window: {__SHITSUGYO_TEST__: x => { api = x; }}, document: {}, Date, Math, String, Array});
+vm.runInNewContext(scripts[0], {window: {__SHITSUGYO_TEST__: x => { api = x; }}, document: {}, Date, Math, String, Array, URLSearchParams});
 const D = s => api.parseDate(s);
 
 // 任意継続の期待値は、実装からではなく次の規則と暦から決めた（2026-11-19 確認）。
@@ -222,21 +222,60 @@ test('職業訓練の出席：育児・介護中や基礎コースの人の例�
   assert.doesNotMatch(html, /払えないまま放っておかず/);
 });
 
-test('窓口への近道は「今日やること」の用件に合わせる', () => {
-  const plan = api.plan({kenpo: 'company', money: 'short'}, null, D('2026-11-25'));
+test('窓口への近道は「今日やること」の用件に合わせる（市区町村名があるときは、その用件の検索を主な操作に）', () => {
+  const plan = api.plan({kenpo: 'company', money: 'short'}, null, D('2025-11-25'));
   const actions = [plan.today, ...plan.next];
-  const seen = {};
-  const links = plan.keys.map(key => api.links(key, false, seen));
+  const city = '埼玉県小川町';
   const linksFor = text => {
     const index = actions.findIndex(action => action.includes(text));
     assert.notEqual(index, -1, text);
-    return links[index];
+    return api.links(plan.keys[index], index === 0, city);
   };
-  assert.match(linksFor('自立相談支援機関'), /href="#officeJiritsu"/);
-  assert.match(linksFor('健康保険を、'), /href="#officeKokuho"/);
-  assert.match(linksFor('年金の手続きをする'), /href="#officeNenkin"/);
-  assert.doesNotMatch(linksFor('失業による免除'), /href="#officeKokuho"/);
-  assert.doesNotMatch(linksFor('健康保険を、'), /href="#officeNenkin"/);
+  // 検索の言葉は、市区町村の欄の下のボタン（data-office-query）と同じ
+  const q = id => html.match(new RegExp(`id="${id}" data-office-query="([^"]+)"`))[1];
+  const url = query => 'https://www.google.com/search?' + new URLSearchParams({q: city + ' ' + query}).toString();
+  const esc = s => s.replace(/&/g, '&amp;');
+  for (const [k, id] of [['jiritsu', 'officeJiritsu'], ['kokuho', 'officeKokuho'], ['nenkin', 'officeNenkin']]) assert.equal(api.OFFICE[k][0], q(id), k);
+  assert.ok(linksFor('自立相談支援機関').includes(esc(url(q('officeJiritsu')))));
+  assert.ok(linksFor('健康保険を、').includes(esc(url(q('officeKokuho')))));
+  assert.ok(linksFor('年金の手続きをする').includes(esc(url(q('officeNenkin')))));
+  assert.ok(!linksFor('失業による免除').includes(esc(url(q('officeKokuho')))));
+  assert.ok(!linksFor('健康保険を、').includes(esc(url(q('officeNenkin')))));
+  // 今日やることの枠では、主な操作を塗りのボタンにし、Google に送られることをすぐ下に書く
+  const big = linksFor('自立相談支援機関');
+  assert.match(big, /class="btn primary" href="https:\/\/www\.google\.com\/search\?/);
+  assert.match(big, /市区町村名と用件がGoogleに送られ/);
+  // 一覧の先頭も残す（補助のリンクへ）
+  assert.match(big, /minna-tunagaru\.jp\/ichiran/);
+});
+test('市区町村名がないときは Google の検索を出さず、一覧か市区町村の欄へ進める', () => {
+  for (const k of ['jiritsu', 'kokuho', 'nenkin', 'hw', 'kyu', 'corner', 'check', '']) {
+    assert.doesNotMatch(api.links(k, true, ''), /google\.com/, k);
+    assert.doesNotMatch(api.links(k, false, ''), /google\.com/, k);
+  }
+  assert.match(api.links('kokuho', true, ''), /class="btn primary" href="#city"/);
+  assert.match(api.links('jiritsu', true, ''), /class="btn primary" href="https:\/\/minna-tunagaru\.jp\/ichiran\/"/);
+});
+test('項目は「対象・期限・相談先・すること」の順で、ある欄だけを出す。続けてやることは今日やることの枠の外', () => {
+  const p = api.plan({why: 'company', kenpo: 'company', ins: 'yes', money: 'short'}, D('2026-11-25'), D('2026-12-02'));
+  for (const x of p.items) {
+    const f = api.facts(x);
+    const order = [...f.matchAll(/<dt>([^<]+)<\/dt>/g)].map(m => m[1]);
+    const rank = ['対象', '期限', '相談先', '確かめ方', 'いつ', 'すること'];
+    assert.ok(order.length >= 1, x.name);
+    assert.ok(order.every((l, i) => i === 0 || ['対象', '期限', 'いつ'].indexOf(order[i - 1]) >= 0 || rank.indexOf(l) >= rank.indexOf(order[i - 1])), order.join());
+    assert.equal(order.at(-1), 'すること', x.name);
+  }
+  // 名前・欄をつないだ文が、テストで見る today・next と同じ
+  assert.equal(p.today.split('。')[0], p.items[0].name);
+  assert.equal(p.next.length, p.items.length - 1);
+  // 続けてやることの置き場所は、今日やることの枠（todayOut）の外
+  const tool = html.slice(html.indexOf('id="todayOut"'));
+  assert.ok(tool.indexOf('id="nextOut"') > tool.indexOf('</div>'));
+  // 未回答の質問を「当てはまらない」として扱わない（健康保険が未回答なら「確かめる」が出る）
+  const u = api.plan({why: 'company', money: 'ok'}, null, D('2026-12-02'));
+  assert.ok(u.items.some(x => x.name === '辞める前の健康保険と年金を確かめる'));
+  assert.ok(u.items.some(x => /ハローワーク/.test(x.name)));
 });
 
 // ---- 2026-11-26 外部レビューの反映 ----

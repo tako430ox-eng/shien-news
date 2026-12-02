@@ -225,3 +225,21 @@ test('after-application branches separate a spoken refusal from a formal notice 
   a.setState({after:'docs'});a.renderAfter();h=el('afterOut').innerHTML;assert.match(h,/書類がそろっていなくても申請できます/);
   a.setState({after:'crisis'});a.renderAfter();h=el('afterOut').innerHTML;assert.match(h,/href="#safety"/);assert.match(h,/生活保護法第25条/);
 });
+
+// 2026-12-02 見つけやすさの改修：今日やることの枠を「相談先を探す → 相談で伝える → 相談前に準備する」に分ける
+test('今日やることの枠は行動ごとの小見出しで分け、入力例は欄の近く、Googleに送ることは検索ボタンの近く', () => {
+  const first = html.slice(html.indexOf('<section id="first"'), html.indexOf('<section id="situation"'));
+  const f = first.indexOf('id="find-h"'), c = first.indexOf('id="city"'), s = first.indexOf('id="say-h"'), say = first.indexOf('id="firstSay"'), p = first.indexOf('id="prep-h"');
+  assert.ok(f > 0 && f < c && c < s && s < say && say < p, '探す→欄→伝える→言う文→準備');
+  assert.match(first, /<label for="city">市区町村名<\/label>/);
+  assert.match(first, /aria-describedby="cityHint"/);
+  const {a, el} = appAt('2026-12-02T01:00:00Z');
+  a.setState({city: '八王子市'}); a.renderFind();
+  const out = el('findOut').innerHTML;
+  assert.ok(out.indexOf('find-links') < out.indexOf('Google に送られ'), '送ることの説明は検索ボタンのすぐ後');
+  assert.match(out, /番号が見つからないとき/);
+  // 緊急の場面では言う文の段を空にし（CSS で段ごと隠す）、緊急の案内を先に出す
+  a.setState({safety: {night: true}}); a.renderFirst();
+  assert.equal(el('firstSay').innerHTML, '');
+  assert.match(html, /\.first-step:has\(> #firstSay:empty\) \{ display: none; \}/);
+});
