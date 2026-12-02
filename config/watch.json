@@ -293,6 +293,14 @@
   {
    "url": "https://www.mhlw.go.jp/web/t_doc?dataId=08ab4095&dataType=0&pageNo=1",
    "what": "行政不服審査法の本文（厚生労働省法令等データベース、第18条の審査請求期間）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=84079000",
+   "what": "国民健康保険法の本文（厚生労働省法令等データベース、第7条の資格取得の時期）"
+  },
+  {
+   "url": "https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/kokuho/todokede/process.html",
+   "what": "横浜市：国民健康保険の加入・脱退の手続き（加入日＝職場の健康保険の喪失日、14日以内）"
   }
  ],
  "ignore": [

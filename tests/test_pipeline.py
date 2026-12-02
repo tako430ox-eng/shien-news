@@ -1843,6 +1843,8 @@ class TestShitsugyo(unittest.TestCase):
         self.assertIn("生活保護を受けている人", who)
         self.assertIn("後期高齢者医療制度", who)
         self.assertIn("退職日の翌日", limit)
+        self.assertIn("国民健康保険法第7条", limit)  # 加入日（起点）の根拠
+        self.assertIn("数え方は、市区町村", limit)  # 数え方は断定しない
         self.assertIn("https://www.mhlw.go.jp/stf/newpage_21539.html", text)
 
     def test_kenpo_section_starts_with_routes(self):
