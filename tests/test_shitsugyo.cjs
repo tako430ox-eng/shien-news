@@ -371,3 +371,12 @@ test('年金の行：20歳以上60歳未満の条件と、60歳以上は加入�
   assert.match(line, /20歳以上60歳未満/);
   assert.match(line, /60歳以上の人は、国民年金に入る義務はありません/);
 });
+test('section 6 names the verified appeal bodies and deadlines only', () => {
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'pages', 'shitsugyo', 'index.html'), 'utf8');
+  const sec = html.slice(html.indexOf('<h2 id="tomatta">'), html.indexOf('<h2 id="say">'));
+  assert.match(sec, /雇用保険審査官/);
+  assert.match(sec, /社会保険審査官/);
+  assert.match(sec, /3か月以内/);
+  assert.match(sec, /href="\.\.\/yachin\/#after"/);
+  assert.doesNotMatch(sec, /国民年金.*審査請求|国民健康保険審査会/);
+});
