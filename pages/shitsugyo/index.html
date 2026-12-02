@@ -92,35 +92,50 @@
     <p>生活費に困っているときは、<a href="https://minna-tunagaru.jp/ichiran/" rel="noopener">都道府県別の自立相談窓口一覧</a>でも探せます。自治体が案内する社会福祉協議会なども相談先です。</p>
   </div>
 </details>
-<div id="todayOut" class="today stack" aria-live="polite"><h3>今日やること</h3><p>会社の健康保険に入っていた人は、退職後の健康保険を、国民健康保険・任意継続・家族の扶養から選びます。期限は<b>退職日の翌日から14日・20日</b>です。年金の手続きは別にあり、次の勤め先や配偶者の扶養に入るかで手続き先が変わります。雇用保険に入っていた人は、離職票が届いたら住所地のハローワークへ。お金が足りないときは、<a href="#money">5. お金が足りないとき</a>を先に読んでください。</p></div>
+<div id="todayOut" class="today" aria-live="polite"><h3>今日やること</h3><p>上の質問に答えると、あなたの場合に最初にやることがここに出ます。答えなくても、多くの人に当てはまる順番は次のとおりです。</p><ul><li>会社の健康保険だった人：退職後の健康保険を、国民健康保険・任意継続・家族の扶養から選ぶ。期限は<b>退職日の翌日から14日・20日</b>です。</li><li>年金：健康保険とは別に手続きがあり、次の勤め先や配偶者の扶養に入るかで手続き先が変わります。</li><li>雇用保険に入っていた人：離職票が届いたら住所地のハローワークへ。</li><li>お金が足りないとき：<a href="#money">5. お金が足りないとき</a>を先に読んでください。</li></ul></div>
 <div id="datesOut" aria-live="polite"></div>
+<div id="nextOut" class="stack"></div>
 <p class="btn-row" hidden id="toolBtns"><button type="button" class="btn" id="printBtn">このページを印刷する</button> <button type="button" class="btn ghost" id="resetBtn">選んだ内容を消す</button></p>
 <p class="status small" id="status" role="status"></p>
 </section>
 
 <h2 id="kenpo">1. 健康保険の加入先を決める（期限：14日・20日）</h2>
-<p>会社の健康保険は、退職日の翌日に使えなくなります。次の会社の健康保険にすぐ入らないときは、次の3つから選んで入り直します。毎月の保険料や条件を比べて選んでください（協会けんぽ）。</p>
-<p>もともと市区町村の国民健康保険の人や、家族の扶養に入っている人は、退職による切り替えの手続きは要りません。勤め先の国民健康保険組合（建設国保など）に入っていた人は、退職したあとの扱いを組合に確かめてください。どの保険だったか分からないときは、保険証や資格確認書に書かれた保険の名前を見るか、会社に聞いてください。</p>
-<p><b>家族の扶養に入っている人・これから入る人が失業給付を受けるとき</b>は、別に確かめることがあります。扶養に入れるかの収入には失業給付も含まれ、基本手当の日額によっては、受け取り始めるときに扶養から外れる届出が必要です（日本年金機構）。日額は、ハローワークで受け取る受給資格者証で分かります。分かったら、受け取り始める前に家族の勤め先（健康保険）に伝えて確かめてください。基準の額は年齢などで違います。</p>
-<h3>国民健康保険に入る</h3>
-<ul>
-<li>届け出る先：住んでいる市区町村の役所（国民健康保険の窓口）。</li>
-<li>期限：届出は原則として14日以内です（国民健康保険法施行規則第3条）。必要な書類と届け方は、住んでいる市区町村で確かめてください。過ぎていても、できるだけ早く届け出てください。</li>
-<li>14日目が役所の休みと重なるときは、期限と届け出方法を市区町村に確かめてください。</li>
-<li>持ち物の例：「健康保険資格喪失証明書」（いつ、何の保険をやめたかが分かる書類。会社や健康保険が出します）と、本人確認書類。横浜市の例で、自治体で違います。</li>
-</ul>
-<h3>任意継続（会社の健康保険を最長2年続ける）</h3>
-<ul>
-<li>使える人：退職日までに2か月以上続けて入っていた人。</li>
-<li>期限：申し出は<b>退職日の翌日から20日以内</b>。20日目が土日・祝日なら翌営業日です。</li>
-<li>郵送は、確認した申出期限までに<b>住所地を担当する支部に届く必要があります</b>（必着。消印ではありません）。協会けんぽは通常12月29日〜1月3日が休みです。20日目が年末年始にかかるときは、<a href="https://www.kyoukaikenpo.or.jp/about/about_kenpo/location/branches/" rel="noopener">担当支部</a>で期限を確かめ、休み前に手続きできるなら、早めに提出してください。</li>
-<li><b>電子申請は、17時15分以降に送信を完了すると翌営業日受付です。</b>期限当日に送るときは、17時15分より前に送信を完了してください。年末年始（12月29日〜1月3日）は電子申請も使えません。利用時間は2027年1月12日から広がる予定なので、送る前に案内で確かめてください。<a href="https://www.kyoukaikenpo.or.jp/electronic_application/service_hours/index.html" rel="noopener">協会けんぽ：電子申請の利用時間と受付日</a></li>
-<li>退職日を確認できる書類がまだなくても、<a href="https://www.kyoukaikenpo.or.jp/application_form/voluntary_continuation/001/index.html" rel="noopener">任意継続の申出書</a>は提出できます。退職日の証明を添えない場合、協会けんぽは日本年金機構から資格喪失記録が届いてから処理します。扶養家族などの添付書類は別に確認してください。</li>
-<li>保険料：退職時の健康保険料の2倍が目安です（上限あり）。</li>
-<li>ここに書いたのは協会けんぽの場合です。健康保険組合の人は、組合に確かめてください。</li>
-</ul>
-<h3>家族の健康保険の扶養に入る</h3>
-<p>入れるかどうかは収入などで決まります。家族の勤め先に聞いてください。失業給付を受けるときは、上に書いたとおり、日額が分かった時点でもう一度確かめます。</p>
+<p>会社の健康保険は、退職日の翌日に使えなくなります。辞める前の健康保険によって、することが変わります。</p>
+
+<h3>会社の健康保険に入っていた人</h3>
+<p>次の会社の健康保険にすぐ入らないときは、次の3つから選んで入り直します。毎月の保険料や条件を比べて選んでください（協会けんぽ）。</p>
+<div class="options">
+<section class="option" aria-labelledby="opt-kokuho">
+<h4 id="opt-kokuho">国民健康保険に入る</h4>
+<dl class="facts">
+<div><dt>使える人</dt><dd>任意継続や家族の扶養を選ばない人。</dd></div>
+<div><dt>期限</dt><dd>届出は原則として<b>14日以内</b>です（国民健康保険法施行規則第3条）。過ぎていても、できるだけ早く届け出てください。14日目が役所の休みと重なるときは、期限と届け出方法を市区町村に確かめてください。</dd></div>
+<div><dt>届け出る先</dt><dd>住んでいる市区町村の役所（国民健康保険の窓口）。必要な書類と届け方は、住んでいる市区町村で確かめてください。</dd></div>
+<div><dt>持ち物</dt><dd>例：「健康保険資格喪失証明書」（いつ、何の保険をやめたかが分かる書類。会社や健康保険が出します）と、本人確認書類。横浜市の例で、自治体で違います。</dd></div>
+<div><dt>保険料</dt><dd>前年の所得で決まるので、収入がなくなっても高く感じることがあります。払えないときは、市区町村の国民健康保険の窓口に相談してください。特別な事情があるときは、減免や納付猶予を受けられる場合があります（厚生労働省）。</dd></div>
+</dl>
+</section>
+<section class="option" aria-labelledby="opt-nini">
+<h4 id="opt-nini">任意継続（会社の健康保険を最長2年続ける）</h4>
+<dl class="facts">
+<div><dt>使える人</dt><dd>退職日までに2か月以上続けて入っていた人。</dd></div>
+<div><dt>期限</dt><dd>申し出は<b>退職日の翌日から20日以内</b>。20日目が土日・祝日なら翌営業日です。</dd></div>
+<div><dt>郵送で出すとき</dt><dd>確認した申出期限までに<b>住所地を担当する支部に届く必要があります</b>（必着。消印ではありません）。協会けんぽは通常12月29日〜1月3日が休みです。20日目が年末年始にかかるときは、<a href="https://www.kyoukaikenpo.or.jp/about/about_kenpo/location/branches/" rel="noopener">担当支部</a>で期限を確かめ、休み前に手続きできるなら、早めに提出してください。</dd></div>
+<div><dt>電子申請で出すとき</dt><dd><b>17時15分以降に送信を完了すると翌営業日受付です。</b>期限当日に送るときは、17時15分より前に送信を完了してください。年末年始（12月29日〜1月3日）は電子申請も使えません。利用時間は2027年1月12日から広がる予定なので、送る前に案内で確かめてください。<a href="https://www.kyoukaikenpo.or.jp/electronic_application/service_hours/index.html" rel="noopener">協会けんぽ：電子申請の利用時間と受付日</a></dd></div>
+<div><dt>書類</dt><dd>退職日を確認できる書類がまだなくても、<a href="https://www.kyoukaikenpo.or.jp/application_form/voluntary_continuation/001/index.html" rel="noopener">任意継続の申出書</a>は提出できます。退職日の証明を添えない場合、協会けんぽは日本年金機構から資格喪失記録が届いてから処理します。扶養家族などの添付書類は別に確認してください。</dd></div>
+<div><dt>保険料</dt><dd>退職時の健康保険料の2倍が目安です（上限あり）。</dd></div>
+<div><dt>注意</dt><dd>ここに書いたのは協会けんぽの場合です。健康保険組合の人は、組合に確かめてください。</dd></div>
+</dl>
+</section>
+<section class="option" aria-labelledby="opt-fuyo">
+<h4 id="opt-fuyo">家族の健康保険の扶養に入る</h4>
+<dl class="facts">
+<div><dt>使える人</dt><dd>入れるかどうかは収入などで決まります。</dd></div>
+<div><dt>期限・届け出る先</dt><dd>家族の勤め先に聞いてください。</dd></div>
+<div><dt>注意</dt><dd>失業給付を受けるときは、日額が分かった時点でもう一度確かめます（<a href="#fuyo-kyufu">下の説明</a>）。</dd></div>
+</dl>
+</section>
+</div>
 <details class="more" id="keigen"><summary>解雇・雇止め・病気などで辞めた人は、国民健康保険料が大きく軽くなる場合があります</summary><div class="more-body">
 <ul>
 <li>対象：倒産・解雇などで辞めた人（雇用保険の「特定受給資格者」）と、契約が更新されなかった人、病気などの正当な理由で自分から辞めた人（「特定理由離職者」）です（厚生労働省）。</li>
@@ -129,9 +144,17 @@
 <li>期間：辞めた時から翌年度の終わりまでです（厚生労働省）。</li>
 <li>離職の時に65歳未満の人が対象で、申請が必要です。ハローワークで受け取る「雇用保険受給資格者証」か「雇用保険受給資格通知」の、離職理由のコードで判断されます（さいたま市の例）。</li>
 </ul>
-<p>このため、国民健康保険と任意継続のどちらが安いかは、この軽減を入れて比べないと分かりません。<b>役所の国民健康保険の窓口で、軽減を入れた保険料を聞いてから選ぶ</b>のがよいと考えます（当サイトの判断です）。</p>
-<p>国民健康保険料は前年の所得で決まるので、収入がなくなっても高く感じることがあります。払えないときは、市区町村の国民健康保険の窓口に相談してください。特別な事情があるときは、減免や納付猶予を受けられる場合があります（厚生労働省）。</p>
+<p>このため、国民健康保険と任意継続のどちらが安いかは、この軽減を入れて比べないと分かりません。役所の国民健康保険の窓口で、<b>軽減を入れた保険料を聞いてから選ぶ</b>のがよいと考えます（当サイトの判断です）。</p>
 </div></details>
+
+<h3>もともと市区町村の国民健康保険の人・家族の扶養に入っている人</h3>
+<p>退職による切り替えの手続きは要りません。</p>
+<h3>勤め先の国民健康保険組合（建設国保など）に入っていた人</h3>
+<p>退職したあとの扱いを組合に確かめてください。</p>
+<h3 id="kenpo-unknown">どの保険だったか分からない人</h3>
+<p>保険証や資格確認書に書かれた保険の名前を見るか、会社に聞いてください。</p>
+<h3 id="fuyo-kyufu">家族の扶養に入っている人・これから入る人が、失業給付を受けるとき</h3>
+<p>扶養に入れるかの収入には失業給付も含まれ、基本手当の日額によっては、受け取り始めるときに<b>扶養から外れる届出</b>が必要です（日本年金機構）。日額は、ハローワークで受け取る受給資格者証で分かります。分かったら、受け取り始める前に家族の勤め先（健康保険）に伝えて確かめてください。基準の額は年齢などで違います。</p>
 
 <h2 id="nenkin">2. 年金の手続きと、保険料の免除（切り替えは14日以内）</h2>
 <p>年金は、健康保険とは別の手続きです。会社の厚生年金に入っていた20歳以上60歳未満の人は、辞めたあとの行き先で手続きが変わります（日本年金機構）。</p>
@@ -149,7 +172,7 @@
 <li>申請先：役所の国民年金の窓口。年金事務所や郵送、電子申請でもできます。</li>
 <li>添える書類：離職票の写しか、雇用保険受給資格者証・受給資格通知の写しなど。</li>
 <li>免除・納付猶予は、退職から14日を過ぎても申請できます。1回で申請できるのは、7月から翌年6月までの1年度分です。失業の特例で承認された人が翌年度も希望する場合は、翌年度の7月以降に改めて申請してください。</li>
-<li><b>一部免除の場合は、減額後の保険料を納めてください。</b>納めないと一部免除は無効となり、未納扱いになります。<a href="https://www.nenkin.go.jp/denshibenri_kojin/shinseisho/menjo_shinseisho.html" rel="noopener">日本年金機構：免除・納付猶予の申請と承認後の注意</a></li>
+<li>一部免除の場合は、<b>減額後の保険料を納めてください。</b>納めないと一部免除は無効となり、未納扱いになります。<a href="https://www.nenkin.go.jp/denshibenri_kojin/shinseisho/menjo_shinseisho.html" rel="noopener">日本年金機構：免除・納付猶予の申請と承認後の注意</a></li>
 </ul>
 <p>免除の手続きをせずに未納にすると、その期間は、年金の受給に必要な期間にも数えられません。申請が遅れると、障害を負ったときなどに障害年金や遺族年金を受けられないおそれがあります。事故や病気が起きてから後で申請しても、障害基礎年金の保険料の条件には数えられません（日本年金機構）。</p>
 </div></details>
@@ -374,9 +397,11 @@
 
   // 今日やること（一つ）と、続けてやること。
   // 答えていないこと・「分からない」は、加入していたと決めつけず「確かめる」と案内する。
+  // 各項目は「手続き名（name）／対象（who）／期限（when）／相談先（where）／すること（what）」に分けて持つ（2026-12-02 見つけやすさの改修）。
+  // 画面は項目ごとに見出しと欄で出す。today・next は、その欄をつないだ文（テストと読み上げの確認用。画面に出る文と同じ中身）。
+  function flat(x) { return [x.name, x.who, x.when, x.where, x.what].filter(Boolean).join("。"); }
   function plan(a, leave, today) {
     var since = leave && today ? Math.round((today - leave) / 86400000) : null;
-    var t = { today: "", next: [] };
     var late = since !== null && since > 14 ? "14日を過ぎていても、できるだけ早く。" : "";
     if (late && !municipalDeadline(leave).sure) late = "14日目が役所の休みの場合は、期限と届け出方法を市区町村に確認。";
     var nd = leave ? niniDeadline(leave) : null;
@@ -385,47 +410,77 @@
     var niniOver = past && nd.sure;
     var niniUnsure = nd && !nd.sure;
     var choose = niniOver
-      ? late + "退職後の健康保険を、国民健康保険か家族の扶養から選ぶ（任意継続の申し出の期限の20日は過ぎています。間に合うか分からないときは、協会けんぽの支部か健康保険組合に聞く）"
+      ? { name: "健康保険の加入先を選ぶ", who: "会社の健康保険に入っていた人",
+          when: late + "任意継続の申し出の期限の20日は過ぎています。間に合うか分からないときは、協会けんぽの支部か健康保険組合に聞く",
+          where: "国民健康保険は市区町村の役所。家族の扶養は家族の勤め先",
+          what: "退職後の健康保険を、国民健康保険か家族の扶養から選ぶ" }
       : niniUnsure
-      ? late + "退職後の健康保険を、国民健康保険・任意継続・家族の扶養から選ぶ。任意継続の申し出の期限は、年末年始や祝日の扱いで変わるため、今日のうちに協会けんぽの支部か健康保険組合に確かめる"
-      : late + "退職後の健康保険を、国民健康保険・任意継続・家族の扶養から選ぶ。保険料と条件を比べて決める（国民健康保険は役所、任意継続は協会けんぽの支部か健康保険組合で聞けます）";
-    var check = late + "辞める前の健康保険と年金を確かめる。会社の健康保険と厚生年金だった人は、退職日の翌日から14日・20日の期限があります（保険証や資格確認書の保険の名前を見るか、会社に聞く）";
+      ? { name: "健康保険の加入先を選ぶ", who: "会社の健康保険に入っていた人",
+          when: late + "任意継続の申し出の期限は、年末年始や祝日の扱いで変わるため、今日のうちに協会けんぽの支部か健康保険組合に確かめる",
+          where: "国民健康保険は市区町村の役所、任意継続は協会けんぽの支部か健康保険組合",
+          what: "退職後の健康保険を、国民健康保険・任意継続・家族の扶養から選ぶ" }
+      : { name: "健康保険の加入先を選ぶ", who: "会社の健康保険に入っていた人",
+          when: late + "退職日の翌日から、国民健康保険の届出は原則14日以内、任意継続の申し出は20日以内",
+          where: "国民健康保険は役所、任意継続は協会けんぽの支部か健康保険組合で聞けます",
+          what: "退職後の健康保険を、国民健康保険・任意継続・家族の扶養から選ぶ。保険料と条件を比べて決める" };
+    var check = { name: "辞める前の健康保険と年金を確かめる", who: "辞める前の健康保険を選んでいない人・分からない人",
+      when: late + "会社の健康保険と厚生年金だった人は、退職日の翌日から14日・20日の期限があります",
+      where: "保険証や資格確認書の保険の名前を見るか、会社に聞く",
+      what: "会社の健康保険だったかを確かめる", labels: { where: "確かめ方" } };
     // 国民年金への切り替え・配偶者の扶養（第3号）は、20歳以上60歳未満の人が対象（日本年金機構）。年齢は聞いていないので、条件を文に残す
-    var nenkin = late + "年金の手続きをする（厚生年金に入っていた20歳以上60歳未満の人）。次の会社にすぐ入らない人は、役所で国民年金に切り替える（下の「市区町村の役所で」の文が使えます）。配偶者の扶養に入る人は、配偶者の勤め先を通して手続きする。60歳以上の人は、国民年金に入る義務はありません（受給資格期間が足りないときなどは、65歳まで任意で加入できます）";
-    var hw = "離職票が届いていれば、住所地のハローワークで求職の申込みをする（平日8時30分〜17時15分。16時前に行くのがおすすめ）。まだ届いていなければ、会社にいつ届くか聞き、届かないときや会社と連絡が取れないときは、住所地のハローワークに相談する";
-    var kyu = "住所地のハローワークで、求職者支援制度について聞く（受講料が無料の職業訓練。テキスト代は自己負担。条件に合えば月10万円の給付金があります）";
-    var jiritsu = "市区町村の自立相談支援機関に電話して、相談の予約を取る（下の「自立相談支援機関に電話で」の文が使えます）";
-    var menjo = "国民年金の保険料を払うのが難しいときは、失業による免除を申請する（14日の期限とは別で、過ぎていても申請できます。離職票か受給資格者証などの写しを添えます）";
+    var nenkin = { name: "年金の手続きをする", who: "厚生年金に入っていた20歳以上60歳未満の人。60歳以上の人は、国民年金に入る義務はありません（受給資格期間が足りないときなどは、65歳まで任意で加入できます）",
+      when: late + "国民年金への切り替えは、退職日の翌日から14日以内",
+      where: "次の会社にすぐ入らない人は市区町村の役所。配偶者の扶養に入る人は配偶者の勤め先",
+      what: "次の会社にすぐ入らない人は、役所で国民年金に切り替える（下の「市区町村の役所で」の文が使えます）。配偶者の扶養に入る人は、配偶者の勤め先を通して手続きする" };
+    var hw = { name: "ハローワークで失業給付の手続きをする", who: a.ins === "yes" ? "雇用保険に入っていた人" : "雇用保険に入っていた人（給与明細で「雇用保険」が引かれていたかで分かります）",
+      where: "住所地のハローワーク（平日8時30分〜17時15分。16時前に行くのがおすすめ）",
+      what: "離職票が届いていれば、ハローワークで求職の申込みをする。まだ届いていなければ、会社にいつ届くか聞き、届かないときや会社と連絡が取れないときは、住所地のハローワークに相談する" };
+    var kyu = { name: "求職者支援制度について聞く", who: "雇用保険の失業給付を受けられない人",
+      where: "住所地のハローワーク",
+      what: "求職者支援制度について聞く（受講料が無料の職業訓練。テキスト代は自己負担。条件に合えば月10万円の給付金があります）" };
+    var jiritsu = { name: "生活費の相談の予約を取る", who: "家賃や今月の生活費が足りない・足りなくなりそうな人",
+      where: "市区町村の自立相談支援機関",
+      what: "電話して、相談の予約を取る（下の「自立相談支援機関に電話で」の文が使えます）" };
+    var menjo = { name: "国民年金保険料の免除を申請する", who: "国民年金の保険料を払うのが難しい人",
+      when: "14日の期限とは別で、過ぎていても申請できます",
+      where: "市区町村の役所（国民年金の窓口）。年金事務所や郵送、電子申請でもできます",
+      what: "失業による免除を申請する。離職票か受給資格者証などの写しを添えます" };
 
-    // keys は、今日やること・続けてやることの各行に付ける「相談先を探す」「言う文」のリンクの種類（LINKS）
+    var items = [];
+    function add(x, k) { x.key = k; items.push(x); }
     if (a.why === "notyet") {
-      t.today = "会社から渡された書類に、その場で署名しない。言われたことをメモして、総合労働相談コーナー（予約不要・無料）に相談する";
-      t.next = ["辞めることが決まったら、もう一度このページで「辞めた理由」を選び直す"];
-      t.keys = ["corner", ""];
-      if (a.money === "short") { t.next.unshift(jiritsu); t.keys.splice(1, 0, "jiritsu"); }
-      return t;
+      add({ name: "その場で署名せず、労働相談をする", who: "会社から辞めるように言われている人",
+        where: "総合労働相談コーナー（予約不要・無料）",
+        what: "会社から渡された書類に、その場で署名しない。言われたことをメモして、総合労働相談コーナー（予約不要・無料）に相談する" }, "corner");
+      if (a.money === "short") add(jiritsu, "jiritsu");
+      add({ name: "辞めることが決まったら", what: "もう一度このページで「辞めた理由」を選び直す" }, "");
+    } else {
+      if (a.money === "short") add(jiritsu, "jiritsu");
+      if (a.kenpo === "company") { add(choose, "kokuho"); add(nenkin, "nenkin"); }
+      else if (a.kenpo !== "kokuho" && a.kenpo !== "family") add(check, "check");
+      if (a.ins === "no") {
+        add({ name: "雇用保険の加入の記録を確かめる", who: "雇われていたが、雇用保険に入っていなかった人",
+          where: "勤めていた事業所の所在地を管轄するハローワーク",
+          what: "雇用契約書や給与明細を用意して、雇用保険に入っていたはずか（加入の記録）を確かめたいと伝える。会社が手続きをしていなかったときは、さかのぼって入れる場合がある" }, "kyu");
+        add(kyu, "kyu");
+      }
+      else if (a.ins === "self") add(kyu, "kyu");
+      else add(hw, "hw");
+      if (a.kenpo === "family" && a.ins !== "no" && a.ins !== "self") add({ name: "家族の扶養のままでよいか確かめる", who: "家族の健康保険の扶養に入っていて、失業給付を受ける人",
+        when: "基本手当の日額（受給資格者証に書かれる）が分かった時点で、受け取り始める前に",
+        where: "家族の勤め先",
+        what: "日額を伝え、扶養のままでよいか確かめる", labels: { when: "いつ" } }, "");
+      if (a.kenpo === "company") {
+        if (a.why === "company") add({ name: "国民健康保険料の軽減を入れた額を聞く", who: "会社の都合で辞めた人",
+          where: "市区町村の役所（国民健康保険の窓口）",
+          what: "軽減を入れた国民健康保険料を聞き、任意継続と比べる" }, "kokuho");
+        else if (a.why === "self" || a.why === "unknown" || !a.why) add({ name: "国民健康保険料が軽くなるか聞く", who: "病気・けが・家族の看護など、やむを得ない事情で辞めた人",
+          where: "市区町村の役所（国民健康保険の窓口）",
+          what: "自分から辞めても国民健康保険料が軽くなる場合がある。当てはまるかは離職理由の判定で決まるので、軽減を入れた額を聞き、任意継続と比べる" }, "kokuho");
+      }
+      if (a.why === "company" || a.money === "short") add(menjo, "nenkin");
     }
-    var list = [], keys = [];
-    function add(x, k) { list.push(x); keys.push(k); }
-    if (a.money === "short") add(jiritsu, "jiritsu");
-    if (a.kenpo === "company") { add(choose, "kokuho"); add(nenkin, "nenkin"); }
-    else if (a.kenpo !== "kokuho" && a.kenpo !== "family") add(check, "");
-    if (a.ins === "no") {
-      add("雇用契約書や給与明細を用意して、勤めていた事業所の所在地を管轄するハローワークに、雇用保険に入っていたはずか（加入の記録）を確かめたいと伝える。会社が手続きをしていなかったときは、さかのぼって入れる場合がある", "kyu");
-      add(kyu, "kyu");
-    }
-    else if (a.ins === "self") add(kyu, "kyu");
-    else add(hw, "hw");
-    if (a.kenpo === "family" && a.ins !== "no" && a.ins !== "self") add("家族の扶養に入っているので、失業給付を受けるなら、基本手当の日額（受給資格者証に書かれる）が分かった時点で、受け取り始める前に家族の勤め先に伝え、扶養のままでよいか確かめる", "");
-    if (a.kenpo === "company") {
-      if (a.why === "company") add("国民健康保険の窓口で、会社の都合で辞めた人の保険料の軽減を入れた額を聞き、任意継続と比べる", "kokuho");
-      else if (a.why === "self" || a.why === "unknown" || !a.why) add("病気・けが・家族の看護など、やむを得ない事情で辞めたときは、自分から辞めても国民健康保険料が軽くなる場合がある。当てはまるかは離職理由の判定で決まるので、国民健康保険の窓口で軽減を入れた額を聞き、任意継続と比べる", "kokuho");
-    }
-    if (a.why === "company" || a.money === "short") add(menjo, "nenkin");
-    t.today = list[0];
-    t.next = list.slice(1);
-    t.keys = keys;
-    return t;
+    return { items: items, today: flat(items[0]), next: items.slice(1).map(flat), keys: items.map(function (x) { return x.key; }) };
   }
 
   function read() {
@@ -438,56 +493,77 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
-  // 「今日やること」の各行から、相談先を探すページと、そのまま言える文へ直接進めるようにする
+  // 各項目の操作：主な操作（primary）は一つ、補助（aux）はそのほかのリンク。
+  // 市区町村名が入っているときは、その用件の窓口の検索を主な操作にする（押したときだけ Google に送る）。
   var FIND = {
     jiritsu: ["https://minna-tunagaru.jp/ichiran/", "自立相談支援機関の一覧（都道府県から探す）"],
     hw: ["https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/hellowork.html", "ハローワークの所在地（都道府県から探す）"],
     corner: ["https://www.mhlw.go.jp/general/seido/chihou/kaiketu/soudan.html", "総合労働相談コーナーのご案内（厚生労働省）"]
   };
+  var CITY = ["#city", "市区町村を入れて窓口を探す"];
+  var PRIMARY = { jiritsu: FIND.jiritsu, hw: FIND.hw, kyu: FIND.hw, corner: FIND.corner, kokuho: CITY, nenkin: CITY };
   var LINKS = {
-    jiritsu: [FIND.jiritsu, ["#say_jiritsu_d", "電話で言う文"]],
-    kokuho: [["#say_yakusho_d", "役所で言う文"]],
-    nenkin: [["#say_yakusho_d", "役所で言う文"]],
-    hw: [FIND.hw, ["#say_hw_d", "ハローワークで言う文"], ["#say_kaisha_d", "会社に言う文（離職票が届かないとき）"]],
-    kyu: [FIND.hw, ["#kyushoku", "求職者支援制度の説明"]],
-    corner: [FIND.corner]
+    jiritsu: [["#say_jiritsu_d", "電話で言う文"]],
+    kokuho: [["#say_yakusho_d", "役所で言う文"], ["#kenpo", "健康保険の3つの選び方"]],
+    nenkin: [["#say_yakusho_d", "役所で言う文"], ["#nenkin", "年金の手続きの説明"]],
+    hw: [["#say_hw_d", "ハローワークで言う文"], ["#say_kaisha_d", "会社に言う文（離職票が届かないとき）"]],
+    kyu: [["#kyushoku", "求職者支援制度の説明"]],
+    check: [["#kenpo-unknown", "どの保険だったか分からないとき"]]
   };
-  var OFFICE_JUMPS = {
-    jiritsu: ["#officeJiritsu", "生活費の相談窓口を探す"],
-    kokuho: ["#officeKokuho", "国保の窓口を探す"],
-    nenkin: ["#officeNenkin", "年金の窓口を探す"]
+  // 市区町村名からの窓口の検索。検索の言葉は、市区町村の欄の下のボタン（data-office-query）と同じにする（テストで一致を確かめる）
+  var OFFICE = {
+    jiritsu: ["生活困窮 自立相談 窓口 電話", "生活費の相談窓口を探す"],
+    kokuho: ["国民健康保険 退職 加入 窓口", "国保の窓口を探す"],
+    nenkin: ["国民年金 窓口", "年金の窓口を探す"]
   };
+  function searchUrl(city, q) { return "https://www.google.com/search?" + new URLSearchParams({q: city + " " + q}).toString(); }
   function updateOfficeSearch(city) {
     $("officeCity").textContent = city;
     $("officeSearch").hidden = !city;
     if (!city) $("officeMore").open = false;
     document.querySelectorAll("[data-office-query]").forEach(function (link) {
-      if (city) {
-        var query = new URLSearchParams({q: city + " " + link.dataset.officeQuery});
-        link.href = "https://www.google.com/search?" + query.toString();
-      } else {
-        link.removeAttribute("href");
-      }
+      if (city) link.href = searchUrl(city, link.dataset.officeQuery);
+      else link.removeAttribute("href");
     });
   }
-  function links(k, big, seen) {
-    var l = LINKS[k];
-    if (!l) return "";
-    if (seen && OFFICE_JUMPS[k] && !seen[k]) {
-      l = l.concat([OFFICE_JUMPS[k]]);
-      seen[k] = true;
+  function acts(k, city) {
+    var primary = PRIMARY[k] || null, aux = (LINKS[k] || []).slice(), sent = false;
+    if (city && OFFICE[k]) {
+      if (primary && primary !== CITY) aux.push(primary);
+      primary = [searchUrl(city, OFFICE[k][0]), OFFICE[k][1]];
+      sent = true;
     }
-    return "<span class=\"" + (big ? "act-links" : "act-links small") + "\">" + l.map(function (x) {
-      var ext = x[0].charAt(0) !== "#";
-      return "<a href=\"" + esc(x[0]) + "\"" + (ext ? " rel=\"noopener\"" : "") + ">" + esc(x[1]) + "</a>";
-    }).join(" ・ ") + "</span>";
+    return { primary: primary, aux: aux, sent: sent };
+  }
+  function a1(x, cls) {
+    var ext = x[0].charAt(0) !== "#";
+    return "<a" + (cls ? " class=\"" + cls + "\"" : "") + " href=\"" + esc(x[0]) + "\"" + (ext ? " rel=\"noopener\"" : "") + ">" + esc(x[1]) + "</a>";
+  }
+  var SENT_NOTE = "押すと、市区町村名と用件がGoogleに送られ、検索結果が開きます。";
+  // big：今日やることの枠の中（主な操作を塗りのボタンで）。そうでないとき：続けてやること（主な操作も文字のリンクで、先頭に太字で）
+  function links(k, big, city) {
+    var x = acts(k, city), h = "";
+    if (big) {
+      if (x.primary) h += "<p class=\"act\">" + a1(x.primary, "btn primary") + "</p>" + (x.sent ? "<p class=\"small\">" + SENT_NOTE + "</p>" : "");
+      if (x.aux.length) h += "<p class=\"act-aux\">" + x.aux.map(function (l) { return a1(l); }).join(" ・ ") + "</p>";
+      return h;
+    }
+    var all = (x.primary ? [a1(x.primary, "act-main")] : []).concat(x.aux.map(function (l) { return a1(l); }));
+    if (!all.length) return "";
+    return "<p class=\"act-aux\">" + all.join(" ・ ") + "</p>" + (x.sent ? "<p class=\"small\">" + SENT_NOTE + "</p>" : "");
+  }
+  // 項目の中身：手続き名の下に「対象・期限・相談先・すること」を、ある欄だけ同じ順で出す
+  var LABELS = [["who", "対象"], ["when", "期限"], ["where", "相談先"], ["what", "すること"]];
+  function facts(x) {
+    return "<dl class=\"facts\">" + LABELS.filter(function (l) { return x[l[0]]; }).map(function (l) {
+      return "<div><dt>" + ((x.labels && x.labels[l[0]]) || l[1]) + "</dt><dd>" + esc(x[l[0]]) + "</dd></div>";
+    }).join("") + "</dl>";
   }
 
   function render() {
     var a = read();
     var city = $("city").value.trim();
     updateOfficeSearch(city);
-    var seen = city ? {} : null;
     var leave = parseDate($("leave").value);
     var today = todayJst();
     shownDay = today.getTime();
@@ -496,16 +572,20 @@
     if (!any) {
       if ($("todayOut").innerHTML !== DEFAULT_TODAY) $("todayOut").innerHTML = DEFAULT_TODAY;
       $("datesOut").innerHTML = "";
+      $("nextOut").innerHTML = "";
       return;
     }
-    var p = plan(a, leave, today);
-    var h = "<h3>今日やること</h3><p class=\"big\">" + esc(p.today) + "</p>" + links(p.keys[0], true, seen);
-    if (p.next.length) h += "<p class=\"small\">続けてやること</p><ol>" + p.next.map(function (x, i) { return "<li>" + esc(x) + links(p.keys[i + 1], false, seen) + "</li>"; }).join("") + "</ol>";
-    h += "<p class=\"small\">病気・けが・出産・育児などで、すぐ働けないときは：<a href=\"#hatarakenai\">" + (a.ins === "no" || a.ins === "self" ? "傷病手当金など" : "受け取れる期間の延長と、傷病手当金") + "</a></p>";
-    if (!city && p.keys.some(function (key) { return OFFICE_JUMPS[key]; })) {
-      h += '<p class="small"><a href="#city">市区町村名を入力</a>すると、地域の窓口を探せます。</p>';
+    var p = plan(a, leave, today), first = p.items[0];
+    $("todayOut").innerHTML = "<h3>今日やること</h3><h4 class=\"today-title\">" + esc(first.name) + "</h4>" + facts(first) + links(first.key, true, city);
+    var n = "";
+    if (p.items.length > 1) n += "<h3>続けてやること</h3><ol class=\"next-list\">" + p.items.slice(1).map(function (x) {
+      return "<li><h4>" + esc(x.name) + "</h4>" + facts(x) + links(x.key, false, city) + "</li>";
+    }).join("") + "</ol>";
+    n += "<p class=\"small\">病気・けが・出産・育児などで、すぐ働けないときは：<a href=\"#hatarakenai\">" + (a.ins === "no" || a.ins === "self" ? "傷病手当金など" : "受け取れる期間の延長と、傷病手当金") + "</a></p>";
+    if (!city && p.keys.some(function (key) { return OFFICE[key]; })) {
+      n += '<p class="small"><a href="#city">市区町村名を入力</a>すると、地域の窓口を探せます。</p>';
     }
-    $("todayOut").innerHTML = h;
+    $("nextOut").innerHTML = n;
     var ds = deadlines(a, leave);
     if (!ds.length) { $("datesOut").innerHTML = leave ? "" : "<p class=\"small\">退職日を入れると、期限の日付が出ます。</p>"; return; }
     $("datesOut").innerHTML = "<h3>期限の目安（退職日 " + esc(label(leave)) + " から）</h3><ul class=\"dates\">" + ds.map(function (d) { return deadlineRow(d, today); }).join("") + "</ul><p class=\"small\">日付は目安です。数え方や休日の扱いは窓口で確かめてください。期限を過ぎていても、手続きはできるだけ早く進めてください。</p>";
@@ -526,7 +606,7 @@
   }
 
   if (typeof window !== "undefined" && window.__SHITSUGYO_TEST__) {
-    window.__SHITSUGYO_TEST__({ plan: plan, deadlines: deadlines, parseDate: parseDate, label: label, nextBusinessDay: nextBusinessDay, niniDeadline: niniDeadline, deadlineRow: deadlineRow, links: links });
+    window.__SHITSUGYO_TEST__({ plan: plan, deadlines: deadlines, parseDate: parseDate, label: label, nextBusinessDay: nextBusinessDay, niniDeadline: niniDeadline, deadlineRow: deadlineRow, links: links, acts: acts, OFFICE: OFFICE, facts: facts });
     return;
   }
   var DEFAULT_TODAY = $("todayOut").innerHTML;

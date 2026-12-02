@@ -1745,7 +1745,8 @@ class TestShitsugyo(unittest.TestCase):
         self.assertIn("その月の保険料の納付期限から2年以内", visible)
         self.assertIn('href="https://www.nenkin.go.jp/service/kokunen/menjo/20150402-01.html"', visible)
         self.assertNotIn("2年1か月", pension)
-        insurance = text.split("<h3>任意継続", 1)[1].split("</ul>", 1)[0]
+        # 任意継続の説明（2026-12-02 から、選択肢ごとの h4 と「使える人・期限・出し方…」の dl）
+        insurance = text.split('<h4 id="opt-nini">任意継続', 1)[1].split("</dl>", 1)[0]
         self.assertIn("17時15分以降に送信を完了すると翌営業日受付", insurance)
         self.assertIn("退職日を確認できる書類がまだなくても", insurance)
         self.assertIn("資格喪失記録が届いてから処理", insurance)
@@ -1766,6 +1767,23 @@ class TestShitsugyo(unittest.TestCase):
         self.assertIn("<summary>保険料が払えないときは、免除を申請する（期限は14日とは別）</summary>", main)
         # 質問は、スクリプトが動かないときは全部開いている
         self.assertEqual(len(re.findall(r'<details class="q" id="qd_\w+" open>', main)), 4)
+
+
+    def test_health_insurance_options_share_one_order(self):
+        """健康保険（2026-12-02）：対象者ごとの小見出しがあり、3つの選択肢は同じ順（使える人→期限…）で説明する。横に並べる表にしない。"""
+        import re
+        text = self.pages["index.html"]
+        kenpo = text.split('<h2 id="kenpo">', 1)[1].split('<h2 id="nenkin">', 1)[0]
+        for h in ("会社の健康保険に入っていた人", "もともと市区町村の国民健康保険の人・家族の扶養に入っている人",
+                  "どの保険だったか分からない人", "家族の扶養に入っている人・これから入る人が、失業給付を受けるとき"):
+            self.assertRegex(kenpo, r"<h3[^>]*>" + re.escape(h) + "</h3>")
+        options = re.findall(r'<section class="option"[^>]*>(.*?)</section>', kenpo, re.S)
+        self.assertEqual(len(options), 3)
+        for o in options:
+            labels = re.findall(r"<dt>([^<]+)</dt>", o)
+            self.assertEqual(labels[0], "使える人", o[:40])
+            self.assertTrue(labels[1].startswith("期限"), o[:40])
+        self.assertNotIn("<table", kenpo)
 
 
 class TestDesignStandard(unittest.TestCase):
