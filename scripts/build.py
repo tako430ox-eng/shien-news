@@ -589,21 +589,56 @@ class Site:
         body.append(self.footer(0))
         return "\n".join(body)
 
-    def page_news(self) -> str:
-        """新着の一覧（2026-12-02 にトップから分けた）。並び・件数・分野の絞り込みは、以前のトップの新着の欄と同じ。"""
+    NEWS_PER_PAGE = 60  # 新着の一覧の1ページの件数。超えた分は news-2.html, news-3.html … に続ける（2026-12-02 公開後レビュー6）
+
+    def news_paths(self) -> list[str]:
+        """新着の一覧のページ（1ページ目は news.html）。暮らしに役立つお知らせが0件でも1ページは作る。"""
+        n = max(1, -(-len(self.useful) // self.NEWS_PER_PAGE))
+        return ["news.html"] + [f"news-{k}.html" for k in range(2, n + 1)]
+
+    def news_pager(self, page: int) -> str:
+        paths = self.news_paths()
+        if len(paths) == 1:
+            return ""
+        total = len(self.useful)
+        links = []
+        for k, path in enumerate(paths, start=1):
+            a = (k - 1) * self.NEWS_PER_PAGE + 1
+            b = min(k * self.NEWS_PER_PAGE, total)
+            cur = ' aria-current="page"' if k == page else ""
+            label = f"{a}件目" if a == b else f"{a}〜{b}件目"
+            links.append(f'<a class="chip" href="{path}"{cur}>{label}</a>')
+        nxt = ""
+        if page < len(paths):
+            nxt = f'<p><a class="more-link" href="{paths[page]}">次の{min(self.NEWS_PER_PAGE, total - page * self.NEWS_PER_PAGE)}件（もっと前のお知らせ）を見る</a></p>'
+        return (f'<nav class="pager stack" aria-label="暮らしに役立つお知らせのページ">{nxt}'
+                f'<p class="small">暮らしに役立つお知らせ {total}件を、新しい順に{self.NEWS_PER_PAGE}件ずつ分けています。</p>'
+                f'<div class="chips">{"".join(links)}</div></nav>')
+
+    def page_news(self, page: int = 1) -> str:
+        """新着の一覧（2026-12-02 にトップから分けた）。暮らしに役立つお知らせは全件を、NEWS_PER_PAGE 件ずつのページでたどれる。
+        話し合い・そのほかの囲みと締め切りは1ページ目だけに出す。"""
+        paths = self.news_paths()
+        path = paths[page - 1]
+        start = (page - 1) * self.NEWS_PER_PAGE
+        items = self.useful[start:start + self.NEWS_PER_PAGE]
+        suffix = f"（{page}ページ目）" if page > 1 else ""
         desc = "国の機関の公式ページから毎日自動で集めた、暮らしに関わる支援制度やお知らせの新着の一覧です。見出しは公式のままです。"
-        body = [self.head(f"支援制度・お知らせの新着の一覧｜{self.cfg.get('brand', self.cfg['name'])}", desc, "news.html", 0), self.header(0, "news.html")]
+        body = [self.head(f"支援制度・お知らせの新着の一覧{suffix}｜{self.cfg.get('brand', self.cfg['name'])}", desc, path, 0), self.header(0, "news.html")]
         body.append('<main id="main" class="stack">')
         body.append(self.source_warnings())
-        body.append(f'<h1 class="h1">国の支援の新着</h1>' + self.news_about())
+        body.append(f'<h1 class="h1">国の支援の新着{suffix}</h1>' + self.news_about())
         body.append(self.chips(0, None))
-        body.append(self.deadlines_html())
+        if page == 1:
+            body.append(self.deadlines_html())
         body.append('<h2 class="sec">暮らしに役立つお知らせ</h2>')
-        body.append(self.list_by_day(self.useful, 0, limit=60))
-        if len(self.useful) > 60:
-            body.append('<p class="more">もっと前のお知らせは、「分野で絞る」から分野を選ぶと見られます。</p>')
-        body.append(self.other_box(0, self.other))
-        body.append(self.talk_box(0, self.talk))
+        if len(paths) > 1:
+            body.append(f'<p class="small">全{len(self.useful)}件のうち、新しいほうから{start + 1}〜{start + len(items)}件目です。</p>')
+        body.append(self.list_by_day(items, 0))
+        body.append(self.news_pager(page))
+        if page == 1:
+            body.append(self.other_box(0, self.other))
+            body.append(self.talk_box(0, self.talk))
         body.append(self.help_html(0))
         body.append("</main>")
         body.append(self.footer(0))
@@ -768,12 +803,15 @@ class Site:
         (out / "index.html").write_text(self.page_index(), encoding="utf-8")
         (out / "about.html").write_text(self.page_about(), encoding="utf-8")
         (out / "talk.html").write_text(self.page_talk(), encoding="utf-8")
-        (out / "news.html").write_text(self.page_news(), encoding="utf-8")
+        news_paths = self.news_paths()
+        for k, path in enumerate(news_paths, start=1):
+            (out / path).write_text(self.page_news(k), encoding="utf-8")
         # サイトマップの lastmod は「中身が実際に変わった日」に近づける（毎回の生成日にすると Google が当てにしなくなる）。
         # お知らせの一覧は載っている中でいちばん新しい日付、情報源の状態を出す about は生成日、
         # pages/ から写すページは変わった日をここでは知れないので書かない（書かなくてもよい項目）。
         pages = [("index.html", self.newest(self.useful + self.other + self.talk)),
                  ("news.html", self.newest(self.useful + self.other + self.talk)),
+                 *[(path, None) for path in news_paths[1:]],
                  ("talk.html", self.newest(self.talk)),
                  ("about.html", self.built.date().isoformat())]
         if self.other:
