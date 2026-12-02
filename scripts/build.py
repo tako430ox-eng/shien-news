@@ -552,8 +552,9 @@ class Site:
                        + (f'<span class="small">{e(t["guide_note"])}</span>' if t.get("guide_note") else "") + "</li>" for t in tools)
         return f"""<section class="box help guides" aria-labelledby="guides-h">
  <h2 id="guides-h">困りごとを選ぶ</h2>
- <ul class="links">{rows}</ul>
+ <!-- 緊急の相談先は3つの入口の上に1行で（2026-12-02 コタローさんの判断。小さいスマホでも最初の画面に入れるため） -->
  <p class="urgent-link small"><a href="{e(self.cfg.get("base_url", "") + "yachin/#safety")}">今夜寝る場所がない・今日の食べ物がない・命の危険・暴力から逃げたいときの相談先</a></p>
+ <ul class="links">{rows}</ul>
  <ul class="promise-plain small" aria-label="このサイトの約束"><li>無料です。登録はいらず、個人の情報も集めません。</li><li>制度の説明は、国などの公式資料で確かめ、出典を付けています。</li></ul>
  <p class="small"><a href="about.html#share">このサイトを紹介する方へ</a></p>
 </section>"""
