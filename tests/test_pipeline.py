@@ -1702,6 +1702,20 @@ class TestSasaeru(unittest.TestCase):
         self.assertIn("fukusijimusyo/index.html", t)
 
 
+    def test_findability_20261202(self):
+        """見つけやすさの改修（2026-12-02）：緊急の案内は「どんなとき：すること」の箇条で連絡先を出したまま。
+        相談前の確認は「分かる範囲で」とし、今日やることより後に置く（全部そろえるまで相談できないように読ませない）。"""
+        for rel, text in self.pages.items():
+            notice = text[text.index('<div class="notice">'):text.index('</div>', text.index('<div class="notice">'))]
+            for must in ('href="tel:110"', 'href="tel:119"', "soudan/sns/", "福祉事務所", "夜間や休日"):
+                self.assertIn(must, notice, rel)
+            self.assertLess(text.index('<div class="notice">'), text.index('<main id="main"'), rel)
+        t = self.pages["oya-yachin/index.html"]
+        self.assertLess(t.index('id="kyou"'), t.index("分かる範囲で確認すること"))
+        self.assertIn("全部そろうのを待たずに電話してかまいません", t)
+        self.assertNotIn("まず、本人に聞いておくこと", t)
+
+
 class TestShitsugyo(unittest.TestCase):
     """仕事を失ったときのページ（pages/shitsugyo/）。生成元と一致し、検索向けの項目と出典があり、使わない言葉がない。"""
 
