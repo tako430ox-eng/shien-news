@@ -158,6 +158,7 @@ def page(path: str, title: str, h1: str, lead: str, desc: str, body: str, srcs: 
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="{e(canon)}">
+<meta property="og:site_name" content="くらしの非常口">
 <meta name="theme-color" content="#fffaf2">
 <link rel="stylesheet" href="{up}assets/fonts.css">
 <link rel="stylesheet" href="{up}assets/tokens.css">

@@ -85,7 +85,7 @@ SITE_MENU = [
         ("#help", "困ったときの相談先"),
     ]),
     ("新着とこのサイト", [
-        ("", "トップ"),
+        ("", "トップ（くらしの非常口）"),
         ("news.html", "支援の新着の一覧"),
         ("talk.html", "国で話し合っていること"),
         ("about.html", "新着のしくみと出典"),
@@ -292,6 +292,7 @@ class Site:
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{e(canon)}">
+<meta property="og:site_name" content="{e(self.cfg.get('brand', self.cfg['name']))}">
 {self.share_meta() if path == "index.html" else ""}
 {f'<meta name="google-site-verification" content="{e(verify)}">' + chr(10) if verify else ""}<meta name="theme-color" content="#fffaf2">
 <link rel="alternate" type="application/atom+xml" title="{e(self.cfg['name'])}" href="{up}feed.xml">
@@ -318,7 +319,7 @@ class Site:
  <p class="lead">相談先と、伝える言葉が分かります。</p>
 </header>"""
         else:
-            top = f"""<div class="brandrow topbar">{logo}<a class="brand" href="{up}index.html">{brand} 新着</a>{menu_html(depth, current)}</div>"""
+            top = f"""<div class="brandrow topbar">{logo}<span class="brandname"><a class="brand" href="{up or './'}">{brand}</a><span class="tag">新着</span></span>{menu_html(depth, current)}</div>"""
         return f"""{sample}<div class="page">
 {top}
 <div id="stale" class="notice" role="status" hidden></div>
@@ -579,8 +580,9 @@ class Site:
                 f'見出しは公式のままです。日付は各機関のページに載った掲載日です。種類と分野はプログラムが見出しの言葉で付けたもので、間違うことがあります。{sep}</p>')
 
     def page_index(self) -> str:
-        desc = "家賃が払えない、仕事を失った、家族や友人を支えたいときに、今日やることと相談先、窓口で言える文を案内します。あわせて、生活・住まい・仕事・障害・子ども・高齢・外国籍の人に関わる国のお知らせの新着を、公式ページから毎日自動で集めて並べています。"
-        body = [self.head("家賃・失業・支える人の今日やることと、支援制度の新着｜" + self.cfg.get("brand", self.cfg["name"]), desc, "index.html", 0), self.header(0, "", hero=True)]
+        desc = "くらしの非常口は、家賃が払えない、仕事を失った、家族や友人を支えたいときに、今日やることと相談先、窓口で言える文を案内します。あわせて、生活・住まい・仕事・障害・子ども・高齢・外国籍の人に関わる国のお知らせの新着を、公式ページから毎日自動で集めて並べています。"
+        # 2026-12-03：「くらしの非常口」で検索したときにトップが選ばれやすいよう、サイト名を題名の先頭に置く
+        body = [self.head(self.cfg.get("brand", self.cfg["name"]) + "｜家賃・失業・支える人の今日やることと、支援制度の新着", desc, "index.html", 0), self.header(0, "", hero=True)]
         body.append('<main id="main" class="stack">')
         body.append(self.source_warnings())
         body.append(self.guides_html())
