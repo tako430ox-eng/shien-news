@@ -1,5 +1,32 @@
 // サイトのメニュー（看板の右上の「メニュー」ボタン）。外部への通信はしない。
 // ボタンは HTML では hidden。スクリプトが動いたときだけ出す（動かないときは、ページの下の案内から移れる）。
+// 上に出たままの行（.topbar）が、文字を大きくする設定などで高くなったら、上に出したままにしない（2026-12-03）。
+// 固定した行が画面の高さの2割（または 112px）を超えるか、下の固定の帯と合わせて25%を超えると、本文を読める高さが減り、キーボードで動かした先も隠れやすいため。
+// 判定は行の高さで行い、html に .topbar-free を付ける（assets/menu.css）。外部への通信はしない。
+(function () {
+  var bar = document.querySelector(".topbar");
+  if (!bar || !window.getComputedStyle) return;
+  var root = document.documentElement;
+  function update() {
+    // 開いたメニューの一覧（.site-menu）は行の中に開くので、高さに入れない（開いただけで固定が外れないように）
+    var top = bar.getBoundingClientRect().top, bottom = top, kids = bar.children;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].classList.contains("site-menu") || kids[i].hidden) continue;
+      bottom = Math.max(bottom, kids[i].getBoundingClientRect().bottom);
+    }
+    var pad = parseFloat(window.getComputedStyle(bar).paddingBottom) || 0;
+    var h = bottom - top + pad;
+    // 家賃編は下にも「すぐ閉じる」の帯が固定されている。上下の固定の合計が画面の高さの25%を超えるときも、上の固定を外す
+    var low = 0;
+    if (exitBar && window.getComputedStyle(exitBar).position === "fixed") low = exitBar.getBoundingClientRect().height;
+    var vh = window.innerHeight;
+    root.classList.toggle("topbar-free", h > Math.min(112, vh * 0.2) || h + low > vh * 0.25);
+  }
+  var exitBar = document.querySelector(".exit-bar");
+  update();
+  window.addEventListener("resize", update);
+  if (window.ResizeObserver) { var ro = new ResizeObserver(update); ro.observe(bar); if (exitBar) ro.observe(exitBar); }
+})();
 (function () {
   var btn = document.querySelector("[data-site-menu]");
   if (!btn) return;

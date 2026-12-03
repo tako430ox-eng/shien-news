@@ -392,10 +392,55 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
 /* 言う文：独立した引用として見せ、コピーは文のすぐ下（左）に */
 .say { padding: var(--sp-card); }
 .say .row { justify-content: flex-start; }
+
+/* ==== 第3版のデザイン試作から移した見た目（2026-12-03、コタローさんの依頼「試作の見た目と導線を既存のHTML・CSS・生成スクリプトへ移植」）====
+   試作の React・埋め込みフォント・試作用 CSP は持ち込んでいない。値は上の変数だけ。ほかのページは assets/site.css の同じ段 */
+/* 導入：緑は上の行（.topbar）だけ。大見出しは明るい面に濃い文字、強調の語は黄色の帯の下線 */
+.hero { background: none; color: var(--c-ink); margin: 0; padding: 0; box-shadow: none; clip-path: none; border-radius: 0; overflow: visible; gap: var(--s-2); }
+.topbar + .hero { margin-top: 0; padding-top: 0; }
+.hero h1 { font-family: var(--f-display); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0.02em; color: var(--c-ink); }
+.hero h1 em { font-style: normal; color: inherit; background: linear-gradient(transparent 75%, var(--c-path) 75%, var(--c-path) 92%, transparent 92%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hero .lead { color: var(--c-ink); font-weight: 400; }
+.promise li { color: var(--c-ink-soft); }
+.promise li::before { color: var(--c-primary); }
+.sign-path { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero h1 em { background: linear-gradient(transparent 83%, #806400 83%, #806400 96%, transparent 96%); } }
+:root[data-theme="dark"] .hero h1 em { background: linear-gradient(transparent 83%, #806400 83%, #806400 96%, transparent 96%); }
+@media print { .hero h1 em { background: none; text-decoration: underline; } }
+/* 緊急の4つ：1列の行。赤い枠と、左に見える四角の印（複数選べることが分かるように）。選んだら面の色と太い輪 */
+.tiles { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.tiles .opt span { position: relative; display: flex; align-items: center; min-height: var(--tap); padding: 6px 10px 6px 44px; border: 2px solid var(--c-warn); border-radius: var(--r-sm); box-shadow: none; background: var(--c-surface); color: var(--c-ink); font-weight: 700; line-height: 1.5; }
+.tiles .opt span::before { content: "" !important; position: absolute; left: 10px; top: 50%; width: 24px; height: 24px; margin-top: -12px; border: 2px solid var(--c-line-strong); border-radius: 4px; background: var(--c-surface); box-sizing: border-box; display: grid; place-items: center; font-size: 1rem; line-height: 1; color: var(--c-surface); }
+.tiles .opt input:checked + span { background: var(--c-primary-soft); border-color: var(--c-warn); box-shadow: none; outline: 2px solid var(--c-ink); outline-offset: 0; }
+.tiles .opt input:checked + span::before { content: "✓" !important; background: var(--c-warn); border-color: var(--c-warn); color: var(--c-surface); } /* 110行の古い指定（文字も赤）が残ると、赤い四角の中の ✓ が見えない */
+.tiles .opt input:active + span { transform: none; box-shadow: none; }
+.tiles .opt input:focus-visible + span { outline: 3px solid var(--c-link); outline-offset: 2px; }
+@media (forced-colors: active) { .tiles .opt input:checked + span { outline: 3px solid Highlight; } .tiles .opt input:checked + span::before { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+/* 緊急の選択結果：赤で塗らず、白い面に左の赤い太線（docs/design-standard.md C2。試作では命・暴力の囲みの線が緑だったのを赤にそろえた） */
+.urgent { display: block; background: var(--c-surface); border: 1px solid var(--c-line-strong); border-left: 6px solid var(--c-warn); border-radius: var(--r-sm); }
+.urgent > .dots { display: none; }
+.urgent h3 { color: var(--c-ink); }
+.urgent .contact + .contact { border-top: 1px solid var(--c-line); padding-top: var(--s-3); }
+/* 安全の選択のすぐ下の入口（試作の「退去を迫られている」「メール相談」）と、「すぐ閉じる」の説明 */
+.side-links { display: grid; gap: 0; }
+.side-links a { display: block; min-height: var(--tap); padding-block: var(--s-2); font-weight: 700; line-height: 1.5; }
+.side-links .exit-help { margin-top: var(--s-2); }
+#evict .phone-row { margin: 0; }
+/* すぐ閉じる：帯には押す場所（と、ふつうの文字の大きさのときだけ短い用途）を置く。何が消え、何が残るかは本文（#exitHelp）に書く */
+.quick-exit { background: var(--c-surface); color: var(--c-ink); border: 2px solid var(--c-ink); border-radius: var(--r-sm); min-height: var(--tap); padding: 2px 16px; }
+.exit-bar { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+.quick-exit:hover { text-decoration: underline; }
+@container exitbar (max-width: 19em) { .exit-note { display: none; } }
+@media print { .side-links { display: none; } }
+/* 幅380px以下：「命の危険がある・死にたいほどつらい」を1行に保ち、4つを帯より上に（360×640 まで。320×568 は受け入れる限界のまま） */
+@media (max-width: 380px) {
+  .tiles .opt span { padding: 6px 4px 6px 40px; letter-spacing: 0; }
+  .tiles .opt span::before { left: 8px; }
+}
 </style>
 </head>
 <body>
-<div class="exit-bar"><div class="exit-in"><span class="small muted exit-note"><span class="exit-long">人に見られそうなときは</span><span class="exit-short">見られそうなとき</span></span><a class="quick-exit" id="quickExit" href="https://tenki.jp/" rel="noreferrer">すぐ閉じる</a></div></div>
+<div class="exit-bar"><div class="exit-in"><span class="small muted exit-note"><span class="exit-long">人に見られそうなときは</span><span class="exit-short">見られそうなとき</span></span><a class="quick-exit" id="quickExit" href="https://tenki.jp/" rel="noreferrer" aria-describedby="exitHelp">すぐ閉じる</a></div></div>
 <div class="cover" id="cover" hidden><p>天気予報</p><p class="small">読み込んでいます…</p></div>
 <div class="page" id="pageMain" lang="ja">
 
@@ -410,7 +455,6 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
       <li>このサイトは無料です（通信料・一部の電話の通話料は別）</li>
       <li>入力は運営者に届きません。検索・カレンダーは押したときに外部へ送ります</li>
     </ul>
-    <svg class="sign-path" viewBox="0 0 360 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 34 C 90 34, 150 10, 330 14" stroke="var(--c-sign-accent)" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M0 34 C 90 34, 150 10, 330 14" stroke="rgba(0,0,0,0.22)" stroke-width="10" fill="none" stroke-dasharray="2 6"/></svg>
   </header>
 
   <section id="safety" class="stack-lg" aria-labelledby="safety-h">
@@ -437,6 +481,12 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
         <p class="small">画面の下の「すぐ閉じる」は、天気予報のページに移るだけです。このページはブラウザの閲覧履歴に残ります。必要なら履歴も消してください。</p>
       </div></div>
     </noscript>
+    <!-- 2026-12-03 第3版のデザイン試作から：緊急の4つのすぐ下に、退去を迫られている本人と、電話も外出も難しい人の入口を置く -->
+    <div class="side-links">
+      <a href="#evict">退去を迫られている → 自分の相談先と言える文</a>
+      <a href="#noCallEntry">電話も外出も難しく、頼める人もいない → メール相談</a>
+      <p class="small exit-help" id="exitHelp">画面の下の「すぐ閉じる」は、人に見られそうなときに押します。画面と選んだ内容、この端末に保存した内容を消して、天気予報のページに切り替えます。このページを開いたことはブラウザの閲覧履歴に残るので、必要なら履歴も消してください。</p>
+    </div>
   </section>
 
   <section id="first" class="first" aria-labelledby="first-h">
@@ -461,6 +511,18 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     <div class="first-step">
       <h3 id="prep-h">相談前に準備する</h3>
       <p><a class="more" href="#situation">状況に合わせて、手順・持ち物・窓口で聞くことを出す ↓</a></p>
+    </div>
+  </section>
+
+  <!-- 2026-12-03 第3版のデザイン試作から：「出ていくよう言われた」本人が、質問に答えなくても退去の相談先と言える文にたどり着けるように。
+       中身は「今の状況」で「出ていくよう言われた」を選んだときの「今日やること」と同じ（スクリプトの LAW_NOTE・EVICT_SCRIPT・LAW_CLOSED から作る） -->
+  <section id="evict" class="stack" aria-labelledby="evict-h" tabindex="-1">
+    <h2 id="evict-h">退去を迫られているあなたへ</h2>
+    <div id="evictOut" class="stack">
+      <p class="lead2">法テラスに電話して、退去の問題を相談できる法律相談窓口を聞く</p>
+      <p><a href="tel:0570078374">0570-078374</a></p>
+      <p class="small muted">制度や法律相談窓口の案内です。この電話で個別の法律判断は行いません。平日9時〜21時、土曜9時〜17時（日本時間、祝日・年末年始を除く）。通話料がかかります。IP電話などは03-6745-5600へ（2026年11月17日確認）。大家さんなどから書類を出されても、その場ではサインしないでください。</p>
+      <p>言うこと：大家さん（管理会社・保証会社）から出ていくように言われています。無料で相談できる方法があれば教えてください。</p>
     </div>
   </section>
 
@@ -1091,6 +1153,16 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
       '<details' + (urgentNow ? ' open' : '') + '><summary>番号が見つからないとき</summary><p style="margin-top:8px">市役所・区役所・町村役場の<strong>代表番号</strong>（役所のホームページのいちばん下や、ごみの日の案内などに載っている番号）に電話して、こう言ってください。' + (urgentNow ? '夜間・休日に取り次いでもらえるかは自治体によって違い、その夜の宿が必ず用意されるわけではありません。' : '') + '</p>' + sayBox("daihyo", urgentNow ? daihyoUrgent() : onHogo ? welfareScript : DAIHYO, "代表番号で言うこと", !urgentNow && onHogo) + '</details></div>';
   }
 
+  // ---- 退去を迫られているあなたへ（2026-12-03）：「出ていくよう言われた」を選んだときの今日やることと同じ定数から作る ----
+  function renderEvict() {
+    var out = $("evictOut");
+    if (!out) return;
+    out.innerHTML = '<p class="lead2">法テラスに電話して、退去の問題を相談できる法律相談窓口を聞く</p>' +
+      '<p class="phone-row">' + telBtn("0570-078374", "に電話する") + '</p><p class="small muted">' + esc(LAW_NOTE) + '大家さんなどから書類を出されても、その場ではサインしないでください。</p>' +
+      sayBox("evict", EVICT_SCRIPT) + '<p class="small">鍵を替えられた・荷物を出されたときは、そのことも伝えてください。</p>' +
+      LAW_CLOSED + '<p>市区町村の総合窓口にも、その窓口の受付時間内に早めに連絡してください（下の手順）。法テラスの受付を待つ必要はありません。</p>';
+  }
+
   // ---- first step (top card) ----
   function renderFirst() {
     var urgent = state.safety.night || state.safety.food;
@@ -1424,6 +1496,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     renderUrgent();
     var d = decide();
     renderFirst();
+    renderEvict();
     renderFind();
     renderCandidates(d);
     renderPlan(d);

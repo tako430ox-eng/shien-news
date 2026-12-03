@@ -93,14 +93,21 @@ def e(s: str) -> str:
 
 
 LOGO = '<svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><rect x="7" y="3" width="17" height="25" rx="2" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2.5"/><path d="M7 3 L15 6 L15 30 L7 28 Z" fill="var(--c-sign-ink)"/><circle cx="13" cy="17" r="1.4" fill="var(--c-sign)"/></svg>'
-PATH = '<svg class="sign-path" viewBox="0 0 360 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 34 C 90 34, 150 10, 330 14" stroke="var(--c-sign-accent)" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M0 34 C 90 34, 150 10, 330 14" stroke="rgba(0,0,0,0.22)" stroke-width="10" fill="none" stroke-dasharray="2 6"/></svg>'
+
+# 110番・119番（2026-12-03 第3版のデザイン試作から）：条件と番号を、ページの最初の画面（大見出しのすぐ下）に置く。
+# 文は失業編（scripts/make_shitsugyo.py の CALLS）と同じ。テストで一致を確かめる
+CALLS = ('<div class="calls" role="group" aria-label="今すぐの危険">'
+         '<div><span>暴力などの危険が迫り、警察にすぐ来てほしいとき</span><a href="tel:110">110番</a></div>'
+         '<div><span>けがや急病で、救急車が必要なとき</span><a href="tel:119">119番</a></div></div>')
+
+# パンくずに出す場面の短い名前（第3版のデザイン試作の言い方）
+CRUMB = {"oya-yachin": "親の家賃が払えない", "shitsugyo-yachin": "失業と家賃", "taikyo": "退去を迫られている",
+         "denwa": "本人の代わりに電話する", "seikatsuhogo": "生活保護を一緒に考える"}
 
 # 緊急の案内（2026-12-02 見つけやすさの改修）：状況ごとに「どんなとき：すること」の形にそろえる。連絡先・受付の条件・注意は出したまま
-SAFETY = ('<div class="notice">'
-          '<p class="notice-h">命の危険があるとき、暴力を受けているとき（この先を読むより先に）</p>'
+SAFETY = ('<div class="notice" id="kinkyu">'
+          '<p class="notice-h">命の危険があるとき、暴力を受けているとき（110番・119番は、このページのいちばん上）</p>'
           '<ul>'
-          '<li>暴力などの危険が迫っていて、警察にすぐ来てほしい：<a href="tel:110">110番</a></li>'
-          '<li>けがや急病で、救急車が必要：<a href="tel:119">119番</a></li>'
           '<li>「死にたい」と言われた：<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>を本人と一緒に見る。声を出しにくいときは<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/sns/" rel="noopener">SNS・チャットの相談窓口</a>（どちらも、まもろうよ こころ・厚生労働省）</li>'
           '</ul>'
           '<p class="notice-h">今日食べるものがない、今夜泊まる場所がないとき</p>'
@@ -127,8 +134,18 @@ def page(path: str, title: str, h1: str, lead: str, desc: str, body: str, srcs: 
     if path == "sasaeru/seikatsuhogo/":
         safety = safety.replace(f'href="{up}sasaeru/seikatsuhogo/"', 'href="#kyou"').replace("生活保護の相談のしかた</a>", "このページの「支える人ができること」</a>")
     if path == "sasaeru/":  # 入口では、緊急の案内の前に場面の一覧への近道を置く（スマホの最初の画面から場面に進めるように）
-        jump = (jump or "") + '<p><a class="more-link" href="#basho">困っている場面を選ぶ（5つ）↓</a></p>'
-    back = "" if path == "sasaeru/" else f'<p><a class="more-link" href="{up}sasaeru/">← 家族や友人が生活に困っているとき（場面の一覧）</a></p>'
+        jump = '<a class="btn primary" href="#basho">困っている場面を選ぶ（5つ）↓</a>'
+    # 近道（2026-12-03 第3版のデザイン試作の形）：緊急の相談先への1行と、主な操作（塗り）・補助（枠）のボタン
+    jump = ('<nav class="jumps-wrap" aria-label="このページの近道"><a class="urgent-jump" href="#kinkyu">寝場所・食べ物・命・暴力の相談先 ↓</a>'
+            f'<div class="btn-row jumps">{jump}</div></nav>')
+    slug = path.strip("/").split("/")[-1]
+    if path == "sasaeru/":
+        crumbs = f'<a href="{up}">トップ</a><span aria-hidden="true">/</span><span aria-current="page">支える人へ</span>'
+        end = '<div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="#basho">支えたい場面の一覧へ</a></div>'
+    else:
+        crumbs = (f'<a href="{up}">トップ</a><span aria-hidden="true">/</span><a href="{up}sasaeru/">支える人へ</a>'
+                  f'<span aria-hidden="true">/</span><span aria-current="page">{e(CRUMB[slug])}</span>')
+        end = f'<div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="{up}sasaeru/#basho">支えたい場面の一覧へ</a></div>'
     return f"""<!doctype html>
 <html lang="ja">
 <head>
@@ -152,15 +169,16 @@ def page(path: str, title: str, h1: str, lead: str, desc: str, body: str, srcs: 
 <div class="page">
 <div class="brandrow topbar">{LOGO}<span class="brandname"><a class="brand" href="{up}">くらしの非常口</a><span class="tag">支える人へ</span></span><!--site-menu--></div>
 <header class="hero hero-sub">
+ <nav class="crumbs" aria-label="現在の場所">{crumbs}</nav>
  <h1>{h1}</h1>
+ {CALLS}
  <p class="lead">{lead}</p>
- {PATH}
 </header>
 {jump}
 {safety}
 <main id="main" class="prose">
 {body.replace("{up}", up)}
-{back}
+{end}
 <p class="status small" id="copyStatus" role="status"></p>
 <!--survey:sasaeru-->
 </main>
@@ -214,9 +232,11 @@ def jumps(body: str) -> tuple[str, str]:
     body = body.replace('<div class="say">', '<div class="say" id="iu">', 1)
     items = []
     if 'id="kyou"' in body:
-        items.append('<a class="btn" href="#kyou">今日やることへ ↓</a>')
-    items.append('<a class="btn" href="#iu">そのまま言える文へ ↓</a>')
-    return body, f'<nav class="btn-row jumps" aria-label="このページの近道">{"".join(items)}</nav>'
+        items.append('<a class="btn primary" href="#kyou">今日やることへ ↓</a>')
+        items.append('<a class="btn" href="#iu">そのまま言える文へ ↓</a>')
+    else:
+        items.append('<a class="btn primary" href="#iu">そのまま言える文へ ↓</a>')
+    return body, "".join(items)
 
 
 # ---------------------------------------------------------------- 場面

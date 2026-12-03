@@ -49,6 +49,9 @@
    "url": "https://tako430ox-eng.github.io/shien-news/yachin/",
    "guide_title": "家賃が払えない・滞納したとき",
    "guide_note": "今日どこに電話して何と言うか、持ち物、窓口で聞く制度を出します。",
+   "route_title": "家賃が払えない",
+   "route_desc": "相談先と、伝える言葉を探す",
+   "route_icon": "home",
    "topics": [
     "housing",
     "money"
@@ -59,6 +62,9 @@
    "url": "https://tako430ox-eng.github.io/shien-news/shitsugyo/",
    "guide_title": "仕事を失った・辞めたとき",
    "guide_note": "健康保険と年金の手続き、失業給付、職業訓練。今日やることと期限の日付を出します。",
+   "route_title": "仕事を失った・辞めた",
+   "route_desc": "必要な手続きと期限を確認する",
+   "route_icon": "work",
    "topics": [
     "work",
     "money"
@@ -69,6 +75,9 @@
    "url": "https://tako430ox-eng.github.io/shien-news/sasaeru/",
    "guide_title": "家族や友人が生活に困っているとき",
    "guide_note": "親の家賃、失業、退去、生活保護、代わりに電話する。場面ごとに支え方をまとめました。",
+   "route_title": "家族・友人を支えたい",
+   "route_desc": "声のかけ方・手伝い方を見る",
+   "route_icon": "people",
    "topics": [
     "housing",
     "money"

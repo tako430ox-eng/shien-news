@@ -17,7 +17,11 @@
   padding-top: max(8px, env(safe-area-inset-top, 0px));
   box-shadow: 0 0 0 100vmax var(--c-sign); clip-path: inset(0 -100vmax);
 }
-.topbar + .hero { margin-top: calc(-1 * var(--page-gap, 24px)); padding-top: var(--s-2); }
+.topbar + .hero { margin-top: 0; padding-top: var(--s-2); } /* 2026-12-03：導入は明るい面に（緑は上の行だけ）。上の行との間は .page の gap */
+/* 文字を大きくして上の行が高くなったとき（画面の高さの2割か 112px を超えたとき）は、上に出したままにしない（本文を読める高さを優先。2026-12-03）。
+   判定は assets/menu.js が行の高さを測って html に .topbar-free を付ける */
+html.topbar-free .topbar { position: static; }
+html.topbar-free { scroll-padding-top: 16px; }
 /* 上に出たままの行に、キーボードで動かした先が隠れないように（WCAG 2.4.11） */
 html { scroll-padding-top: 76px; }
 .skip:focus { z-index: 30; }

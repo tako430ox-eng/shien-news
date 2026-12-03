@@ -1455,7 +1455,9 @@ class TestSearch(unittest.TestCase):
             self.assertNotIn("<!--site-menu-->", text, rel)
             # 名前とメニューの行は看板の外（ページ全体の中）に置く。看板の中にあると、上に出たままにできない
             bar = text.index('<div class="brandrow topbar">')
-            self.assertLess(bar, text.index('<header class="hero'), rel)
+            # 2026-12-03：新着の一覧などは、緑の帯（看板）だけの空の header をやめた（第3版のデザイン試作の形）。header がある所だけ順を確かめる
+            if '<header class="hero' in text:
+                self.assertLess(bar, text.index('<header class="hero'), rel)
             self.assertIn('assets/menu.css">', text, rel)
             self.assertIn('assets/menu.js" defer></script>', text, rel)
             nav = text[text.index('<nav class="site-menu"'):text.index("</nav>", text.index('<nav class="site-menu"'))]
@@ -1728,7 +1730,7 @@ class TestSasaeru(unittest.TestCase):
             self.assertNotIn("収入が少ない", say)
         for rel, text in self.pages.items():
             if 'class="btn-row jumps"' in text:
-                self.assertLess(text.index('class="btn-row jumps"'), text.index('<div class="notice">'), rel)
+                self.assertLess(text.index('class="btn-row jumps"'), text.index('<div class="notice"'), rel)
         h = self.pages["seikatsuhogo/index.html"]
         self.assertNotIn('href="../../sasaeru/seikatsuhogo/"', h)
         self.assertIn('href="#kyou"', h)
@@ -1739,10 +1741,15 @@ class TestSasaeru(unittest.TestCase):
         """見つけやすさの改修（2026-12-02）：緊急の案内は「どんなとき：すること」の箇条で連絡先を出したまま。
         相談前の確認は「分かる範囲で」とし、今日やることより後に置く（全部そろえるまで相談できないように読ませない）。"""
         for rel, text in self.pages.items():
-            notice = text[text.index('<div class="notice">'):text.index('</div>', text.index('<div class="notice">'))]
-            for must in ('href="tel:110"', 'href="tel:119"', "soudan/sns/", "福祉事務所", "夜間や休日"):
+            notice = text[text.index('<div class="notice"'):text.index('</div>', text.index('<div class="notice"'))]
+            for must in ("soudan/sns/", "福祉事務所", "夜間や休日"):
                 self.assertIn(must, notice, rel)
-            self.assertLess(text.index('<div class="notice">'), text.index('<main id="main"'), rel)
+            # 2026-12-03：110番・119番は、緊急の案内の箇条から大見出しのすぐ下（.calls）へ移した（第3版のデザイン試作）。緊急の案内より前にある
+            calls = text.index('<div class="calls"')
+            for must in ('href="tel:110"', 'href="tel:119"'):
+                self.assertLess(calls, text.index(must), rel)
+                self.assertLess(text.index(must), text.index('<div class="notice"'), rel)
+            self.assertLess(text.index('<div class="notice"'), text.index('<main id="main"'), rel)
         t = self.pages["oya-yachin/index.html"]
         self.assertLess(t.index('id="kyou"'), t.index("分かる範囲で確認すること"))
         self.assertIn("全部そろうのを待たずに電話してかまいません", t)

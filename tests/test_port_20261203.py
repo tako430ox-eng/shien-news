@@ -1,0 +1,175 @@
+"""2026-12-03 第3版のデザイン試作の移植を確かめる。
+
+見た目と導線を既存の生成元（scripts/build.py・make_shitsugyo.py・make_sasaeru.py）と pages/yachin/index.html に移したこと、
+試作の React・埋め込みフォント・試作用 CSP を持ち込んでいないこと、既存の案内（緊急・期限・アンケート・約束）を失っていないことを確かめる。
+"""
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import build  # noqa: E402
+import make_sasaeru  # noqa: E402
+import make_shitsugyo  # noqa: E402
+
+YACHIN = (ROOT / "pages" / "yachin" / "index.html").read_text(encoding="utf-8")
+
+
+def js_string(name: str) -> str:
+    m = re.search(r'var ' + name + r' = "([^"]*)";', YACHIN)
+    assert m, name
+    return m.group(1)
+
+
+class TestNotCarriedOver(unittest.TestCase):
+    """試作の React・埋め込みフォント・試作用 CSP・解析を持ち込まない。"""
+
+    def test_no_prototype_runtime(self):
+        texts = {"yachin": YACHIN, **{"shitsugyo/" + k: v for k, v in make_shitsugyo.render().items()},
+                 **{"sasaeru/" + k: v for k, v in make_sasaeru.render().items()}}
+        for name, t in texts.items():
+            for bad in ("react", "font-src data:", "unsafe-inline' 'unsafe-eval", "base64,", "Kurashi Body", "googletagmanager", "gtag("):
+                self.assertNotIn(bad, t, name)
+            self.assertNotIn('class="sign-path"', t, name)
+        for css in ("site.css", "menu.css"):
+            t = (ROOT / "assets" / css).read_text(encoding="utf-8")
+            self.assertNotIn("url(data:font", t)
+            self.assertNotIn("@import", t)
+
+
+class TestHome(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        out = self.tmp / "site"
+        build.Site(ROOT / "data").build(out)
+        self.index = (out / "index.html").read_text(encoding="utf-8")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_three_routes_first(self):
+        t = self.index
+        routes = re.findall(r'<a class="route" href="([^"]+)">', t)
+        self.assertEqual([r.rsplit("/", 2)[-2] for r in routes], ["yachin", "shitsugyo", "sasaeru"])
+        # 緊急の1行 → 3つの入口 → 困ったときの相談先 → 新着 の順
+        order = [t.index('class="urgent-line"'), t.index('class="routes"'), t.index('id="help"'), t.index('id="news"')]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("yachin/#safety", t[order[0]:order[1]])
+        # アイコンはページの中の線画。外部の画像やフォントを読まない
+        self.assertNotRegex(t, r'<img[^>]+src="https?://')
+        # 約束と相談先を残す（2026-12-03 の点検で、試作では消えていた）
+        for must in ("個人の情報も集めません", "出典を付けています", "まもろうよ こころ", "法テラス", "あなたはひとりじゃない", "このサイトを紹介する方へ",
+                     'name="google-site-verification"'):
+            self.assertIn(must, t)
+        self.assertIn("<h1>困りごとから、<br><em>次の一歩</em>を探す。</h1>", t)
+
+
+class TestGuides(unittest.TestCase):
+    """失業編・支える人へ：パンくず、110番・119番、近道、終わりの戻り先。生成元と生成物の両方。"""
+
+    def pages(self):
+        out = {"shitsugyo/" + k: v for k, v in make_shitsugyo.render().items()}
+        out.update({"sasaeru/" + k: v for k, v in make_sasaeru.render().items()})
+        return out
+
+    def test_generated_files_match_sources(self):
+        for rel, text in self.pages().items():
+            self.assertEqual((ROOT / "pages" / rel).read_text(encoding="utf-8"), text, rel)
+
+    def test_calls_same_text_and_first(self):
+        self.assertEqual(make_shitsugyo.CALLS, make_sasaeru.CALLS)
+        for rel, t in self.pages().items():
+            calls = t.index('<div class="calls"')
+            self.assertLess(t.index("<h1>"), calls, rel)
+            self.assertLess(calls, t.index('<p class="lead">'), rel)
+            self.assertLess(calls, t.index('<div class="notice" id="kinkyu">'), rel)
+            for must in ("警察にすぐ来てほしいとき", 'href="tel:110"', "救急車が必要なとき", 'href="tel:119"'):
+                self.assertIn(must, t[calls:t.index("</div></div>", calls)], rel)
+
+    def test_jumps_and_end(self):
+        for rel, t in self.pages().items():
+            nav = t[t.index('<nav class="jumps-wrap"'):t.index("</nav>", t.index('<nav class="jumps-wrap"'))]
+            self.assertIn('<a class="urgent-jump" href="#kinkyu">', nav, rel)
+            self.assertEqual(nav.count('class="btn primary"'), 1, rel)  # 主な操作は1つ
+            for href in re.findall(r'href="#([^"]+)"', nav):
+                self.assertIn(f'id="{href}"', t, rel)
+            self.assertIn('<nav class="crumbs" aria-label="現在の場所">', t, rel)
+            self.assertIn('class="guide-end"', t, rel)
+            self.assertLess(t.index('class="guide-end"'), t.index("<!--survey:"), rel)  # アンケートの目印は残す
+
+    def test_lead_keeps_deadlines(self):
+        t = make_shitsugyo.render()["index.html"]
+        lead = t[t.index('<p class="lead">'):t.index("</p>", t.index('<p class="lead">'))]
+        self.assertIn("14日・20日", lead)
+        self.assertIn('id="todayOut" class="today" aria-live="polite" tabindex="-1"', t)
+        self.assertIn('href="#todayOut">今日やることを見る ↓', t)
+
+
+class TestRent(unittest.TestCase):
+    """家賃編：退去の本人向けの入口、電話も外出も難しい人の入口、「すぐ閉じる」の説明、緊急の囲みの赤い線。"""
+
+    def test_side_links_point_to_existing_sections(self):
+        side = YACHIN[YACHIN.index('<div class="side-links">'):YACHIN.index("</div>", YACHIN.index('<div class="side-links">'))]
+        self.assertIn('href="#evict"', side)
+        self.assertIn('href="#noCallEntry"', side)
+        self.assertIn('id="evict"', YACHIN)
+        self.assertIn('id="noCallEntry"', YACHIN)
+        self.assertLess(YACHIN.index('<div class="side-links">'), YACHIN.index('<section id="first"'))
+        self.assertNotIn("sasaeru/taikyo", side)  # 本人の入口は、支える人向けのページに送らない
+
+    def test_evict_fallback_matches_script_constants(self):
+        sec = YACHIN[YACHIN.index('<section id="evict"'):YACHIN.index("</section>", YACHIN.index('<section id="evict"'))]
+        self.assertIn(js_string("LAW_NOTE"), sec)
+        self.assertIn(js_string("EVICT_SCRIPT"), sec)
+        self.assertIn('href="tel:0570078374"', sec)
+        self.assertIn("その場ではサインしないでください", sec)
+        self.assertIn("function renderEvict()", YACHIN)
+        self.assertIn("renderEvict();", YACHIN)
+
+    def test_quick_exit_explained_outside_bar(self):
+        self.assertIn('id="quickExit" href="https://tenki.jp/" rel="noreferrer" aria-describedby="exitHelp"', YACHIN)
+        help_ = YACHIN[YACHIN.index('id="exitHelp"'):YACHIN.index("</p>", YACHIN.index('id="exitHelp"'))]
+        for must in ("人に見られそうなとき", "天気予報", "閲覧履歴に残る"):
+            self.assertIn(must, help_)
+        bar = YACHIN[YACHIN.index('<div class="exit-bar">'):YACHIN.index("</div></div>", YACHIN.index('<div class="exit-bar">'))]
+        self.assertNotIn("閲覧履歴", bar)  # 長い説明は帯に入れない
+
+    def test_urgent_frame_red(self):
+        port = YACHIN[YACHIN.index("第3版のデザイン試作から移した見た目"):YACHIN.index("</style>")]
+        self.assertIn(".urgent { display: block; background: var(--c-surface); border: 1px solid var(--c-line-strong); border-left: 6px solid var(--c-warn);", port)
+        self.assertNotRegex(port, r"\.urgent[^{]*\{[^}]*border-left-color: var\(--c-primary\)")
+
+    def test_checked_tile_mark_visible(self):
+        """選んだ緊急の行の ✓ は、赤い四角の上で面の色（明るい表示は白、暗い表示は濃い色）。
+        古い .tiles の指定（文字も --c-warn）が残ると、四角と ✓ が同じ色になって見えない（2026-12-03 の点検）。"""
+        port = YACHIN[YACHIN.index("第3版のデザイン試作から移した見た目"):YACHIN.index("</style>")]
+        rules = re.findall(r"\.tiles \.opt input:checked \+ span::before \{([^}]*)\}", port)
+        normal = [r for r in rules if "Highlight" not in r]
+        self.assertEqual(len(normal), 1)
+        self.assertIn("background: var(--c-warn)", normal[0])
+        self.assertIn("color: var(--c-surface)", normal[0])
+        self.assertLess(port.index(normal[0]), port.index("@media (forced-colors: active)"))
+        # 移した部分より前の古い指定は、移した部分の指定で上書きされる前提（同じ詳細度で後に書く）
+        self.assertIn(".tiles .opt input:checked + span::before { content: \"✓\"; color: var(--c-warn); }", YACHIN[:YACHIN.index("第3版のデザイン試作から移した見た目")])
+
+
+class TestStickyBar(unittest.TestCase):
+    """文字を大きくして上の行が高くなったら固定を外す（本文を読める高さを優先）。"""
+
+    def test_menu_js_and_css(self):
+        js = (ROOT / "assets" / "menu.js").read_text(encoding="utf-8")
+        css = (ROOT / "assets" / "menu.css").read_text(encoding="utf-8")
+        self.assertIn('root.classList.toggle("topbar-free", h > Math.min(112, vh * 0.2) || h + low > vh * 0.25);', js)
+        self.assertIn("html.topbar-free .topbar { position: static; }", css)
+        self.assertIn("html.topbar-free { scroll-padding-top: 16px; }", css)
+        self.assertNotIn("fetch(", js)
+        self.assertNotIn("localStorage", js)
+
+
+if __name__ == "__main__":
+    unittest.main()
