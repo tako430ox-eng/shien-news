@@ -7,6 +7,10 @@
  *   node scripts/design_audit.cjs site            # 全ページ
  *   node scripts/design_audit.cjs site shitsugyo/  # 1ページだけ
  *
+ * 結果は入っているフォントで変わる。日本語のフォントが WenQuanYi などだけだと、文字の幅が細く、はみ出しを見逃す
+ * ことがある（2026-12-03、失業編の文字2倍のはみ出しは Noto Sans JP を入れて初めて再現した）。
+ * 測る前に Noto Sans JP（Google Fonts）を ~/.fonts に入れて fc-cache -f しておく。
+ *
  * Playwright（Chromium）が要る。Claude の作業コンテナには入っている。GitHub Actions では動かしていない
  * （ブラウザの導入が重いため）。ページを直したら、PR を出す前に手元かコンテナで実行し、結果を PR に貼る。
  *
@@ -16,8 +20,10 @@
  *  3. 押せる部品：高さ 24px 未満がないか（WCAG 2.2 の 2.5.8。文中のリンクは除く）
  *  4. 見出し・選択肢の改行：word-break: auto-phrase が効いているか
  *  5. 最後の行が2字以下で終わる段落（泣き別れ）の数（参考値。0 を目指すが、合否にはしない）
- *  6. 横にはみ出していないか（WCAG 1.4.10 リフロー。320px でも測る。320px で文字を1.25倍にしたときも測る：
- *     html の文字の大きさを 20px にして、ブラウザの文字の拡大を模す）
+ *  6. 横にはみ出していないか（WCAG 1.4.10 リフロー。320px でも測る。320px で文字を1.25倍・2倍にしたときも測る：
+ *     html の文字の大きさを 20px・32px にして、ブラウザの文字の拡大を模す）。はみ出す要素の数に加えて、
+ *     ページ全体の幅（横スクロールが出るか）も測る（2026-12-03 公開後レビュー：入力欄の最小幅が、
+ *     要素ひとつずつの点検では見つけにくい形でページ全体を押し広げていた）
  *  7. 看板の「メニュー」を開いたときの 1〜3 と 6（390px、320px・文字1.25倍）
  */
 const { chromium } = require('playwright');
@@ -28,7 +34,9 @@ const path = require('path');
 const root = path.resolve(process.argv[2] || 'site');
 let pages = process.argv.slice(3);
 if (!pages.length) pages = ['', 'shitsugyo/', 'yachin/', 'sasaeru/', 'sasaeru/oya-yachin/', 'sasaeru/shitsugyo-yachin/',
-  'sasaeru/taikyo/', 'sasaeru/denwa/', 'sasaeru/seikatsuhogo/', 'unei.html', 'about.html'];
+  'sasaeru/taikyo/', 'sasaeru/denwa/', 'sasaeru/seikatsuhogo/', 'unei.html', 'about.html',
+  // 新着の一覧も測る（2026-12-03 公開後レビュー：会議の長い題名がはみ出していないか）。中身は取得ごとに変わる
+  'news.html', 'talk.html', 'other.html'];
 
 const SIZES = new Set([14, 16, 17, 18, 20, 22, 26, 28, 36]);
 const RADII = new Set(['0px', '4px', '8px', '12px', '50%', '999px']);
@@ -53,8 +61,8 @@ srv.listen(0, async () => {
   for (const p of pages) {
     const problems = [];
     let info = {};
-    for (const [width, zoom, open] of [[390, 0], [320, 0], [320, 20], [390, 0, true], [320, 20, true]]) {
-      const page = await browser.newPage({ viewport: { width, height: 844 } });
+    for (const [width, zoom, open] of [[390, 0], [320, 0], [320, 20], [320, 32], [390, 0, true], [320, 20, true]]) {
+      const page = await browser.newPage({ viewport: { width, height: 844 }, locale: 'ja-JP' });
       await page.goto(`http://localhost:${port}/${p}`);
       if (zoom) await page.addStyleTag({ content: `html { font-size: ${zoom}px !important; }` });
       await page.waitForTimeout(150);
@@ -87,7 +95,9 @@ srv.listen(0, async () => {
           const ks = Object.keys(lines).map(Number).sort((a, b) => a - b);
           if (ks.length > 1 && lines[ks[ks.length - 1]] < parseFloat(getComputedStyle(el).fontSize) * 2.6) out.orphans++;
         }
-        return { badSize: [...out.badSize], badRadius: [...out.badRadius], smallTargets: out.smallTargets, noPhrase: out.noPhrase, orphans: out.orphans, overflow: out.overflow };
+        const de = document.documentElement;
+        return { badSize: [...out.badSize], badRadius: [...out.badRadius], smallTargets: out.smallTargets, noPhrase: out.noPhrase, orphans: out.orphans, overflow: out.overflow,
+          pageOverflow: Math.max(de.scrollWidth, document.body.scrollWidth) - de.clientWidth };
       }, [[...SIZES], [...RADII]]);
       await page.close();
       if (width === 390 && open) {
@@ -101,7 +111,9 @@ srv.listen(0, async () => {
         if (r.smallTargets.length) problems.push(`高さ24px未満の押せる部品：${r.smallTargets.slice(0, 6).join('、')}`);
         if (r.noPhrase.length) problems.push(`文節で改行しない見出し：${r.noPhrase.slice(0, 6).join('、')}`);
       }
-      if (r.overflow) problems.push(`${width}px 幅${zoom ? '（文字1.25倍）' : ''}${open ? '・メニューを開いたとき' : ''}で横にはみ出す要素：${r.overflow}個`);
+      const label = `${width}px 幅${zoom ? `（文字${zoom / 16}倍）` : ''}${open ? '・メニューを開いたとき' : ''}`;
+      if (r.overflow) problems.push(`${label}で横にはみ出す要素：${r.overflow}個`);
+      if (r.pageOverflow > 0) problems.push(`${label}でページ全体が横に ${r.pageOverflow}px はみ出す（横スクロールが出る）`);
     }
     const name = p || '（トップ）';
     if (problems.length) { failed++; console.log(`✗ ${name}`); problems.forEach(x => console.log(`   - ${x}`)); }

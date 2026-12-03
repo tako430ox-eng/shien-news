@@ -204,7 +204,7 @@ th, td { border: 1px solid var(--c-line-strong); padding: var(--s-2); text-align
 .opt .opt-sub { display: block; font-size: var(--fs-small); line-height: 1.6; color: var(--c-ink-soft); font-weight: 400; }
 .choose .field { display: grid; gap: var(--sp-pair); }
 .choose .field label { font-weight: 700; }
-.choose .field input[type="date"], .choose .field input[type="text"] { font: inherit; width: 100%; max-width: 20em; min-height: 48px; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--c-ink); background: var(--c-surface); color: var(--c-ink); }
+.choose .field input[type="date"], .choose .field input[type="text"] { font: inherit; width: 100%; min-width: 0; max-width: 20em; min-height: 48px; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--c-ink); background: var(--c-surface); color: var(--c-ink); }
 /* 今日やること（2026-12-02 見つけやすさの改修）：色の枠には、最優先の行動と、その行動に要ることだけを入れる。
    「見出し（今日やること）→ 行動の名前 → 対象・期限・相談先・すること → 主な操作（塗りのボタン）→ 補助のリンク」の順。
    続けてやることは枠の外（.next-list）に置く */
