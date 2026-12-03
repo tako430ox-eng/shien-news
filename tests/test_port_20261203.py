@@ -144,6 +144,19 @@ class TestRent(unittest.TestCase):
         self.assertIn(".urgent { display: block; background: var(--c-surface); border: 1px solid var(--c-line-strong); border-left: 6px solid var(--c-warn);", port)
         self.assertNotRegex(port, r"\.urgent[^{]*\{[^}]*border-left-color: var\(--c-primary\)")
 
+    def test_checked_tile_mark_visible(self):
+        """選んだ緊急の行の ✓ は、赤い四角の上で面の色（明るい表示は白、暗い表示は濃い色）。
+        古い .tiles の指定（文字も --c-warn）が残ると、四角と ✓ が同じ色になって見えない（2026-12-03 の点検）。"""
+        port = YACHIN[YACHIN.index("第3版のデザイン試作から移した見た目"):YACHIN.index("</style>")]
+        rules = re.findall(r"\.tiles \.opt input:checked \+ span::before \{([^}]*)\}", port)
+        normal = [r for r in rules if "Highlight" not in r]
+        self.assertEqual(len(normal), 1)
+        self.assertIn("background: var(--c-warn)", normal[0])
+        self.assertIn("color: var(--c-surface)", normal[0])
+        self.assertLess(port.index(normal[0]), port.index("@media (forced-colors: active)"))
+        # 移した部分より前の古い指定は、移した部分の指定で上書きされる前提（同じ詳細度で後に書く）
+        self.assertIn(".tiles .opt input:checked + span::before { content: \"✓\"; color: var(--c-warn); }", YACHIN[:YACHIN.index("第3版のデザイン試作から移した見た目")])
+
 
 class TestStickyBar(unittest.TestCase):
     """文字を大きくして上の行が高くなったら固定を外す（本文を読める高さを優先）。"""

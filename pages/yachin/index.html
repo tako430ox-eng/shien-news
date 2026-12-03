@@ -412,7 +412,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
 .tiles .opt span { position: relative; display: flex; align-items: center; min-height: var(--tap); padding: 6px 10px 6px 44px; border: 2px solid var(--c-warn); border-radius: var(--r-sm); box-shadow: none; background: var(--c-surface); color: var(--c-ink); font-weight: 700; line-height: 1.5; }
 .tiles .opt span::before { content: "" !important; position: absolute; left: 10px; top: 50%; width: 24px; height: 24px; margin-top: -12px; border: 2px solid var(--c-line-strong); border-radius: 4px; background: var(--c-surface); box-sizing: border-box; display: grid; place-items: center; font-size: 1rem; line-height: 1; color: var(--c-surface); }
 .tiles .opt input:checked + span { background: var(--c-primary-soft); border-color: var(--c-warn); box-shadow: none; outline: 2px solid var(--c-ink); outline-offset: 0; }
-.tiles .opt input:checked + span::before { content: "✓" !important; background: var(--c-warn); border-color: var(--c-warn); }
+.tiles .opt input:checked + span::before { content: "✓" !important; background: var(--c-warn); border-color: var(--c-warn); color: var(--c-surface); } /* 110行の古い指定（文字も赤）が残ると、赤い四角の中の ✓ が見えない */
 .tiles .opt input:active + span { transform: none; box-shadow: none; }
 .tiles .opt input:focus-visible + span { outline: 3px solid var(--c-link); outline-offset: 2px; }
 @media (forced-colors: active) { .tiles .opt input:checked + span { outline: 3px solid Highlight; } .tiles .opt input:checked + span::before { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
