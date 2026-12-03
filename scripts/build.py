@@ -311,19 +311,14 @@ class Site:
             sample = '<div class="sample">画面の確認用の見本です。並んでいる項目は2026年11月12〜13日に各機関の新着一覧に実際に出ていた見出しの一部で、公開後は毎日の自動取得の結果に置き換わります。</div>'
         brand = e(self.cfg.get("brand", self.cfg["name"]))
         logo = '<svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><rect x="7" y="3" width="17" height="25" rx="2" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2.5"/><path d="M7 3 L15 6 L15 30 L7 28 Z" fill="var(--c-sign-ink)"/><circle cx="13" cy="17" r="1.4" fill="var(--c-sign)"/></svg>'
-        path = '<svg class="sign-path" viewBox="0 0 360 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 34 C 90 34, 150 10, 330 14" stroke="var(--c-sign-accent)" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M0 34 C 90 34, 150 10, 330 14" stroke="rgba(0,0,0,0.22)" stroke-width="10" fill="none" stroke-dasharray="2 6"/></svg>'
         if hero:
             top = f"""<div class="brandrow topbar">{logo}<span class="brandname"><span class="brand">{brand}</span><span class="tag">困ったときの入口</span></span>{menu_html(depth, current)}</div>
-<header class="hero">
- <h1>困っていることから、<br><em>今日やること</em>を探す。</h1>
- <p class="lead">家賃、仕事、家族や友人のこと。選ぶと、どこに連絡して何と言うかが分かります。</p>
- {path}
+<header class="hero hero-home">
+ <h1>困りごとから、<br><em>次の一歩</em>を探す。</h1>
+ <p class="lead">相談先と、伝える言葉が分かります。</p>
 </header>"""
         else:
-            top = f"""<div class="brandrow topbar">{logo}<a class="brand" href="{up}index.html">{brand} 新着</a>{menu_html(depth, current)}</div>
-<header class="hero hero-sub">
- {path}
-</header>"""
+            top = f"""<div class="brandrow topbar">{logo}<a class="brand" href="{up}index.html">{brand} 新着</a>{menu_html(depth, current)}</div>"""
         return f"""{sample}<div class="page">
 {top}
 <div id="stale" class="notice" role="status" hidden></div>
@@ -539,23 +534,37 @@ class Site:
  <ul class="links">{tool_html}{links}</ul>
 </section>"""
 
-    def guides_html(self) -> str:
-        """新着のトップの上のほうに出す、行動を助けるページ（家賃編・支える人へ）への入口。
+    # トップの3つの入口のアイコン（第3版のデザイン試作の線画。ページに直接書く。外部の資源は読まない）
+    ROUTE_ICONS = {
+        "home": '<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/>',
+        "work": '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 12a20 20 0 0 0 18 0M12 11v4"/>',
+        "people": '<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v3"/>',
+    }
+    ROUTE_ARROW = '<svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>'
 
-        相談先の欄はページのいちばん下にあり、新着を60件読んだ先になるので、困って来た人も検索エンジンも
-        見つけやすいよう、上のほうにも置く。
+    def guides_html(self) -> str:
+        """トップの主役：行動を助けるページ（家賃編・失業編・支える人へ）への3つの入口。
+
+        2026-12-03 第3版のデザイン試作から移した形：緊急の1行（左に赤い線）→「困っていることを選ぶ」→ アイコン・名前・説明・矢印の入口の行。
+        相談先の欄は新着の前に置く（試作の順。新着を読む前に相談先が分かるように）。
         """
         tools = [t for t in self.cfg.get("tools", []) if t.get("guide_title")]
         if not tools:
             return ""
-        rows = "".join(f'<li class="tool"><a href="{e(t["url"])}">{e(t["guide_title"])}</a>'
-                       + (f'<span class="small">{e(t["guide_note"])}</span>' if t.get("guide_note") else "") + "</li>" for t in tools)
-        return f"""<section class="box help guides" aria-labelledby="guides-h">
- <h2 id="guides-h">困りごとを選ぶ</h2>
- <!-- 緊急の相談先は3つの入口の上に1行で（2026-12-02 コタローさんの判断。小さいスマホでも最初の画面に入れるため） -->
- <p class="urgent-link small"><a href="{e(self.cfg.get("base_url", "") + "yachin/#safety")}">今夜寝る場所がない・今日の食べ物がない・命の危険・暴力から逃げたいときの相談先</a></p>
- <ul class="links">{rows}</ul>
- <ul class="promise-plain small" aria-label="このサイトの約束"><li>無料です。登録はいらず、個人の情報も集めません。</li><li>制度の説明は、国などの公式資料で確かめ、出典を付けています。</li></ul>
+        rows = []
+        for t in tools:
+            icon = self.ROUTE_ICONS.get(t.get("route_icon", ""), "")
+            ico = (f'<span class="route-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{icon}</svg></span>' if icon else "")
+            desc = t.get("route_desc") or t.get("guide_note", "")
+            rows.append(f'<li><a class="route" href="{e(t["url"])}">{ico}<span class="route-body"><span class="route-title">{e(t.get("route_title") or t["guide_title"])}</span>'
+                        + (f'<span class="route-desc">{e(desc)}</span>' if desc else "") + f'</span>{self.ROUTE_ARROW}</a></li>')
+        return f"""<!-- 緊急の相談先は3つの入口の上に1行で（2026-12-02 コタローさんの判断。小さいスマホでも最初の画面に入れるため） -->
+<p class="urgent-line"><a href="{e(self.cfg.get("base_url", "") + "yachin/#safety")}">今夜の寝場所・食べ物がない、命の危険・暴力があるときの相談先</a></p>
+<section class="routes-sec guides" aria-labelledby="guides-h">
+ <h2 id="guides-h">困っていることを選ぶ</h2>
+ <ul class="routes">{"".join(rows)}</ul>
+ <ul class="checks" aria-label="このサイトの約束"><li>無料です。登録はいらず、個人の情報も集めません。</li><li>制度の説明は、国などの公式資料で確かめ、出典を付けています。</li></ul>
+ <p class="small"><a href="https://sumakoma.mhlw.go.jp/first-time_users/" rel="noopener">どこに相談するか分からないとき（すまこま。厚生労働省）</a></p>
  <p class="small"><a href="about.html#share">このサイトを紹介する方へ</a></p>
 </section>"""
 
@@ -575,6 +584,8 @@ class Site:
         body.append('<main id="main" class="stack">')
         body.append(self.source_warnings())
         body.append(self.guides_html())
+        # 2026-12-03 第3版のデザイン試作の順：3つの入口 → 困ったときの相談先 → 新着
+        body.append(self.help_html(0, with_tools=False))
         # 2026-11-21 コタローさんの判断：トップの主役は3つの入口。新着はその下に続ける
         # 2026-12-02：トップには直近の数件だけを出し、すべては新着の一覧（news.html）へ
         body.append('<section class="news-top stack" aria-labelledby="news">')
@@ -584,7 +595,6 @@ class Site:
         body.append(f'<p><a class="btn" href="news.html">新着をすべて見る（暮らしに役立つお知らせ {len(self.useful)}件・分野で絞れます）</a></p>')
         body.append('<p class="small"><a href="other.html">そのほかのお知らせ</a> ・ <a href="talk.html">国で話し合っていること</a></p>' if self.other else '<p class="small"><a href="talk.html">国で話し合っていること</a></p>')
         body.append('</section>')
-        body.append(self.help_html(0, with_tools=False))
         body.append("</main>")
         body.append(self.footer(0))
         return "\n".join(body)

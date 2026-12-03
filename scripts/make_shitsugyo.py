@@ -143,7 +143,12 @@ def e(s: str) -> str:
 
 
 LOGO = '<svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><rect x="7" y="3" width="17" height="25" rx="2" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2.5"/><path d="M7 3 L15 6 L15 30 L7 28 Z" fill="var(--c-sign-ink)"/><circle cx="13" cy="17" r="1.4" fill="var(--c-sign)"/></svg>'
-SIGN = '<svg class="sign-path" viewBox="0 0 360 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 34 C 90 34, 150 10, 330 14" stroke="var(--c-sign-accent)" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M0 34 C 90 34, 150 10, 330 14" stroke="rgba(0,0,0,0.22)" stroke-width="10" fill="none" stroke-dasharray="2 6"/></svg>'
+
+# 110番・119番（2026-12-03 第3版のデザイン試作から）：条件と番号を、ページの最初の画面（大見出しのすぐ下）に置く。
+# 文は支える人へ（scripts/make_sasaeru.py の CALLS）と同じ。テストで一致を確かめる
+CALLS = ('<div class="calls" role="group" aria-label="今すぐの危険">'
+         '<div><span>暴力などの危険が迫り、警察にすぐ来てほしいとき</span><a href="tel:110">110番</a></div>'
+         '<div><span>けがや急病で、救急車が必要なとき</span><a href="tel:119">119番</a></div></div>')
 
 
 def say(sid: str, label: str, text: str) -> str:
@@ -198,10 +203,8 @@ SAFETY = """<div class="notice" id="kinkyu">
 <li>電話番号は、市区町村の公式ページで確かめます。見つからないときは、役所の代表番号に電話します。</li>
 <li>役所が閉まっている時間は、代表番号に電話して「今夜泊まる場所がありません（今日・明日の食べ物やお金がありません）。今日対応できる担当の方につないでください」と伝えます。夜間・休日に対応しているかは、自治体によって違います。</li>
 </ul>
-<p class="notice-h">命の危険があるとき</p>
+<p class="notice-h">命の危険があるとき（110番・119番は、このページのいちばん上）</p>
 <ul>
-<li>暴力などの危険が迫っていて、警察にすぐ来てほしいとき：<a href="tel:110">110番</a></li>
-<li>けがや急病で、救急車が必要なとき：<a href="tel:119">119番</a></li>
 <li>死にたいほどつらいとき・話を聞いてほしいとき：よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間。福島県からは <a href="tel:0120279226">0120-279-226</a>、050で始まるIP電話からは <a href="tel:05036550279">050-3655-0279</a>）。ほかの<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>、声を出せないときは<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/sns/" rel="noopener">SNS・チャットの相談窓口</a>もあります（どちらも、まもろうよ こころ・厚生労働省）。</li>
 <li>暴力から逃げたいとき：DV相談＋ <a href="tel:0120279889">0120-279-889</a>（電話は24時間受付。<a href="https://soudanplus.jp/" rel="noopener">チャット</a>は12時〜22時）。近くの相談窓口につながる DV相談ナビは <a href="tel:%238008">#8008</a>（受付時間は窓口ごとに違います）。どちらも内閣府です。</li>
 </ul>
@@ -210,7 +213,7 @@ SAFETY = """<div class="notice" id="kinkyu">
 TOOL = (
     '<section id="tool" class="choose stack" aria-labelledby="tool-h">\n'
     '<h2 id="tool-h">あなたの場合を選ぶ（どれも任意）</h2>\n'
-    '<p class="small">選ぶと、すぐ下に「今日やること」と期限の日付が出ます。質問の回答と退職日はこの画面の中だけで使い、保存しません。</p>\n'
+    '<p class="small">選ぶと、質問の下に「今日やること」と期限の日付が出ます。質問の回答と退職日はこの画面の中だけで使い、保存しません。</p>\n'
     + radio("why", [("company", "会社の都合（解雇・倒産・契約が更新されなかった・辞めるよう強く勧められた）"),
                     ("self", "自分から辞めた"),
                     ("notyet", "まだ辞めていない（辞めるように言われている）"),
@@ -255,7 +258,7 @@ TOOL = (
   </div>
 </details>
 """
-    '<div id="todayOut" class="today" aria-live="polite">'
+    '<div id="todayOut" class="today" aria-live="polite" tabindex="-1">'
     '<h3>今日やること</h3>'
     '<p>上の質問に答えると、あなたの場合に最初にやることがここに出ます。答えなくても、多くの人に当てはまる順番は次のとおりです。</p>'
     '<ul>'
@@ -598,8 +601,8 @@ SCRIPT = r"""<script>
       var pre = maybe ? "（会社の健康保険だった場合）" : "";
       var d14 = municipalDeadline(leave);
       var dateNote = municipalDateNote(d14);
-      out.push({ date: d14.date, sure: d14.sure, refLabel: "14日目の目安。市区町村に確認", what: pre + "国民健康保険を選ぶなら、その届出（市区町村の役所）", note: dateNote + "原則14日以内（国民健康保険法施行規則第3条）。必要な書類と届け方は市区町村で確かめる。過ぎていても早めに" });
-      out.push({ date: d14.date, sure: d14.sure, refLabel: "14日目の目安。市区町村に確認", what: pre + "国民年金の切り替え（市区町村の役所）", note: dateNote + "厚生年金に入っていた20歳以上60歳未満で、次の会社にすぐ入らない人。退職日の翌日から14日以内（日本年金機構）。配偶者の扶養に入る人は、配偶者の勤め先を通して手続きします" });
+      out.push({ date: d14.date, sure: d14.sure, refLabel: "14日目の目安。市区町村に確認", referenceKind: "municipal14", what: pre + "国民健康保険を選ぶなら、その届出（市区町村の役所）", note: dateNote + "原則14日以内（国民健康保険法施行規則第3条）。必要な書類と届け方は市区町村で確かめる。過ぎていても早めに" });
+      out.push({ date: d14.date, sure: d14.sure, refLabel: "14日目の目安。市区町村に確認", referenceKind: "municipal14", what: pre + "国民年金の切り替え（市区町村の役所）", note: dateNote + "厚生年金に入っていた20歳以上60歳未満で、次の会社にすぐ入らない人。退職日の翌日から14日以内（日本年金機構）。配偶者の扶養に入る人は、配偶者の勤め先を通して手続きします" });
       var nd = niniDeadline(leave);
       var note = "退職日の翌日から20日以内。20日目が土日・祝日なら翌営業日。郵送は、申出期限までに支部に届くように（必着・消印ではありません）。健康保険組合の人は組合に確かめてください。";
       if (nd.yearEnd) {
@@ -625,7 +628,9 @@ SCRIPT = r"""<script>
   function plan(a, leave, today) {
     var since = leave && today ? Math.round((today - leave) / 86400000) : null;
     var late = since !== null && since > 14 ? "14日を過ぎていても、できるだけ早く。" : "";
-    if (late && !municipalDeadline(leave).sure) late = "14日目が役所の休みの場合は、期限と届け出方法を市区町村に確認。";
+    // 14日目が役所の休みでも、目安の日を過ぎたことは伝える（2026-12-03。前は休日の注意に置き換わり、何日過ぎても「過ぎています」が出なかった）。
+    // 休日に期限がずれるかは自治体の条例による（docs/shitsugyo.md）ので、期限切れとは書かず、市区町村に確かめるよう添える
+    if (late && !municipalDeadline(leave).sure) late = "14日目の目安を過ぎています。手続きはできるだけ早く進め、休日の扱いと届け出方法を市区町村に確かめてください。";
     var nd = leave ? niniDeadline(leave) : null;
     var past = nd && today ? today - nd.date > 0 : false;
     // 期限が確かな日付で、それを過ぎたときだけ任意継続を外す。確かでない日付（年末年始・祝日の表がない年）では外さない
@@ -817,6 +822,8 @@ SCRIPT = r"""<script>
     var left = Math.round((d.date - today) / 86400000);
     var tag = left < 0 ? "過ぎています" : (left === 0 ? "今日まで" : "あと" + left + "日");
     var head = d.sure ? esc(label(d.date)) + "まで</span><span class=\"tag\">" + tag : esc(label(d.date)) + (d.refLabel ? "（" + d.refLabel + "）" : "（目安。確かめてください）");
+    // 14日目が休日で日付を確定できない行も、その日を過ぎたら札を出す（期限切れとは書かない。2026-12-03）
+    if (!d.sure && d.referenceKind === "municipal14" && left < 0) head += "</span><span class=\"tag\">14日目の目安を過ぎています。できるだけ早く窓口へ確認";
     return "<li><span class=\"d\">" + head + "</span><br>" + esc(d.what) + "<br><span class=\"small\">" + esc(d.note) + "</span></li>";
   }
 
@@ -870,6 +877,25 @@ SCRIPT = r"""<script>
     ids.forEach(function (id) { var d = $(id); if (d) d.open = true; });
   }
 
+  // 答えた直後に、その質問のすぐ下へ「今日やること」の名前と、結果へ移るリンクを出す（2026-12-03 第3版のデザイン試作から）。
+  // 結果は質問の下の方に出て、選んだ所から見えないため。読み上げには結果の欄（aria-live）が伝えるので、ここは読み上げの通知にしない
+  var feedback = document.createElement("div");
+  feedback.id = "resultFeedback";
+  feedback.className = "result-feedback";
+  feedback.hidden = true;
+  feedback.innerHTML = '<p id="resultFeedbackText"></p><a href="#todayOut">今日やることを見る ↓</a>';
+  function showFeedback(ev) {
+    var anchor = ev.target.closest && ev.target.closest("details.q, .field");
+    if (!anchor || !anchor.closest("#tool")) return;
+    anchor.insertAdjacentElement("afterend", feedback);
+    feedback.hidden = false;
+    var t = $("todayOut").querySelector(".today-title");
+    $("resultFeedbackText").textContent = t ? "今日やること：" + t.textContent : "選ばずに確かめられる案内を出しています。";
+    // 選択肢を押して質問が閉じたとき、この1行が画面の下に隠れていたら、見える所まで少しだけ動かす（矢印キーで選んでいる途中は動かさない）
+    if (ev.type === "change" && ev.target.type === "radio" && !byKey && feedback.getBoundingClientRect().bottom > window.innerHeight) {
+      feedback.scrollIntoView({ block: "nearest" });
+    }
+  }
   document.addEventListener("change", function (ev) {
     if (!(ev.target.closest && ev.target.closest("#tool"))) return;
     updateSummaries();
@@ -881,6 +907,7 @@ SCRIPT = r"""<script>
     }
     openRelated(read());
     render();
+    showFeedback(ev);
   });
 
   // ページ内のリンク（目次など）の行き先が畳んだ欄の中にあるときは、開いてから移る
@@ -906,8 +933,8 @@ SCRIPT = r"""<script>
   window.addEventListener("afterprint", function () {
     Array.prototype.forEach.call(document.querySelectorAll("main details[data-was]"), function (d) { d.open = d.getAttribute("data-was") === "1"; d.removeAttribute("data-was"); });
   });
-  $("leave").addEventListener("input", render);
-  $("city").addEventListener("input", render);
+  $("leave").addEventListener("input", function (ev) { render(); showFeedback(ev); });
+  $("city").addEventListener("input", function (ev) { render(); showFeedback(ev); });
   // ページを開いたまま日付が変わったら（夜をまたいだ、翌日に画面に戻った）、残りの日数と「今日やること」を出し直す。
   // 出し直すのは今日やること・期限の欄だけで、入力欄や選んだ答えは変えない。その欄の中にフォーカスがあるときは、離れてから出し直す
   function refreshIfDayChanged() {
@@ -928,6 +955,7 @@ SCRIPT = r"""<script>
   });
   $("printBtn").addEventListener("click", function () { window.print(); });
   $("resetBtn").addEventListener("click", function () {
+    feedback.hidden = true;
     Array.prototype.forEach.call(document.querySelectorAll("#tool input[type=radio]"), function (r) { r.checked = false; });
     $("leave").value = "";
     $("city").value = "";
@@ -970,14 +998,16 @@ def render() -> dict[str, str]:
 <div class="page">
 <div class="brandrow topbar">{LOGO}<span class="brandname"><a class="brand" href="{up}">くらしの非常口</a><span class="tag">仕事を失ったとき</span></span><!--site-menu--></div>
 <header class="hero hero-sub">
+ <nav class="crumbs" aria-label="現在の場所"><a href="{up}">トップ</a><span aria-hidden="true">/</span><span aria-current="page">仕事を失ったとき</span></nav>
  <h1>仕事を失った・辞めたとき<br><em>まずやる手続き</em>と期限</h1>
+ {CALLS}
  <p class="lead">健康保険と年金の手続きには、退職日の翌日から14日・20日という期限があります。質問に答えると、あなたの場合の手順と期限の日付が出ます。</p>
- {SIGN}
 </header>
-<nav class="btn-row jumps" aria-label="このページの近道"><a class="btn" href="#tool-h">自分の手順を出す ↓</a><a class="btn" href="#toc-h">手続きの一覧 ↓</a></nav>
+<nav class="jumps-wrap" aria-label="このページの近道"><a class="urgent-jump" href="#kinkyu">寝場所・食べ物・命・暴力の相談先 ↓</a><div class="btn-row jumps"><a class="btn primary" href="#tool-h">自分の手順を出す ↓</a><a class="btn" href="#toc-h">手続きの一覧 ↓</a></div></nav>
 {SAFETY}
 <main id="main" class="prose">
 {BODY.replace("{up}", up)}
+<div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="#tool-h">自分の手順を見直す</a></div>
 <!--survey:shitsugyo-->
 </main>
 <footer class="foot">

@@ -294,3 +294,90 @@ details.more + details.more { margin-top: calc(-1 * var(--s-2)); }
 @media (max-width: 26.5rem) { .topbar .brandname .tag { display: none; } }
 /* ページの上の近道（.btn-row.jumps）：2つを1行に収めるため、ボタンの左右の余白だけ詰める（高さ 48px は保つ） */
 .jumps .btn { padding: 8px 12px; }
+
+/* ==========================================================================
+   第3版のデザイン試作から移した見た目（2026-12-03、コタローさんの依頼「試作の見た目と導線を既存のHTML・CSS・生成スクリプトへ移植」）。
+   試作の React・埋め込みフォント・試作用 CSP は持ち込んでいない。値は tokens.css の変数だけを使う。
+   ========================================================================== */
+/* 導入：緑の面は上の行（.topbar）だけにし、大見出しは明るい面に濃い文字で置く。強調の語は黄色の帯の下線（試作の k-highlight）。
+   v1.2 の「黄色い道」（.sign-path）はこの帯に置き換えた */
+.hero { background: none; color: var(--c-ink); margin: 0; padding: var(--s-2) 0 0; box-shadow: none; clip-path: none; gap: var(--s-3); }
+.hero h1 { font-family: var(--f-display); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0.02em; font-size: var(--fs-h1); color: var(--c-ink); }
+.hero h1 em { font-style: normal; color: inherit; background: linear-gradient(transparent 75%, var(--c-path) 75%, var(--c-path) 92%, transparent 92%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hero .lead { color: var(--c-ink); font-weight: 400; font-size: var(--fs-body); line-height: var(--lh-body); }
+.hero-home .lead { color: var(--c-ink-soft); font-size: var(--fs-small); }
+.hero .promise li { color: var(--c-ink-soft); }
+.hero .promise li::before { color: var(--c-primary); }
+.sign-path { display: none; }
+.hero-sub:empty { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero h1 em { background: linear-gradient(transparent 83%, #806400 83%, #806400 96%, transparent 96%); } }
+:root[data-theme="dark"] .hero h1 em { background: linear-gradient(transparent 83%, #806400 83%, #806400 96%, transparent 96%); }
+@media print { .hero h1 em { background: none; text-decoration: underline; } }
+
+/* 今いる場所（パンくず）：トップ / 支える人へ / 場面 */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); font-size: var(--fs-small); color: var(--c-ink-soft); line-height: 1.5; }
+.crumbs a { display: inline-flex; align-items: center; min-height: var(--tap); }
+@media print { .crumbs { display: none; } }
+
+/* 110番・119番（試作の EmergencyCalls）：条件を左、番号を右。ページの最初の画面に置く */
+.calls { display: grid; gap: var(--s-2); border-left: 4px solid var(--c-warn); padding-left: var(--s-3); font-size: var(--fs-small); line-height: 1.5; }
+.calls > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-3); align-items: center; }
+.calls a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; padding: 4px; font-size: var(--fs-lead); font-weight: 700; white-space: nowrap; }
+
+/* ページの上の近道（試作の guide-jumps）：緊急の相談先への1行と、主な操作（塗り）・補助（枠）のボタン */
+.jumps-wrap { display: grid; gap: var(--s-2); }
+.urgent-jump { display: inline-flex; align-items: center; min-height: var(--tap); padding-block: var(--s-2); font-size: var(--fs-small); line-height: 1.5; }
+.jumps-wrap .btn-row { gap: var(--s-2); }
+.jumps-wrap .btn-row > .btn { flex: 1 1 160px; justify-content: center; text-align: center; }
+@media print { .jumps-wrap { display: none; } }
+
+/* ページの終わり（試作の guide-end）：最初の操作へ戻る */
+.guide-end { border-top: 1px solid var(--c-line); padding-top: var(--s-6); display: grid; gap: var(--s-4); }
+.guide-end > p { font-size: var(--fs-lead); font-weight: 700; color: var(--c-primary); }
+.guide-end .btn { justify-self: stretch; justify-content: center; }
+@media print { .guide-end { display: none; } }
+
+/* 答えた直後の「今日やることを見る」（失業編。試作の guide-feedback） */
+.result-feedback { padding: var(--s-3) var(--s-4); border-left: 4px solid var(--c-primary); background: var(--c-primary-soft); border-radius: 0 var(--r-sm) var(--r-sm) 0; font-size: var(--fs-small); display: grid; gap: var(--s-1); }
+.result-feedback a { font-weight: 700; display: inline-flex; align-items: center; min-height: var(--tap); }
+@media print { .result-feedback { display: none !important; } }
+
+/* トップ：緊急の1行（左に赤い線）と、3つの入口（アイコン・名前・説明・矢印。試作の k-route） */
+.urgent-line { border-left: 4px solid var(--c-warn); padding-left: var(--s-3); font-size: var(--fs-small); line-height: 1.5; }
+.urgent-line a { display: block; min-height: var(--tap); padding-block: var(--s-2); }
+.routes-sec { display: grid; gap: var(--s-3); }
+.routes-sec > h2 { font-size: var(--fs-lead); }
+.routes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.route { display: flex; align-items: center; gap: var(--s-3); min-height: 76px; padding: 10px 12px; background: var(--c-surface); border: 1px solid var(--c-line-strong); border-radius: var(--r-md); color: var(--c-ink); text-decoration: none; }
+.route:hover { border-color: var(--c-primary); background: var(--c-primary-soft); }
+.route:hover .route-title { text-decoration: underline; text-underline-offset: 0.2em; }
+.route-ico { display: grid; place-items: center; width: 32px; height: 32px; flex: none; color: var(--c-primary); background: var(--c-primary-soft); border-radius: var(--r-sm); }
+.route-ico svg, .route-arrow { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.route-arrow { width: 16px; height: 16px; flex: none; color: var(--c-primary); }
+.route-body { display: grid; gap: var(--s-1); flex: 1; min-width: 0; }
+.route-title { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; word-break: auto-phrase; overflow-wrap: anywhere; }
+.route-desc { font-size: var(--fs-small); line-height: 1.5; color: var(--c-ink-soft); }
+.checks { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: var(--s-1); font-size: var(--fs-small); color: var(--c-ink-soft); }
+.checks li { display: flex; gap: var(--s-2); align-items: baseline; }
+.checks li::before { content: "✓"; color: var(--c-primary); font-weight: 700; flex: none; }
+@media (max-width: 22.5rem) { .route-ico { display: none; } }
+@media (min-width: 40.0625rem) { .route { padding: 16px 20px; } .route-ico { width: 40px; height: 40px; } .route-title { font-size: var(--fs-h3); } }
+@media (forced-colors: active) { .route { border-width: 2px; } .calls, .urgent-line { border-left-color: CanvasText; } }
+
+/* 相談先とアンケート：囲まずに、上の線と項目ごとの線で区切る（試作の k-help・k-survey） */
+.box.help { background: none; border: 0; border-top: 1px solid var(--c-line); border-radius: 0; padding: var(--s-6) 0 0; }
+.box.help h2 { font-size: var(--fs-h2); }
+.box.help .links { gap: 0; }
+.box.help .links li:not(.tool) { padding-block: var(--s-3); border-top: 1px solid var(--c-line); }
+.box.help .links li:not(.tool) a { min-height: 0; }
+.survey { border-top: 1px solid var(--c-line); padding-top: var(--s-5); }
+.survey > strong { font-size: var(--fs-lead); }
+.survey .survey-link { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
+/* トップの最初の画面に3つの入口を収める（320×568 でも3つ目まで。試作の値に合わせて余白を詰める。2026-12-03） */
+.topbar + .hero.hero-home, .hero.hero-home { padding-top: 0; margin-top: calc(-1 * var(--s-2)); margin-bottom: calc(-1 * var(--s-4)); gap: var(--s-2); }
+.routes-sec { gap: var(--s-2); }
+main > .urgent-line + .routes-sec { margin-top: calc(-1 * var(--s-2)); }
+.routes-sec > .checks { margin-top: var(--s-3); }
+/* 下のページ（失業編・支える人へ）：上の行とパンくずの間を詰める（パンくずのリンクは押せる高さ 44px のまま） */
+.topbar + .hero.hero-sub { margin-top: calc(-1 * var(--s-4)); padding-top: 0; }
+.hero-sub + .jumps-wrap { margin-top: calc(-1 * var(--s-2)); }

@@ -343,14 +343,21 @@ test('国保・国民年金：14日目が土休日・年末年始なら期限切
       if (!sure) assert.match(entry.note, /市区町村に期限と届け出方法を確かめて/);
     }
     if (!sure) {
+      // 2026-12-03：14日目が休日でも、その日を過ぎたら「14日目の目安を過ぎています」を出す（期限切れとは言わず、休日の扱いは市区町村に確かめる）。
+      // 前は休日の注意に置き換わり、何日過ぎても過ぎたことが出なかった（第3版のデザイン試作の点検で見つかった現行の問題）
       const p = api.plan({kenpo:'company'}, D(leave), D('2027-01-05'));
-      assert.match(p.today, /市区町村に確認/);
+      assert.match(p.today, /14日目の目安を過ぎています/);
+      assert.match(p.today, /休日の扱いと届け出方法を市区町村に確かめて/);
       assert.doesNotMatch(p.today, /14日を過ぎていても/);
+      assert.doesNotMatch(p.today, /期限を過ぎ|期限切れ/);
+      // 14日目より前は、過ぎたとは出さない
+      const before = api.plan({kenpo:'company'}, D(leave), D(leave));
+      assert.doesNotMatch(before.today, /目安を過ぎています/);
     }
   }
 });
 
-test('未確定の日付の表示には残日数や期限切れバッジを付けない', () => {
+test('未確定の日付の表示には残日数を付けず、14日目を過ぎたら「目安を過ぎています」の札だけを付ける', () => {
   const today = D('2027-01-05');
   const niniRow = api.deadlineRow(nini('2026-12-09'), today);
   assert.match(niniRow, /休業明けの目安。期限は支部に確認/);
@@ -359,7 +366,10 @@ test('未確定の日付の表示には残日数や期限切れバッジを付�
   for (const d of rows) {
     const htmlRow = api.deadlineRow(d, today);
     assert.match(htmlRow, /14日目の目安。市区町村に確認/);
-    assert.doesNotMatch(htmlRow, /class="tag"|過ぎています|今日まで|あと\d+日/);
+    assert.match(htmlRow, /class="tag">14日目の目安を過ぎています。できるだけ早く窓口へ確認/);
+    assert.doesNotMatch(htmlRow, /class="tag">過ぎています|今日まで|あと\d+日/);
+    // 14日目の当日・前日は札を出さない
+    for (const t of ['2026-12-28', '2026-12-29']) assert.doesNotMatch(api.deadlineRow(d, D(t)), /class="tag"|過ぎています/);
   }
   assert.match(api.deadlineRow(nini('2026-12-15'), today), /class="tag">過ぎています/);
 });
@@ -379,4 +389,13 @@ test('section 6 names the verified appeal bodies and deadlines only', () => {
   assert.match(sec, /3か月以内/);
   assert.match(sec, /href="\.\.\/yachin\/#after"/);
   assert.doesNotMatch(sec, /国民年金.*審査請求|国民健康保険審査会/);
+});
+// 2026-12-03 第3版のデザイン試作の点検で見つかった現行の問題：退職日 2026-11-01（14日目は 11/15 日曜）で、12/3 になっても「過ぎています」が出なかった
+test('14日目が日曜の退職日 2026-11-01：12/3 には今日やること・期限の行の両方で目安を過ぎたことを出す', () => {
+  const p = api.plan({kenpo: 'company'}, D('2026-11-01'), D('2026-12-03'));
+  assert.match(p.today, /14日目の目安を過ぎています/);
+  const [kokuho] = api.deadlines({kenpo: 'company'}, D('2026-11-01'));
+  assert.equal(kokuho.sure, false);
+  assert.match(api.deadlineRow(kokuho, D('2026-12-03')), /14日目の目安を過ぎています/);
+  assert.doesNotMatch(api.deadlineRow(kokuho, D('2026-11-14')), /目安を過ぎています/);
 });
