@@ -1,4 +1,4 @@
-"""2026-12-03 コタローさんの依頼：「くらしの非常口」で検索したとき、支える人へではなくトップが出るように。
+"""2026-12-03 コタローさんの依頼：サイト名（当時「くらしの非常口」、2026-12-04 に「くらしの助け舟」へ変更）で検索したとき、支える人へではなくトップが出るように。
 検索エンジンがどのページを出すかはサイトからは決められない。ここでは、トップがサイト名をいちばん強く名乗り、
 どのページからもサイト名の付いたリンクでトップ（正規のURL）へ向かうことを確かめる。"""
 import re
@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BRAND = "くらしの非常口"
+BRAND = "くらしの助け舟"
 
 
 class TestTopNamesTheSite(unittest.TestCase):
@@ -52,7 +52,7 @@ class TestTopNamesTheSite(unittest.TestCase):
                           f.relative_to(self.out).as_posix())
 
     def test_brand_links_to_canonical_top(self):
-        # 看板の「くらしの非常口」は、トップの正規の形（…/shien-news/）へのリンク。index.html は付けない
+        # 看板の「くらしの助け舟」は、トップの正規の形（…/shien-news/）へのリンク。index.html は付けない
         for f in self.pages:
             rel = f.relative_to(self.out).as_posix()
             if rel == "index.html" or f.name.startswith("google"):

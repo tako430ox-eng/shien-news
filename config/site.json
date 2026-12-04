@@ -1,6 +1,6 @@
 {
  "_説明": "サイトの名前や公開先。名前と見た目はデザイン・届け方の担当と相談して変えてよい。base_url は公開先が決まったら書き換える。",
- "name": "くらしの非常口 新着",
+ "name": "くらしの助け舟 新着",
  "tagline": "国の支援やお知らせの新着を、毎日自動で集めています",
  "base_url": "https://tako430ox-eng.github.io/shien-news/",
  "_検索の説明": "Google Search Console の所有確認。「HTMLタグ」で確認するなら、表示された <meta name=\"google-site-verification\" content=\"…\"> の content の中身だけを google_site_verification に書く。「HTMLファイル」で確認するなら、配られたファイルの名前（google…….html）を google_site_verification_file に書く。どちらか一方でよい。確認が済んだあとも消さない（消すと所有確認が外れる）。",
@@ -45,7 +45,7 @@
  ],
  "tools": [
   {
-   "label": "家賃が払えないとき、電話で何て言う？（くらしの非常口）",
+   "label": "家賃が払えないとき、電話で何て言う？（くらしの助け舟）",
    "url": "https://tako430ox-eng.github.io/shien-news/yachin/",
    "guide_title": "家賃が払えない・滞納したとき",
    "guide_note": "今日どこに電話して何と言うか、持ち物、窓口で聞く制度を出します。",
@@ -58,7 +58,7 @@
    ]
   },
   {
-   "label": "仕事を失った・辞めたとき、まずやる手続きと期限（くらしの非常口）",
+   "label": "仕事を失った・辞めたとき、まずやる手続きと期限（くらしの助け舟）",
    "url": "https://tako430ox-eng.github.io/shien-news/shitsugyo/",
    "guide_title": "仕事を失った・辞めたとき",
    "guide_note": "健康保険と年金の手続き、失業給付、職業訓練。今日やることと期限の日付を出します。",
@@ -71,7 +71,7 @@
    ]
   },
   {
-   "label": "家族や友人が生活に困っているとき、支える人ができること（くらしの非常口）",
+   "label": "家族や友人が生活に困っているとき、支える人ができること（くらしの助け舟）",
    "url": "https://tako430ox-eng.github.io/shien-news/sasaeru/",
    "guide_title": "家族や友人が生活に困っているとき",
    "guide_note": "親の家賃、失業、退去、生活保護、代わりに電話する。場面ごとに支え方をまとめました。",
@@ -84,5 +84,5 @@
    ]
   }
  ],
- "brand": "くらしの非常口"
+ "brand": "くらしの助け舟"
 }

@@ -85,7 +85,7 @@ SITE_MENU = [
         ("#help", "困ったときの相談先"),
     ]),
     ("新着とこのサイト", [
-        ("", "トップ（くらしの非常口）"),
+        ("", "トップ（くらしの助け舟）"),
         ("news.html", "支援の新着の一覧"),
         ("talk.html", "国で話し合っていること"),
         ("about.html", "新着のしくみと出典"),
@@ -265,7 +265,7 @@ class Site:
     def share_meta(self) -> str:
         """共通の共有画像。利用者の入力や相談内容は含めない。"""
         image = e(self.url("assets/kurashi-share.png"))
-        alt = "くらしの非常口。暮らしの相談先と今日やること。無料・登録不要。"
+        alt = "くらしの助け舟。生活に困ったときの、相談先と次の一歩。無料・登録不要。"
         return f"""<meta property="og:image" content="{image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -311,7 +311,7 @@ class Site:
         if self.sample:
             sample = '<div class="sample">画面の確認用の見本です。並んでいる項目は2026年11月12〜13日に各機関の新着一覧に実際に出ていた見出しの一部で、公開後は毎日の自動取得の結果に置き換わります。</div>'
         brand = e(self.cfg.get("brand", self.cfg["name"]))
-        logo = '<svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><rect x="7" y="3" width="17" height="25" rx="2" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2.5"/><path d="M7 3 L15 6 L15 30 L7 28 Z" fill="var(--c-sign-ink)"/><circle cx="13" cy="17" r="1.4" fill="var(--c-sign)"/></svg>'
+        logo = '<svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 3.5 V20" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linecap="round"/><path d="M17 5 L25 18.5 H17 Z" fill="var(--c-sign-ink)"/><path d="M13 9 L7 18.5 H13 Z" fill="var(--c-sign-accent)"/><path d="M3.5 21 H26.5 L22.5 27 H7.5 Z" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linejoin="round"/></svg>'
         if hero:
             top = f"""<div class="brandrow topbar">{logo}<span class="brandname"><span class="brand">{brand}</span><span class="tag">困ったときの入口</span></span>{menu_html(depth, current)}</div>
 <header class="hero hero-home">
@@ -580,9 +580,10 @@ class Site:
                 f'見出しは公式のままです。日付は各機関のページに載った掲載日です。種類と分野はプログラムが見出しの言葉で付けたもので、間違うことがあります。{sep}</p>')
 
     def page_index(self) -> str:
-        desc = "くらしの非常口は、家賃が払えない、仕事を失った、家族や友人を支えたいときに、今日やることと相談先、窓口で言える文を案内します。あわせて、生活・住まい・仕事・障害・子ども・高齢・外国籍の人に関わる国のお知らせの新着を、公式ページから毎日自動で集めて並べています。"
-        # 2026-12-03：「くらしの非常口」で検索したときにトップが選ばれやすいよう、サイト名を題名の先頭に置く
-        body = [self.head(self.cfg.get("brand", self.cfg["name"]) + "｜家賃・失業・支える人の今日やることと、支援制度の新着", desc, "index.html", 0), self.header(0, "", hero=True)]
+        desc = "くらしの助け舟は、生活に困ったときの相談先と次の一歩を案内する無料のサイトです。家賃が払えない、仕事を失った、家族や友人を支えたいときに、今日やることと相談先、窓口で言える文を示します。あわせて、生活・住まい・仕事・障害・子ども・高齢・外国籍の人に関わる国のお知らせの新着を、公式ページから毎日自動で集めて並べています。"
+        # 2026-12-03：サイト名で検索したときにトップが選ばれやすいよう、サイト名を題名の先頭に置く
+        # 2026-12-04：サイト名を「くらしの非常口」から「くらしの助け舟」に変更。題名の後半はコタローさんが選んだ形
+        body = [self.head(self.cfg.get("brand", self.cfg["name"]) + "｜家賃・失業・生活費の支援ガイド", desc, "index.html", 0), self.header(0, "", hero=True)]
         body.append('<main id="main" class="stack">')
         body.append(self.source_warnings())
         body.append(self.guides_html())
@@ -732,9 +733,9 @@ class Site:
 </ul>
 <h2 id="share">このサイトを紹介する方へ</h2>
 <p>家賃・失業・身近な人の生活の困りごとについて、今日やること、相談先、窓口でそのまま使える言葉をまとめた無料の案内サイトです。登録は不要です。行政機関のサイトや相談窓口ではありません。</p>
-<p>紹介するときは<a href="{e(self.url("index.html"))}">くらしの非常口のトップページ</a>をお使いください。必要なページが分かっている場合は、<a href="yachin/">家賃が払えないとき</a>、<a href="shitsugyo/">仕事を失った・辞めたとき</a>、<a href="sasaeru/">家族や友人を支えるとき</a>へ直接リンクできます。</p>
+<p>紹介するときは<a href="{e(self.url("index.html"))}">くらしの助け舟のトップページ</a>をお使いください。必要なページが分かっている場合は、<a href="yachin/">家賃が払えないとき</a>、<a href="shitsugyo/">仕事を失った・辞めたとき</a>、<a href="sasaeru/">家族や友人を支えるとき</a>へ直接リンクできます。</p>
 <p>メッセージに添える文の例：</p>
-<blockquote><p>「くらしの非常口」は、家賃や仕事、生活のことで困ったときに、相談先と今日できることを探せる無料のサイトです。登録は不要です。 {e(self.url("index.html"))}</p></blockquote>
+<blockquote><p>「くらしの助け舟」は、家賃や仕事、生活のことで困ったときに、相談先と今日できることを探せる無料のサイトです。登録は不要です。 {e(self.url("index.html"))}</p></blockquote>
 <h2>種類の見方</h2>
 <ul>{kinds}</ul>
 <h2>情報源と、いまの状態</h2>

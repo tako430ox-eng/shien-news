@@ -44,9 +44,9 @@ def make_page(src: str) -> str:
     m = re.search(r'<meta name="description" content="([^"]*)"', head)
     desc = m.group(1) if m else ""
     t = re.search(r"<title>(.*?)</title>", head)
-    title = t.group(1) if t else "くらしの非常口"
+    title = t.group(1) if t else "くらしの助け舟"
     links = ('<p><a href="../unei.html">運営者と連絡先</a> ・ '
-             '<a href="../">支援の新着（くらしの非常口 新着）</a></p>\n    ')
+             '<a href="../">支援の新着（くらしの助け舟 新着）</a></p>\n    ')
     if "<footer>" not in main or "<details>" not in main.split("<footer>", 1)[1]:
         raise SystemExit("フッターの形が想定と違います。運営者ページへのリンクを入れる場所を確かめてください。")
     a, b = main.split("<footer>", 1)
