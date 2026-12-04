@@ -154,7 +154,7 @@ CALLS = ('<div class="calls" role="group" aria-label="今すぐの危険">'
 def say(sid: str, label: str, text: str) -> str:
     """窓口や電話でそのまま読める文。コピーのボタンは、スクリプトが動くときだけ出す。"""
     return (f'<div class="say"><p class="say-h">{label}</p><p id="say_{sid}">{text}</p>'
-            f'<p class="copy-row" hidden><button type="button" class="copy" data-copy="say_{sid}">この文をコピー</button></p></div>')
+            f'<p class="copy-row" hidden><button type="button" class="copy" data-copy="say_{sid}">この文をコピー</button><span class="copy-msg" role="status"></span></p></div>')
 
 
 def opt_text(t: str) -> str:
@@ -827,10 +827,16 @@ SCRIPT = r"""<script>
     return "<li><span class=\"d\">" + head + "</span><br>" + esc(d.what) + "<br><span class=\"small\">" + esc(d.note) + "</span></li>";
   }
 
+  // コピーの結果は、押したボタンのすぐ横に出す（2026-12-04 公開後レビュー R08：上の欄に出すと押した場所から見えなかった）
   function copy(id, btn) {
     var text = $(id).textContent;
-    var ok = function () { $("status").textContent = "コピーしました。"; };
-    var ng = function () { $("status").textContent = "コピーできませんでした。文を長押しして選び、コピーしてください。"; };
+    var msg = btn && btn.parentNode ? btn.parentNode.querySelector(".copy-msg") : null;
+    var show = function (t) {
+      Array.prototype.forEach.call(document.querySelectorAll(".copy-msg"), function (m) { m.textContent = ""; });
+      if (msg) msg.textContent = t; else $("status").textContent = t;
+    };
+    var ok = function () { show("コピーしました。"); };
+    var ng = function () { show("コピーできませんでした。文を長押しして選び、コピーしてください。"); };
     try { navigator.clipboard.writeText(text).then(ok, ng); } catch (err) { ng(); }
   }
 

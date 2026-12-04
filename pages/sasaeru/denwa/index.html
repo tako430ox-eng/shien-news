@@ -39,8 +39,8 @@
 </ol>
 
 <h2>最初のひと言</h2>
-<div class="say" id="iu"><p class="say-h">本人が隣にいるとき</p><p id="say_5">「〇〇の家族（友人）の△△です。本人の了解を得て、隣にいる本人に代わってお電話しています。〇〇が（家賃が払えなくなり／仕事を失い）、困っています。相談の予約を取りたいです。」</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_5">この文をコピー</button></p></div>
-<div class="say"><p class="say-h">本人がその場にいないとき</p><p id="say_6">「〇〇の家族（友人）の△△です。本人が生活に困っていて、どこに相談すればよいかを知りたくてお電話しました。家族からの相談でも聞いていただけますか。」</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_6">この文をコピー</button></p></div>
+<div class="say" id="iu"><p class="say-h">本人が隣にいるとき</p><p id="say_5">「〇〇の家族（友人）の△△です。本人の了解を得て、隣にいる本人に代わってお電話しています。〇〇が（家賃が払えなくなり／仕事を失い）、困っています。相談の予約を取りたいです。」</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_5">この文をコピー</button><span class="copy-msg" role="status"></span></p></div>
+<div class="say"><p class="say-h">本人がその場にいないとき</p><p id="say_6">「〇〇の家族（友人）の△△です。本人が生活に困っていて、どこに相談すればよいかを知りたくてお電話しました。家族からの相談でも聞いていただけますか。」</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_6">この文をコピー</button><span class="copy-msg" role="status"></span></p></div>
 
 <h2>電話で聞くこと</h2>
 <ul>
@@ -65,7 +65,6 @@
 <a class="cta" href="../../yachin/">家賃が払えないときの道具を、本人と一緒に開く</a>
 
 <div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="../../sasaeru/#basho">支えたい場面の一覧へ</a></div>
-<p class="status small" id="copyStatus" role="status"></p>
 <!--survey:sasaeru-->
 </main>
 <footer class="foot">
@@ -80,13 +79,18 @@
   var rows = document.querySelectorAll(".copy-row");
   if (!rows.length || !navigator.clipboard) return;
   Array.prototype.forEach.call(rows, function (el) { el.hidden = false; });
-  var st = document.getElementById("copyStatus");
+  // コピーの結果は、押したボタンのすぐ横に出す（2026-12-04 公開後レビュー R08）
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-copy]");
     if (!b) return;
+    var msg = b.parentNode.querySelector(".copy-msg");
+    var show = function (s) {
+      Array.prototype.forEach.call(document.querySelectorAll(".copy-msg"), function (m) { m.textContent = ""; });
+      msg.textContent = s;
+    };
     var t = document.getElementById(b.getAttribute("data-copy")).textContent;
-    navigator.clipboard.writeText(t).then(function () { st.textContent = "コピーしました。"; },
-      function () { st.textContent = "コピーできませんでした。文を長押しして選び、コピーしてください。"; });
+    navigator.clipboard.writeText(t).then(function () { show("コピーしました。"); },
+      function () { show("コピーできませんでした。文を長押しして選び、コピーしてください。"); });
   });
 })();
 </script>

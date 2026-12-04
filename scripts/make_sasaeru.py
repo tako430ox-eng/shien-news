@@ -180,7 +180,6 @@ def page(path: str, title: str, h1: str, lead: str, desc: str, body: str, srcs: 
 <main id="main" class="prose">
 {body.replace("{up}", up)}
 {end}
-<p class="status small" id="copyStatus" role="status"></p>
 <!--survey:sasaeru-->
 </main>
 <footer class="foot">
@@ -205,7 +204,7 @@ def say(label: str, text: str) -> str:
     _SAY_N[0] += 1
     n = _SAY_N[0]
     return (f'<div class="say"><p class="say-h">{label}</p><p id="say_{n}">{text}</p>'
-            f'<p class="copy-row" hidden><button type="button" class="copy" data-copy="say_{n}">この文をコピー</button></p></div>')
+            f'<p class="copy-row" hidden><button type="button" class="copy" data-copy="say_{n}">この文をコピー</button><span class="copy-msg" role="status"></span></p></div>')
 
 
 # ページの中だけで動く小さなスクリプト：コピーのボタン。外のサーバーには接続せず、何も保存しない。
@@ -214,13 +213,18 @@ COPY_JS = """<script>
   var rows = document.querySelectorAll(".copy-row");
   if (!rows.length || !navigator.clipboard) return;
   Array.prototype.forEach.call(rows, function (el) { el.hidden = false; });
-  var st = document.getElementById("copyStatus");
+  // コピーの結果は、押したボタンのすぐ横に出す（2026-12-04 公開後レビュー R08）
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-copy]");
     if (!b) return;
+    var msg = b.parentNode.querySelector(".copy-msg");
+    var show = function (s) {
+      Array.prototype.forEach.call(document.querySelectorAll(".copy-msg"), function (m) { m.textContent = ""; });
+      msg.textContent = s;
+    };
     var t = document.getElementById(b.getAttribute("data-copy")).textContent;
-    navigator.clipboard.writeText(t).then(function () { st.textContent = "コピーしました。"; },
-      function () { st.textContent = "コピーできませんでした。文を長押しして選び、コピーしてください。"; });
+    navigator.clipboard.writeText(t).then(function () { show("コピーしました。"); },
+      function () { show("コピーできませんでした。文を長押しして選び、コピーしてください。"); });
   });
 })();
 </script>"""
