@@ -1,0 +1,11 @@
+# host-root：https://tako430ox-eng.github.io/ に置くファイル
+
+Google 検索のアイコンとサイト名は、ホストのトップ（https://tako430ox-eng.github.io/ ）から読まれる（docs/site-icon.md）。
+このフォルダの中身は、`tako430ox-eng.github.io` という名前の公開リポジトリの一番上に置くためのもの。shien-news の公開（scripts/build.py）では使わない。
+
+- index.html：サイト名「くらしの助け舟」の WebSite 構造化データ、アイコン、/shien-news/ と4つの入口へのリンク。外部の資源は読み込まない（CSP でスクリプトも止めている）。解析は入れない。
+- favicon.ico・icon-192.png・apple-touch-icon.png：`assets/icons/` と同じ画像（tests/test_site_icon_20261204.py が一致を確かめる）。ロゴを変えたら両方を作り直す。
+- robots.txt：すべて読んでよい。サイトマップの場所を示す。
+- .nojekyll：GitHub Pages に Jekyll の処理をさせない。
+
+ホストのトップのリポジトリを作っても、https://tako430ox-eng.github.io/shien-news/ はそのまま（GitHub Pages ではプロジェクトのサイトはユーザーのサイトの下の道として出る）。

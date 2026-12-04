@@ -74,6 +74,22 @@ def add_csp(text: str) -> str:
     return text.replace(CHARSET_META, CHARSET_META + "\n" + meta, 1)
 
 
+# サイトのアイコン（ブラウザのタブ・ブックマーク・ホーム画面・検索結果）。画像は assets/icons/（作り方は scripts/make_icons.cjs）。
+# Google 検索の結果に出るアイコンとサイト名は、ホスト（tako430ox-eng.github.io）のトップから読まれるので、
+# このプロジェクトサイト（…/shien-news/）に書いても検索結果には使われない（docs/site-icon.md）。ブラウザ用には効く。
+ICON_LINKS = ('<link rel="icon" href="{up}assets/icons/favicon.ico" sizes="16x16 32x32 48x48">\n'
+              '<link rel="icon" href="{up}assets/icons/icon-192.png" type="image/png" sizes="192x192">\n'
+              '<link rel="apple-touch-icon" href="{up}assets/icons/apple-touch-icon.png">\n'
+              '<link rel="manifest" href="{up}assets/site.webmanifest">\n')
+
+
+def add_icons(text: str, depth: int) -> str:
+    """HTML の head の終わりにアイコンの指定を足す（すでにあれば足さない）。depth はサイトの一番上からの深さ。"""
+    if 'rel="icon"' in text or "</head>" not in text:
+        return text
+    return text.replace("</head>", ICON_LINKS.format(up="../" * depth) + "</head>", 1)
+
+
 MENU_MARK = "<!--site-menu-->"
 # サイトのメニュー（看板の右上の「メニュー」ボタンで開く一覧）。全ページで同じ並び。
 # 行き先はサイトの一番上からの道筋（"" はトップ）。新しいページを足したら、ここにも足す。
@@ -849,6 +865,9 @@ class Site:
                 raise ValueError("config/site.json の google_site_verification_file は google…….html というファイル名だけを書いてください")
             # Google が配る確認用ファイルと同じ中身（サイトマップには載せない）
             (out / vfile).write_text(f"google-site-verification: {vfile}", encoding="utf-8")
+        for f in out.rglob("*.html"):
+            rel = f.relative_to(out)
+            f.write_text(add_icons(f.read_text(encoding="utf-8"), len(rel.parts) - 1), encoding="utf-8")
         (out / ".nojekyll").write_text("", encoding="utf-8")
         save_json(out / "items.json", {"updated": self.store.get("updated"), "license_note": "見出しとリンクは各機関のホームページから（公共データ利用規約 第1.0版）", "items": self.items})
 
