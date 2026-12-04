@@ -1,8 +1,8 @@
-# くらしの非常口
+# くらしの助け舟
 
 家賃や失業で困ったとき、また家族や友人を支えるときに、まず何をするか、どこに相談するか、電話でどう伝えるかをまとめた無料の案内サイトです。国の機関が公表した暮らしに関わる新着情報も掲載しています。
 
-- [くらしの非常口を開く](https://tako430ox-eng.github.io/shien-news/)
+- [くらしの助け舟を開く](https://tako430ox-eng.github.io/shien-news/)
 - [家賃の次の一歩](https://tako430ox-eng.github.io/shien-news/yachin/)
 - [仕事を失ったとき](https://tako430ox-eng.github.io/shien-news/shitsugyo/)
 - [身近な人を支える方へ](https://tako430ox-eng.github.io/shien-news/sasaeru/)

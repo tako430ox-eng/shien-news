@@ -142,7 +142,7 @@ def e(s: str) -> str:
     return html.escape(s, quote=True)
 
 
-LOGO = '<svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><rect x="7" y="3" width="17" height="25" rx="2" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2.5"/><path d="M7 3 L15 6 L15 30 L7 28 Z" fill="var(--c-sign-ink)"/><circle cx="13" cy="17" r="1.4" fill="var(--c-sign)"/></svg>'
+LOGO = '<svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 3.5 V20" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linecap="round"/><path d="M17 5 L25 18.5 H17 Z" fill="var(--c-sign-ink)"/><path d="M13 9 L7 18.5 H13 Z" fill="var(--c-sign-accent)"/><path d="M3.5 21 H26.5 L22.5 27 H7.5 Z" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linejoin="round"/></svg>'
 
 # 110番・119番（2026-12-03 第3版のデザイン試作から）：条件と番号を、ページの最初の画面（大見出しのすぐ下）に置く。
 # 文は支える人へ（scripts/make_sasaeru.py の CALLS）と同じ。テストで一致を確かめる
@@ -980,14 +980,14 @@ def render() -> dict[str, str]:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(TITLE)}｜くらしの非常口</title>
+<title>{e(TITLE)}｜くらしの助け舟</title>
 <meta name="description" content="{e(DESC)}">
 <link rel="canonical" href="{e(canon)}">
 <meta property="og:title" content="{e(TITLE)}">
 <meta property="og:description" content="{e(DESC)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="{e(canon)}">
-<meta property="og:site_name" content="くらしの非常口">
+<meta property="og:site_name" content="くらしの助け舟">
 <meta name="theme-color" content="#fffaf2">
 <link rel="stylesheet" href="{up}assets/fonts.css">
 <link rel="stylesheet" href="{up}assets/tokens.css">
@@ -997,7 +997,7 @@ def render() -> dict[str, str]:
 <body>
 <a class="skip" href="#main">本文へ</a>
 <div class="page">
-<div class="brandrow topbar">{LOGO}<span class="brandname"><a class="brand" href="{up}">くらしの非常口</a><span class="tag">仕事を失ったとき</span></span><!--site-menu--></div>
+<div class="brandrow topbar">{LOGO}<span class="brandname"><a class="brand" href="{up}">くらしの助け舟</a><span class="tag">仕事を失ったとき</span></span><!--site-menu--></div>
 <header class="hero hero-sub">
  <nav class="crumbs" aria-label="現在の場所"><a href="{up}">トップ</a><span aria-hidden="true">/</span><span aria-current="page">仕事を失ったとき</span></nav>
  <h1>仕事を失った・辞めたとき<br><em>まずやる手続き</em>と期限</h1>
@@ -1012,7 +1012,7 @@ def render() -> dict[str, str]:
 <!--survey:shitsugyo-->
 </main>
 <footer class="foot">
- <p>このページは「くらしの非常口」の案内です（{UPDATED}作成、{REVISED}更新）。制度の内容は、下の出典で確かめたものです。制度は変わることがあり、地域によって違います。申し込む前に、必ず窓口で確かめてください。</p>
+ <p>このページは「くらしの助け舟」の案内です（{UPDATED}作成、{REVISED}更新）。制度の内容は、下の出典で確かめたものです。制度は変わることがあり、地域によって違います。申し込む前に、必ず窓口で確かめてください。</p>
  <p>このページは無償で提供しています。利用する人からお金を受け取ることはなく、書類を代わりに作ることもしません。ハローワークや役所の手続きに、当サイトの手数料はかかりません。手数料や成功報酬を求める業者には注意してください。困ったときは、消費者ホットライン <a href="tel:188">188</a> に相談できます。</p>
  <p><a href="{up}unei.html">運営者と連絡先</a> ・ <a href="{up}yachin/">家賃が払えないとき</a> ・ <a href="{up}sasaeru/">支える人へ</a> ・ <a href="{up}">支援の新着</a></p>
  <details><summary>出典と確認日</summary><ul class="srcs">{src_items}</ul></details>
