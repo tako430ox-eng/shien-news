@@ -16,7 +16,8 @@
    "yachin": "家賃が払えないとき（家賃編）",
    "news": "支援の新着",
    "sasaeru": "家族や友人を支えるとき(支える人へ)",
-   "shitsugyo": "仕事を失った・辞めたとき"
+   "shitsugyo": "仕事を失った・辞めたとき",
+   "seikatsuhi": "生活費が足りないとき"
   }
  },
  "repo_url": "https://github.com/tako430ox-eng/shien-news",
@@ -67,6 +68,18 @@
    "route_icon": "work",
    "topics": [
     "work",
+    "money"
+   ]
+  },
+  {
+   "label": "生活費が足りないとき、今日することと相談先（くらしの助け舟）",
+   "url": "https://tako430ox-eng.github.io/shien-news/seikatsuhi/",
+   "guide_title": "生活費が足りないとき",
+   "guide_note": "食べ物、電気・ガス・水道、毎月の支払い、借金。困りごとを選ぶと、今日やることと相談先で言う文が出ます。",
+   "route_title": "生活費が足りない",
+   "route_desc": "食べ物・支払い・借金の相談先",
+   "route_icon": "money",
+   "topics": [
     "money"
    ]
   },
