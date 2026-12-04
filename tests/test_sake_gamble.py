@@ -50,6 +50,8 @@ class TestSakeGamblePage(unittest.TestCase):
         self.assertNotIn("再発予防", PAGE)
         # 体調の分岐は「見たい案内を選ぶ」もので、医学的な選別（トリアージ）と読まれる言い方をしない
         self.assertNotIn("体調を確認", PAGE)
+        # 最初の画面で試す人のやる気を削がない（コタローさん 2026-12-04）。効果をうたう文も足さない
+        self.assertNotIn("役に立つかどうかは、まだ確かめていません", PAGE)
         self.assertIn("選んだ内容から、体調や危険の程度を判断することはありません", PAGE)
 
     def test_emergency_and_youth_lines(self):
