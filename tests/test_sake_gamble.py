@@ -48,6 +48,9 @@ class TestSakeGamblePage(unittest.TestCase):
         self.assertIn("病気の診断・治療・予防のためのものではありません", PAGE)  # ガイドライン 8(1) の表示の例に合わせる
         self.assertNotIn("回復を", PAGE)
         self.assertNotIn("再発予防", PAGE)
+        # 体調の分岐は「見たい案内を選ぶ」もので、医学的な選別（トリアージ）と読まれる言い方をしない
+        self.assertNotIn("体調を確認", PAGE)
+        self.assertIn("選んだ内容から、体調や危険の程度を判断することはありません", PAGE)
 
     def test_emergency_and_youth_lines(self):
         self.assertIn("幻覚", PAGE)
