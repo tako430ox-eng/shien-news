@@ -17,7 +17,8 @@
 ## したこと
 
 1. このサイトの全ページにアイコンを指定した（`scripts/build.py` の `add_icons`、画像は `assets/icons/`、作り方は `scripts/make_icons.cjs`）。ブラウザのタブ・ブックマーク・ホーム画面への追加（iPhone は apple-touch-icon、Android は `assets/site.webmanifest`）に効く。manifest の display は browser（アプリのように開かず、家賃編の「すぐ閉じる」などブラウザの動きを保つ）。**これだけでは検索結果は変わらない**（上の決まりのため）。
-2. ホストのトップに置くページを `host-root/` に用意した（サイト名の WebSite 構造化データ、同じアイコン、/shien-news/ への案内、robots.txt）。公開するには、GitHub に `tako430ox-eng.github.io` という名前の公開リポジトリが要る。作るのはコタローさんの判断と操作（`host-root/README.md`）。
+2. ホストのトップに置くページを `host-root/` に用意した（サイト名の WebSite 構造化データ、同じアイコン、/shien-news/ への案内、robots.txt）。公開するには、GitHub に `tako430ox-eng.github.io` という名前の公開リポジトリが要る。2026-12-04 にコタローさんが作り（カードで「ホストのトップを作る」を選択）、同日 host-root/ の中身を置いて公開した（Pages は名前の決まりで自動で有効になった）。https://tako430ox-eng.github.io/ で、題名・構造化データ・アイコン3つ・robots.txt を確認。/shien-news/ 以下は変わらず表示される。
+3. 残り：Search Console に https://tako430ox-eng.github.io/ （URL プレフィックス）を足し、トップの登録リクエストを送る（コタローさんの操作）。確認タグは shien-news と同じものを入れてある。
 
 ## 変わり得ること
 
