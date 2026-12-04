@@ -1959,6 +1959,22 @@ class TestSeikatsuhi(unittest.TestCase):
         k = self.section("kounetsu")
         self.assertIn("連絡すれば止まらない、必ず分けて払える、とは限りません", k)
 
+    def test_links_to_food_guidance_only_for_food_or_money(self):
+        """2026-12-04 コタローさんの指摘：寝場所がない人が「食べ物とお金がありません」の文に案内されていた。
+        食べ物の段（#shokuhi）へのリンクは、食べ物やお金がない人向けの文脈だけ。寝場所は上の緊急案内（#nerubasho）へ。"""
+        t = self.text
+        for m in re.finditer(r'<a href="#shokuhi">([^<]*)</a>', t):
+            before = t[max(0, m.start() - 60):m.start()]
+            self.assertTrue("食べ物" in m.group(1) or "食べ物" in before, f"#shokuhi への「{m.group(1)}」の前後に食べ物の文脈がない")
+            self.assertNotIn("寝る場所", m.group(1))
+        notice = t[t.index('id="kinkyu"'):t.index("</div>", t.index('id="kinkyu"'))]
+        self.assertIn('id="nerubasho"', notice)
+        self.assertIn("今夜泊まる場所がありません。今日対応できる担当の方につないでください", notice)
+        w = self.section("wakaranai")
+        self.assertIn('href="#nerubasho"', w)
+        self.assertLess(w.index('href="#nerubasho"'), w.index('href="#shokuhi"'))
+        self.assertNotIn("食べ物とお金がありません", t)
+
     def test_hidden_sections_only_by_script(self):
         # 段を隠すのはスクリプトだけ（HTML では全部出している）。保存・送信をしない
         self.assertNotRegex(self.text, r'<section class="situation[^"]*"[^>]*hidden')
