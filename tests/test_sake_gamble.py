@@ -59,6 +59,18 @@ class TestSakeGamblePage(unittest.TestCase):
         self.assertIn("0120-279-338", PAGE)   # よりそいホットライン（24時間）
         self.assertIn("0120-0-78310", PAGE)   # 24時間子供SOSダイヤル
         self.assertIn("0120-99-7777", PAGE)   # チャイルドライン
+        # 生活費ページと同じ条件（厚生労働省「まもろうよ こころ」2026-12-04 確認）
+        self.assertIn('tel:0120279226', PAGE)  # よりそい 福島県から
+        self.assertIn('tel:05036550279', PAGE)  # よりそい 050 の IP 電話から
+        self.assertIn("一部のIP電話などからはつながらない場合があります", PAGE)
+        self.assertIn("https://childline.or.jp/tel/", PAGE)
+
+    def test_forced_colors_show_checked_state(self):
+        # 強制カラーでは影と背景色が消える。チェックボックスの選択を線と「✓」で示す
+        css = between(PAGE, "@media (forced-colors: active)", "@media print")
+        self.assertIn('.app .opt input[type="checkbox"]:checked + span::before', css)
+        self.assertIn('content: "✓"', css)
+        self.assertNotIn("forced-color-adjust: none", PAGE)
 
     def test_storage_is_opt_in(self):
         self.assertIn("const KEY='recovery-step-records-v1';", SCRIPT)
