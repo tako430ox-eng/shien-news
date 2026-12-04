@@ -1621,7 +1621,7 @@ class TestSurvey(unittest.TestCase):
         # 主要ページを明示し、各場面・分野別ページも漏らさない。「そのほか」は掲載があるときに生成される。
         expected = {
             "index.html", "about.html", "talk.html", "unei.html",
-            "yachin/index.html", "shitsugyo/index.html", "sasaeru/index.html",
+            "yachin/index.html", "shitsugyo/index.html", "seikatsuhi/index.html", "sasaeru/index.html",
         }
         expected.update((p.relative_to(ROOT / "pages")).as_posix()
                         for p in (ROOT / "pages" / "sasaeru").rglob("index.html"))
@@ -1883,6 +1883,88 @@ class TestShitsugyo(unittest.TestCase):
         self.assertIn("期限を過ぎてしまっても", sec)
         # 決まるまでの食べ物や寝る場所：例であることを示し、当てはまることだけを伝える
         self.assertIn("当てはまることだけを伝えます", sec)
+
+
+class TestSeikatsuhi(unittest.TestCase):
+    """生活費が足りないときのページ（pages/seikatsuhi/、2026-12-04）。生成元と一致し、誤案内しやすい所の決まりを守っている。"""
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import make_seikatsuhi
+        self.m = make_seikatsuhi
+        self.text = make_seikatsuhi.render()["index.html"]
+
+    def section(self, sid):
+        t = self.text
+        start = t.index(f'id="{sid}"')
+        end = t.index("</section>", start)
+        return t[start:end]
+
+    def test_files_match_generator(self):
+        f = ROOT / "pages" / "seikatsuhi" / "index.html"
+        self.assertEqual(f.read_text(encoding="utf-8"), self.text, "pages/seikatsuhi/ が古い：python scripts/make_seikatsuhi.py を実行")
+
+    def test_search_fields_sources_and_words(self):
+        base = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["base_url"]
+        t = self.text
+        self.assertIn(f'<link rel="canonical" href="{base}seikatsuhi/">', t)
+        self.assertRegex(t, r'<meta name="description" content="[^"]{40,}">')
+        self.assertIn("出典と確認日", t)
+        self.assertIn("<!--survey:seikatsuhi-->", t)
+        self.assertIn("専門家の監修を受けたものではありません", t)
+        for w in ("申請代行", "申請サポート", "受給できます", "借りられます", "止まりません", "noindex", "localStorage", "sessionStorage", "fetch(", "XMLHttpRequest"):
+            self.assertNotIn(w, t)
+        self.assertNotRegex(t, r'<(script|img|iframe)[^>]+src=')
+        self.assertLess(t.index('id="kinkyu"'), t.index('<main id="main"'))
+        for _, url, checked in self.m.SRC.values():
+            self.assertTrue(url.startswith("https://"))
+            self.assertRegex(checked, r"^\d{4}-\d{2}-\d{2}$")
+
+    def test_five_choices_link_to_sections(self):
+        t = self.text
+        tool = t[t.index('id="tool"'):t.index("</section>", t.index('id="tool"'))]
+        picks = re.findall(r'<a href="#(\w+)" data-pick="(\w+)">', tool)
+        self.assertEqual([p for p, _ in picks], ["shokuhi", "kounetsu", "tarinai", "shakkin", "wakaranai"])
+        for href, key in picks:
+            self.assertEqual(href, key)
+            self.assertIn(f'<section class="situation stack" id="{key}"', t)
+        # 選択肢の近くに「分からない」「電話や外出が難しい」を常に出す
+        self.assertIn('data-pick="wakaranai">分からない・いくつも当てはまる', tool)
+        self.assertIn('href="#denwa">電話や外出が難しいとき', tool)
+        self.assertIn('<h2 id="denwa">', t)
+
+    def test_each_situation_has_today_and_say(self):
+        for sid in ("shokuhi", "kounetsu", "tarinai", "shakkin", "wakaranai"):
+            sec = self.section(sid)
+            self.assertEqual(sec.count('<div class="today">'), 1, sid)
+            self.assertIn(f'id="say_{sid}"', sec)
+            self.assertLessEqual(sec.count("btn primary"), 1, sid)
+
+    def test_say_text_has_only_the_chosen_situation(self):
+        say = lambda sid: re.search(rf'<p id="say_{sid}">(.*?)</p>', self.text).group(1)
+        self.assertNotIn("借金", say("shokuhi"))
+        self.assertNotIn("寝る場所", say("shokuhi"))
+        for sid in ("kounetsu", "tarinai", "shakkin"):
+            self.assertNotIn("食べ物", say(sid), sid)
+        self.assertNotIn("借金", say("kounetsu"))
+        self.assertNotIn("借金", say("tarinai"))
+
+    def test_loans_are_called_debt_and_debt_relief_is_not_chosen(self):
+        for sid in ("shokuhi", "tarinai"):
+            sec = self.section(sid)
+            self.assertIn("貸付", sec)
+            self.assertRegex(sec, r"借金なので、?返す必要があります")
+            self.assertIn("借りられないこともあります" if sid == "shokuhi" else "返せる見込みも考えて決まります", sec)
+        self.assertIn("このページでは選ばずに", self.section("shakkin"))
+        k = self.section("kounetsu")
+        self.assertIn("連絡すれば止まらない、必ず分けて払える、とは限りません", k)
+
+    def test_hidden_sections_only_by_script(self):
+        # 段を隠すのはスクリプトだけ（HTML では全部出している）。保存・送信をしない
+        self.assertNotRegex(self.text, r'<section class="situation[^"]*"[^>]*hidden')
+        script = self.text[self.text.index("<script>"):]
+        for w in ("localStorage", "fetch", "XMLHttpRequest", "sendBeacon", "document.cookie"):
+            self.assertNotIn(w, script)
 
 
 class TestNewsPaging(unittest.TestCase):

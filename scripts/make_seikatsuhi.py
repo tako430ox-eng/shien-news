@@ -1,0 +1,418 @@
+"""生活費が足りない人向けの行動支援ページを作る（2026-12-04、コタローさんが「改訂案A」を選んだもの）。
+
+出力：pages/seikatsuhi/index.html
+（pages/ は build.py がそのまま公開先へ写す。サイトマップにも自動で載る）
+
+文章はこのファイルの中にある。直すときはここを直して
+  python scripts/make_seikatsuhi.py
+を実行し、できた pages/seikatsuhi/ もいっしょに保存する。テスト TestSeikatsuhi が一致を確かめる。
+
+決まり（docs/seikatsuhi.md に、案内と根拠の対応表がある）
+- 制度について書くことは、公式資料で確かめたものだけ。確かめた資料は SRC に、確かめた日と一緒に書き、ページの下に出典として出す。
+- 事業者や自治体で扱いが違うこと（電気・ガス・水道の停止、住民税の分割など）は、決まりを書かず「通知に書かれた先に聞く」形にする。
+  「止まらない」「必ず分けて払える」「借りられる」とは書かない。
+- 貸付は借金であることを、貸付を書く所に必ず書く。借金の整理の仕方（自己破産など）は選ばせず、相談先へつなぐ。
+- 当サイトの判断は「当サイトの判断です」と書く。
+- 伝える文には、その困りごとを選んだ人の事情だけを入れる（ほかの事情を足さない）。
+- ページを開いただけで外のサーバーに接続するものを入れない。選んだ内容はどこにも送らず、保存もしない。
+"""
+from __future__ import annotations
+
+import html
+from pathlib import Path
+
+from make_shitsugyo import CALLS, LOGO, more, say
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "pages" / "seikatsuhi"
+BASE = "https://tako430ox-eng.github.io/shien-news/"
+PATH = "seikatsuhi/"
+UPDATED = "2026年12月4日"
+
+# ---------------------------------------------------------------- 出典
+# (名前, URL, 確かめた日)。名前の中の更新日は、そのページに書いてあったもの。
+SRC = {
+    "hogoApply": ("厚生労働省：生活保護を申請したい方へ（相談先は福祉事務所。必要な書類がそろっていなくても申請できる、住むところがない人も申請できる、親族に相談してからでないと申請できないということはない）",
+                  "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/seikatsuhogopage.html", "2026-12-04"),
+    "hogoSeido": ("厚生労働省：生活保護制度（ほかの制度で受け取れるお金をまず使い、それでも最低限の生活費に足りない分が支給される）",
+                  "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/seikatuhogo/index.html", "2026-11-30"),
+    "fukushiList": ("厚生労働省：福祉事務所（全国の一覧）",
+                    "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/fukusijimusyo/index.html", "2026-11-25"),
+    "konkyu": ("厚生労働省：生活困窮者自立支援制度（自立相談支援、住居確保給付金、家計改善支援、就労準備支援などの支援）",
+               "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000059425.html", "2026-12-04"),
+    "ichiran": ("自立相談支援機関 相談窓口一覧（生活困窮者支援情報共有サイト。厚生労働省の制度ページから案内されている令和7年度の窓口情報）",
+                "https://minna-tunagaru.jp/ichiran/", "2026-12-04"),
+    "madoguchi": ("厚生労働省：各種相談窓口・融資・給付制度等のご案内（家計改善支援で貸付のあっせんなど、生活福祉資金制度相談コールセンター 0120-46-1999、多重債務の相談窓口）",
+                  "https://www.mhlw.go.jp/stf/newpage_08152.html", "2026-12-04"),
+    "shikinJoken": ("厚生労働省：生活福祉資金貸付条件等一覧（緊急小口資金は10万円以内・無利子・保証人不要。総合支援資金の生活支援費は二人以上月20万円以内・単身月15万円以内、原則3か月、保証人なしは年1.5%。決定には返せる見込みも考える）",
+                    "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/seikatsu-fukushi-shikin1/kashitsukejoken.html", "2026-12-04"),
+    "kokuhoRyo": ("厚生労働省：国民健康保険の保険料・保険税について（災害その他特別の事情で納めるのが難しいとき、減免や納付猶予を受けられる場合がある。市町村の国民健康保険の窓口へ）",
+                  "https://www.mhlw.go.jp/stf/newpage_21517.html", "2026-12-04"),
+    "nenkinMenjo": ("日本年金機構：国民年金保険料の免除制度・納付猶予制度（2026年11月5日更新。収入の減少や失業などで納めるのが難しいとき。申請先、申請できる期間、未納との違い）",
+                    "https://www.nenkin.go.jp/service/kokunen/menjo/20150428.html", "2026-12-04"),
+    "kokuzei": ("国税庁：No.9206 国税を期限内に納付できないとき（令和8年4月1日現在法令等。換価の猶予は納期限から6か月以内に申請、原則1年、分割して納付。税務署の徴収担当へ）",
+                "https://www.nta.go.jp/taxes/shiraberu/taxanswer/osirase/9206.htm", "2026-12-04"),
+    "caa188": ("消費者庁：消費者ホットライン（188。身近な消費生活センターや消費生活相談窓口を案内する。相談は無料、通話料はかかる）",
+               "https://www.caa.go.jp/policies/policy/local_cooperation/local_consumer_administration/hotline/", "2026-12-04"),
+    "houterasu": ("法テラス（日本司法支援センター）：法テラス・サポートダイヤル 0570-078374（平日9時から21時、土曜9時から17時。借金などの法的トラブルの道案内）",
+                  "https://www.houterasu.or.jp/", "2026-12-04"),
+    "fsaTaju": ("金融庁：多重債務者対策・貸金業法等について（財務局・都道府県・市区町村の多重債務相談窓口、貸付自粛制度）",
+                "https://www.fsa.go.jp/policy/kashikin/", "2026-12-04"),
+    "fsaAdvice": ("金融庁：貸金等に関する相談事例等及びアドバイス等（登録のない業者・ファクタリングを装ったヤミ金融・借りる前の振り込み要求・SNSの個人間融資・後払い現金化への注意、夜9時以降の督促の電話）",
+                  "https://www.fsa.go.jp/receipt/soudansitu/advice04.html", "2026-12-04"),
+    "fsaToroku": ("金融庁：登録貸金業者情報検索入力ページ",
+                  "https://clearing.fsa.go.jp/kashikin/index.php", "2026-12-04"),
+    "foodbank": ("農林水産省 関東農政局：円滑な食品アクセスの確保（フードバンクオープンリストは掲載を希望した団体の一覧。令和8年11月時点349団体。問い合わせは各団体へ）",
+                 "https://www.maff.go.jp/kanto/syo_an/access.html", "2026-12-04"),
+    "sumakoma": ("すまこま。（主催：厚生労働省）：初めての方へ（生活費などの困りごとの相談、窓口へのつなぎ・つなぎ直し、メール相談は24時間送れる）",
+                 "https://sumakoma.mhlw.go.jp/first-time_users/", "2026-12-02"),
+    "localHoliday": ("地方自治法第4条の2（自治体の休日は条例で定める）",
+                     "https://laws.e-gov.go.jp/law/322AC0000000067", "2026-11-30"),
+    "mhlwTel": ("厚生労働省「まもろうよ こころ」電話相談（よりそいホットライン 0120-279-338、24時間対応）",
+                "https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel", "2026-12-02"),
+    "dvPlus": ("内閣府：DV相談＋（電話 0120-279-889 は24時間受付、チャットは12時〜22時）",
+               "https://soudanplus.jp/", "2026-12-02"),
+}
+
+TITLE = "生活費が足りないとき、今日することと相談先"
+DESC = ("生活費が足りない・払えないときに、今日することと相談先、窓口でそのまま言える文を示します。今日・明日の食べ物やお金がないとき、"
+        "電気・ガス・水道が止まりそうなとき、毎月の生活費が足りず税金や保険料などの支払いが重なっているとき、借金の返済が苦しいとき。"
+        "福祉事務所・自立相談支援機関・消費者ホットライン188などの相談先、緊急小口資金などの貸付は返す必要があること、国民年金保険料の免除。厚生労働省などの資料で確かめました。")
+
+
+def e(s: str) -> str:
+    return html.escape(s, quote=True)
+
+
+def a(url: str, text: str) -> str:
+    return f'<a href="{e(url)}" rel="noopener">{text}</a>'
+
+
+def facts(rows: list[tuple[str, str]]) -> str:
+    return '<dl class="facts">' + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows) + "</dl>"
+
+
+def today(title: str, rows: list[tuple[str, str]], act: str = "", aux: str = "") -> str:
+    """今日やること（C8）：見出し → 行動の名前（h4）→ 要点（dl.facts）→ 主な操作 → 補助のリンク。"""
+    return ('<div class="today"><h3>今日やること</h3>'
+            f'<h4 class="today-title">{title}</h4>{facts(rows)}'
+            + (f'<p class="act">{act}</p>' if act else "")
+            + (f'<p class="act-aux">{aux}</p>' if aux else "")
+            + "</div>")
+
+
+def nexts(items: list[tuple[str, str]], heading: str = "続けて確かめること") -> str:
+    """続けて確かめること（C10）：項目名は h4、枠で囲まず線で区切る。"""
+    body = "".join(f"<li><h4>{h}</h4>{b}</li>" for h, b in items)
+    return f'<h3>{heading}</h3><ul class="next-list">{body}</ul>'
+
+
+FUKUSHI = SRC["fukushiList"][1]
+ICHIRAN = SRC["ichiran"][1]
+SUMAKOMA = SRC["sumakoma"][1]
+
+# ---------------------------------------------------------------- 緊急の案内（本文より前）
+SAFETY = f"""<div class="notice" id="kinkyu">
+<p class="notice-h">今夜寝る場所がないとき</p>
+<p>お住まいの地域の<b>福祉事務所</b>（生活保護の相談窓口）に、今夜泊まる場所がないことを伝えてください。住むところがない人も生活保護を申請でき、今いる場所の近くの福祉事務所に相談できます（厚生労働省）。{a(FUKUSHI, "福祉事務所の一覧（厚生労働省）")}</p>
+<p class="notice-h">命の危険があるとき（110番・119番は、このページのいちばん上）</p>
+<ul>
+<li>死にたいほどつらいとき・話を聞いてほしいとき：よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間。福島県からは <a href="tel:0120279226">0120-279-226</a>、050で始まるIP電話からは <a href="tel:05036550279">050-3655-0279</a>）。ほかの<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>、声を出せないときは<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/sns/" rel="noopener">SNS・チャットの相談窓口</a>もあります（どちらも、まもろうよ こころ・厚生労働省）。</li>
+<li>暴力から逃げたいとき：DV相談＋ <a href="tel:0120279889">0120-279-889</a>（電話は24時間受付。<a href="https://soudanplus.jp/" rel="noopener">チャット</a>は12時〜22時）。近くの相談窓口につながる DV相談ナビは <a href="tel:%238008">#8008</a>（受付時間は窓口ごとに違います）。どちらも内閣府です。</li>
+</ul>
+<p>今日・明日の食べ物やお金がないときは、下の「{'<a href="#shokuhi">今日・明日の食べ物やお金がない</a>'}」へ進んでください。</p>
+</div>"""
+
+# ---------------------------------------------------------------- 困りごとを選ぶ（リンクなので、スクリプトが動かなくても使える）
+CHOICES = [
+    ("shokuhi", "今日・明日の食べ物やお金がない", "福祉事務所に、今日困っていると伝える"),
+    ("kounetsu", "電気・ガス・水道が止まりそう・止まった", "通知を見て、契約先に連絡する"),
+    ("tarinai", "毎月の生活費が足りない・支払いが重なっている", "働いていても、年金暮らしでも。税金や保険料の支払いもここ"),
+    ("shakkin", "借金の返済が苦しい・取り立てがある", "無料の相談窓口に電話する"),
+    ("wakaranai", "分からない・いくつも当てはまる", "何から相談すればよいか、一緒に考えてもらう"),
+]
+
+TOOL = (
+    '<section id="tool" class="stack" aria-labelledby="tool-h">\n'
+    '<h2 id="tool-h">いちばん困っていることを選ぶ</h2>\n'
+    '<p class="small">一つ選ぶと、その困りごとの「今日やること」と、相談先でそのまま言える文に進みます。選んだ内容はどこにも送らず、保存もしません。</p>\n'
+    '<ul class="links choices">'
+    + "".join(f'<li class="tool"><a href="#{k}" data-pick="{k}">{t}</a><span class="small">{d}</span></li>' for k, t, d in CHOICES)
+    + '</ul>\n'
+    '<p><a href="#denwa">電話や外出が難しいときの相談の始め方 ↓</a></p>\n'
+    '<p class="small">家賃が払えないときは<a href="{up}yachin/">家賃が払えないとき</a>、仕事を失った・辞めたときは<a href="{up}shitsugyo/">仕事を失った・辞めたとき</a>のページに、期限のある手続きをまとめています。</p>\n'
+    '<p class="btn-row" id="showAllRow" hidden><button type="button" class="btn" id="showAll">ほかの困りごとも見る</button></p>\n'
+    '<p class="status small" id="status" role="status"></p>\n'
+    '</section>'
+)
+
+# ---------------------------------------------------------------- 1. 今日・明日の食べ物やお金がない
+SHOKUHI = f"""<section class="situation stack" id="shokuhi" aria-labelledby="shokuhi-h" tabindex="-1">
+<h2 id="shokuhi-h">今日・明日の食べ物やお金がない</h2>
+{today("福祉事務所に電話して、今日困っていると伝える", [
+    ("相談先", "お住まいの市区町村の<b>福祉事務所</b>（生活保護の窓口）。住むところがないときは、今いる場所の近くの福祉事務所です（厚生労働省）。"),
+    ("伝えること", "下の文をそのまま読むか、画面を見せてください。予約がなくても相談できます。"),
+    ("書類", "必要な書類がそろっていなくても、生活保護は申請できます（厚生労働省）。"),
+], act=f'<a class="btn primary" href="{e(FUKUSHI)}" rel="noopener">福祉事務所を探す（厚生労働省の一覧）</a>',
+   aux="電話番号は、市区町村の公式ページで確かめます。見つからないときは、役所の代表番号に電話して「福祉事務所につないでください」と伝えます。")}
+{say("shokuhi", "福祉事務所でそのまま言う文",
+     "今日・明日の食べ物とお金がありません。今日相談できる担当の方につないでください。")}
+<p>生活保護を申請したいときは、「<b>生活保護を申請したいです</b>」とはっきり伝えてください。生活保護の申請は国民の権利です（厚生労働省）。同居していない親族に相談してからでないと申請できない、ということはありません（厚生労働省）。</p>
+{nexts([
+    ("役所が閉まっている時間", "<p>役所の代表番号に電話して「今日・明日の食べ物とお金がありません。今日対応できる担当の方につないでください」と伝えます。夜間・休日に対応しているかは、自治体によって違います。役所の休みの日は、条例で自治体ごとに決まっています（地方自治法第4条の2）。年末年始のような長い休みの前は、休みに入る前に相談しておくと安心です（当サイトの判断です）。</p>"),
+    ("食べ物の支援（フードバンクなど）", "<p>福祉事務所や自立相談支援機関、社会福祉協議会で「食べ物の支援につないでもらえますか」と聞いてください。フードバンクの国の一覧は、載せることを希望した団体の一覧で（令和8年11月時点で349団体）、受け取り方や条件は団体ごとに違います（農林水産省）。行けば今日もらえるとは限りません。</p>"),
+    ("給料や給付が入るまでのお金：緊急小口資金（貸付）", "<p>社会福祉協議会の貸付です。<b>借金なので、返す必要があります。</b>10万円以内で、利子と保証人は要りません。審査があり、返せる見込みも考えて決まるので、借りられないこともあります（厚生労働省）。生活保護のように返さなくてよい制度が使えないかも、あわせて相談してください。</p>"
+     "<p>問い合わせ：お住まいの地域の社会福祉協議会。制度の相談は、生活福祉資金制度相談コールセンター <a href=\"tel:0120461999\">0120-46-1999</a>（平日9時〜17時）でも受けています（厚生労働省）。</p>"),
+    ("手持ちのお金がほとんどないとき：生活保護", "<p>ほかの制度で受け取れるお金があるときはまずそれを使い、それでも国が決める最低限の生活費に足りない分が支給される仕組みです（厚生労働省）。受けられるかどうかを決めるのは福祉事務所です。迷っていても、相談だけでかまいません。</p>"),
+])}
+</section>"""
+
+# ---------------------------------------------------------------- 2. 電気・ガス・水道
+KOUNETSU = f"""<section class="situation stack" id="kounetsu" aria-labelledby="kounetsu-h" tabindex="-1">
+<h2 id="kounetsu-h">電気・ガス・水道が止まりそう・止まった</h2>
+{today("届いた通知を見て、契約先に連絡する", [
+    ("見るところ", "請求書や「供給停止」などの通知に書かれた<b>契約先</b>（電力会社・ガス会社・水道局など）、問い合わせの電話番号、<b>払う期限と止まる予定の日</b>。"),
+    ("聞くこと", "支払いの相談ができるか、止まる予定の日はいつか。止まったあとなら、再開の手続きと条件。"),
+    ("注意", "連絡すれば止まらない、必ず分けて払える、とは限りません。扱いは契約先や契約の内容によって違います。"),
+], aux="止まる予定の日が近いときは、今日のうちに連絡してください（当サイトの判断です）。")}
+{say("kounetsu", "契約先に電話で言う文",
+     "〇〇（契約者の名前）です。お客さま番号は〇〇です。料金の支払いが遅れていて、〇月〇日までに払うのが難しいです。支払いについて相談できますか。止まる予定の日と、止まった場合に再開する手続きも教えてください。")}
+<p class="small">〇〇のところは、通知や請求書に書かれた番号と、あなたの名前に書き換えてください。</p>
+{nexts([
+    ("生活費そのものが足りないとき", "<p>料金だけでなく毎月の生活費が足りないときは、<a href=\"#tarinai\">毎月の生活費が足りない・支払いが重なっている</a>を見て、自立相談支援機関にも相談してください。</p>"),
+    ("止まって暮らせない・今日の食べ物もないとき", "<p>寒さや暑さ、食事が作れないなどで今日の暮らしが難しいときは、<a href=\"#shokuhi\">福祉事務所に、今日困っていると伝えてください</a>。</p>"),
+])}
+</section>"""
+
+# ---------------------------------------------------------------- 3. 毎月の生活費が足りない・支払いが重なっている
+TARINAI = f"""<section class="situation stack" id="tarinai" aria-labelledby="tarinai-h" tabindex="-1">
+<h2 id="tarinai-h">毎月の生活費が足りない・支払いが重なっている</h2>
+<p>働いているのに足りない、年金で暮らしているが足りない、病気や介護で収入が減った、給料や給付が入るのを待っている。どの場合も相談できます。</p>
+{today("自立相談支援機関に相談する", [
+    ("相談先", "住んでいる地域の<b>自立相談支援機関</b>（生活の困りごとの相談窓口）。名前は地域で違い、「くらしの相談窓口」などと呼ばれます。"),
+    ("できること", "困りごとを聞き、一緒に支援の計画を作ります。家計の立て直しの相談（家計改善支援）、必要に応じた貸付のあっせん、家賃の補助（住居確保給付金。条件があります）などにつなぎます（厚生労働省）。"),
+    ("準備", "分かる範囲で、毎月の収入と、遅れている支払い（何を・いくら・いつまで）をメモしておくと話しやすくなります。全部そろっていなくてもかまいません（当サイトの判断です）。"),
+], act=f'<a class="btn primary" href="{e(ICHIRAN)}" rel="noopener">自立相談支援機関を探す（都道府県別の一覧）</a>',
+   aux="一覧で見つからないときは、「（市区町村名） 自立相談支援」で検索するか、役所の代表番号に「生活費の相談をしたいです」と伝えます。")}
+{say("tarinai", "自立相談支援機関でそのまま言う文",
+     "毎月の生活費が足りず、支払いにも困っています。使える制度と、家計の相談をしたいです。")}
+{nexts([
+    ("国民健康保険料が払えない", "<p>払う期限の前に、市区町村の国民健康保険の窓口に相談してください。災害やその他の特別な事情で納めるのが難しいときは、減免や納付猶予を受けられる場合があります（厚生労働省）。</p>"),
+    ("国民年金保険料が払えない", "<p>収入が減った・失業したなどで納めるのが難しいときは、<b>免除や納付猶予を申請できます</b>。申請先は、市区町村役場の国民年金の窓口か年金事務所で、郵送でも出せます（日本年金機構）。</p>"
+     "<p>申請しないまま払わずにいると「未納」になり、年金を受け取る資格の期間に数えられません。病気やけがのあとからさかのぼって申請しても、障害基礎年金の条件には数えられません。申請できるのは、納付期限から2年以内の期間です（日本年金機構）。</p>"),
+    ("住民税など、役所の税金が払えない", "<p>納付書や督促状に書かれた担当の窓口に、<b>期限の前に</b>「分けて払えないか」「猶予の制度はないか」と相談してください。扱いは自治体によって違います。</p>"),
+    ("国の税金（所得税など）が払えない", "<p>税務署の徴収担当に相談してください。一度に払うと生活を続けるのが難しくなるおそれがあるときなどに、換価の猶予が認められることがあります。申請は<b>納期限から6か月以内</b>で、認められると原則1年以内の期間に分けて払い、その間の延滞税が免除または軽減されます。担保などの条件があります（国税庁）。</p>"),
+    ("家賃が払えない・仕事を失った", "<p>家賃は<a href=\"{{up}}yachin/\">家賃が払えないとき</a>、退職後の手続きは<a href=\"{{up}}shitsugyo/\">仕事を失った・辞めたとき</a>に、期限と窓口で言う文をまとめています。</p>"),
+    ("貸付（総合支援資金・緊急小口資金）を考えるとき", "<p>社会福祉協議会の貸付は、<b>借金なので返す必要があります</b>。総合支援資金の生活費は、二人以上の世帯で月20万円以内・一人暮らしで月15万円以内、原則3か月です。保証人がいれば無利子、いなければ年1.5%の利子がかかります。審査があり、返せる見込みも考えて決まります（厚生労働省）。</p>"
+     "<p>借りる前に、返さなくてよい制度（生活保護や給付金）が使えないか、自立相談支援機関で比べてから決めてください（当サイトの判断です）。</p>"),
+    ("収入が最低限の生活費に足りないとき：生活保護", "<p>ほかの制度で受け取れるお金をまず使い、それでも国が決める最低限の生活費に足りない分が支給される仕組みです（厚生労働省）。相談先は福祉事務所です。<a href=\"#shokuhi\">福祉事務所で言う文</a>も使えます。</p>"),
+], heading="支払いごとに、続けて確かめること")}
+</section>"""
+
+# ---------------------------------------------------------------- 4. 借金
+SHAKKIN = f"""<section class="situation stack" id="shakkin" aria-labelledby="shakkin-h" tabindex="-1">
+<h2 id="shakkin-h">借金の返済が苦しい・取り立てがある</h2>
+{today("無料の相談窓口に電話する", [
+    ("相談先", "消費者ホットライン <b>188</b>：近くの消費生活センターなどの相談窓口を案内します。相談は無料で、通話料はかかります（消費者庁）。"),
+    ("ほかの相談先", "法テラス・サポートダイヤル <a href=\"tel:0570078374\">0570-078374</a>（平日9時〜21時、土曜9時〜17時。借金などの法的なトラブルの相談先を案内します。法テラス）。都道府県・市区町村・財務局にも多重債務の相談窓口があります（金融庁）。"),
+    ("手元にあると話しやすいもの", "借りている先、残っている額、毎月の返済額のメモと、契約の書類（金融庁）。全部そろっていなくても電話してかまいません。"),
+], act='<a class="btn primary" href="tel:188">188に電話する</a>',
+   aux=a(SRC["fsaTaju"][1], "多重債務の相談窓口（金融庁）"))}
+{say("shakkin", "相談窓口でそのまま言う文",
+     "借金の返済が苦しく、相談したいです。どこに相談すればよいか教えてください。")}
+{nexts([
+    ("返すために、新しく借りない", "<p>返済のための借入れを重ねると、苦しさが長引くことがあります。借りる前に、上の相談先に話してください（当サイトの判断です）。新しい借入れを止めたいときは、日本貸金業協会か全国銀行個人信用情報センターに申告して、借入れをできなくする「貸付自粛制度」もあります（金融庁）。</p>"),
+    ("危ない借り方に気をつける", "<ul>"
+     f"<li>登録のない業者は、ヤミ金融の可能性が高いです。{a(SRC['fsaToroku'][1], '登録貸金業者の検索（金融庁）')}で確かめられます。</li>"
+     "<li>「ファクタリング」を装ったヤミ金融があります。</li>"
+     "<li>お金を借りる前に保証料などの振り込みを求められたら、振り込め詐欺の可能性が極めて高いです。</li>"
+     "<li>SNSの個人間融資や、後払い現金化も使わないでください（どれも金融庁）。</li>"
+     "</ul>"),
+    ("取り立てがつらいとき", "<p>夜9時以降に督促の電話をすることは、法律で禁じられています。困ったときは、貸金業者が登録している財務局や都道府県に相談できます（金融庁）。</p>"),
+    ("借金の整理の仕方", "<p>自己破産・個人再生・任意整理などのどれが合うかは、借金の額や収入などの事情で変わる、法律の判断です。このページでは選ばずに、相談先で一緒に考えてもらってください（当サイトの判断です）。</p>"),
+    ("生活費も足りないとき", "<p>返済のほかに毎月の生活費も足りないときは、<a href=\"#tarinai\">自立相談支援機関</a>にも相談してください。今日の食べ物やお金がないときは、<a href=\"#shokuhi\">福祉事務所へ</a>。</p>"),
+])}
+</section>"""
+
+# ---------------------------------------------------------------- 5. 分からない・いくつも当てはまる
+WAKARANAI = f"""<section class="situation stack" id="wakaranai" aria-labelledby="wakaranai-h" tabindex="-1">
+<h2 id="wakaranai-h">分からない・いくつも当てはまる</h2>
+{today("自立相談支援機関に、困っていることをそのまま話す", [
+    ("相談先", "住んでいる地域の<b>自立相談支援機関</b>（生活全般の困りごとの相談窓口）。何から話せばよいか分からなくても、一緒に整理して、必要な窓口につないでくれます（厚生労働省）。"),
+    ("急ぐもの", "今日・明日の食べ物やお金がない、今夜寝る場所がないときは、こちらより先に<a href=\"#shokuhi\">福祉事務所へ</a>。"),
+], act=f'<a class="btn primary" href="{e(ICHIRAN)}" rel="noopener">自立相談支援機関を探す（都道府県別の一覧）</a>',
+   aux=a(SUMAKOMA, "どこに相談するか分からないとき（すまこま。厚生労働省）"))}
+{say("wakaranai", "自立相談支援機関でそのまま言う文",
+     "生活費が足りず、いくつか困っていることがあります。何から相談すればよいか、一緒に考えてほしいです。")}
+<p>いくつも当てはまるときは、急ぐものから見てください：<a href="#shokuhi">今日の食べ物やお金</a> → <a href="#kounetsu">止まりそうな電気・ガス・水道</a> → <a href="#shakkin">取り立て</a> → <a href="#tarinai">期限のある支払い</a>。（順番は当サイトの判断です）</p>
+</section>"""
+
+# ---------------------------------------------------------------- 共通：電話や外出が難しい・相談のあとで止まった
+COMMON = f"""<h2 id="denwa">電話や外出が難しいとき</h2>
+<ul>
+<li>このページの「そのまま言う文」を、電話で読み上げるか、窓口で画面を見せてください。</li>
+<li><b>電話も外出もむずかしく、頼める人もいないとき</b>　厚生労働省の「すまこま。」に、メールのフォームで相談を始める方法もあります。メールは24時間送れます。返事がいつ来るかは、案内に書かれていません。{a(SUMAKOMA, "すまこま。「初めての方へ」")}</li>
+<li>家族や友人に電話を頼めるときは、<a href="{{up}}sasaeru/denwa/">代わりに電話するときの手順（支える人へ）</a>を一緒に見てください。</li>
+</ul>
+
+<h2 id="tomatta">相談のあとで止まったとき</h2>
+<h3>相談したが、今日の食べ物やお金がまだない</h3>
+<p>福祉事務所に、いま困っていることを具体的に、はっきり伝え直してください。たとえば「今日・明日の食べ物がない」「今夜寝る場所がない」のうち、当てはまることだけを伝えます。生活保護は、必要な書類がそろっていなくても申請できます（厚生労働省）。</p>
+<h3>申請したが連絡がない・断られた</h3>
+<ul>
+<li>窓口に「〇月〇日に〇〇を申請しました。結果はいつごろ出ますか」と聞きます。答えと担当の人の名前をメモします。</li>
+<li>「支給しない」などの決定の通知が届いたら、捨てずにしまい、届いた日をメモします。通知の終わりのほうに、不服があるときの申し立て先と期限が書かれていないか見てください。</li>
+<li>生活保護や住居確保給付金の申請のあとで止まったときは、<a href="{{up}}yachin/#after">家賃が払えないときの「相談のあとで、どうなりましたか」</a>で場面を選ぶと、次の一歩が出ます。</li>
+</ul>
+
+<h2>家族や友人の生活費が足りないとき</h2>
+<p>このページを一緒に開いて、本人と困りごとを選んでください。調べるのと電話の準備はあなたが手伝い、本人が話せるときは本人から話します。{'<a href="{up}sasaeru/">支える人へ</a>'}に、場面ごとの手伝い方をまとめています。</p>
+
+<p class="small">このページは、福祉や法律の専門家の監修を受けたものではありません。厚生労働省・日本年金機構・国税庁・金融庁・消費者庁などの資料を読んで、運営者がまとめたものです。受けられるかどうかを決めるのは、それぞれの窓口です。</p>
+"""
+
+BODY = "\n".join([
+    "<p>生活費が足りないときは、困りごとによって相談先が違います。いちばん困っていることを一つ選んでください。全部を一度にやらなくて大丈夫です。</p>",
+    TOOL, SHOKUHI, KOUNETSU, TARINAI, SHAKKIN, WAKARANAI, COMMON,
+])
+
+# ---------------------------------------------------------------- 画面の中だけで動く部分（送らない・保存しない）
+# 困りごとを選ぶと、その困りごとの段だけを出し、見出しへ移る。スクリプトが動かないときは全部の段が出たまま（リンクで移るだけ）。
+SCRIPT = r"""<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".situation"));
+  var ids = sections.map(function (s) { return s.id; });
+  var status = $("status");
+
+  function showOnly(id, focus) {
+    if (ids.indexOf(id) < 0) return false;
+    sections.forEach(function (s) { s.hidden = s.id !== id; });
+    $("showAllRow").hidden = false;
+    var sec = $(id);
+    if (focus) {
+      sec.focus({ preventScroll: true });
+      sec.scrollIntoView({ block: "start" });
+    }
+    status.textContent = "「" + sec.querySelector("h2").textContent + "」の案内を出しました。ほかの困りごとは、選び直すか「ほかの困りごとも見る」で出せます。";
+    return true;
+  }
+  function showAll() {
+    sections.forEach(function (s) { s.hidden = false; });
+    $("showAllRow").hidden = true;
+    status.textContent = "すべての困りごとの案内を出しました。";
+  }
+  function sectionOf(hash) {
+    var t = hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    var s = t && t.closest ? t.closest(".situation") : null;
+    return s ? s.id : "";
+  }
+
+  if (typeof window !== "undefined" && window.__SEIKATSUHI_TEST__) {
+    window.__SEIKATSUHI_TEST__({ showOnly: showOnly, showAll: showAll, sectionOf: sectionOf });
+  }
+
+  document.addEventListener("click", function (ev) {
+    var pick = ev.target.closest && ev.target.closest("[data-pick]");
+    if (pick) {
+      ev.preventDefault();
+      var id = pick.getAttribute("data-pick");
+      if (history.replaceState) history.replaceState(null, "", "#" + id);
+      showOnly(id, true);
+      return;
+    }
+    var link = ev.target.closest && ev.target.closest('a[href^="#"]');
+    if (link) {
+      var sid = sectionOf(link.getAttribute("href"));
+      if (sid && $(sid).hidden) $(sid).hidden = false;  // 隠れている段へのリンクは、その段を出してから移る
+    }
+    var b = ev.target.closest && ev.target.closest("[data-copy]");
+    if (b) copy(b.getAttribute("data-copy"));
+  });
+  $("showAll").addEventListener("click", showAll);
+  window.addEventListener("hashchange", function () {
+    var sid = sectionOf(location.hash);
+    if (sid && $(sid).hidden) $(sid).hidden = false;
+  });
+
+  function copy(id) {
+    var text = $(id).textContent;
+    var ok = function () { status.textContent = "コピーしました。"; };
+    var ng = function () { status.textContent = "コピーできませんでした。文を長押しして選び、コピーしてください。"; };
+    try { navigator.clipboard.writeText(text).then(ok, ng); } catch (err) { ng(); }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".copy-row"), function (el) { el.hidden = false; });
+
+  // 困りごとのアドレス（#shokuhi など）で開いたときは、その段だけを出す
+  var first = location.hash ? location.hash.slice(1) : "";
+  if (ids.indexOf(first) >= 0) showOnly(first, false);
+})();
+</script>"""
+
+
+def render() -> dict[str, str]:
+    up = "../"
+    canon = BASE + PATH
+    src_items = "".join(
+        f'<li><a href="{e(u)}" rel="noopener">{e(n)}</a>（{e(c)} 確認）</li>' for n, u, c in SRC.values())
+    page = f"""<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(TITLE)}｜くらしの助け舟</title>
+<meta name="description" content="{e(DESC)}">
+<link rel="canonical" href="{e(canon)}">
+<meta property="og:title" content="{e(TITLE)}">
+<meta property="og:description" content="{e(DESC)}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{e(canon)}">
+<meta property="og:site_name" content="くらしの助け舟">
+<meta name="theme-color" content="#fffaf2">
+<link rel="stylesheet" href="{up}assets/fonts.css">
+<link rel="stylesheet" href="{up}assets/tokens.css">
+<link rel="stylesheet" href="{up}assets/site.css">
+<link rel="stylesheet" href="{up}assets/menu.css">
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<div class="page">
+<div class="brandrow topbar">{LOGO}<span class="brandname"><a class="brand" href="{up}">くらしの助け舟</a><span class="tag">生活費が足りないとき</span></span><!--site-menu--></div>
+<header class="hero hero-sub">
+ <nav class="crumbs" aria-label="現在の場所"><a href="{up}">トップ</a><span aria-hidden="true">/</span><span aria-current="page">生活費が足りないとき</span></nav>
+ <h1>生活費が足りないとき<br><em>今日すること</em>と相談先</h1>
+ {CALLS}
+ <p class="lead">食べ物、電気・ガス・水道、毎月の支払い、借金。いちばん困っていることを選ぶと、今日やることと、相談先でそのまま言える文が出ます。</p>
+</header>
+<nav class="jumps-wrap" aria-label="このページの近道"><a class="urgent-jump" href="#kinkyu">寝場所・命・暴力の相談先 ↓</a><div class="btn-row jumps"><a class="btn primary" href="#tool-h">困りごとを選ぶ ↓</a><a class="btn" href="#denwa">電話や外出が難しいとき ↓</a></div></nav>
+{SAFETY}
+<main id="main" class="prose">
+{BODY.replace("{up}", up)}
+<div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="#tool-h">困りごとを選び直す</a></div>
+<!--survey:seikatsuhi-->
+</main>
+<footer class="foot">
+ <p>このページは「くらしの助け舟」の案内です（{UPDATED}作成）。制度の内容は、下の出典で確かめたものです。制度は変わることがあり、地域や契約先によって違います。申し込む前に、必ず窓口で確かめてください。</p>
+ <p>このページは無償で提供しています。利用する人からお金を受け取ることはなく、書類を代わりに作ることもしません。役所や相談窓口の手続きに、当サイトの手数料はかかりません。「すぐ借りられる」「借金を減らせる」などとうたって手数料を求める業者には注意してください。困ったときは、消費者ホットライン <a href="tel:188">188</a> に相談できます。</p>
+ <p><a href="{up}unei.html">運営者と連絡先</a> ・ <a href="{up}yachin/">家賃が払えないとき</a> ・ <a href="{up}shitsugyo/">仕事を失ったとき</a> ・ <a href="{up}sasaeru/">支える人へ</a> ・ <a href="{up}">支援の新着</a></p>
+ <details><summary>出典と確認日</summary><ul class="srcs">{src_items}</ul></details>
+</footer>
+</div>
+{SCRIPT}
+</body>
+</html>
+"""
+    return {"index.html": page}
+
+
+def main() -> None:
+    for rel, text in render().items():
+        f = OUT / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text, encoding="utf-8")
+    print("wrote", OUT)
+
+
+if __name__ == "__main__":
+    main()

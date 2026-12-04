@@ -55,8 +55,8 @@ class TestHome(unittest.TestCase):
     def test_three_routes_first(self):
         t = self.index
         routes = re.findall(r'<a class="route" href="([^"]+)">', t)
-        self.assertEqual([r.rsplit("/", 2)[-2] for r in routes], ["yachin", "shitsugyo", "sasaeru"])
-        # 緊急の1行 → 3つの入口 → 困ったときの相談先 → 新着 の順
+        self.assertEqual([r.rsplit("/", 2)[-2] for r in routes], ["yachin", "shitsugyo", "seikatsuhi", "sasaeru"])
+        # 2026-12-04：生活費の入口を足して4つ。緊急の1行 → 入口 → 困ったときの相談先 → 新着 の順
         order = [t.index('class="urgent-line"'), t.index('class="routes"'), t.index('id="help"'), t.index('id="news"')]
         self.assertEqual(order, sorted(order))
         self.assertIn("yachin/#safety", t[order[0]:order[1]])
