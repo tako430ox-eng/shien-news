@@ -64,8 +64,8 @@
 <li><b>福祉事務所に一緒に行く</b>：本人の住む市区町村の福祉事務所に、相談の予約をして付き添います。</li>
 </ol>
 <p>申請するかどうかは、本人が決めます。支える人が最初に話すときと、本人が言うときで、文を分けています。</p>
-<div class="say" id="iu"><p class="say-h">付き添う人が最初に言う文</p><p id="say_7">「〇〇の家族（友人）の△△です。本人と一緒に、生活保護の相談に来ました。申請するかどうかは本人が決めます。親族への問い合わせについて本人が心配していることがあるので、あわせて相談させてください。」</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_7">この文をコピー</button></p></div>
-<div class="say"><p class="say-h">本人が福祉事務所で言う文（申請すると決めたとき）</p><p id="say_8">「生活保護を申請したいです。連絡されると困る親族がいます。親族への連絡について、先に相談したいです。」</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_8">この文をコピー</button></p></div>
+<div class="say" id="iu"><p class="say-h">付き添う人が最初に言う文</p><p id="say_7">「〇〇の家族（友人）の△△です。本人と一緒に、生活保護の相談に来ました。申請するかどうかは本人が決めます。親族への問い合わせについて本人が心配していることがあるので、あわせて相談させてください。」</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_7">この文をコピー</button><span class="copy-msg" role="status"></span></p></div>
+<div class="say"><p class="say-h">本人が福祉事務所で言う文（申請すると決めたとき）</p><p id="say_8">「生活保護を申請したいです。連絡されると困る親族がいます。親族への連絡について、先に相談したいです。」</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_8">この文をコピー</button><span class="copy-msg" role="status"></span></p></div>
 <p class="small">事情を足すときの例（本人が伝えたいことだけ。上の文には入っていません）：「〇〇とは△年ほど連絡を取っていません」「〇〇から暴力を受けて逃げてきました」。暴力のことを話すかどうかは、本人が決めます。</p>
 <p class="small">本人がその場にいない、まだ相談するか決めていないときは、支える人だけで先に相談のしかたを聞くこともできます。<a href="../../sasaeru/denwa/">「本人がその場にいないとき」の文</a>を使ってください。</p>
 <p class="small">本人に代わって申請を決めたり、本人が言っていないことを言ったりはしないでください。</p>
@@ -88,7 +88,6 @@
 <a class="cta" href="../../yachin/">家賃が払えないときの道具を、本人と一緒に開く</a>
 
 <div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="../../sasaeru/#basho">支えたい場面の一覧へ</a></div>
-<p class="status small" id="copyStatus" role="status"></p>
 <!--survey:sasaeru-->
 </main>
 <footer class="foot">
@@ -103,13 +102,18 @@
   var rows = document.querySelectorAll(".copy-row");
   if (!rows.length || !navigator.clipboard) return;
   Array.prototype.forEach.call(rows, function (el) { el.hidden = false; });
-  var st = document.getElementById("copyStatus");
+  // コピーの結果は、押したボタンのすぐ横に出す（2026-12-04 公開後レビュー R08）
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-copy]");
     if (!b) return;
+    var msg = b.parentNode.querySelector(".copy-msg");
+    var show = function (s) {
+      Array.prototype.forEach.call(document.querySelectorAll(".copy-msg"), function (m) { m.textContent = ""; });
+      msg.textContent = s;
+    };
     var t = document.getElementById(b.getAttribute("data-copy")).textContent;
-    navigator.clipboard.writeText(t).then(function () { st.textContent = "コピーしました。"; },
-      function () { st.textContent = "コピーできませんでした。文を長押しして選び、コピーしてください。"; });
+    navigator.clipboard.writeText(t).then(function () { show("コピーしました。"); },
+      function () { show("コピーできませんでした。文を長押しして選び、コピーしてください。"); });
   });
 })();
 </script>

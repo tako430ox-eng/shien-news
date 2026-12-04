@@ -243,6 +243,8 @@ th, td { border: 1px solid var(--c-line-strong); padding: var(--s-2); text-align
 .btn.primary { background: var(--c-primary); border-color: var(--c-primary); color: var(--c-primary-ink); } /* その場面の主な操作（塗り）。1つの場面に1つ */
 a.btn { display: inline-flex; align-items: center; text-decoration: none; } /* ページ内の近道など、リンクをボタンの形で出すとき */
 .btn:hover, .copy:hover { text-decoration: underline; }
+.copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
+.copy-msg { font-size: var(--fs-small); font-weight: 700; color: var(--c-ink); } /* コピーの結果を押したボタンの横に出す（2026-12-04 R08） */
 .copy { font: inherit; font-size: var(--fs-small); cursor: pointer; min-height: var(--tap); padding: 6px 16px; border-radius: var(--r-sm); border: 1px solid var(--c-line-strong); background: var(--c-surface); color: var(--c-ink); }
 /* 押すと選択肢が開く質問（家賃編の details.q と同じ形）。答えると閉じ、選んだ答えを ✓ つきで見出しの下に出す。
    スクリプトが動かないときは HTML の open のまま全部開いている */

@@ -52,13 +52,13 @@
 <li>利用は無料ですが、通話料がかかります。</li>
 </ul>
 <p>受付時間外は、言われたことや届いた書類を整理して、<a href="https://www.houterasu.or.jp/site/faq/sumai-kaiyakukoushin-001.html" rel="noreferrer">法テラスのよくある相談「家賃不払を理由に、部屋の明渡しを求められた」</a>を確認できます。裁判所から書類が届いている場合は、書類に書かれた期限や期日を先に確認してください。</p>
-<div class="say" id="iu"><p class="say-h">法テラスでそのまま言える文</p><p id="say_3">「家族（友人）のことで電話しています。本人が、大家さん（管理会社・保証会社）から出ていくように言われています。状況に合う相談先と、無料で相談できる制度があるか教えてください。」</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_3">この文をコピー</button></p></div>
+<div class="say" id="iu"><p class="say-h">法テラスでそのまま言える文</p><p id="say_3">「家族（友人）のことで電話しています。本人が、大家さん（管理会社・保証会社）から出ていくように言われています。状況に合う相談先と、無料で相談できる制度があるか教えてください。」</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_3">この文をコピー</button><span class="copy-msg" role="status"></span></p></div>
 <p class="small">家賃を滞納しているときは「家賃を滞納していて」、収入が少ないときは「収入が少なく」と、当てはまることだけを足してください。</p>
 
 <h2>市区町村の総合窓口にも早めに電話する</h2>
 <p>住み続けるにも、引っ越すにも、お金の手当てが要ります。</p>
 <p>市区町村の<b>自立相談支援機関</b>（<a href="https://minna-tunagaru.jp/ichiran/" rel="noopener">一覧</a>）は、家賃の補助（住居確保給付金）などの相談を受けています。総合窓口の受付時間内に連絡してください。法テラスの受付を待つ必要はありません。</p>
-<div class="say"><p class="say-h">総合窓口でそのまま言える文（本人の了解を得ているとき）</p><p id="say_4">「〇〇の家族（友人）です。本人の了解を得てお電話しています。本人が、大家さん（管理会社・保証会社）から出ていくように言われています。使える制度と、相談の予約の取り方を教えてください。」</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_4">この文をコピー</button></p></div>
+<div class="say"><p class="say-h">総合窓口でそのまま言える文（本人の了解を得ているとき）</p><p id="say_4">「〇〇の家族（友人）です。本人の了解を得てお電話しています。本人が、大家さん（管理会社・保証会社）から出ていくように言われています。使える制度と、相談の予約の取り方を教えてください。」</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_4">この文をコピー</button><span class="copy-msg" role="status"></span></p></div>
 <p class="small">本人の了解をまだ取れていないときは、「本人の了解を得て」は言わずに、<a href="../../sasaeru/denwa/">「本人がその場にいないとき」の文</a>で、家族として相談してください。</p>
 
 <h2>今夜寝る場所がないとき</h2>
@@ -78,7 +78,6 @@
 <a class="cta" href="../../yachin/">家賃が払えないときの道具を、本人と一緒に開く</a>
 
 <div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="../../sasaeru/#basho">支えたい場面の一覧へ</a></div>
-<p class="status small" id="copyStatus" role="status"></p>
 <!--survey:sasaeru-->
 </main>
 <footer class="foot">
@@ -93,13 +92,18 @@
   var rows = document.querySelectorAll(".copy-row");
   if (!rows.length || !navigator.clipboard) return;
   Array.prototype.forEach.call(rows, function (el) { el.hidden = false; });
-  var st = document.getElementById("copyStatus");
+  // コピーの結果は、押したボタンのすぐ横に出す（2026-12-04 公開後レビュー R08）
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-copy]");
     if (!b) return;
+    var msg = b.parentNode.querySelector(".copy-msg");
+    var show = function (s) {
+      Array.prototype.forEach.call(document.querySelectorAll(".copy-msg"), function (m) { m.textContent = ""; });
+      msg.textContent = s;
+    };
     var t = document.getElementById(b.getAttribute("data-copy")).textContent;
-    navigator.clipboard.writeText(t).then(function () { st.textContent = "コピーしました。"; },
-      function () { st.textContent = "コピーできませんでした。文を長押しして選び、コピーしてください。"; });
+    navigator.clipboard.writeText(t).then(function () { show("コピーしました。"); },
+      function () { show("コピーできませんでした。文を長押しして選び、コピーしてください。"); });
   });
 })();
 </script>

@@ -40,7 +40,7 @@
 <li>本人の住む市区町村の総合窓口（<a href="https://minna-tunagaru.jp/ichiran/" rel="noopener">自立相談支援機関の一覧</a>）に電話して、相談の予約を取る。</li>
 <li>予約の日と持ち物をメモし、できれば窓口に付き添う。</li>
 </ol>
-<div class="say" id="iu"><p class="say-h">電話でそのまま言える文（本人の了解を得て、隣でかけるとき）</p><p id="say_2">「〇〇の家族（友人）です。本人の了解を得て、隣にいる本人に代わってお電話しています。本人が〇月に仕事を失い、家賃が払えなくなっています。住居確保給付金のことと、相談の予約の取り方を教えてください。」</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_2">この文をコピー</button></p></div>
+<div class="say" id="iu"><p class="say-h">電話でそのまま言える文（本人の了解を得て、隣でかけるとき）</p><p id="say_2">「〇〇の家族（友人）です。本人の了解を得て、隣にいる本人に代わってお電話しています。本人が〇月に仕事を失い、家賃が払えなくなっています。住居確保給付金のことと、相談の予約の取り方を教えてください。」</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_2">この文をコピー</button><span class="copy-msg" role="status"></span></p></div>
 <p class="small">本人が隣にいない、了解をまだ取れていないときは、この文は使わず、<a href="../../sasaeru/denwa/">「本人がその場にいないとき」の文</a>で、家族として相談してください。</p>
 
 <h2>家賃の補助：住居確保給付金</h2>
@@ -80,7 +80,6 @@
 <a class="cta" href="../../yachin/">家賃が払えないときの道具を、本人と一緒に開く</a>
 
 <div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="../../sasaeru/#basho">支えたい場面の一覧へ</a></div>
-<p class="status small" id="copyStatus" role="status"></p>
 <!--survey:sasaeru-->
 </main>
 <footer class="foot">
@@ -95,13 +94,18 @@
   var rows = document.querySelectorAll(".copy-row");
   if (!rows.length || !navigator.clipboard) return;
   Array.prototype.forEach.call(rows, function (el) { el.hidden = false; });
-  var st = document.getElementById("copyStatus");
+  // コピーの結果は、押したボタンのすぐ横に出す（2026-12-04 公開後レビュー R08）
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-copy]");
     if (!b) return;
+    var msg = b.parentNode.querySelector(".copy-msg");
+    var show = function (s) {
+      Array.prototype.forEach.call(document.querySelectorAll(".copy-msg"), function (m) { m.textContent = ""; });
+      msg.textContent = s;
+    };
     var t = document.getElementById(b.getAttribute("data-copy")).textContent;
-    navigator.clipboard.writeText(t).then(function () { st.textContent = "コピーしました。"; },
-      function () { st.textContent = "コピーできませんでした。文を長押しして選び、コピーしてください。"; });
+    navigator.clipboard.writeText(t).then(function () { show("コピーしました。"); },
+      function () { show("コピーできませんでした。文を長押しして選び、コピーしてください。"); });
   });
 })();
 </script>
