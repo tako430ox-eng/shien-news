@@ -184,7 +184,7 @@ test('国保の軽減：自分から辞めた・分からない人にも、や�
     const p = api.plan({why, kenpo: 'company', ins: 'yes', money: 'ok'}, D('2026-11-10'), D('2026-11-18'));
     assert.ok(all(p).some(x => /軽くなる場合/.test(x) && /病気/.test(x)), why);
   }
-  assert.match(html, /<summary>解雇・雇止め・病気などで辞めた人は、国民健康保険料が大きく軽くなる場合があります<\/summary>/);
+  assert.match(html, /<summary>解雇・雇止め・病気などで辞めた人は、国民健康保険料が大きく軽くなる場合があります<span class="more-key">離職の時に65歳未満/);
 });
 test('今日やることの各行から、相談先を探すページと言う文へ直接進める', () => {
   const p = api.plan({why: 'self', money: 'short', kenpo: 'company', ins: 'yes'}, D('2026-11-10'), D('2026-11-18'));

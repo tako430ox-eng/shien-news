@@ -1818,7 +1818,7 @@ class TestShitsugyo(unittest.TestCase):
             self.assertIn(must, outside, f"「{must}」を畳んだ中に入れない")
         self.assertNotIn("今夜寝る場所がない", folded)
         # 畳んだ見出しには、期限がある補足の要点を書く
-        self.assertIn("<summary>保険料が払えないときは、免除を申請する（期限は14日とは別）</summary>", main)
+        self.assertIn("<summary>保険料が払えないときは、免除を申請する（期限は14日とは別）<span class=\"more-key\">", main)
         # 質問は、スクリプトが動かないときは全部開いている
         self.assertEqual(len(re.findall(r'<details class="q" id="qd_\w+" open>', main)), 4)
 

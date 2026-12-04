@@ -277,6 +277,8 @@ details.more > summary::-webkit-details-marker { display: none; }
 details.more > summary::before { left: 4px; top: 17px; transform: rotate(-45deg); }
 details.more[open] > summary::before { transform: rotate(45deg); top: 15px; }
 details.more > summary:hover { text-decoration-thickness: 3px; }
+/* 畳んだ欄の、判断を左右する条件・期限・返済の注意（2026-12-04 初見レビュー R2）。押せる見出しの中で、下線なしの本文の色で次の行に出す（inline-block は下線を受け継がない） */
+details.more > summary .more-key { display: inline-block; width: 100%; margin-top: 2px; color: var(--c-ink); font-weight: 400; text-decoration: none; }
 .more-body { border-left: 4px solid var(--c-line-strong); padding: 0 0 var(--s-2) var(--s-4); margin-left: 6px; display: grid; gap: var(--s-3); }
 .prose .more-body ul { margin: 0; }
 details.more + details.more { margin-top: calc(-1 * var(--s-2)); }
