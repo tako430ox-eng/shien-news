@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>お酒・ギャンブルの困りごと 相談の準備（試作）｜くらしの助け舟</title>
+<meta name="description" content="飲酒やギャンブルのことで困っている本人と家族・身近な人のための、相談の準備の道具（試作）です。体調や身の安全が心配なときの案内、全国の依存症の相談窓口、相談で伝えることを選んで作るメモ。病気の診断・治療・予防のためのものではありません。入力はどこにも送りません。">
+<link rel="canonical" href="https://tako430ox-eng.github.io/shien-news/sake-gamble/">
+<meta property="og:title" content="お酒・ギャンブルの困りごと 相談の準備（試作）">
+<meta property="og:description" content="飲酒やギャンブルのことで困っている本人と家族・身近な人のための、相談の準備の道具（試作）です。体調や身の安全が心配なときの案内、全国の依存症の相談窓口、相談で伝えることを選んで作るメモ。病気の診断・治療・予防のためのものではありません。入力はどこにも送りません。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tako430ox-eng.github.io/shien-news/sake-gamble/">
+<meta property="og:site_name" content="くらしの助け舟">
+<meta name="theme-color" content="#fffaf2">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/menu.css">
+<style>
+/* お酒・ギャンブルの困りごと（相談の準備）だけの部品。色・文字・余白は tokens.css の値だけを使う（ひだまり v2.0） */
+.app { display: grid; gap: var(--sp-para); }
+.app > div { display: grid; gap: var(--sp-para); }
+.app .screen-head { display: grid; gap: var(--sp-head); }
+.app .screen-title { margin: 0; font-size: var(--fs-h2); }
+.app .eyebrow { margin: 0; color: var(--c-ink-soft); }
+.app .lead { margin: 0; font-size: var(--fs-lead); }
+.app h3 { margin: 0 0 var(--sp-head); font-size: var(--fs-h3); }
+.app p { margin: 0 0 var(--sp-pair); }
+.app p:last-child { margin-bottom: 0; }
+.app .panel { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 12px; padding: var(--sp-card); }
+.app .notice h3 { font-size: var(--fs-h3); }
+.app .note, .app .small, .app .source-link { font-size: var(--fs-small); color: var(--c-ink-soft); line-height: var(--lh-small); }
+.app .note { margin-top: var(--sp-pair); }
+.app .source-link a { margin-right: var(--s-2); }
+.app fieldset { border: 0; margin: 0 0 var(--sp-group); padding: 0; min-width: 0; }
+.app fieldset:last-of-type { margin-bottom: var(--sp-para); }
+.app legend { font-weight: 700; margin-bottom: var(--sp-pair); padding: 0; }
+.app .option-group, .app .check-list { display: grid; gap: var(--s-2); }
+.app .check-list > .btn { justify-content: flex-start; text-align: left; height: auto; min-height: 48px; padding-top: 10px; padding-bottom: 10px; }
+/* 選択肢（C1）：assets/site.css の .choose .opt と同じ形 */
+.app .opt { position: relative; display: block; }
+.app .opt input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+.app .opt span { position: relative; display: block; min-height: 48px; background: var(--c-surface); border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); padding: 11px 16px 11px 52px; line-height: 1.6; word-break: auto-phrase; }
+.app .opt span::before { content: ""; position: absolute; left: 14px; top: 12px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--c-ink); background: var(--c-surface); box-sizing: border-box; }
+.app .opt input[type="checkbox"] + span::before { border-radius: 4px; }
+.app .opt input:hover + span { border-color: var(--c-ink); }
+.app .opt input:checked + span { background: var(--c-primary-soft); border-color: var(--c-primary); box-shadow: inset 0 0 0 1px var(--c-primary); }
+.app .opt input:checked + span::before { border: 7px solid var(--c-primary); }
+.app .opt input[type="checkbox"]:checked + span::before { border: 0; background: var(--c-primary); box-shadow: inset 0 0 0 5px var(--c-surface), inset 0 0 0 12px var(--c-primary); }
+.app .opt input:focus-visible + span { outline: 3px solid var(--c-link); outline-offset: 2px; }
+.app .opt input:disabled + span { opacity: .6; }
+/* 入口の行（C3）：枠と「›」、行のどこを押しても進める */
+.app .grid { display: grid; gap: var(--s-2); }
+.app .task { display: grid; gap: 2px; width: 100%; text-align: left; font: inherit; color: var(--c-ink); background: var(--c-surface); border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); padding: 12px 44px 12px 16px; position: relative; cursor: pointer; min-height: 48px; }
+.app .task::after { content: "›"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.5em; color: var(--c-primary); }
+.app .task:hover { border-color: var(--c-ink); }
+.app .task-title { font-weight: 700; color: var(--c-link); text-decoration: underline; word-break: auto-phrase; }
+.app .task-desc { font-size: var(--fs-small); color: var(--c-ink-soft); line-height: var(--lh-small); }
+/* 戻る・選び直す */
+.app .contextbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-2); font-size: var(--fs-small); }
+.app .back, .linkbtn { font: inherit; background: none; border: 0; padding: 4px 0; color: var(--c-link); text-decoration: underline; cursor: pointer; min-height: 44px; }
+.app .back { font-weight: 700; }
+.app .btn-row { margin-top: var(--sp-para); }
+.app .btn { word-break: auto-phrase; max-width: 100%; overflow-wrap: anywhere; }
+.app .btn.danger { color: var(--c-warn); border-color: var(--c-warn); }
+.app .today h3 { margin-bottom: var(--sp-pair); }
+.app .today-h { font-size: var(--fs-small); font-weight: 700; margin: 0 0 4px; }
+/* 振り返りの入力 */
+.app .form-grid { display: grid; gap: var(--sp-para); }
+@media (min-width: 641px) { .app .form-grid { grid-template-columns: 1fr 1fr; } }
+.app .field { display: block; font-weight: 700; margin-bottom: var(--sp-pair); }
+.app select, .app input[type="date"] { width: 100%; min-width: 0; min-height: 48px; font: inherit; color: var(--c-ink); background: var(--c-surface); border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); padding: 8px 12px; box-sizing: border-box; }
+.app .record { border-top: 1px solid var(--c-line); padding: var(--sp-para) 0; }
+.app .record:first-child { border-top: 0; padding-top: 0; }
+.app .record-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2); font-weight: 700; font-size: var(--fs-small); }
+.app .status { background: var(--c-info-bg); border-radius: var(--r-sm); padding: var(--s-2) var(--s-3); }
+.app .status.error { background: var(--c-warn-bg); color: var(--c-warn); }
+.app .memo { white-space: pre-wrap; overflow-wrap: anywhere; }
+.app .section-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s-2); }
+.app .source-list { padding-left: 1.2em; }
+.app .source-list li { margin-bottom: var(--sp-para); overflow-wrap: anywhere; }
+dialog#delete-dialog { border: 1px solid var(--c-line-strong); border-radius: 12px; padding: var(--sp-card); max-width: min(32rem, calc(100% - 32px)); color: var(--c-ink); background: var(--c-surface); }
+dialog#delete-dialog::backdrop { background: rgba(0,0,0,.45); }
+dialog#delete-dialog h2 { font-size: var(--fs-h3); margin: 0 0 var(--sp-head); }
+dialog#delete-dialog .btn-row { margin-top: var(--sp-para); align-items: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+[hidden] { display: none !important; }
+.print-only { display: none; }
+/* 記録を消して閉じる：家賃編の「すぐ閉じる」と同じ帯と見た目（E3）。画面の下に固定 */
+.exit-bar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; container: exitbar / inline-size; display: block; padding: 6px max(12px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: var(--c-bg); border-top: 1px solid var(--c-line); }
+.exit-in { display: flex; justify-content: flex-end; align-items: center; gap: var(--s-1) var(--s-3); }
+.exit-note { min-width: 0; word-break: auto-phrase; }
+.quick-exit { font: inherit; font-weight: 700; flex: none; max-width: 100%; word-break: auto-phrase; text-align: center; display: inline-flex; align-items: center; text-decoration: none; background: var(--c-surface); color: var(--c-ink); border: 2px solid var(--c-ink); border-radius: var(--r-sm); min-height: var(--tap); padding: 2px 16px; }
+.quick-exit:hover { text-decoration: underline; }
+@container exitbar (max-width: 22em) { .exit-note { display: none; } }
+html { scroll-padding-bottom: calc(5.5rem + 16px); }
+body { padding-bottom: calc(var(--tap) + 32px); }
+@media print {
+  body { background: #fff; color: #000; padding: 0; }
+  body > * { display: none !important; }
+  body > #print-output { display: block !important; font-size: 12pt; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; padding: 12mm; }
+  body > #print-output:empty::before { content: "共有する項目を選び、相談メモ画面の「選んだ内容を印刷」を押してください。"; }
+  @page { size: A4; margin: 12mm; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<div class="page">
+<div class="brandrow topbar"><svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 3.5 V20" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linecap="round"/><path d="M17 5 L25 18.5 H17 Z" fill="var(--c-sign-ink)"/><path d="M13 9 L7 18.5 H13 Z" fill="var(--c-sign-accent)"/><path d="M3.5 21 H26.5 L22.5 27 H7.5 Z" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linejoin="round"/></svg><span class="brandname"><a class="brand" href="../">くらしの助け舟</a><span class="tag">お酒・ギャンブル</span></span><!--site-menu--></div>
+<header class="hero hero-sub">
+ <nav class="crumbs" aria-label="現在の場所"><a href="../">トップ</a><span aria-hidden="true">/</span><span aria-current="page">お酒・ギャンブルの困りごと</span></nav>
+ <h1>お酒・ギャンブルの困りごと<br><em>相談の準備</em>（試作）</h1>
+ <div class="calls" role="group" aria-label="今すぐの危険"><div><span>暴力などの危険が迫り、警察にすぐ来てほしいとき</span><a href="tel:110">110番</a></div><div><span>意識・呼吸の異常、けいれん、幻覚、ひどい混乱など、救急車が必要なとき</span><a href="tel:119">119番</a></div></div>
+ <p class="lead">自分のことも、家族や身近な人のことも。相談先を探し、相談で伝えることを選んでメモにできます。</p>
+ <p class="small">試作です。病気の診断・治療・予防のためのものではありません。役に立つかどうかは、まだ確かめていません。入力した内容はどこにも送りません。</p>
+</header>
+<nav class="jumps-wrap" aria-label="このページの近道"><button type="button" class="urgent-jump linkbtn" data-go="urgent">体調や身の安全が心配なとき ↓</button><div class="btn-row jumps"><button type="button" class="btn" data-go="help">相談先を見る</button><button type="button" class="btn" data-go="settings">記録と保存</button></div></nav>
+<main id="main" class="prose app" tabindex="-1"></main>
+<noscript><div class="notice"><p class="notice-h">この道具の操作には JavaScript が必要です</p><p>相談先は <a href="https://www.ncasa-japan.jp/api/map/index" rel="noopener">依存症対策全国センターの「全国治療施設マップ」</a> で探せます。意識や呼吸の異常、けいれん、幻覚、ひどい混乱など、命の危険がある場合は 119 へ。</p><p>画面の下の「記録を消して閉じる」は、JavaScript が動かないときは天気予報のページに移るだけです。以前この端末に保存した記録は消えません。</p></div></noscript>
+<footer class="foot">
+ <p>このページは「くらしの助け舟」の試作の道具です（2026年12月作成）。公的機関などの資料で確かめた内容を、選ぶ形で示しています。医療者の監修は受けていません。診断・治療・断酒や減酒の方法の判断はしません。</p>
+ <p>このページは無償で提供しています。入力した内容は運営者に送られず、解析や広告も使っていません。</p>
+ <p><button type="button" class="linkbtn" data-go="sources">出典と、できることの限界</button> ・ <a href="../unei.html">運営者と連絡先</a> ・ <a href="../seikatsuhi/">生活費が足りないとき</a> ・ <a href="../sasaeru/">支える人へ</a> ・ <a href="../">トップ</a></p>
+</footer>
+</div>
+<div class="exit-bar"><div class="exit-in"><span class="small exit-note">人に見られそうなときは</span><a class="quick-exit js-quick-exit" id="quick-exit" href="https://tenki.jp/" rel="noreferrer">記録を消して閉じる</a></div></div>
+<dialog id="delete-dialog" aria-labelledby="delete-title"><h2 id="delete-title">この道具の記録を消しますか？</h2><p>本人用・家族用の両方の記録を、この画面とこのブラウザから削除します。印刷済みの紙や保存済みのPDFは消せません。</p><div class="btn-row"><button class="btn danger" id="confirm-delete">すべて削除する</button><button class="btn" id="cancel-delete">戻る</button><a class="quick-exit js-quick-exit" href="https://tenki.jp/" rel="noreferrer">記録を消して閉じる</a></div></dialog>
+<div id="live-status" role="status" class="sr-only" aria-live="polite"></div>
+<div id="print-output" class="print-only"></div>
+<script>
+(function(){'use strict';
+const KEY='recovery-step-records-v1';
+const browserStorage={getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v),removeItem:k=>window.localStorage.removeItem(k)};
+const DATE='2026-12-04';
+const sources={
+ alcohol:{title:'NIAAA：飲酒の問題と治療・離脱症状',url:'https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/treatment-alcohol-problems-finding-and-getting-help',scope:'離脱の危険、治療の選択肢、再開時の支援。米国の一般向け資料。薬剤・制度の説明は日本向けに転用していません。'},
+ urge:{title:'NIAAA：飲酒欲求への対処',url:'https://rethinkingdrinking.niaaa.nih.gov/tools/worksheets-more/how-stop-alcohol-cravings',scope:'引き金を知る、別の活動を選ぶ、信頼できる人と話す。効果や欲求が消える時間は保証しません。'},
+ gamble:{title:'大阪市：ギャンブル等依存症について',url:'https://www.city.osaka.lg.jp/kenko/page/0000502840.html',scope:'状況の振り返り、代わりの行動、相談。地域の相談事業を全国向けと表示しないよう、窓口は全国検索へつなぎます。'},
+ family:{title:'依存症対策全国センター：ご家族への支援',url:'https://www.ncasa-japan.jp/e-learning/support/04-1.html',scope:'家族自身の心理的・経済的な困りごと、家族だけの相談。'},
+ familyG:{title:'依存症対策全国センター：身近な人のギャンブルが心配な方へ',url:'https://www.ncasa-japan.jp/notice/gambling/for-people',scope:'家族の金銭的負担について、専門家と相談して考える。個別の返済・法的判断は行いません。'},
+ map:{title:'依存症対策全国センター：相談窓口・医療機関の検索',url:'https://www.ncasa-japan.jp/api/map/index',scope:'都道府県や相談内容から窓口を探せます。受付方法・時間・費用は各窓口に確認してください。'},
+ emergency:{title:'厚生労働省：こんな時は迷わず119へ',url:'https://kakarikata.mhlw.go.jp/kakaritsuke/urgency.html',scope:'意識・呼吸の異常等の緊急時の案内。日本国内向け。'},
+ lifelink:{title:'＃いのちSOS（NPO法人ライフリンク）',url:'https://www.lifelink.or.jp/inochisos/',scope:'自分を傷つけたい気持ちがあるときの相談。受付時間は運営元の案内を優先します（2026-12-04 時点で短縮中、9:00〜22:30。厚生労働省の一覧は24時間365日と表示）。つながらない場合もあります。'},
+ kokoro:{title:'厚生労働省「まもろうよ こころ」：電話相談',url:'https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel/index.html',scope:'#いのちSOS、よりそいホットライン、こどもの相談先など、公的な一覧。受付時間は、運営元の最新の案内と食い違うことがあります（2026-12-04 時点の #いのちSOS）。'},
+ youth:{title:'文部科学省：24時間子供SOSダイヤル',url:'https://www.mext.go.jp/a_menu/shotou/seitoshidou/1306988.htm',scope:'悩んでいる子どもや保護者の相談。夜間・休日も。'},
+ withdrawal:{title:'MSDマニュアル プロフェッショナル版：アルコール中毒および離脱',url:'https://www.msdmanuals.com/ja-jp/professional/24-%E3%81%9D%E3%81%AE%E4%BB%96%E3%81%AE%E3%83%88%E3%83%94%E3%83%83%E3%82%AF/%E9%81%95%E6%B3%95%E8%96%AC%E7%89%A9%E3%81%8A%E3%82%88%E3%81%B3%E4%B8%AD%E6%AF%92%E6%80%A7%E8%96%AC%E7%89%A9/%E3%82%A2%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%AB%E4%B8%AD%E6%AF%92%E3%81%8A%E3%82%88%E3%81%B3%E9%9B%A2%E8%84%B1',scope:'離脱症状の時期（幻覚は12〜24時間、振戦せん妄は48〜72時間後など）。医療者向け資料。個別の判断には使いません。'},
+ daysee:{title:'大阪府：Day See',url:'https://www.pref.osaka.lg.jp/o100040/chikikansen/gambletou/gamble_application.html',scope:'既存の無料アプリ。日誌、セルフケア、欲求への対処等が重なります。この道具が優れているという検証はありません。'}
+};
+const enums={
+ role:{self:'本人',family:'家族・支援者'},domain:{alcohol:'アルコール',gambling:'ギャンブル',both:'アルコールとギャンブル'},
+ feeling:{skip:'答えない',tense:'落ち着かない',tired:'疲れている',lonely:'ひとりでつらい',calm:'少し落ち着いている',other:'うまく言えない'},
+ trigger:{skip:'答えない',stress:'ストレスや人間関係',alone:'ひとりの時間',habit:'いつもの時間・場所',ad:'広告・動画・誘い',money:'お金のこと',unknown:'きっかけが分からない'},
+ urge:{skip:'答えない',low:'弱い',middle:'気になる',strong:'強い'},
+ action:{skip:'まだ選ばない',contact:'人と話す・相談する',activity:'別の活動に移る',place:'きっかけから距離をとる',plan:'相談の準備をする',rest:'自分の休息を確保する'},
+ result:{skip:'まだ分からない',helped:'少し助けになった',same:'あまり変わらなかった',hard:'取り組むのが難しかった'},
+ behavior:{skip:'答えない',none:'今日はしていない',did:'今日はした',uncertain:'整理できていない'},
+ concern:{health:'体調・気持ち',urge:'飲酒・ギャンブルへの欲求',money:'生活費・借金',relations:'家族・人間関係',visit:'相談・通院が途切れた',start:'何から話せばよいか分からない'}
+};
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function validDate(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T12:00:00Z');return !Number.isNaN(d.valueOf())&&d.toISOString().slice(0,10)===v;}
+function sanitizeRecord(r){if(!r||typeof r!=='object'||!Object.hasOwn(enums.role,r.role)||!Object.hasOwn(enums.domain,r.domain)||!validDate(r.date)||!/^[a-z0-9-]{1,80}$/.test(r.id||''))return null;const out={id:r.id,date:r.date,role:r.role,domain:r.domain};for(const k of ['feeling','trigger','urge','action','result','behavior'])out[k]=Object.hasOwn(enums[k],r[k])?r[k]:'skip';if(out.role==='family'){out.urge='skip';out.behavior='skip';}return out;}
+function parseSaved(raw){if(typeof raw!=='string'||raw.length>300000)throw Error('保存形式が不正');const x=JSON.parse(raw);if(x.version!==1||!Array.isArray(x.records)||x.records.length>365)throw Error('保存形式が不正');const records=x.records.map(sanitizeRecord);if(records.some(r=>!r)||new Set(records.map(r=>r.id)).size!==records.length)throw Error('保存形式が不正');return records;}
+function writeSaved(storage,records){try{const raw=JSON.stringify({version:1,records:records.map(sanitizeRecord)});if(records.some(r=>!sanitizeRecord(r)))throw Error('invalid');storage.setItem(KEY,raw);if(storage.getItem(KEY)!==raw)throw Error('verify');return {ok:true};}catch(e){return {ok:false,error:'最新の内容を保存できませんでした。画面内の記録は使えます。以前の保存内容が残っている場合があります。'};}}
+function removeSaved(storage){try{storage.removeItem(KEY);if(storage.getItem(KEY)!==null)throw Error('verify');return {ok:true};}catch(e){return {ok:false,error:'ブラウザ内の記録を削除できませんでした。以前の記録が残っている可能性があります。ブラウザのサイトデータ削除も確認してください。'};}}
+function safetyRoute(choice,domain){if(choice==='emergency')return'urgent';if(choice==='withdrawal'&&(domain==='alcohol'||domain==='both'))return'medical';if(choice!=='continue')return'check';return'coping';}
+function buildMemo({role,domain,items,selected}){const allowed=new Set(selected);const chosen=items.filter(i=>allowed.has(i.id));if(!chosen.length)return'';return ['相談のためのメモ','',...chosen.map(i=>i.text),'','このメモは記録した人が選んだ内容です。診断・治療の指示ではありません。'].join('\n');}
+const core={KEY,enums,esc,validDate,sanitizeRecord,parseSaved,writeSaved,removeSaved,safetyRoute,buildMemo};
+if(typeof module!=='undefined'&&module.exports)module.exports=core;
+if(typeof document==='undefined')return;
+const state={role:'self',domain:'alcohol',age:'',page:'home',records:[],save:false,present:false,storageError:'',loaded:false,started:false,roleSet:false,domainSet:false,safety:'',selectedAction:'',concerns:[],memoSelected:new Set(),form:{},notice:'',noticeError:false};
+try{state.present=localStorage.getItem(KEY)!==null;}catch{state.storageError='この環境では端末への保存が使えません。保存せずに利用できます。';}
+const main=document.getElementById('main');
+const svg=(name)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+({hand:'<path d="M7 12V6a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v8-6a2 2 0 0 1 4 0v9c0 4-3 6-7 6-2 0-4-1-6-3l-3-4a2 2 0 0 1 3-2l2 2"/>',book:'<path d="M5 3h13v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm-2 14h15M7 7h7M7 11h5"/>',talk:'<path d="M20 15a3 3 0 0 1-3 3H9l-5 3v-6a3 3 0 0 1-2-3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3ZM7 8h8M7 12h5"/>',leaf:'<path d="M4 19C4 9 10 3 20 3c0 10-6 16-16 16ZM5 18l10-10"/>',people:'<circle cx="8" cy="7" r="3"/><path d="M2 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m1 4a5 5 0 0 1 5 5v2"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v3"/>'}[name]||'<circle cx="12" cy="12" r="8"/>')+'</svg>';
+function ext(url,text,cls=''){return `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}<span class="sr-only">（外部サイト・新しいタブ）</span></a>`;}
+function refs(...ids){return '<div class="source-link">根拠：'+ids.map(id=>ext(sources[id].url,sources[id].title)).join(' ')+'<span class="muted">（'+DATE+' 確認）</span></div>';}
+function button(text,go,cls='btn'){return `<button class="${cls}" data-go="${go}">${text}</button>`;}
+function choice(name,value,label,selected,desc=''){return `<label class="opt"><input type="radio" name="${name}" value="${value}" ${selected===value?'checked':''}><span>${label}${desc?'<small class="opt-sub">'+desc+'</small>':''}</span></label>`;}
+function select(name,label,options,value='skip'){return `<div><label class="field" for="f-${name}">${label}</label><select id="f-${name}" name="${name}">${Object.entries(options).map(([v,t])=>`<option value="${v}" ${value===v?'selected':''}>${t}</option>`).join('')}</select></div>`;}
+function head(title,sub){return `<div class="screen-head">${state.started?`<p class="small eyebrow">${enums.role[state.role]}のために ・ ${enums.domain[state.domain]}</p>`:''}<h2 class="screen-title">${title}</h2><p class="lead">${sub}</p></div>`;}
+function context(){return state.started?`<div class="contextbar"><button class="back" data-go="dashboard">メニューへ戻る</button><span>${enums.role[state.role]}用 / ${enums.domain[state.domain]} <button class="linkbtn" data-go="home">選び直す</button></span></div>`:`<div class="contextbar"><button class="back" data-go="home">最初の画面へ</button></div>`;}
+function notify(text,error=false){state.notice=text;state.noticeError=error;document.getElementById('live-status').textContent=text;}
+function persist(){if(state.save){const r=writeSaved(browserStorage,state.records);if(!r.ok){state.save=false;state.storageError=r.error;notify(r.error,true);}else{state.present=true;state.loaded=true;}}}
+function go(page){if(['now','reflect','restart'].includes(page)&&state.age!=='adult'){notify('振り返りのワークは20歳以上向けです。相談先は年齢にかかわらず確認できます。');page='help';}state.page=page;state.memoSelected.clear();document.getElementById('print-output').textContent='';if(page!=='now')state.safety='';if(page!=='reflect')state.form={};render();main.focus({preventScroll:true});if(state.page==='home')window.scrollTo(0,0);else main.scrollIntoView({block:'start'});}
+function render(){let content='';const p=state.page;const wrap=p==='home'||p==='dashboard'?'':'narrow';if(!['home','dashboard'].includes(p))content+=context();const renderers={home:home,dashboard:dashboard,now:now,reflect:reflect,consult:consult,restart:restart,family:family,familycare:familycare,help:help,urgent:urgent,medical:medical,settings:settings,sources:sourcePage,memo:memo};content+=(renderers[p]||home)();main.innerHTML=`<div class="${wrap}">${state.notice?`<div class="status${state.noticeError?' error':''}" role="status">${esc(state.notice)}</div>`:''}${content}</div>`;state.notice='';state.noticeError=false;bind();}
+function home(){return `<section class="panel" aria-labelledby="start-title"><h3 id="start-title">どなたのことを考えていますか？</h3><form id="setup-form"><fieldset><legend class="sr-only">使う人</legend><div class="option-group">${choice('role','self','自分のこと',state.roleSet?state.role:'','欲求への対処、振り返り、相談の準備。')}${choice('role','family','家族・身近な人のこと',state.roleSet?state.role:'','接し方と、自分自身の負担や相談。')}</div></fieldset><fieldset><legend>気になっていること</legend><div class="option-group">${choice('domain','alcohol','アルコール',state.domainSet?state.domain:'')}${choice('domain','gambling','ギャンブル',state.domainSet?state.domain:'')}${choice('domain','both','両方',state.domainSet?state.domain:'')}</div></fieldset><fieldset><legend>この道具を使うあなたの年齢</legend><p class="note" style="margin-top:0;margin-bottom:12px">自分のことを振り返るワークは20歳以上向けです。年齢を答えなくても相談先を確認できます。</p><div class="option-group">${choice('age','adult','20歳以上',state.age)}${choice('age','young','20歳未満',state.age)}${choice('age','unknown','答えない',state.age)}</div></fieldset><p id="setup-status" class="status error" role="alert" tabindex="-1" hidden></p><button class="btn primary" type="submit">できることを見る</button></form></section><p class="note">診断はしません。困っていることがあれば、診断の有無にかかわらず相談できます。</p><p class="note">画面の下の「記録を消して閉じる」は、確認なしで、この画面とこのブラウザに保存した記録を消して天気予報のページへ移ります（ブラウザの設定などによっては残ることがあります）。</p>`;}
+function task(title,desc,go){return `<button class="task" data-go="${go}"><span class="task-title">${title}</span><span class="task-desc">${desc}</span></button>`;}
+function dashboard(){if(!state.started)return home();const isSelf=state.role==='self';const adult=state.age==='adult';if(!adult&&isSelf)return help();return `${context()}${head(isSelf?'いま、何を手伝いましょうか。':'支えるあなたも、大切に。',isSelf?'全部取り組む必要はありません。今日、必要なものをひとつ選べます。':'本人への関わり方と、あなた自身の困りごとを分けて考えられます。')}<div class="grid">${isSelf?task('今、飲みたい・賭けたい','体調を確認して、いま選べる対処を考える。','now','hand',true):task('どう接したらいい？','無理を抱えず、関わり方と相談の一歩を考える。','family','people',true)}${adult?task(isSelf?'今日を振り返る':'自分の一日を振り返る',isSelf?'気持ちやきっかけ、助けになったことを短く記録。':'あなたの気持ちや負担、休息を振り返る。','reflect','book'):''}${task('相談の準備をする','伝えたいことを選んで、相談メモを作る。','consult','talk')}${isSelf?task('また、ここから始める','飲んだ・賭けた・相談が途切れたときの次の一歩。','restart','leaf'):task('自分の負担を軽くする','つらさやお金の問題を、一人で抱えないために。','familycare','leaf')}</div><div class="panel" style="margin-top:24px"><p><strong>相談は、ここでのワークが済んでいなくても。</strong></p><p class="small">自分に合う窓口や医療機関を探すことも、ひとつの行動です。</p><button class="linkbtn" data-go="help">相談先を確認する</button></div>${state.save?'<p class="note">このブラウザへの記録の保存：オン。共用端末では、ほかの人に見られる可能性があります。画面の下の「記録を消して閉じる」を押すと、保存した記録も消えます。</p>':'<p class="note">現在は保存オフ。記録はこの画面を閉じる・再読み込みするまでです。</p>'}`;}
+function now(){if(state.role==='family')return family();if(!state.safety)return `${head('対処の前に、体調を確認。','飲みたい気持ちと、医療が必要な体調の変化は別に扱います。')}<div class="panel"><h3>いま、心配なことはありますか？</h3><div class="check-list"><button class="btn danger" data-safety="emergency">意識・呼吸の異常、けいれん、幻覚、ひどい混乱、身の危険がある</button>${state.domain!=='gambling'?'<button class="btn" data-safety="withdrawal">飲酒を減らした後のふるえ・発汗など、体調が心配</button>':''}<button class="btn" data-safety="continue">今は体調の心配より、欲求への対処を考えたい</button></div><p class="note">これは安全性の診断ではありません。迷うときや症状があるときは医療機関に相談してください。</p>${refs('alcohol','emergency')}</div>`;
+const alcohol=state.domain!=='gambling';return `${head('できそうな対処を、ひとつ。','気持ちを無理に消そうとせず、次にとる行動を選びます。合わなければ別の方法や相談を選べます。')}${alcohol?'<div class="notice"><p>普段から多量に飲む人は、急にやめたり大きく減らしたりする前に医療機関へ。ここでは断酒・減酒の方法を決めません。</p><button class="linkbtn" data-go="medical">体調ややめ方が心配なとき</button></div>':''}<div class="panel"><form id="action-form"><fieldset><legend>いま選ぶ行動</legend><div class="check-list">${choice('action','contact','頼れる相手に短く連絡する',state.selectedAction,'連絡してよい相手に「今つらいので少し話したい」と伝える。')}${choice('action','activity','別の活動に移る',state.selectedAction,'音楽を聴くなど、今の場所で無理なくできることを選ぶ。')}${choice('action','place','きっかけから距離をとる',state.selectedAction,'広告や動画を閉じるなど、気持ちを刺激するものから離れる。移動は安全を優先する。')}${choice('action','plan','相談の準備をする',state.selectedAction,'一人で対処するのが難しいと感じたら、相談で言うことを整理する。')}</div></fieldset><button class="btn primary" type="submit">この行動を選ぶ</button></form><div id="action-result"></div>${refs(...(state.domain==='alcohol'?['urge']:state.domain==='gambling'?['gamble']:['urge','gamble']))}</div>`;}
+function medical(){return `${head('体調について、医療機関へ。','この画面で、離脱症状かどうかや安全な飲酒量を判断することはできません。')}<div class="notice"><h3>飲酒を減らした後の変化があるとき</h3><p>ふるえ・発汗・動悸・眠れないなどがある場合は、自己判断のワークを進めず、かかりつけ医や医療機関に早めに相談してください。多量飲酒を続けていた人の急な中止は、重い離脱につながることがあります。</p><p>けいれん、幻覚（ないものが見える・聞こえる）、ひどい混乱、高い熱、意識の異常、呼吸がおかしいなど、緊急の状態は119へ。お酒をやめて数日のうちに重くなることがあります。</p><div class="btn-row"><a class="btn primary" href="tel:119">119に電話する</a>${button('相談先を探す','help')}</div>${refs('alcohol','withdrawal','emergency')}</div><div class="panel"><h3>電話で伝える例</h3><p>「お酒を減らした後の体調が心配です。いつ、何が起きたかをお伝えするので、受診について相談したいです。」</p><p class="note">電話がつながらない、悪化している場合は、その窓口の返答を待ち続けず救急への相談を優先してください。</p></div>`;}
+function urgent(){return `${head('いまの安全を、先に。','この道具から救急や相談先へ連絡が送られることはありません。必要な先へ直接連絡してください。')}<section class="notice"><h3>命や身体の危険がある</h3><p>意識がない・呼吸がおかしい・けいれんがある、お酒をやめた後に幻覚やひどい混乱、高い熱があるなど、緊急の状態は日本国内では119へ。近くの人に助けを求めてください。</p><a class="btn primary" href="tel:119">119に電話する</a>${refs('emergency')}</section><section class="panel"><h3>自分を傷つけそう・死にたい気持ちがある</h3><p>今すぐ自分を傷つけるおそれがある場合は119へ。可能なら信頼できる人にそばにいてもらってください。</p><p>気持ちを相談したいとき：<strong>＃いのちSOS</strong>（NPO法人ライフリンク）。運営元のページでは受付時間を短縮中で、9時〜22時30分と案内しています（2026-12-04 確認。変わることがあるので運営元のページで確かめてください）。つながらない場合があります。</p><div class="btn-row"><a class="btn" href="tel:0120061338">#いのちSOS 0120-061-338</a>${ext(sources.lifelink.url,'#いのちSOSのページ','btn')}</div><p>夜中などでつながらないときは、24時間の<strong>よりそいホットライン</strong>もあります（一般社団法人 社会的包摂サポートセンター）。</p><div class="btn-row"><a class="btn" href="tel:0120279338">よりそいホットライン 0120-279-338</a></div>${refs('kokoro')}</section><section class="panel"><h3>飲酒を減らした後の体調が心配</h3><p>通常の欲求対処で我慢しようとせず、医療機関に相談してください。</p>${button('体調についての案内','medical')}</section><p class="note">暴力を受けているときは、無理に相手を説得せず自分の安全を優先してください。緊急時はこの画面の操作を続ける必要はありません。</p>`;}
+function reflect(){const f=state.form;const self=state.role==='self';return `${head(self?'今日を、短く振り返る。':'あなた自身の一日を振り返る。',self?'答えたくない項目は、そのままで大丈夫です。記録は、できた・できないの採点ではありません。':'相手の行動を監視する記録ではなく、あなたの気持ちと負担を整理するためのものです。')}<div class="panel"><form id="reflect-form"><div class="form-grid"><div><label class="field" for="f-date">振り返る日</label><input id="f-date" name="date" type="date" value="${esc(f.date||localDate())}" max="${localDate()}" required></div>${select('feeling','今の気持ち',enums.feeling,f.feeling)}${select('trigger',self?'気になったきっかけ':'負担に感じたきっかけ',enums.trigger,f.trigger)}${self?select('urge','欲求の強さ',enums.urge,f.urge):''}${self?select('behavior',state.domain==='alcohol'?'今日の飲酒':state.domain==='gambling'?'今日のギャンブル':'今日の飲酒・ギャンブル（どちらかでも）',enums.behavior,f.behavior):''}${select('action','試したこと・次に試したいこと',enums.action,f.action)}${select('result','試したことはどうでしたか',enums.result,f.result)}</div><div class="btn-row"><button class="btn primary" type="submit">この振り返りを記録する</button></div><p class="note">${state.save?'このブラウザに保存します。':'いまは保存オフ。画面を閉じる・再読み込みすると消えます。'} すべて「答えない」のままなら、記録しなくても構いません。</p><div id="reflect-status" role="status"></div></form></div><div class="section-title"><h3>この画面の記録</h3><button class="linkbtn" data-go="settings">保存の設定</button></div><div class="panel">${history()}</div><p class="note">表示は${enums.role[state.role]}用・${enums.domain[state.domain]}の記録だけです。役割を切り替えれば同じブラウザの他の記録も開けるため、共用端末では保存を避けてください。</p>${refs(self?(state.domain==='gambling'?'gamble':'urge'):'family')}`;}
+function visibleRecords(){return state.records.filter(r=>r.role===state.role&&r.domain===state.domain);}
+function recordText(r){return [`${r.date}`,`気持ち：${enums.feeling[r.feeling]}`,`きっかけ：${enums.trigger[r.trigger]}`,...(r.role==='self'?[`欲求：${enums.urge[r.urge]}`,`行動：${enums.behavior[r.behavior]}`]:[]),`試したこと・次の行動：${enums.action[r.action]}`,`振り返り：${enums.result[r.result]}`].join(' / ');}
+function history(){const rs=visibleRecords().slice().reverse();if(!rs.length)return'<p class="muted">まだ記録はありません。ここには、あなたが追加した振り返りだけが表示されます。</p>';return rs.map(r=>`<article class="record"><div class="record-meta"><span>${esc(r.date)} ・ ${enums.role[r.role]}</span><button class="linkbtn" data-delete-record="${esc(r.id)}">この記録を削除</button></div><p>${esc(recordText(r))}</p></article>`).join('');}
+function consult(){return `${head('相談で伝えることを選ぶ。','まとまっていなくても相談できます。選んだ内容から、電話や窓口で使うメモを作ります。')}<div class="panel"><form id="consult-form">${state.roleSet?'':`<fieldset><legend>だれのことで相談しますか（選ばなくても進めます）</legend><div class="option-group">${choice('role','self','自分のこと','')}${choice('role','family','家族・身近な人のこと','')}</div></fieldset>`}${state.domainSet?'':`<fieldset><legend>気になっていること（選ばなくても進めます）</legend><div class="option-group">${choice('domain','alcohol','アルコール','')}${choice('domain','gambling','ギャンブル','')}${choice('domain','both','両方','')}</div></fieldset>`}<fieldset><legend>今、相談したいこと（複数選べます）</legend><div class="check-list">${Object.entries(enums.concern).map(([v,t])=>`<label class="opt"><input type="checkbox" name="concern" value="${v}" ${state.concerns.includes(v)?'checked':''}><span>${t}</span></label>`).join('')}</div></fieldset><button class="btn primary" type="submit">相談メモを準備する</button><p class="note">名前・住所・連絡先は入力しません。選択なしでも相談の書き出しを用意できます。</p></form></div><div class="panel"><h3>相談の前に、確認できること</h3><p>本人だけ・家族だけでも相談できるか、受付時間、費用、予約の要否。分からなければ最初の連絡で尋ねて大丈夫です。</p>${button('相談先を見る','help')}</div>`;}
+function memoItems(){const fam=state.roleSet&&state.role==='family';const who=state.roleSet?(fam?'家族・身近な人の':'自分の'):'';const what=state.domainSet?enums.domain[state.domain]:'お酒やギャンブル';const text=`「${who}${what}のことで相談したいです。${fam?'私自身も負担を感じています。':''}まだ整理できていませんが、話を聞いていただけますか。」`;const ctx=[...(state.roleSet?[`記録した人：${enums.role[state.role]}`]:[]),...(state.domainSet?[`相談の対象：${enums.domain[state.domain]}`]:[])];return [...(ctx.length?[{id:'context',label:'相談の対象・このメモを書く人',text:ctx.join('\n')}]:[]),{id:'intro',label:'相談の書き出し',text},...state.concerns.map(c=>({id:'concern-'+c,label:'相談したいこと：'+enums.concern[c],text:'相談したいこと：'+enums.concern[c]})),{id:'questions',label:'窓口に確認したいこと',text:'確認したいこと：受付時間、費用、予約の要否、次にできること。'},...visibleRecords().slice(-7).reverse().map(r=>({id:'record-'+r.id,label:r.date+'の振り返り（内容を確認）',text:recordText(r)}))];}
+function memo(){return `${head('見せる項目は、自分で選ぶ。','最初は何も選ばれていません。相談相手に伝えたい内容だけを選び、出力前に確認してください。')}<div class="panel"><fieldset><legend>メモに含める項目</legend><div class="check-list">${memoItems().map(i=>`<label class="opt"><input type="checkbox" name="memo" value="${esc(i.id)}"><span>${esc(i.label)}<small class="opt-sub">${esc(i.text)}</small></span></label>`).join('')}</div></fieldset><p class="note">振り返りは直近7件が候補です。保存のオン・オフにかかわらず、現在の画面に読み込まれている記録だけを候補にします。</p></div><h3>相談メモのプレビュー</h3><div id="memo-preview" class="say memo"><span class="placeholder">共有したい項目を上で選んでください。</span></div><div class="btn-row"><button class="btn primary" id="print-memo" disabled>選んだ内容を印刷</button>${button('相談先を探す','help')}</div><p class="note">印刷画面でPDFに保存することもできます。出力した紙・PDFはこの道具の「削除」では消えません。外部の相談先に自動送信はしません。</p>`;}
+function restart(){return `${head('ここから、また一歩。','飲んだ・賭けた・相談に行けなかった。いまの状況から、次の行動を選べます。')}<div class="panel"><h3>責めるための振り返りではありません。</h3><p>何が起きたかを、話せる範囲で相談先に伝えてください。通院中なら、担当の医療者に連絡し、これからの進め方を確認できます。</p>${state.domain!=='gambling'?'<p>多量の飲酒が続いている、体調に変化がある場合は、自己判断の断酒・減酒より先に医療機関に相談してください。</p>':''}</div><div class="grid">${task('相談を再開する','「前の予約に行けませんでした。もう一度相談したいです」と伝える準備。','consult','talk')}${task('起きたことを整理する','きっかけと、次に試せそうなことを選ぶ。','reflect','book')}</div><div class="btn-row">${button('体調・身の安全が心配','urgent')}</div>${refs('alcohol','gamble')}`;}
+function family(){return `${head('関わり方を、一人で抱えない。','本人が相談に乗り気でなくても、家族・支援者だけで相談する方法があります。')}<div class="panel"><h3>まず選べること</h3><div class="check-list"><button class="btn" data-family-tip="talk">責めずに、心配を伝えたい</button><button class="btn" data-family-tip="money">お金や生活のことで困っている</button><button class="btn" data-family-tip="limits">どこまで支えるか迷っている</button></div><div id="family-tip"></div>${refs('family','familyG')}</div><div class="btn-row">${button('自分自身の相談メモを作る','consult','btn primary')}${button('自分の負担を軽くする','familycare')}</div>`;}
+function familycare(){return `${head('あなたの困りごとも、相談していい。','本人のことを、あなた一人で引き受ける必要はありません。')}<div class="panel"><h3>今の負担を、そのまま伝える</h3><p>眠れない、生活費が心配、怒りや疲れが強い。本人のことと一緒に、あなた自身の困りごとも相談できます。</p><div class="btn-row">${state.age==='adult'?button('負担を短く振り返る','reflect','btn primary'):''}${button('家族としての相談メモを作る','consult',state.age==='adult'?'btn':'btn primary')}</div>${refs('family')}</div><div class="notice"><p>暴力や身の危険があるときは、相手への説得より自分の安全を優先してください。</p>${button('急ぎの助けを確認','urgent')}</div>`;}
+function help(){return `${head('相談先につながる。','診断されていなくても、本人が一緒でなくても。まず、地域の相談窓口に相談できます。')}${state.age!=='adult'?`<div class="panel"><h3>年齢を問わず、相談できます。</h3><p>自分のことを振り返るワークは20歳以上向けですが、相談先はここから確認できます。家族のお酒やギャンブルのことで困っているときも、話してかまいません。</p><p><strong>24時間子供SOSダイヤル</strong>（文部科学省、夜間・休日も）</p><div class="btn-row"><a class="btn" href="tel:0120078310">0120-0-78310</a></div><p><strong>チャイルドライン</strong>（18歳まで、毎日16時〜21時、12月29日〜1月3日は休み）</p><div class="btn-row"><a class="btn" href="tel:0120997777">0120-99-7777</a></div>${refs('youth','kokoro')}</div>`:''}<section class="panel"><h3>地域の依存症相談窓口・医療機関</h3><p>都道府県と、アルコール・ギャンブルなどの相談内容から探せます。お住まいの地域での利用条件や受付時間は各窓口へ確認してください。</p>${ext(sources.map.url,'全国の相談先を探す','btn primary')}<p class="note">外部サイトが開きます。この道具の入力内容はリンクに付けません。</p>${refs('map')}</section><section class="panel"><h3>最初に伝える言葉</h3><p>「${state.roleSet&&state.role==='family'?'家族・身近な人のことで、私だけで相談したいです。':'飲酒・ギャンブルのことで困っています。'}何から話せばよいか分かりませんが、相談できますか。」</p>${button('伝えることを選ぶ','consult')}</section><section class="panel"><h3>家族の相談・自助グループも</h3><p>家族だけの相談や、同じ悩みを持つ人の集まりについても、地域の窓口で聞くことができます。合わないと感じたら、別の支援先を相談して構いません。</p>${refs('family')}</section><div class="btn-row">${button('急ぎの助けを確認','urgent')}</div>`;}
+function settings(){return `${head('記録を残すか、自分で選ぶ。','この道具は、入力内容を運営側に送信しません。端末に残した記録も、家族や相談先へ自動共有しません。')}<div class="panel"><h3>保存の状態：${state.save?'オン':'オフ'}</h3>${state.storageError?`<div class="status error">${esc(state.storageError)}</div>`:''}${state.present&&!state.loaded?'<div class="panel"><p><strong>保存済みの記録があります。</strong></p><p>読み込むと、この画面の記録と重複を除いてまとめ、以降の変更も端末に保存します。</p><div class="btn-row"><button class="btn primary" id="load-records">保存した記録を読み込む</button></div></div>':''}<p>画面の下の「記録を消して閉じる」を押すと、確認なしで天気予報のページに移り、この画面の記録と、このブラウザに保存した記録（本人用・家族用とも）を消します（ブラウザの設定などによっては残ることがあります。このページを開いたことは閲覧履歴に残ります）。</p><p>保存しない場合、記録は画面を閉じる・再読み込みするまでです。保存すると、このブラウザで次回読み込めます。</p><p><strong>共用端末では、ほかの人に見られる可能性があります。</strong>記録は暗号化されません。ブラウザのデータ削除や端末変更で失うことがあります。</p><label class="opt"><input id="save-toggle" type="checkbox" ${state.save?'checked':''} ${state.present&&!state.loaded?'disabled':''}><span>この注意を理解して、このブラウザに記録を保存する</span></label><p class="note">保存をオフにすると、ブラウザに保存済みの記録の削除も試みます。この画面の記録は残ります。保存済みの記録をまだ読み込んでいない場合は、先に読み込むか、下の削除を選んでください。</p><p class="small">画面内の記録：${state.records.length}件（本人用・家族用の合計）／上限365件</p></div><div class="panel"><h3>記録をすべて消す</h3><p>本人用・家族用の両方を削除します。紙やPDF、他の端末に残した内容は消えません。</p><button class="btn danger" id="delete-all">この道具の記録をすべて削除</button></div>`;}
+function sourcePage(){return `<div class="screen-head"><p class="small eyebrow">この道具について</p><h2 class="screen-title">出典と、できることの限界。</h2><p class="lead">公的機関・医療機関等の資料を参考にした試作です。専門家による監修、臨床評価、当事者による有用性の検証はまだ受けていません。</p></div><div class="panel"><h3>大切にしていること</h3><p>診断・治療方針の決定はしません。取り組みを終えなくても相談できます。入力を飛ばしたことを「安全」と判定しません。</p><p>表示する対処は一般的な選択肢です。飲酒を安全にやめる方法や、ギャンブルの安全な金額をこの道具で決めることはできません。</p><p>保存や印刷の機能が動くことと、困りごとの役に立つことは、別に確かめる必要があります。</p></div><div class="panel"><h3>確認した資料</h3><p class="small muted">確認日：${DATE}。外国の資料では、国内制度に当てはまるかを別に確認しています。外部リンクは新しいタブで開きます。</p><ul class="source-list">${Object.entries(sources).map(([id,s])=>`<li>${ext(s.url,s.title)}<p>${s.scope}</p></li>`).join('')}</ul></div>`;}
+function bind(){main.querySelectorAll('[data-safety]').forEach(b=>b.onclick=()=>{const r=safetyRoute(b.dataset.safety,state.domain);if(r==='coping'){state.safety='continue';render();main.focus();}else if(r!=='check')go(r);});
+main.querySelector('#setup-form')?.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const ro=f.get('role'),dm=f.get('domain');if(!ro||!dm||!Object.hasOwn(enums.role,ro)||!Object.hasOwn(enums.domain,dm)){const out=document.getElementById('setup-status');out.textContent=(!ro?'「どなたのことを考えていますか」':'')+(!ro&&!dm?'と':'')+(!dm?'「気になっていること」':'')+'を選んでください。相談先だけを見るときは、上の「相談先を見る」へ。';out.hidden=false;out.focus();return;}state.role=ro;state.domain=dm;state.age=f.get('age')||'unknown';state.started=true;state.roleSet=true;state.domainSet=true;state.concerns=[];state.form={};state.selectedAction='';go(state.age==='adult'||state.role==='family'?'dashboard':'help');});
+main.querySelector('#action-form')?.addEventListener('submit',e=>{e.preventDefault();const a=new FormData(e.target).get('action');if(!a){document.getElementById('action-result').innerHTML='<p class="status error" role="alert">できそうな行動をひとつ選んでください。</p>';return;}state.selectedAction=a;document.getElementById('action-result').innerHTML=`<div class="today step-box" tabindex="-1"><p class="today-h">選んだ一歩</p><h3>${enums.action[a]}</h3><p>できる範囲で試してみてください。難しければ相談する方法もあります。</p><div class="btn-row">${button(a==='plan'?'相談メモを作る':'あとで振り返る',a==='plan'?'consult':'reflect','btn primary')}${button('相談先を見る','help')}</div></div>`;document.querySelector('#action-result .step-box').focus();});
+main.querySelector('#reflect-form')?.addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));state.form=f;const out=document.getElementById('reflect-status');if(!validDate(f.date)||f.date>localDate()){out.innerHTML='<p class="status error">今日までの日付を選んでください。</p>';return;}if(!Object.entries(f).some(([k,v])=>k!=='date'&&v!=='skip')){out.innerHTML='<p class="status">項目は未選択です。記録せずに戻っても大丈夫です。</p>';return;}if(state.records.length>=365){out.innerHTML='<p class="status error">記録が上限365件に達しました。残したい内容を印刷してから、不要な記録を削除してください。</p>';return;}const r=sanitizeRecord({...f,id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),role:state.role,domain:state.domain});state.records.push(r);persist();if(!state.notice)notify(state.save?'振り返りを記録し、このブラウザに保存しました。':'振り返りをこの画面に記録しました。端末への保存はオフです。');state.form={};render();main.focus();});
+main.querySelector('#consult-form')?.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.target);const ro=fd.get('role'),dm=fd.get('domain');if(ro&&Object.hasOwn(enums.role,ro)){state.role=ro;state.roleSet=true;}if(dm&&Object.hasOwn(enums.domain,dm)){state.domain=dm;state.domainSet=true;}state.concerns=fd.getAll('concern').filter(c=>Object.hasOwn(enums.concern,c));go('memo');});
+main.querySelectorAll('input[name=memo]').forEach(el=>el.onchange=()=>{state.memoSelected=new Set([...main.querySelectorAll('input[name=memo]:checked')].map(x=>x.value));const text=buildMemo({role:state.role,domain:state.domain,items:memoItems(),selected:state.memoSelected});document.getElementById('memo-preview').textContent=text||'共有したい項目を上で選んでください。';document.getElementById('print-output').textContent=text;document.getElementById('print-memo').disabled=!text;});
+main.querySelector('#print-memo')?.addEventListener('click',()=>{const text=buildMemo({role:state.role,domain:state.domain,items:memoItems(),selected:state.memoSelected});if(!text)return;document.getElementById('print-output').textContent=text;try{window.print();}catch{notify('印刷を開けませんでした。相談メモの表示内容を確認して書き写してください。',true);render();}});
+main.querySelector('#save-toggle')?.addEventListener('change',e=>{state.storageError='';if(e.target.checked){const r=writeSaved(browserStorage,state.records);state.save=r.ok;if(r.ok){state.present=true;state.loaded=true;notify('このブラウザへの保存をオンにしました。');}else{state.storageError=r.error;notify(r.error,true);}}else{state.save=false;const r=removeSaved(browserStorage);if(r.ok){state.present=false;state.loaded=false;notify('保存をオフにし、ブラウザ内の保存記録を削除しました。画面内の記録は残っています。');}else{state.storageError=r.error;notify(r.error,true);}}render();main.focus();});
+main.querySelector('#load-records')?.addEventListener('click',()=>{try{const rs=parseSaved(localStorage.getItem(KEY));const ids=new Set(rs.map(r=>r.id));const combined=[...rs,...state.records.filter(r=>!ids.has(r.id))];if(combined.length>365)throw Error('limit');state.records=combined;state.loaded=true;state.save=true;persist();if(state.save){state.storageError='';notify('保存した記録を読み込みました。このブラウザへの保存はオンです。');}}catch{state.save=false;state.storageError='保存した記録を読み込めませんでした。形式の不一致や破損の可能性があります。上書きはしていません。必要なら下の削除から消してください。';notify(state.storageError,true);}render();main.focus();});
+main.querySelector('#delete-all')?.addEventListener('click',()=>document.getElementById('delete-dialog').showModal());
+main.querySelectorAll('[data-delete-record]').forEach(b=>b.onclick=()=>{state.records=state.records.filter(r=>r.id!==b.dataset.deleteRecord);persist();if(!state.notice)notify(state.save?'この記録を画面とブラウザの保存内容から削除しました。':'この画面から記録を削除しました。');render();main.focus();});
+main.querySelectorAll('[data-family-tip]').forEach(b=>b.onclick=()=>{const tips={talk:['心配と希望を、短く伝える','落ち着いて話せるときに「あなたの体調が心配です。相談先を一緒に探せたらと思っています」と伝える準備をします。話すことで危険が増す場合は、無理に対話せず先に自分が相談してください。'],money:['お金の判断も、相談しながら','生活費や借金の負担を、相談先にそのまま伝えてください。返済の肩代わりや相手のお金を管理することを、一人で即決する必要はありません。'],limits:['できることと、難しいことを整理する','付き添いはできる、毎晩の連絡は難しいなど、自分が無理なくできる範囲を考えます。家族だけで相談し、関わり方を一緒に考えてもらうこともできます。']};const t=tips[b.dataset.familyTip];document.getElementById('family-tip').innerHTML=`<div class="today step-box" tabindex="-1"><h3>${t[0]}</h3><p>${t[1]}</p></div>`;document.querySelector('#family-tip .step-box').focus();});}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go);}});
+const quickExit=e=>{e.preventDefault();try{state.records=[];state.form={};state.concerns=[];state.memoSelected.clear();state.save=false;try{localStorage.removeItem(KEY);}catch{}main.innerHTML='';document.getElementById('print-output').textContent='';}catch{}finally{try{window.location.replace('https://tenki.jp/');}catch{window.location.href='https://tenki.jp/';}}};
+document.querySelectorAll('.js-quick-exit').forEach(a=>a.addEventListener('click',quickExit));
+document.getElementById('cancel-delete').onclick=()=>document.getElementById('delete-dialog').close();
+document.getElementById('confirm-delete').onclick=()=>{state.records=[];state.form={};state.concerns=[];state.memoSelected.clear();state.save=false;state.loaded=false;const r=removeSaved(browserStorage);if(r.ok){state.present=false;state.storageError='';notify('この道具の記録を、画面とこのブラウザからすべて削除しました。');}else{state.storageError=r.error;notify('画面内の記録は消しました。'+r.error,true);}document.getElementById('delete-dialog').close();document.getElementById('print-output').textContent='';state.page='settings';render();main.focus();};
+window.addEventListener('pageshow',e=>{if(e.persisted){state.page='home';state.records=[];state.form={};state.concerns=[];state.memoSelected.clear();state.save=false;state.loaded=false;state.started=false;state.roleSet=false;state.domainSet=false;state.role='self';state.domain='alcohol';state.age='';state.safety='';state.selectedAction='';document.getElementById('print-output').textContent='';try{state.present=localStorage.getItem(KEY)!==null;}catch{state.storageError='この環境では端末への保存が使えません。保存せずに利用できます。';}render();}});
+render();
+})();
+</script>
+</body>
+</html>

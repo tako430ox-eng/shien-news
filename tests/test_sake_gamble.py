@@ -1,0 +1,96 @@
+"""お酒・ギャンブルの困りごと（相談の準備）ページの約束を確かめる（2026-12-04）。
+
+正本は pages/sake-gamble/index.html。根拠と判断は docs/sake-gamble.md。
+実ブラウザでの確認（外部通信なし、保存の初期オフ、印刷、記録を消して閉じる）は
+PR の説明に記録した。ここでは、書き換えで約束が崩れないかを静的に確かめる。
+"""
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGE = (ROOT / "pages/sake-gamble/index.html").read_text(encoding="utf-8")
+SCRIPT = re.search(r"<script>(.*?)</script>", PAGE, re.S).group(1)
+
+
+def between(text, start, end):
+    i = text.index(start)
+    return text[i:text.index(end, i)]
+
+
+class TestSakeGamblePage(unittest.TestCase):
+    def test_single_inline_script_and_no_inline_handlers(self):
+        # サイトの CSP は build.py が script ブロックのハッシュで許す。属性のイベントは許さない
+        self.assertEqual(PAGE.count("<script"), 1)
+        self.assertNotRegex(PAGE, r"<[^>]+\son(click|load|submit|change|input)=")
+        self.assertNotIn("<script src=", PAGE)
+        self.assertNotRegex(PAGE, r"\beval\(|new Function")
+
+    def test_site_shell(self):
+        self.assertIn("<!--site-menu-->", PAGE)
+        self.assertIn('href="https://tako430ox-eng.github.io/shien-news/sake-gamble/"', PAGE)
+        self.assertNotIn("noindex", PAGE)
+        self.assertIn("くらしの助け舟", PAGE)
+
+    def test_no_external_requests_or_tracking_params(self):
+        self.assertNotIn("oai_link_source", PAGE)
+        self.assertNotRegex(PAGE, r"\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket")
+        self.assertNotRegex(PAGE, r'<(img|iframe|script)[^>]+src="https?://|<link rel="stylesheet" href="https?://')
+
+    def test_not_a_treatment_or_assessment_tool(self):
+        # 医療機器の境目（docs/sake-gamble.md）：判定・点数・治療をうたわない
+        title = between(PAGE, "<title>", "</title>")
+        self.assertNotIn("回復", title)
+        self.assertIn("相談の準備", title)
+        for word in ("AUDIT", "PGSI", "点数", "スコア", "依存度", "重症度", "診断します", "治療します"):
+            self.assertNotIn(word, PAGE, word)
+        self.assertIn("病気の診断・治療・予防のためのものではありません", PAGE)  # ガイドライン 8(1) の表示の例に合わせる
+        self.assertNotIn("回復を", PAGE)
+        self.assertNotIn("再発予防", PAGE)
+
+    def test_emergency_and_youth_lines(self):
+        self.assertIn("幻覚", PAGE)
+        self.assertIn("0120-279-338", PAGE)   # よりそいホットライン（24時間）
+        self.assertIn("0120-0-78310", PAGE)   # 24時間子供SOSダイヤル
+        self.assertIn("0120-99-7777", PAGE)   # チャイルドライン
+
+    def test_storage_is_opt_in(self):
+        self.assertIn("const KEY='recovery-step-records-v1';", SCRIPT)
+        self.assertRegex(SCRIPT, r"save:\s*false")
+
+    def test_quick_exit_always_navigates(self):
+        handler = between(SCRIPT, "const quickExit=", "\n")
+        self.assertTrue(handler.startswith("const quickExit=e=>{e.preventDefault();try{"))
+        self.assertIn("localStorage.removeItem(KEY)", handler)
+        self.assertIn("finally{try{window.location.replace('https://tenki.jp/');}", handler)
+        self.assertIn("window.location.href='https://tenki.jp/'", handler)
+        # 削除確認の画面の中にも閉じるボタンがある
+        dialog = between(PAGE, '<dialog id="delete-dialog"', "</dialog>")
+        self.assertIn("js-quick-exit", dialog)
+
+    def test_noscript_does_not_promise_deletion(self):
+        nos = between(PAGE, "<noscript>", "</noscript>")
+        self.assertIn("天気予報のページに移るだけです", nos)
+        self.assertIn("保存した記録は消えません", nos)
+
+    def test_home_choices_not_preselected(self):
+        # C1：最初の画面のラジオは選ばれていない状態で始める
+        self.assertIn("state.roleSet?state.role:''", SCRIPT)
+        self.assertIn('id="setup-status"', SCRIPT)
+
+    def test_in_menu_and_linked_from_seikatsuhi(self):
+        build = (ROOT / "scripts/build.py").read_text(encoding="utf-8")
+        self.assertIn('("sake-gamble/", "お酒・ギャンブルの困りごと（相談の準備）")', build)
+        seikatsu = (ROOT / "pages/seikatsuhi/index.html").read_text(encoding="utf-8")
+        self.assertIn('href="../sake-gamble/"', seikatsu)
+
+    def test_sources_are_watched(self):
+        watched = {p["url"] for p in json.loads((ROOT / "config/watch.json").read_text(encoding="utf-8"))["pages"]}
+        urls = set(re.findall(r"url:'([^']+)'", SCRIPT))
+        self.assertTrue(urls)
+        self.assertEqual(urls - watched, set())
+
+
+if __name__ == "__main__":
+    unittest.main()

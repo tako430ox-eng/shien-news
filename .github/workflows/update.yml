@@ -36,7 +36,7 @@ jobs:
         with:
           node-version: "22"
       - name: 家賃編と仕事を失ったときのページのテスト
-        run: node --test tests/test_yachin.cjs tests/test_shitsugyo.cjs
+        run: node --test tests/test_yachin.cjs tests/test_shitsugyo.cjs tests/test_sake_gamble.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -61,7 +61,7 @@ jobs:
       # そのときはページやスクリプトも、最初にテストしたものから変わっているので、公開する前にもう一度テストする
       - name: 公開する作業ツリーで、もう一度テスト
         run: |
-          node --test tests/test_yachin.cjs tests/test_shitsugyo.cjs
+          node --test tests/test_yachin.cjs tests/test_shitsugyo.cjs tests/test_sake_gamble.cjs
           python -m unittest discover -s tests
       - name: サイトを作る
         run: python scripts/build.py --out site
