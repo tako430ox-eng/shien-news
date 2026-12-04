@@ -99,6 +99,7 @@ SITE_MENU = [
         ("shitsugyo/", "仕事を失った・辞めたとき"),
         ("seikatsuhi/", "生活費が足りないとき"),
         ("sasaeru/", "家族や友人が生活に困っているとき（支える人へ）"),
+        ("sake-gamble/", "お酒・ギャンブルの困りごと（相談の準備）"),
         ("#help", "困ったときの相談先"),
     ]),
     ("新着とこのサイト", [
@@ -815,7 +816,7 @@ class Site:
                 text = SURVEY_MARK.sub(lambda m: self.survey_unei() if m.group(1) == "unei" else self.survey_block(m.group(1), depth), text)
                 if rel.as_posix() == "yachin/index.html":
                     text = prerender_yachin(text)
-                if rel.as_posix() in {"yachin/index.html", "shitsugyo/index.html", "seikatsuhi/index.html", "sasaeru/index.html"}:
+                if rel.as_posix() in {"yachin/index.html", "shitsugyo/index.html", "seikatsuhi/index.html", "sasaeru/index.html", "sake-gamble/index.html"}:
                     text = text.replace("</head>", self.share_meta() + "</head>", 1)
                 text = add_csp(text)
                 dst.write_text(text, encoding="utf-8")
