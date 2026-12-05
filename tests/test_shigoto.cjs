@@ -1,0 +1,126 @@
+// 仕事を探す・学び直す（pages/shigoto/）の画面の中の動き。linkedom で動かす（`npm ci --ignore-scripts` で入る）。
+// 相談メモ：書いた欄だけを出す・選んでいない質問を埋めない・送らない保存しない・消せる。入口を選ぶとその段だけを出す。
+const {test, before} = require('node:test');
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+// SHIGOTO_PAGE を渡すと、そのページ（公開用に作ったもの）で走らせる（update.yml）
+const html = readFileSync(process.env.SHIGOTO_PAGE || path.join(__dirname, '../pages/shigoto/index.html'), 'utf8');
+let parseHTML;
+before(async () => {
+  try { ({parseHTML} = await import('linkedom')); } catch (e) {
+    if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e;
+    throw new Error('テスト用の部品 linkedom が入っていません。`npm ci --ignore-scripts` を実行してから走らせてください。（ページの不具合ではありません）');
+  }
+});
+
+function page(hash = '') {
+  const {document, Event} = parseHTML(html);
+  // 画面の配置はないので、移る・フォーカスの動きは何もしない形にする
+  for (const s of document.querySelectorAll('.situation')) { s.scrollIntoView = () => {}; s.focus = () => {}; }
+  const script = [...document.querySelectorAll('script')].find(el => el.textContent.includes('buildMemo'));
+  assert.ok(script);
+  let api = null;
+  const stored = [];
+  const winHandlers = {};
+  const window = {
+    __SHIGOTO_TEST__: x => { api = x; },
+    addEventListener(t, fn) { (winHandlers[t] = winHandlers[t] || []).push(fn); },
+    print() { stored.push('print:' + document.documentElement.classList.contains('print-memo')); },
+  };
+  // 保存や送信に使う道具は、触ったら失敗するようにして渡す
+  const trap = name => new Proxy({}, {get() { throw new Error(name + ' を使った'); }});
+  vm.runInNewContext(script.textContent, {
+    window, document, location: {hash}, history: {replaceState() {}}, navigator: {clipboard: {writeText: t => { stored.push(t); return Promise.resolve(); }}},
+    localStorage: trap('localStorage'), sessionStorage: trap('sessionStorage'), fetch: () => { throw new Error('fetch を使った'); },
+    setTimeout: fn => fn(), console, Array, JSON,
+  });
+  const id = k => document.getElementById(k);
+  const type = (k, v) => { id(k).value = v; id('memoForm').dispatchEvent(new Event('input', {bubbles: true})); };
+  const choose = (name, v) => {
+    // ブラウザの同じ名前のラジオと同じく、1つだけを選んだ状態にする（linkedom は自動でほかを外さない）
+    for (const r of document.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === v;
+    id('memoForm').dispatchEvent(new Event('change', {bubbles: true}));
+  };
+  return {document, id, type, choose, api, stored, Event};
+}
+
+const checkedOf = (p, name) => ([...p.document.querySelectorAll(`input[name="${name}"]`)].find(r => r.checked) || {value: ''}).value;
+
+test('スクリプトが動くと書く欄が出て、一覧は隠れる。最初は何も書かれていない', () => {
+  const p = page();
+  assert.equal(p.id('memoForm').hidden, false);
+  assert.equal(p.id('memoPlain').hidden, true);
+  assert.equal(p.id('memoText').getAttribute('data-empty'), '1');
+  assert.equal(p.api.buildMemo(), '');
+});
+
+test('書いた欄だけがメモに出て、書いていない欄や選んでいない質問は出ない', () => {
+  const p = page();
+  p.type('m_sagyo', '接客、レジ');
+  const memo = p.id('memoText').textContent;
+  assert.match(memo, /【これまでしてきた作業（職業名でなくてかまいません）】\n接客、レジ/);
+  assert.doesNotMatch(memo, /収入が必要な時期|今、相談したいこと|学ぶ場合|相談で確かめたいこと/);
+  assert.match(memo, /【相談したあとで（書き足す）】/);
+});
+
+test('相談したいことを選ぶと、その確かめたいことだけが出る（訓練）', () => {
+  const p = page();
+  p.choose('m_want', 'kunren');
+  p.choose('m_income', 'kongetsu');
+  const memo = p.id('memoText').textContent;
+  assert.match(memo, /【今、相談したいこと】職業訓練や学び直しを考えたい/);
+  assert.match(memo, /【収入が必要な時期】今月が厳しい/);
+  assert.match(memo, /受講と給付は別に決まる/);
+  assert.doesNotMatch(memo, /応募書類と面接/);
+});
+
+test('入口を選ぶとその段だけが出て、メモの相談したいことがまだなら合わせる。選んであれば変えない', () => {
+  const p = page();
+  const link = p.document.querySelector('[data-pick="heikou"]');
+  link.dispatchEvent(new p.Event('click', {bubbles: true}));
+  const shown = [...p.document.querySelectorAll('.situation')].filter(s => !s.hidden).map(s => s.id);
+  assert.deepEqual(shown, ['heikou']);
+  assert.equal(checkedOf(p, 'm_want'), 'heikou');
+  p.document.querySelector('[data-pick="kunren"]').dispatchEvent(new p.Event('click', {bubbles: true}));
+  assert.equal(checkedOf(p, 'm_want'), 'heikou');
+});
+
+test('アドレスの #kunren で開くと、その段だけを出す', () => {
+  const p = page('#kunren');
+  const shown = [...p.document.querySelectorAll('.situation')].filter(s => !s.hidden).map(s => s.id);
+  assert.deepEqual(shown, ['kunren']);
+});
+
+test('消すと全部の欄と選択が空になる', () => {
+  const p = page();
+  p.type('m_joken', '夕方まで');
+  p.choose('m_income', 'isoganai');
+  p.id('memoClear').dispatchEvent(new p.Event('click', {bubbles: true}));
+  assert.equal(p.id('m_joken').value, '');
+  assert.equal(checkedOf(p, 'm_income'), '');
+  assert.equal(p.id('memoText').getAttribute('data-empty'), '1');
+});
+
+test('メモだけを印刷：空のときは印刷しない。書いてあれば印刷の間だけ印を付け、終わったら外す', () => {
+  const p = page();
+  p.id('memoPrint').dispatchEvent(new p.Event('click', {bubbles: true}));
+  assert.deepEqual(p.stored, []);
+  p.type('m_ki', '介護職の求人');
+  p.id('memoPrint').dispatchEvent(new p.Event('click', {bubbles: true}));
+  assert.deepEqual(p.stored, ['print:true']);
+  assert.equal(p.document.documentElement.classList.contains('print-memo'), false);
+});
+
+test('メモのコピー：書いた内容をコピーする。空のときはコピーしない', async () => {
+  const p = page();
+  const btn = p.document.querySelector('[data-copy="memoText"]');
+  btn.dispatchEvent(new p.Event('click', {bubbles: true}));
+  assert.deepEqual(p.stored, []);
+  p.type('m_tetsudai', '応募書類');
+  btn.dispatchEvent(new p.Event('click', {bubbles: true}));
+  assert.equal(p.stored.length, 1);
+  assert.match(p.stored[0], /応募書類/);
+});

@@ -1,0 +1,520 @@
+"""仕事を探す・学び直したい人向けの行動支援ページを作る（2026-12-05、初版）。
+
+出力：pages/shigoto/index.html
+（pages/ は build.py がそのまま公開先へ写す。サイトマップにも自動で載る）
+
+もとにした計画：「再就職・学び直し支援 詳細計画と初版仕様」（外部で作られた設計提案、2026-12-03）と
+発展ロードマップの段階6「本人が望む生活の安定と機会につなげる」。どこを採り、どこを変えたかは docs/shigoto.md。
+
+文章はこのファイルの中にある。直すときはここを直して
+  python scripts/make_shigoto.py
+を実行し、できた pages/shigoto/ もいっしょに保存する。テスト TestShigoto（tests/test_shigoto.py）が一致を確かめる。
+
+決まり（docs/shigoto.md に、案内と根拠の対応表がある）
+- 制度について書くことは、公式資料で確かめたものだけ。確かめた資料は SRC に、確かめた日と一緒に書き、ページの下に出典として出す。
+- 仕事や学び直しを、このサイトのほかの案内を使う条件にしない。休む・支援を受け続けることも選べると書く。
+- 就職・収入・受講・給付を約束しない。「受講と給付は別に決まる」「勧められたことは決まったことではない」を書く。
+- 「無料」は何が無料かを書く（受講料は無料、テキスト代などは自己負担）。月10万円の給付金は、条件と一緒にだけ書く。
+- 当サイトの判断は「当サイトの判断です」と書く。
+- 相談メモは、この画面の中だけで作る。どこにも送らず、保存もしない（localStorage なども使わない）。
+  書いていない欄はメモに出さない（「分からない」を勝手に埋めない）。
+- ページを開いただけで外のサーバーに接続するものを入れない。
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from make_seikatsuhi import SRC as SEI_SRC, a, e, facts, nexts, today
+from make_shitsugyo import CALLS, LOGO, SRC as SHI_SRC, say
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "pages" / "shigoto"
+BASE = "https://tako430ox-eng.github.io/shien-news/"
+PATH = "shigoto/"
+UPDATED = "2026年12月5日"
+
+# ---------------------------------------------------------------- 出典
+# (名前, URL, 確かめた日)。このページで使う中身を名前に書く。
+SRC = {
+    "hwSoudan": ("厚生労働省：ハローワークの相談支援（希望条件に合った求人探し、応募書類の書き方、面接の受け答えを無料で支援。応募条件が合わないときの企業への条件確認や応募前の職場見学の調整、職業訓練の受講あっせん（受講料は無料、テキスト代などは自己負担）。来所の予約は不要）",
+                 "https://www.mhlw.go.jp/stf/newpage_27742.html", "2026-12-05"),
+    "hwList": SHI_SRC["hwList"],
+    "hwis": ("ハローワークインターネットサービス（全国のハローワークで受け付けた求人の検索。オンラインでの求職申込みと求職者マイページ）",
+             "https://www.hellowork.mhlw.go.jp/", "2026-12-05"),
+    "hellotraining": ("厚生労働省：ハロートレーニングについて知る（離職者向けの公共職業訓練と求職者支援訓練。原則受講料無料、テキスト代は自己負担。求職申込み・職業相談 → 受講申込み → 面接・筆記試験等 → 受講あっせん）",
+                      "https://www.mhlw.go.jp/hellotraining/about/", "2026-12-05"),
+    "kyushoku": ("厚生労働省：求職者支援制度のご案内（訓練受講の要件、職業訓練受講手当 月10万円の要件：本人収入月8万円以下・世帯収入月30万円以下・世帯の金融資産300万円以下・出席など。訓練期間は2か月から6か月。給付金を受けずに無料の訓練だけ受けられる人もいる）",
+                 "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/kyushokusha_shien/index.html", "2026-12-05"),
+    "kyouiku": ("厚生労働省：教育訓練給付制度（専門実践は経費の50%・年間上限40万円、特定一般は40%・上限20万円、一般は20%・上限10万円。条件を満たすと割合が上がる。指定講座は教育訓練講座検索システムで探せる）",
+                "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/jinzaikaihatsu/kyouiku.html", "2026-12-05"),
+    "kyouikuTetsuzuki": ("厚生労働省：教育訓練給付金 手続きの流れ（専門実践・特定一般は訓練前キャリアコンサルティングと受給資格確認が必要。一般・特定一般は修了日の翌日から1か月以内に支給申請。申請先はハローワーク）",
+                         "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/jinzaikaihatsu/kyouiku_00014.html", "2026-12-05"),
+    "hwKyouiku": ("ハローワークインターネットサービス：教育訓練給付制度（受講開始日時点で雇用保険の加入期間3年以上、初めての人は一般・特定一般1年以上・専門実践2年以上。離職した人は離職日の翌日から受講開始日まで1年以内。専門実践・特定一般の受給資格確認は受講開始日の2週間前まで）",
+                  "https://www.hellowork.mhlw.go.jp/insurance/insurance_education.html", "2026-12-05"),
+    "jobtag": ("厚生労働省：職業情報提供サイト（job tag）個人での利用（仕事の内容・スキル・資格などから職業を検索、経験した職業と希望する職業の比較、職業興味検査など）",
+               "https://shigoto.mhlw.go.jp/User/personaluse", "2026-12-05"),
+    "jobcard": ("厚生労働省：マイジョブ・カード 求職者の方へ（職歴やスキルの整理、履歴書・職務経歴書の作成・編集。作成・編集にはアカウント登録が必要）",
+                "https://www.job-card.mhlw.go.jp/guidance/jobseeker", "2026-12-05"),
+    "icc": ("厚生労働省委託事業 キャリア形成・リスキリング推進事業：個人向けの無料キャリアコンサルティング（在職者と求職者。対面かオンライン、1回60分。ジョブ・カードは書ける部分までで申し込める。職業紹介は行わない）",
+            "https://carigaku.mhlw.go.jp/icc/", "2026-12-05"),
+    "mothers": ("厚生労働省：マザーズハローワーク事業（子ども連れで来所できる、キッズコーナー、子育てに理解のある企業の求人、保育所が決まっていなくても相談できる、オンライン相談、利用は無料）",
+                "https://www.mhlw.go.jp/stf/newpage_21046.html", "2026-12-05"),
+    "saposute": ("厚生労働省：地域若者サポートステーション（働くことに悩みを抱えている15歳から49歳までの人の就労を支援。令和7年4月現在、全国179か所）",
+                 "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/jinzaikaihatsu/saposute.html", "2026-12-05"),
+    "saposuteNet": ("サポステ・ネット（厚生労働省）：サポステとは（仕事も学校もしていない15歳〜49歳。個別相談は無料。職場体験、コミュニケーション講座、就職後の相談。電話かメールで予約）",
+                    "https://saposute-net.mhlw.go.jp/about.html", "2026-12-05"),
+    "konkyu": ("厚生労働省：生活困窮者自立支援制度（自立相談支援で一緒に支援プランを作る。就労準備支援は、すぐに働くことが難しい人に原則1年、プログラムに沿って支援。いわゆる中間的就労）",
+               "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000059425.html", "2026-12-05"),
+    "ichiran": SEI_SRC["ichiran"],
+    "hwEnchou": SHI_SRC["hwEnchou"],
+    "sumakoma": SEI_SRC["sumakoma"],
+    "mhlwTel": SEI_SRC["mhlwTel"],
+}
+
+TITLE = "仕事を探す・学び直すとき、次の一歩と相談先"
+DESC = ("再就職したい、学び直したい、どんな働き方なら続けられるか迷っている人へ。したいことを選ぶと、今日できる一歩と、ハローワークなどでそのまま言える文が出ます。"
+        "職業訓練（受講料は原則無料、テキスト代は自己負担）、求職者支援制度、教育訓練給付金の条件と手続きの期限、job tag・ジョブ・カード・無料キャリアコンサルティングの使い方。"
+        "相談に持っていくメモも作れます（送らず、保存もしません）。厚生労働省などの資料で確かめました。")
+
+HWLIST = SRC["hwList"][1]
+HWIS = SRC["hwis"][1]
+ICC = SRC["icc"][1]
+ICHIRAN = SRC["ichiran"][1]
+JOBTAG = SRC["jobtag"][1]
+
+# ---------------------------------------------------------------- 緊急の案内（本文より前）
+SAFETY = f"""<div class="notice" id="kinkyu">
+<p class="notice-h">今月の生活費や住まいが足りないとき</p>
+<p>仕事探しや学び直しと<b>同時に</b>、生活の相談ができます。仕事が決まるまで待たなくてかまいません（当サイトの判断です）。</p>
+<ul>
+<li>今夜寝る場所がない：<a href="{{up}}seikatsuhi/#nerubasho">今夜寝る場所がないときの案内</a></li>
+<li>食べ物・お金・支払い・借金：<a href="{{up}}seikatsuhi/">生活費が足りないとき</a></li>
+<li>家賃：<a href="{{up}}yachin/">家賃が払えないとき</a></li>
+<li>辞めた直後の健康保険・年金・失業給付（期限があります）：<a href="{{up}}shitsugyo/">仕事を失った・辞めたとき</a></li>
+</ul>
+<p class="notice-h">死にたいほどつらいとき・話を聞いてほしいとき</p>
+<p>よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間）。ほかの<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>もあります（まもろうよ こころ・厚生労働省）。</p>
+</div>"""
+
+# ---------------------------------------------------------------- したいことを選ぶ（リンクなので、スクリプトが動かなくても使える）
+# (id, 入口の名前, 説明, メモの「相談で確かめたいこと」)
+CHOICES = [
+    ("keiken", "今ある経験を生かして仕事を探したい", "ハローワークで、応募できる仕事を相談する",
+     ["今の経験で応募できる仕事はあるか", "応募書類と面接の準備"]),
+    ("heikou", "仕事を探しながら、足りない部分を学びたい", "気になる仕事で求められることを確かめる",
+     ["気になる仕事で求められること", "今の経験で足りていること・足りないこと", "足りない部分を、どう学べばよいか"]),
+    ("kunren", "職業訓練や学び直しを考えたい", "受講料・生活費・条件をハローワークで聞く",
+     ["受講できる条件と選考", "受講料以外の自己負担と、払う時期", "受講中の生活費と、給付金の条件（受講と給付は別に決まる）"]),
+    ("hatarakikata", "どんな働き方なら続けられるか相談したい", "時間・体調・子育てなどの条件から考える",
+     ["条件に合う仕事の探し方", "使える相談先"]),
+    ("mada", "まだ決まっていない・今は休みたい", "決めないままでも相談できる",
+     ["何から考えればよいか"]),
+]
+
+TOOL = (
+    '<section id="tool" class="stack" aria-labelledby="tool-h">\n'
+    '<h2 id="tool-h">今、考えていることを選ぶ</h2>\n'
+    '<p class="small">一つ選ぶと、今日できる一歩と、相談先でそのまま言える文に進みます。あとで選び直せます。選んだ内容はどこにも送らず、保存もしません。</p>\n'
+    '<ul class="links choices">'
+    + "".join(f'<li class="tool"><a href="#{k}" data-pick="{k}">{t}</a><span class="small">{d}</span></li>' for k, t, d, _ in CHOICES)
+    + '</ul>\n'
+    '<p><a href="#memo">相談に持っていくメモを作る ↓</a></p>\n'
+    '<p><a href="#denwa">電話や外出が難しいときの相談の始め方 ↓</a></p>\n'
+    '<p class="btn-row" id="showAllRow" hidden><button type="button" class="btn" id="showAll">ほかの選び方も見る</button></p>\n'
+    '<p class="status small" id="status" role="status"></p>\n'
+    '</section>'
+)
+
+BTN_HW = f'<a class="btn primary" href="{e(HWLIST)}" rel="noopener">近くのハローワークを探す（都道府県から）</a>'
+
+# ---------------------------------------------------------------- 1. 今ある経験で探す
+KEIKEN = f"""<section class="situation stack" id="keiken" aria-labelledby="keiken-h" tabindex="-1">
+<h2 id="keiken-h">今ある経験を生かして仕事を探したい</h2>
+{today("ハローワークで、今の経験で応募できる仕事を相談する", [
+    ("相談先", "住んでいる地域の<b>ハローワーク</b>。来所の予約は要りません。相談は無料です（厚生労働省）。"),
+    ("相談できること", "希望の条件に合う求人探し、応募書類の書き方、面接の受け答え。求人の応募条件が合わないときに会社へ条件を確かめたり、応募前の職場見学を調整したりもします（厚生労働省）。"),
+    ("持っていくもの", "下の<a href=\"#memo\">相談メモ</a>があると話しやすくなります。全部埋まっていなくてかまいません（当サイトの判断です）。"),
+], act=BTN_HW, aux=a(HWIS, "求人を自分で探す（ハローワークインターネットサービス）"))}
+{say("keiken", "ハローワークでそのまま言う文",
+     "再就職を考えています。今までの経験で応募できる仕事があるか相談したいです。働ける時間や通勤の条件も一緒に整理したいです。")}
+{nexts([
+    ("求人を見るときに分けて見ること", "<ul><li>必ず要る資格・経験</li><li>あれば歓迎されること</li><li>入ってから教えてもらえること</li><li>書いていなくて、応募の前に聞きたいこと（勤務時間、休み、通勤、研修など）</li></ul>"
+     "<p>歓迎されることを満たしていないだけで、応募できないとは限りません。応募できるかは、ハローワークか求人を出した会社に確かめてください（当サイトの判断です）。</p>"),
+    ("経験の整理や応募書類を一人で進めたいとき", f"<p>{a(SRC['jobcard'][1], 'マイジョブ・カード（厚生労働省）')}で、職歴やスキルを整理し、履歴書・職務経歴書を作れます。作成・編集にはアカウント登録が必要です（厚生労働省）。登録したくないときは、ハローワークで応募書類の相談をするか、下の相談メモを使ってください。</p>"),
+    ("失業給付を受けている人", "<p>受け取っている間に、アルバイトや試用期間などで働いたときは、必ず申告してください。手続きと期限は<a href=\"{up}shitsugyo/#hellowork\">仕事を失った・辞めたときの「ハローワークで失業給付」</a>にまとめています。</p>"),
+])}
+</section>"""
+
+# ---------------------------------------------------------------- 2. 探しながら学ぶ
+HEIKOU = f"""<section class="situation stack" id="heikou" aria-labelledby="heikou-h" tabindex="-1">
+<h2 id="heikou-h">仕事を探しながら、足りない部分を学びたい</h2>
+{today("気になる仕事で、求められていることを確かめる", [
+    ("調べる先", "<b>job tag</b>（厚生労働省の職業情報提供サイト）で、仕事の内容や必要な知識・技能を調べられます。経験した仕事と希望する仕事を比べることもできます（厚生労働省）。"),
+    ("相談先", "実際の求人で何が求められているかは、ハローワークで求人を見ながら相談できます（厚生労働省）。"),
+    ("注意", "同じ職業名でも、職場によって仕事の中身や条件は違います。調べた結果で、向いている仕事が決まるわけではありません（当サイトの判断です）。"),
+], act=f'<a class="btn primary" href="{e(JOBTAG)}" rel="noopener">仕事の内容を調べる（job tag）</a>',
+   aux=a(HWLIST, "近くのハローワークを探す（都道府県から）"))}
+{say("heikou", "ハローワークでそのまま言う文",
+     "仕事を探しながら、足りない部分を学ぶことも考えています。気になっている仕事で求められることと、今の経験で足りていることを一緒に確かめたいです。")}
+{nexts([
+    ("足りない部分をどう学ぶか", "<p>短い練習で足りるか、入ってからの研修で学べるか、講座が要るかは、仕事と人によって違います。講座に申し込む前に、ハローワークで「この仕事に応募するには、何を学べばよいですか」と聞いてください（当サイトの判断です）。職業訓練は<a href=\"#kunren\">職業訓練や学び直しを考えたい</a>にまとめています。</p>"),
+    ("経験や希望の整理を、人と一緒にしたいとき", f"<p>{a(ICC, '無料のキャリアコンサルティング（厚生労働省の委託事業）')}を、仕事をしている人も探している人も受けられます。対面かオンラインで、1回60分です。ジョブ・カードを事前に作ることになっていますが、書ける部分までで申し込めます。職業紹介はしていません（厚生労働省委託事業）。回数や予約の条件は、申し込むときに確かめてください。</p>"),
+])}
+</section>"""
+
+# ---------------------------------------------------------------- 3. 職業訓練・学び直し
+KUNREN = f"""<section class="situation stack" id="kunren" aria-labelledby="kunren-h" tabindex="-1">
+<h2 id="kunren-h">職業訓練や学び直しを考えたい</h2>
+{today("ハローワークで、職業訓練について聞く", [
+    ("相談先", "住所地のハローワーク。職業訓練（ハロートレーニング）は、ハローワークで求職の申込みと相談をし、受講の申込み、面接や筆記試験などを経て、受講のあっせんを受けてから始まります（厚生労働省）。"),
+    ("費用", "受講料は原則無料です。<b>テキスト代は自己負担</b>です（厚生労働省）。"),
+    ("聞くこと", "どんな訓練があるか、募集の時期と選考、通う日と時間、自己負担、訓練中の生活費。"),
+], act=BTN_HW, aux=a(SRC["hellotraining"][1], "ハロートレーニングの説明（厚生労働省）"))}
+{say("kunren", "ハローワークでそのまま言う文",
+     "職業訓練を考えています。受講できる条件、学ぶ内容、自己負担、受講中の生活費、修了したあとに目指せる仕事を確かめたいです。")}
+{nexts([
+    ("雇用保険の失業給付を受けている人", "<p>主に雇用保険を受けている人のための職業訓練（公共職業訓練の離職者訓練）があります（厚生労働省）。受けられるか、受講中の失業給付がどうなるかは、ハローワークで聞いてください。</p>"),
+    ("雇用保険を受けられない人・受け取りが終わった人：求職者支援制度",
+     facts([
+         ("対象", "ハローワークに求職の申込みをしていて、雇用保険の被保険者や受給資格者でない人。ハローワークが、職業訓練などの支援が必要と認めた人（厚生労働省）。収入の少ないパートなどで働きながら、正社員を目指す人も対象になる場合があります（厚生労働省）。"),
+         ("訓練", "受講料が無料の職業訓練（求職者支援訓練）。期間は2か月から6か月です（厚生労働省）。"),
+         ("給付金", "条件を満たすと、訓練の間<b>月10万円</b>の給付金（職業訓練受講手当）が出ます。主な条件：本人の収入が月8万円以下、世帯の収入が月30万円以下、世帯の金融資産が300万円以下、訓練の日に出席する（やむを得ない理由で休んだときも8割以上の出席）など（厚生労働省）。"),
+         ("注意", "給付金の条件に当たらなくても、無料の訓練だけ受けられる場合があります（厚生労働省）。受講できるかと、給付金を受けられるかは、別々に決まります。"),
+     ]) + "<p>出席の条件の例外や交通費だけを受けられる場合は、<a href=\"{up}shitsugyo/#kyushoku\">仕事を失った・辞めたときの「求職者支援制度」</a>に書いています。</p>"),
+    ("自分で講座を選んで学びたい：教育訓練給付金",
+     facts([
+         ("しくみ", "厚生労働大臣が指定した講座を受けたとき、払った受講料などの一部が支給されます。一般は20%（上限10万円）、特定一般は40%（上限20万円）、専門実践は50%（年間上限40万円）で、修了後に資格を取って就職するなどの条件を満たすと割合が上がります（厚生労働省）。"),
+         ("対象", "受講を始める日に、雇用保険に入っていた期間が3年以上（初めて受ける人は、一般・特定一般は1年以上、専門実践は2年以上）。辞めた人は、辞めた日の翌日から受講を始める日まで<b>1年以内</b>（ハローワーク）。"),
+         ("期限", "特定一般と専門実践は、受講の前に訓練前キャリアコンサルティングを受け、<b>受講を始める日の2週間前まで</b>にハローワークで受給資格確認の手続きをします（ハローワーク）。一般と特定一般の支給の申請は、修了した日の翌日から1か月以内です（厚生労働省）。"),
+         ("注意", "指定講座を選んだだけでは、受けられるかは決まりません。受講料を払う時期と、給付金が出る時期は違います。当てはまるか分からないときは、申し込む前に住所地のハローワークで確かめてください。"),
+     ]) + f"<p>{a('https://www.kyufu.mhlw.go.jp/kensaku/', '指定講座を探す（教育訓練講座検索システム・厚生労働省）')}</p>"),
+    ("申し込む前に確かめること",
+     "<ul><li>目指す仕事と、この講座で学べること</li><li>受講料以外にかかるお金（テキスト・交通・パソコンなど）と、払う時期</li><li>募集の締め切り、始まる日、通う日と時間</li>"
+     "<li>受講中の生活費と、修了してから最初の給料が入るまでの見通し</li><li>給付金の対象か、受講前に要る手続き</li><li>続けられなくなったときの相談先と、払ったお金の扱い</li></ul>"
+     "<p>全部に答えが出ていても、受講・給付・採用が決まったわけではありません。分からないところを相談先で確かめるための一覧です（当サイトの判断です）。</p>"),
+    ("受講中の生活費が心配なとき", "<p>訓練を考えることと、生活の相談は同時にできます。<a href=\"{up}seikatsuhi/#tarinai\">毎月の生活費が足りないとき</a>の自立相談支援機関に、「職業訓練を考えていて、その間の生活費が心配です」と伝えてください。家賃は<a href=\"{up}yachin/\">家賃が払えないとき</a>にまとめています。</p>"),
+])}
+</section>"""
+
+# ---------------------------------------------------------------- 4. 働き方から考える
+HATARAKIKATA = f"""<section class="situation stack" id="hatarakikata" aria-labelledby="hatarakikata-h" tabindex="-1">
+<h2 id="hatarakikata-h">どんな働き方なら続けられるか相談したい</h2>
+{today("できること・難しいことを書き出して、相談する", [
+    ("相談先", "ハローワークで、働ける時間・通勤・体調・家族の事情などの条件を伝えて、仕事の探し方を相談できます（厚生労働省）。経験や希望を整理する相談だけなら、無料のキャリアコンサルティングも使えます。対面かオンラインで、職業紹介はしていません（厚生労働省委託事業）。"),
+    ("伝え方", "病名や家族の事情を詳しく言わなくても、「長い時間の立ち仕事は難しい」「夕方までに帰りたい」のように、条件だけを伝えられます（当サイトの判断です）。"),
+], act=f'<a class="btn primary" href="{e(ICC)}" rel="noopener">無料のキャリアコンサルティングを見る</a>',
+   aux=a(HWLIST, "近くのハローワークを探す（都道府県から）"))}
+{say("hatarakikata", "相談先でそのまま言う文",
+     "どんな働き方なら続けられるか相談したいです。働ける時間や通勤などの条件を伝えるので、合う仕事の探し方を一緒に考えてほしいです。")}
+{nexts([
+    ("子育てをしながら働きたい", f"<p>{a(SRC['mothers'][1], 'マザーズハローワーク・マザーズコーナー（厚生労働省）')}では、子ども連れで相談でき、子育てに理解のある会社の求人を紹介しています。保育所が決まっていなくても相談できます。オンラインの相談もあり、利用は無料です（厚生労働省）。</p>"),
+    ("15〜49歳で、仕事も学校もしていない", f"<p>{a(SRC['saposuteNet'][1], '地域若者サポートステーション（サポステ）')}は、働くことに悩んでいる人の相談を受けています。個別の相談は無料で、職場体験やコミュニケーションの講座、就職したあとの相談もあります。近くのサポステに電話かメールで予約します（厚生労働省）。全国に179か所あります（令和7年4月現在、厚生労働省）。</p>"),
+    ("すぐに働くのが難しい・生活のことも相談したい", f"<p>{a(ICHIRAN, '自立相談支援機関')}で、困っていることを話すと、一緒に支援の計画を作ります。すぐに働くのが難しい人には、原則1年、プログラムに沿って働く準備を支える「就労準備支援」や、その人に合った作業をしながら支える「就労訓練」（いわゆる中間的就労）があります（厚生労働省）。地域で行っているかは、窓口で確かめてください。</p>"),
+])}
+</section>"""
+
+# ---------------------------------------------------------------- 5. まだ決まっていない・休みたい
+MADA = f"""<section class="situation stack" id="mada" aria-labelledby="mada-h" tabindex="-1">
+<h2 id="mada-h">まだ決まっていない・今は休みたい</h2>
+{today("決めないまま、今の状況を話す", [
+    ("相談先", "仕事のことだけなら、無料のキャリアコンサルティング（ジョブ・カードは書ける部分までで申し込めます。厚生労働省委託事業）。生活の困りごとも一緒のときは、自立相談支援機関です（厚生労働省）。"),
+    ("休むこと", "体や生活を立て直すために休む、今は支援を受け続ける、というのも一つの選び方です。このサイトでは、仕事や学び直しを、ほかの案内を使う条件にしていません（当サイトの判断です）。"),
+], act=f'<a class="btn primary" href="{e(ICHIRAN)}" rel="noopener">自立相談支援機関を探す（都道府県別の一覧）</a>',
+   aux=a(ICC, "無料のキャリアコンサルティング（厚生労働省の委託事業）"))}
+{say("mada", "相談先でそのまま言う文",
+     "仕事のことで迷っていて、まだ何をしたいか決まっていません。今の状況を話して、何から考えればよいか一緒に整理したいです。")}
+{nexts([
+    ("失業給付を受けている人が、しばらく働けないとき", "<p>失業給付は、働ける状態で仕事を探していることが条件です。病気・けが・妊娠・出産・育児などで30日以上働けないときは、受け取れる期間を延ばす手続きがあります（ハローワーク）。<a href=\"{up}shitsugyo/#hellowork\">仕事を失った・辞めたときの「ハローワークで失業給付」</a>に手続きをまとめています。</p>"),
+    ("あとで考えたくなったら", "<p>このページの<a href=\"#tool-h\">選ぶところ</a>から、いつでも選び直せます。</p>"),
+])}
+</section>"""
+
+# ---------------------------------------------------------------- 相談メモ（画面の中だけ。送らない・保存しない）
+MEMO_PLAIN = ["今、相談したいこと（上の5つのどれか、または分からない）", "収入が必要な時期（今月が厳しい・数か月のうち・今は急がない・分からない）",
+              "これまでしてきた作業（職業名でなくてかまいません）", "働くときに大切な条件・難しいこと", "学ぶ場合の条件（通える時間・費用・パソコンなど）",
+              "気になる仕事・求人・講座", "手伝ってほしいこと"]
+
+INCOME = [("kongetsu", "今月が厳しい"), ("sukagetsu", "数か月のうちに必要"), ("isoganai", "今は急がない"), ("wakaranai", "分からない")]
+FIELDS = [  # (id, ラベル, 例, 複数行か)
+    ("m_sagyo", "これまでしてきた作業（職業名でなくてかまいません）", "例：接客、発注、データ入力、清掃、日程の調整", True),
+    ("m_joken", "働くときに大切な条件・難しいこと", "例：働ける時間、通勤、休み、体のこと", True),
+    ("m_manabu", "学ぶ場合の条件", "例：通える時間、費用、パソコンやスマホ", True),
+    ("m_ki", "気になる仕事・求人・講座", "例：求人の名前やアドレス", False),
+    ("m_tetsudai", "手伝ってほしいこと", "例：仕事選び、応募書類、費用のこと", True),
+]
+
+
+def radios(name: str, legend: str, opts: list[tuple[str, str]]) -> str:
+    rows = "".join(f'<label class="opt"><input type="radio" name="{name}" value="{v}"><span>{t}</span></label>' for v, t in opts)
+    return f'<fieldset><legend>{legend}</legend><div class="opts">{rows}</div></fieldset>'
+
+
+def field(fid: str, label: str, hint: str, multi: bool) -> str:
+    box = (f'<textarea id="{fid}" rows="3" aria-describedby="{fid}_h"></textarea>' if multi
+           else f'<input type="text" class="wide" id="{fid}" aria-describedby="{fid}_h">')
+    return f'<div class="field"><label for="{fid}">{label}</label><span class="small" id="{fid}_h">{hint}</span>{box}</div>'
+
+
+MEMO = (
+    '<section id="memo" class="stack" aria-labelledby="memo-h">\n'
+    '<h2 id="memo-h">相談に持っていくメモを作る（書ける所だけ）</h2>\n'
+    '<p>相談の前に、次のことを書き出しておくと話しやすくなります。全部埋まっていなくてかまいません。名前・住所・病名は書かなくてかまいません。</p>\n'
+    '<ul id="memoPlain">' + "".join(f"<li>{t}</li>" for t in MEMO_PLAIN) + '</ul>\n'
+    '<div id="memoForm" class="choose" hidden>\n'
+    '<p class="small">書いた内容は、この画面の中だけで使います。どこにも送らず、保存もしません。ページを閉じたり読み込み直したりすると消えるので、要るときはコピーか印刷をしてください。</p>\n'
+    + radios("m_want", "今、相談したいこと", [(k, t) for k, t, _, _ in CHOICES[:4]] + [("mada", "まだ決まっていない・分からない")]) + "\n"
+    + radios("m_income", "収入が必要な時期", INCOME) + "\n"
+    + "\n".join(field(*f) for f in FIELDS) + "\n"
+    '<div class="say memo-out"><p class="say-h">相談メモ（見せる前に読み直してください）</p><p id="memoText" class="memo-text"></p>'
+    '<p class="btn-row"><button type="button" class="copy" data-copy="memoText">メモをコピー</button> <button type="button" class="copy" id="memoPrint">メモだけを印刷</button> <span class="copy-msg" role="status"></span></p></div>\n'
+    '<p class="btn-row"><button type="button" class="btn" id="memoClear">書いた内容を消す</button></p>\n'
+    '</div>\n'
+    '</section>'
+)
+
+# ---------------------------------------------------------------- 共通：電話や外出が難しい・相談のあとで
+COMMON = f"""<h2 id="denwa">電話や外出が難しいとき</h2>
+<ul>
+<li>このページの「そのまま言う文」を、電話で読み上げるか、窓口で画面を見せてください。</li>
+<li>ハローワークの求職の申込みは、{a(HWIS, "ハローワークインターネットサービス")}からオンラインでもできます。求職者マイページを開くと、ハローワークなどからのメッセージを受け取れます（ハローワークインターネットサービス）。</li>
+<li>無料のキャリアコンサルティングは、オンラインでも受けられます（厚生労働省委託事業）。</li>
+<li><b>電話も外出もむずかしく、頼める人もいないとき</b>　生活の困りごとも一緒なら、厚生労働省の「すまこま。」に、メールのフォームで相談を始められます。メールは24時間送れます。返事がいつ来るかは、案内に書かれていません。{a(SEI_SRC["sumakoma"][1], "すまこま。「初めての方へ」")}</li>
+<li>家族や友人に手伝ってもらえるときは、<a href="{{up}}sasaeru/denwa/">代わりに電話するときの手順（支える人へ）</a>を一緒に見てください。</li>
+</ul>
+
+<h2 id="ato">相談のあとで</h2>
+<h3>訓練や講座を勧められた</h3>
+<p>勧められたことは、受講や給付金が決まったことではありません。<a href="#kunren">「職業訓練や学び直しを考えたい」の「申し込む前に確かめること」</a>を見て、分からない所を聞いてから決めてかまいません（当サイトの判断です）。</p>
+<h3>返事を待っている</h3>
+<p>いつごろ連絡が来るか、誰に聞けばよいかをメモしておきます。予定の日を過ぎても連絡がないときは、相談した窓口に「〇月〇日に相談した件は、どうなっていますか」と聞いてください。連絡がないことは、断られたこととは限りません（当サイトの判断です）。</p>
+<h3>不採用だった・合わなかった</h3>
+<p>一つの結果で、ほかの道が閉じるわけではありません。ハローワークで、応募書類や探し方を相談し直せます（厚生労働省）。訓練を続けられそうにないときは、やめる前に、訓練の実施機関かハローワークに相談してください。求職者支援制度の給付金を受けている人には、出席の条件があります（厚生労働省）。</p>
+<h3>給付金や失業給付の決定に納得できない</h3>
+<p>決定の通知を捨てずにしまい、届いた日をメモします。雇用保険の決定への不服の申し立てには期限があります。<a href="{{up}}shitsugyo/#tomatta">仕事を失った・辞めたときの「手続きのあとで止まったとき」</a>を見てください。</p>
+<h3>希望や生活の条件が変わった</h3>
+<p><a href="#tool-h">選ぶところ</a>から選び直してください。選び直すこと、途中で休むことは、失敗ではありません。</p>
+
+<h2>家族や友人と一緒に使うとき</h2>
+<p>このページを一緒に開いて、本人がしたいことを選んでください。本人が選んでいない事情は、相談メモや伝える文に足さないでください。{'<a href="{up}sasaeru/">支える人へ</a>'}に、場面ごとの手伝い方をまとめています。</p>
+
+<p class="small">このページは、就職・収入・受講・給付を約束するものではありません。受けられるか、採用されるかを決めるのは、それぞれの窓口や会社です。キャリアや福祉の専門家の監修を受けたものではなく、厚生労働省などの資料を読んで、運営者がまとめたものです。</p>
+"""
+
+BODY = "\n".join([
+    "<p>仕事を探す、学びながら探す、職業訓練を考える、働き方から考える。どれから始めても、途中で変えてもかまいません。生活の相談と同時に進められます。</p>",
+    TOOL, KEIKEN, HEIKOU, KUNREN, HATARAKIKATA, MADA, MEMO, COMMON,
+])
+
+WANT_LABEL = {k: t for k, t, _, _ in CHOICES[:4]}
+WANT_LABEL["mada"] = "まだ決まっていない・分からない"
+ASK = {k: q for k, _, _, q in CHOICES}
+INCOME_LABEL = dict(INCOME)
+
+
+def js_obj(d: dict) -> str:
+    import json
+    return json.dumps(d, ensure_ascii=False)
+
+
+# ---------------------------------------------------------------- 画面の中だけで動く部分（送らない・保存しない）
+SCRIPT = r"""<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".situation"));
+  var ids = sections.map(function (s) { return s.id; });
+  var status = $("status");
+  var WANT = __WANT__, ASK = __ASK__, INCOME = __INCOME__, FIELDS = __FIELDS__;
+
+  function showOnly(id, focus) {
+    if (ids.indexOf(id) < 0) return false;
+    sections.forEach(function (s) { s.hidden = s.id !== id; });
+    $("showAllRow").hidden = false;
+    var sec = $(id);
+    if (focus) {
+      sec.focus({ preventScroll: true });
+      sec.scrollIntoView({ block: "start" });
+    }
+    status.textContent = "「" + sec.querySelector("h2").textContent + "」の案内を出しました。ほかの選び方は、選び直すか「ほかの選び方も見る」で出せます。";
+    return true;
+  }
+  function showAll() {
+    sections.forEach(function (s) { s.hidden = false; });
+    $("showAllRow").hidden = true;
+    status.textContent = "すべての選び方の案内を出しました。";
+  }
+  function sectionOf(hash) {
+    var t = hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    var s = t && t.closest ? t.closest(".situation") : null;
+    return s ? s.id : "";
+  }
+
+  // ---- 相談メモ：書いた欄だけを出す。書いていない欄・選んでいない質問は出さない（勝手に埋めない）
+  function radiosOf(name) { return Array.prototype.slice.call(document.querySelectorAll('input[name="' + name + '"]')); }
+  function checked(name) {
+    var r = radiosOf(name).filter(function (x) { return x.checked; })[0];
+    return r ? r.value : "";
+  }
+  function buildMemo() {
+    var out = [];
+    var want = checked("m_want"), income = checked("m_income");
+    if (want) out.push("【今、相談したいこと】" + WANT[want]);
+    if (income) out.push("【収入が必要な時期】" + INCOME[income]);
+    FIELDS.forEach(function (f) {
+      var v = ($(f[0]).value || "").trim();
+      if (v) out.push("【" + f[1] + "】\n" + v);
+    });
+    if (!out.length) return "";
+    if (want && ASK[want]) out.push("【相談で確かめたいこと】\n" + ASK[want].map(function (q) { return "・" + q; }).join("\n"));
+    out.push("【相談したあとで（書き足す）】\n相談した先・日付：\n分かったこと：\nまだ分からないこと：\n次にすること：");
+    return out.join("\n\n");
+  }
+  var EMPTY = "上の欄に書くか選ぶと、ここにメモができます。";
+  function syncMemo() {
+    var text = buildMemo();
+    $("memoText").textContent = text || EMPTY;
+    $("memoText").setAttribute("data-empty", text ? "" : "1");
+  }
+  function clearMemo() {
+    radiosOf("m_want").concat(radiosOf("m_income")).forEach(function (r) { r.checked = false; });
+    FIELDS.forEach(function (f) { $(f[0]).value = ""; });
+    syncMemo();
+    status.textContent = "相談メモに書いた内容を消しました。";
+  }
+
+  if (typeof window !== "undefined" && window.__SHIGOTO_TEST__) {
+    window.__SHIGOTO_TEST__({ showOnly: showOnly, showAll: showAll, sectionOf: sectionOf, buildMemo: buildMemo, syncMemo: syncMemo, clearMemo: clearMemo });
+  }
+
+  document.addEventListener("click", function (ev) {
+    var pick = ev.target.closest && ev.target.closest("[data-pick]");
+    if (pick) {
+      ev.preventDefault();
+      var id = pick.getAttribute("data-pick");
+      if (history.replaceState) history.replaceState(null, "", "#" + id);
+      showOnly(id, true);
+      // メモの「今、相談したいこと」がまだ選ばれていなければ、選んだ入口に合わせる（選び直せる）
+      if (!checked("m_want")) {
+        radiosOf("m_want").forEach(function (r) { if (r.value === id) { r.checked = true; syncMemo(); } });
+      }
+      return;
+    }
+    var link = ev.target.closest && ev.target.closest('a[href^="#"]');
+    if (link) {
+      var sid = sectionOf(link.getAttribute("href"));
+      if (sid && $(sid).hidden) $(sid).hidden = false;  // 隠れている段へのリンクは、その段を出してから移る
+    }
+    var b = ev.target.closest && ev.target.closest("[data-copy]");
+    if (b) copy(b.getAttribute("data-copy"), b);
+  });
+  $("showAll").addEventListener("click", showAll);
+  window.addEventListener("hashchange", function () {
+    var sid = sectionOf(location.hash);
+    if (sid && $(sid).hidden) $(sid).hidden = false;
+  });
+
+  function copy(id, btn) {
+    var el = $(id);
+    var msg = btn && btn.parentNode ? btn.parentNode.querySelector(".copy-msg") : null;
+    var show = function (t) {
+      Array.prototype.forEach.call(document.querySelectorAll(".copy-msg"), function (m) { m.textContent = ""; });
+      if (msg) msg.textContent = t; else status.textContent = t;
+    };
+    if (el.getAttribute("data-empty") === "1") { show("まだメモに何も書かれていません。"); return; }
+    var ok = function () { show("コピーしました。"); };
+    var ng = function () { show("コピーできませんでした。文を長押しして選び、コピーしてください。"); };
+    try { navigator.clipboard.writeText(el.textContent).then(ok, ng); } catch (err) { ng(); }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".copy-row"), function (el) { el.hidden = false; });
+
+  // 相談メモ：スクリプトが動くときだけ、書く欄を出す（動かないときは、書き出す項目の一覧だけ）
+  $("memoForm").hidden = false;
+  $("memoPlain").hidden = true;
+  $("memoForm").addEventListener("input", syncMemo);
+  $("memoForm").addEventListener("change", syncMemo);
+  $("memoClear").addEventListener("click", clearMemo);
+  $("memoPrint").addEventListener("click", function () {
+    if ($("memoText").getAttribute("data-empty") === "1") { status.textContent = "まだメモに何も書かれていません。"; return; }
+    document.documentElement.classList.add("print-memo");
+    try { window.print(); } finally { setTimeout(function () { document.documentElement.classList.remove("print-memo"); }, 0); }
+  });
+  window.addEventListener("afterprint", function () { document.documentElement.classList.remove("print-memo"); });
+  syncMemo();
+
+  // 選び方のアドレス（#kunren など）で開いたときは、その段だけを出す
+  var first = location.hash ? location.hash.slice(1) : "";
+  if (ids.indexOf(first) >= 0) showOnly(first, false);
+})();
+</script>"""
+
+
+def script() -> str:
+    return (SCRIPT.replace("__WANT__", js_obj(WANT_LABEL)).replace("__ASK__", js_obj(ASK))
+            .replace("__INCOME__", js_obj(INCOME_LABEL)).replace("__FIELDS__", js_obj([[f[0], f[1]] for f in FIELDS])))
+
+
+def render() -> dict[str, str]:
+    up = "../"
+    canon = BASE + PATH
+    src_items = "".join(
+        f'<li><a href="{e(u)}" rel="noopener">{e(n)}</a>（{e(c)} 確認）</li>' for n, u, c in SRC.values())
+    page = f"""<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(TITLE)}｜くらしの助け舟</title>
+<meta name="description" content="{e(DESC)}">
+<link rel="canonical" href="{e(canon)}">
+<meta property="og:title" content="{e(TITLE)}">
+<meta property="og:description" content="{e(DESC)}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{e(canon)}">
+<meta property="og:site_name" content="くらしの助け舟">
+<meta name="theme-color" content="#fffaf2">
+<link rel="stylesheet" href="{up}assets/fonts.css">
+<link rel="stylesheet" href="{up}assets/tokens.css">
+<link rel="stylesheet" href="{up}assets/site.css">
+<link rel="stylesheet" href="{up}assets/menu.css">
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<div class="page">
+<div class="brandrow topbar">{LOGO}<span class="brandname"><a class="brand" href="{up}">くらしの助け舟</a><span class="tag">仕事を探す・学び直す</span></span><!--site-menu--></div>
+<header class="hero hero-sub">
+ <nav class="crumbs" aria-label="現在の場所"><a href="{up}">トップ</a><span aria-hidden="true">/</span><span aria-current="page">仕事を探す・学び直す</span></nav>
+ <h1>仕事を探す・学び直すとき<br><em>次の一歩</em>と相談先</h1>
+ {CALLS}
+ <p class="lead">したいことを選ぶと、今日できる一歩と、相談先でそのまま言える文が出ます。まだ決めていなくても、今は休みたくても使えます。</p>
+</header>
+<nav class="jumps-wrap" aria-label="このページの近道"><a class="urgent-jump" href="#kinkyu">生活費・住まい・命の相談先 ↓</a><div class="btn-row jumps"><a class="btn primary" href="#tool-h">したいことを選ぶ ↓</a><a class="btn" href="#memo">相談メモを作る ↓</a></div></nav>
+{SAFETY.replace("{up}", up)}
+<main id="main" class="prose">
+{BODY.replace("{up}", up)}
+<div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="#tool-h">したいことを選び直す</a></div>
+<!--survey:shigoto-->
+</main>
+<footer class="foot">
+ <p>このページは「くらしの助け舟」の案内です（{UPDATED}作成）。制度の内容は、下の出典で確かめたものです。制度は変わることがあり、地域によって違います。申し込む前に、必ず窓口で確かめてください。</p>
+ <p>このページは無償で提供しています。利用する人からお金を受け取ることはなく、職業紹介や書類の代筆もしません。ハローワークや職業訓練の相談に、当サイトの手数料はかかりません。「必ず就職できる」「給付金が必ずもらえる」などとうたってお金を求める業者には注意してください。困ったときは、消費者ホットライン <a href="tel:188">188</a> に相談できます。</p>
+ <p><a href="{up}unei.html">運営者と連絡先</a> ・ <a href="{up}shitsugyo/">仕事を失ったとき</a> ・ <a href="{up}seikatsuhi/">生活費が足りないとき</a> ・ <a href="{up}yachin/">家賃が払えないとき</a> ・ <a href="{up}sasaeru/">支える人へ</a> ・ <a href="{up}">支援の新着</a></p>
+ <details><summary>出典と確認日</summary><ul class="srcs">{src_items}</ul></details>
+</footer>
+</div>
+{script()}
+</body>
+</html>
+"""
+    return {"index.html": page}
+
+
+def main() -> None:
+    for rel, text in render().items():
+        f = OUT / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text, encoding="utf-8")
+    print("wrote", OUT)
+
+
+if __name__ == "__main__":
+    main()

@@ -55,7 +55,8 @@ class TestHome(unittest.TestCase):
     def test_three_routes_first(self):
         t = self.index
         routes = re.findall(r'<a class="route" href="([^"]+)">', t)
-        self.assertEqual([r.rsplit("/", 2)[-2] for r in routes], ["yachin", "shitsugyo", "seikatsuhi", "sasaeru", "sake-gamble"])
+        self.assertEqual([r.rsplit("/", 2)[-2] for r in routes], ["yachin", "shitsugyo", "seikatsuhi", "sasaeru", "sake-gamble", "shigoto"])
+        # 2026-12-05：仕事を探す・学び直すを6つ目に（急ぎの入口の順は変えない）
         # 2026-12-05：お酒・ギャンブルの入口を5つ目に。医療機器に当たらない整理のため、効果や治療をうたう語を入口に使わない
         sec = t[t.index('class="routes"'):t.index('id="help"')]
         for ng in ("回復", "治す", "治療", "再発", "克服", "依存症"):

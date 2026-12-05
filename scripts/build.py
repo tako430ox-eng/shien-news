@@ -98,6 +98,7 @@ SITE_MENU = [
         ("yachin/", "家賃が払えない・滞納したとき"),
         ("shitsugyo/", "仕事を失った・辞めたとき"),
         ("seikatsuhi/", "生活費が足りないとき"),
+        ("shigoto/", "仕事を探す・学び直す"),
         ("sasaeru/", "家族や友人が生活に困っているとき（支える人へ）"),
         ("sake-gamble/", "お酒・ギャンブルの困りごと（相談の準備）"),
         ("#help", "困ったときの相談先"),
@@ -561,11 +562,15 @@ class Site:
         "people": '<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v3"/>',
         # 2026-12-05 お酒・ギャンブルの「相談の準備」：相談メモを表す紙ばさみ。お酒やさいころの絵、医療の記号は使わない
         "note": '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+        # 2026-12-05 仕事を探す・学び直す：上へ続く段（次の一歩）。失業編の鞄（work）と見分けられる形
+        "steps": '<path d="M3 20h5v-5h5v-5h5V5h3"/><path d="M3 20h18"/>',
     }
     ROUTE_ARROW = '<svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>'
 
     def guides_html(self) -> str:
-        """トップの主役：行動を助けるページ（家賃・失業・生活費・支える人へ・お酒とギャンブル）への入口。
+        """トップの主役：行動を助けるページ（家賃・失業・生活費・支える人へ・お酒とギャンブル・仕事を探す）への入口。
+
+        2026-12-05 仕事を探す・学び直すの入口を6つ目に足した（急ぎの家賃などの順は変えない）。
 
         2026-12-05 お酒・ギャンブルの入口を5つ目に足した（急ぎの家賃などの順は変えない）。
 
@@ -820,7 +825,7 @@ class Site:
                 text = SURVEY_MARK.sub(lambda m: self.survey_unei() if m.group(1) == "unei" else self.survey_block(m.group(1), depth), text)
                 if rel.as_posix() == "yachin/index.html":
                     text = prerender_yachin(text)
-                if rel.as_posix() in {"yachin/index.html", "shitsugyo/index.html", "seikatsuhi/index.html", "sasaeru/index.html", "sake-gamble/index.html"}:
+                if rel.as_posix() in {"yachin/index.html", "shitsugyo/index.html", "seikatsuhi/index.html", "sasaeru/index.html", "sake-gamble/index.html", "shigoto/index.html"}:
                     text = text.replace("</head>", self.share_meta() + "</head>", 1)
                 text = add_csp(text)
                 dst.write_text(text, encoding="utf-8")

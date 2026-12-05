@@ -113,6 +113,10 @@ jobs:
         env:
           OFFICE_PAGE: built-site/shitsugyo/index.html
         run: node --test tests/office_search.dom.cjs
+      - name: 公開する「仕事を探す・学び直す」のページで、相談メモと選び方のテスト
+        env:
+          SHIGOTO_PAGE: built-site/shigoto/index.html
+        run: node --test tests/test_shigoto.cjs
       # 2つのタブでの保存・削除・「すぐ閉じる」を、公開するページそのもの（CSP 込み）で本物のブラウザを使って確かめる。
       # ブラウザは runner に入っている Google Chrome を使う（ダウンロードしない）
       - name: 公開するお酒・ギャンブルと家賃編のページで、複数タブのテスト
