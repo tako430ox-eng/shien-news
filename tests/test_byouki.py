@@ -139,7 +139,7 @@ class TestByouki(unittest.TestCase):
             self.assertIn(f'href="{href}"', t, href)
 
     def test_other_pages_link_here(self):
-        for rel in ("pages/shitsugyo/index.html", "pages/seikatsuhi/index.html", "pages/shigoto/index.html", "pages/yachin/index.html"):
+        for rel in ("pages/shitsugyo/index.html", "pages/seikatsuhi/index.html", "pages/shigoto/index.html", "pages/yachin/index.html", "pages/tatenaoshi/index.html"):
             body = (ROOT / rel).read_text(encoding="utf-8")
             body = body[:body.index("<script")]  # スクリプトが動かなくても届く
             self.assertIn('href="../byouki/"', body, rel)
@@ -168,7 +168,7 @@ class TestByoukiInSite(unittest.TestCase):
         self.assertIn('property="og:image"', page)
         index = (self.out / "index.html").read_text(encoding="utf-8")
         routes = re.findall(r'<a class="route" href="([^"]+)">', index)
-        self.assertTrue(routes[-1].endswith("/byouki/"))
+        self.assertTrue(any(r.endswith("/byouki/") for r in routes))
         self.assertEqual(routes[:3], [r for r in routes if r.rsplit("/", 2)[-2] in ("yachin", "shitsugyo", "seikatsuhi")])
         sec = index[index.index('class="routes"'):index.index("</ul>", index.index('class="routes"'))]
         bed = sec[sec.rindex('<a class="route"'):]
