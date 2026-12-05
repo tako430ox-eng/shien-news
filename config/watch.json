@@ -1,6 +1,6 @@
 {
  "_説明": "出典の本文・本文外を監視し、人が制度の記述を見直すために知らせる。標準ライブラリのみ。本文/見出しは保存せず、ブロックのハッシュ・順序・個数だけを保存。本文は数字1桁やリンク先も含めて比較する。本文範囲の未設定ページは文書全体を本文として保守的に監視する。ignore は本文外に限り全文一致するメタデータだけに適用。周辺欄の無条件除外はしない。法テラスのトップは2026-11-17に監視から除外し、根拠となるサポートダイヤルの監視を継続。詳細はdocs/watch-design.md。",
- "used_by": "pages/yachin/index.html, pages/sasaeru/（scripts/make_sasaeru.py）, pages/shitsugyo/（scripts/make_shitsugyo.py）, pages/seikatsuhi/（scripts/make_seikatsuhi.py）, pages/sake-gamble/index.html, pages/shigoto/（scripts/make_shigoto.py）, pages/tatenaoshi/（scripts/make_tatenaoshi.py）, pages/seikatsuhogo/（scripts/make_seikatsuhogo.py）, pages/byouki/（scripts/make_byouki.py）",
+ "used_by": "pages/yachin/index.html, pages/sasaeru/（scripts/make_sasaeru.py）, pages/shitsugyo/（scripts/make_shitsugyo.py）, pages/seikatsuhi/（scripts/make_seikatsuhi.py）, pages/sake-gamble/index.html, pages/shigoto/（scripts/make_shigoto.py）, pages/tatenaoshi/（scripts/make_tatenaoshi.py）, pages/seikatsuhogo/（scripts/make_seikatsuhogo.py）, pages/kosodate/（scripts/make_kosodate.py）, pages/byouki/（scripts/make_byouki.py）",
  "pages": [
   {
    "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000059425.html",
@@ -493,6 +493,50 @@
   {
    "url": "https://www.mhlw.go.jp/content/000746075.pdf",
    "what": "厚生労働省：事務連絡「『生活保護問答集について』の一部改正について」（令和3年、扶養照会）"
+  },
+  {
+   "url": "https://www.cfa.go.jp/policies/hitori-oya/fuyou-teate",
+   "what": "こども家庭庁：児童扶養手当について（/kosodate/）"
+  },
+  {
+   "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/71de338f-5ed2-4c95-9848-3fd387d0b4d7/a4e6f323/20260408_policies_hitori-oya_fuyou-teate_19.pdf",
+   "what": "こども家庭庁：児童扶養手当制度の概要（/kosodate/）"
+  },
+  {
+   "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/71de338f-5ed2-4c95-9848-3fd387d0b4d7/fb86c8d8/20240731_policies_hitori-oya_fuyou-teate_17.pdf",
+   "what": "こども家庭庁：ひとり親のご家庭へ、大切なお知らせ（/kosodate/）"
+  },
+  {
+   "url": "https://www.cfa.go.jp/policies/hitori-oya",
+   "what": "こども家庭庁：ひとり親家庭等関係（/kosodate/）"
+  },
+  {
+   "url": "https://www.cfa.go.jp/policies/hitori-oya/syuugyou-jiritsu-center",
+   "what": "こども家庭庁：ひとり親家庭等就業・自立支援事業（/kosodate/）"
+  },
+  {
+   "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/72cff17e-bbb0-42a7-bc5e-a403c05d8ef1/71b6b8da/20260824_policies_hitori-oya_syuugyou-jiritsu-center_12.pdf",
+   "what": "こども家庭庁：各自治体のひとり親家庭支援センター等一覧（/kosodate/）"
+  },
+  {
+   "url": "https://www.cfa.go.jp/policies/hitori-oya/syokugyou-kunren/",
+   "what": "こども家庭庁：高等職業訓練促進給付金（/kosodate/）"
+  },
+  {
+   "url": "https://support-hitorioya.cfa.go.jp/",
+   "what": "こども家庭庁：ひとり親家庭のためのポータルサイト（/kosodate/）"
+  },
+  {
+   "url": "https://www.cfa.go.jp/policies/hitori-oya/soudan/",
+   "what": "こども家庭庁：養育費・親子交流の相談（/kosodate/）"
+  },
+  {
+   "url": "https://www.youikuhi-soudan.jp/",
+   "what": "養育費・親子交流相談支援センター（/kosodate/）"
+  },
+  {
+   "url": "https://www.mext.go.jp/a_menu/shotou/career/05010502/017.htm",
+   "what": "文部科学省：就学援助制度について（/kosodate/）"
   },
   {
    "url": "https://www.kyoukaikenpo.or.jp/benefit/injury_and_sickness_allowance/index.html",
