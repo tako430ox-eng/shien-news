@@ -16,7 +16,7 @@ before(async () => {
   }
 });
 
-function page(hash = '') {
+function page(hash = '', clip = null) {
   const {document, Event} = parseHTML(html);
   // 画面の配置はないので、移る・フォーカスの動きは何もしない形にする
   for (const s of document.querySelectorAll('.situation')) { s.scrollIntoView = () => {}; s.focus = () => {}; }
@@ -33,7 +33,7 @@ function page(hash = '') {
   // 保存や送信に使う道具は、触ったら失敗するようにして渡す
   const trap = name => new Proxy({}, {get() { throw new Error(name + ' を使った'); }});
   vm.runInNewContext(script.textContent, {
-    window, document, location: {hash}, history: {replaceState() {}}, navigator: {clipboard: {writeText: t => { stored.push(t); return Promise.resolve(); }}},
+    window, document, location: {hash}, history: {replaceState() {}}, navigator: {clipboard: clip || {writeText: t => { stored.push(t); return Promise.resolve(); }}},
     localStorage: trap('localStorage'), sessionStorage: trap('sessionStorage'), fetch: () => { throw new Error('fetch を使った'); },
     setTimeout: fn => fn(), console, Array, JSON,
   });
@@ -123,4 +123,23 @@ test('メモのコピー：書いた内容をコピーする。空のときは�
   btn.dispatchEvent(new p.Event('click', {bubbles: true}));
   assert.equal(p.stored.length, 1);
   assert.match(p.stored[0], /応募書類/);
+});
+
+test('コピーに失敗したら、成功と出さずに長押しでの選び方を示す', async () => {
+  const p = page('', {writeText: () => Promise.reject(new Error('denied'))});
+  p.type('m_ki', '事務の求人');
+  const btn = p.document.querySelector('[data-copy="memoText"]');
+  btn.dispatchEvent(new p.Event('click', {bubbles: true}));
+  await new Promise(r => setImmediate(r));
+  const msg = btn.parentNode.querySelector('.copy-msg').textContent;
+  assert.doesNotMatch(msg, /コピーしました/);
+  assert.match(msg, /長押し/);
+});
+
+test('書いた文字はそのまま文字として出し、タグとして動かさない', () => {
+  const p = page();
+  p.type('m_sagyo', '<script>alert(1)</script><b>太字</b>');
+  const out = p.id('memoText');
+  assert.equal(out.querySelectorAll('script,b').length, 0);
+  assert.match(out.textContent, /<script>alert\(1\)<\/script><b>太字<\/b>/);
 });
