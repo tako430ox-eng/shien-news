@@ -222,6 +222,19 @@
    "topics": [
     "safety"
    ]
+  },
+  {
+   "label": "若い人が、頼れる人がいなくて困ったとき（くらしの助け舟）",
+   "url": "https://tako430ox-eng.github.io/shien-news/wakamono/",
+   "guide_title": "若い人が困ったとき",
+   "guide_note": "家にいられない、学費が払えない、働いていない、家から出られない。自分で相談できる先を案内します。",
+   "route_title": "若い人が困ったとき",
+   "route_desc": "家・学費・働く・ひきこもり",
+   "route_icon": "bag",
+   "topics": [
+    "children",
+    "work"
+   ]
   }
  ],
  "brand": "くらしの助け舟"
