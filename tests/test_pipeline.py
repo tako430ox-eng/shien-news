@@ -1744,11 +1744,10 @@ class TestSasaeru(unittest.TestCase):
             notice = text[text.index('<div class="notice"'):text.index('</div>', text.index('<div class="notice"'))]
             for must in ("soudan/sns/", "福祉事務所", "夜間や休日"):
                 self.assertIn(must, notice, rel)
-            # 2026-12-03：110番・119番は、緊急の案内の箇条から大見出しのすぐ下（.calls）へ移した（第3版のデザイン試作）。緊急の案内より前にある
-            calls = text.index('<div class="calls"')
+            # 2026-12-05 コタローさんの依頼で、110番・119番は大見出しのすぐ下（.calls、12-03）から緊急の案内の箇条へ戻した
+            self.assertNotIn('class="calls"', text, rel)
             for must in ('href="tel:110"', 'href="tel:119"'):
-                self.assertLess(calls, text.index(must), rel)
-                self.assertLess(text.index(must), text.index('<div class="notice"'), rel)
+                self.assertIn(must, notice, rel)
             self.assertLess(text.index('<div class="notice"'), text.index('<main id="main"'), rel)
         t = self.pages["oya-yachin/index.html"]
         self.assertLess(t.index('id="kyou"'), t.index("分かる範囲で確認すること"))
