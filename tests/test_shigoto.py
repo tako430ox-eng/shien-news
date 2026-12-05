@@ -67,7 +67,19 @@ class TestShigoto(unittest.TestCase):
             self.assertTrue("条件" in t[max(0, m.start() - 40):m.start()] or "収入" in near, "月10万円の近くに条件がない")
         # 教育訓練給付の期限（2週間前・1年以内）は畳まずに出す
         self.assertIn("受講を始める日の2週間前まで", k)
-        self.assertIn("<b>1年以内</b>", k)
+        self.assertIn("<b>原則1年以内</b>", k)
+        # 原則の期限のすぐ隣に、延ばせる場合と相談先を置く（2026-12-05 公開版レビュー R1）
+        i = k.index("<b>原則1年以内</b>")
+        near = k[i:i + 400]
+        self.assertIn("延ばせます", near)
+        self.assertIn("自分で対象外と決めず", near)
+        j = k.index("修了した日の翌日から<b>1か月以内</b>")
+        near = k[j:j + 250]
+        self.assertIn("過ぎてしまったときも、すぐハローワークに相談", near)
+        self.assertIn("6か月ごと", k)
+        # 「どの期限も2年まで」とまとめない：2年の時効は一般教育訓練の支給申請に限って書く
+        self.assertEqual(k.count("2年の時効"), 1)
+        self.assertIn("一般教育訓練の給付金は、申請期限を過ぎても", k)
         self.assertNotRegex(k, r'<details[^>]*>(?:(?!</details>).)*2週間前', "期限を畳んだ中に置かない")
 
     def test_rest_and_no_conditions(self):
