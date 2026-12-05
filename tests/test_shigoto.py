@@ -121,6 +121,18 @@ class TestShigoto(unittest.TestCase):
         # 必須の欄を作らない
         self.assertNotIn("required", memo)
 
+    def test_after_consultation_and_training_checks(self):
+        """2026-12-05 GPT の着手仕様との照合で足した：相談のあとの場面、日付の種類、訓練前の両立の確認。"""
+        t = self.text
+        ato = t[t.index('<h2 id="ato">'):t.index("<h2>家族や友人と一緒に使うとき</h2>")]
+        for h in ("訓練や講座を勧められた", "返事を待っている", "書類がそろわない", "別の窓口を案内された", "不採用だった・合わなかった", "決定に納得できない", "希望や生活の条件が変わった"):
+            self.assertIn(h, ato)
+        self.assertIn("自分で決めた確認の日", ato)
+        self.assertIn("案内されたことは、受け付けてもらえると決まったことではありません", ato)
+        self.assertIn("出席の条件と、育児・介護・体のことと両立できるか", self.section("kunren"))
+        self.assertIn("職業紹介はしていません", t)
+        self.assertIn("ほかのページにも引き継がれません", t)
+
     def test_hidden_sections_only_by_script(self):
         self.assertNotRegex(self.text, r'<section class="situation[^"]*"[^>]*hidden')
 
