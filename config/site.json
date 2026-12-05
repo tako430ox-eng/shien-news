@@ -162,6 +162,19 @@
    ]
   },
   {
+   "label": "年金だけでは暮らせないとき、給付金と相談先（くらしの助け舟）",
+   "url": "https://tako430ox-eng.github.io/shien-news/korei/",
+   "guide_title": "年金だけでは暮らせないとき",
+   "guide_note": "年金生活者支援給付金の対象と請求、介護や見守りの相談（地域包括支援センター）、住まいの相談。場面を選ぶと、今日できる一歩と窓口で言う文が出ます。",
+   "route_title": "年金だけでは暮らせない",
+   "route_desc": "給付金・介護・住まいの相談",
+   "route_icon": "cane",
+   "topics": [
+    "elderly",
+    "money"
+   ]
+  },
+  {
    "label": "病気やけがで働けないとき、今日することと相談先（くらしの助け舟）",
    "url": "https://tako430ox-eng.github.io/shien-news/byouki/",
    "guide_title": "病気やけがで働けないとき",

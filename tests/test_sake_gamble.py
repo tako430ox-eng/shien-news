@@ -107,11 +107,12 @@ class TestSakeGamblePage(unittest.TestCase):
         # 別のタブで記録が消されたら、読み込んでいた記録を書き戻さない（2026-12-05、2つのタブで再現）
         self.assertIn("window.addEventListener('storage',", SCRIPT)
         persist = between(SCRIPT, "function persist(){", "\n")
-        self.assertTrue(persist.startswith("function persist(){if(state.save){if(deletedElsewhere()){dropDeletedElsewhere();return;}"))
+        # 2026-12-05 再レビュー M1：削除の世代が変わっていても書かない（tests/multitab.browser.cjs の M1 が交差した順序で確かめる）
+        self.assertTrue(persist.startswith("function persist(){if(state.save){if(deletedElsewhere()||epochChanged()){dropDeletedElsewhere();"))
         self.assertIn("state.records=state.records.filter(r=>!state.storedIds.has(r.id))", SCRIPT)
         # 1件だけの削除や、別のタブでの追加も取り込む：保存の前に保存データと突き合わせる（2026-12-05、2つのタブで再現）
         self.assertIn("function mergeWithStored(current)", SCRIPT)
-        self.assertIn("records=mergeWithStored(parseSaved(raw))", persist)
+        self.assertIn("records=mergeWithStored(cur)", persist)
 
     def test_other_tabs_multitab_guards(self):
         # 2026-12-05 外部レビュー指摘1・3・4・8。動きは tests/multitab.browser.cjs が本物のブラウザで確かめる

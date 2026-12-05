@@ -298,3 +298,115 @@ test('仕事：消すのはこのページの保存だけで、家賃編の保�
   assert.notEqual(await A.evaluate(k => localStorage.getItem(k), Y_KEY), null);
   await ctx.close();
 });
+
+// ---- 削除と保存が交差したとき（2026-12-05 再レビュー M1） ----
+// localStorage にはタブの間のロックがない（HTML Standard の Web Storage）。Chrome などは、タブごとに保存内容の写しを持ち、
+// 別のタブの変更は少し遅れて届く。そのため「B が保存前に読んだ → A が消す → B が読んだ内容で書く」順が起こりうる。
+// ここでは B の読み取りを A が消す前の写しに固定し（B 自身の書き込みは写しにも入る）、B への storage イベントを止めておいて、その順を作る。
+// 知らせを止める受け口は、ページのプログラムより先に登録しておく必要がある（同じ window では登録順に呼ばれるため）
+const HOLD_EVENTS = () => {
+  window.__held = null;
+  window.addEventListener('storage', e => {
+    if (!window.__held || e.__replayed) return;
+    e.stopImmediatePropagation();
+    window.__held.push({key: e.key, oldValue: e.oldValue, newValue: e.newValue});
+  }, true);
+};
+async function raceTabs() {
+  const [ctx, A, B] = await twoTabs();
+  await ctx.addInitScript(HOLD_EVENTS);
+  return [ctx, A, B];
+}
+async function freezeView(p) {
+  await p.evaluate(() => {
+    const orig = {get: Storage.prototype.getItem, set: Storage.prototype.setItem, remove: Storage.prototype.removeItem};
+    const snap = new Map();
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); snap.set(k, orig.get.call(localStorage, k)); }
+    const race = window.__race = {orig, snap, on: true};
+    window.__held = [];
+    Storage.prototype.getItem = function (k) { return race.on ? (snap.has(k) ? snap.get(k) : null) : orig.get.call(this, k); };
+    Storage.prototype.setItem = function (k, v) { orig.set.call(this, k, v); if (race.on) snap.set(k, String(v)); };
+    Storage.prototype.removeItem = function (k) { orig.remove.call(this, k); if (race.on) snap.delete(k); };
+  });
+}
+// 写しを本物に戻し、止めていた知らせを届いた順に渡す（通知の遅れ）
+async function releaseView(p) {
+  await p.evaluate(() => {
+    const race = window.__race; race.on = false;
+    Storage.prototype.getItem = race.orig.get; Storage.prototype.setItem = race.orig.set; Storage.prototype.removeItem = race.orig.remove;
+    const held = window.__held; window.__held = null;
+    for (const h of held) { const e = new StorageEvent('storage', {...h, storageArea: localStorage, url: location.href}); e.__replayed = true; window.dispatchEvent(e); }
+  });
+}
+const rawOf = (p, k) => p.evaluate(k => localStorage.getItem(k), k);
+
+test('M1 お酒・ギャンブル：B が読んだ後に A が全部消し、A を閉じ、B が書いても、消した記録は次に開いたとき出てこない', async () => {
+  for (const deliver of [true, false]) {
+    const [ctx, A, B] = await raceTabs();
+    await start(A); await toSettings(A); await A.check('#save-toggle'); await addReflection(A, 'tired'); await addReflection(A, 'calm');
+    await start(B); await toSettings(B); await B.click('#load-records');
+    await freezeView(B);
+    await toSettings(A); await A.click('#delete-all'); await A.click('#confirm-delete');
+    await A.close();
+    await addReflection(B, 'lonely'); // B は消されたことを知らないまま、読んだ内容に足して書く
+    if (deliver) { await releaseView(B); await settle(B); assert.equal(await B.locator('.record').count(), 0, 'B の画面からも消える'); }
+    else await B.close();
+    const C = await ctx.newPage(); await C.goto(SG()); await settle(C);
+    const left = await storedFeelings(C);
+    assert.ok(left === null || (!left.includes('tired') && !left.includes('calm')), `消した記録が保存に残っている（知らせ${deliver ? 'あり' : 'なし'}）: ${left}`);
+    await start(C); await toSettings(C);
+    assert.equal(await C.$('#load-records'), null, '読み込む記録はない');
+    await ctx.close();
+  }
+});
+
+test('M1 お酒・ギャンブル：B が読んだ後に A が1件消し、A を閉じ、B が書いても、その1件だけ戻らず、ほかは残る', async () => {
+  const [ctx, A, B] = await raceTabs();
+  await start(A); await toSettings(A); await A.check('#save-toggle'); await addReflection(A, 'tired'); await addReflection(A, 'calm');
+  await start(B); await toSettings(B); await B.click('#load-records');
+  await freezeView(B);
+  await deleteReflection(A, '疲れている');
+  await A.close();
+  await addReflection(B, 'lonely');
+  await B.close();
+  const C = await ctx.newPage(); await C.goto(SG()); await settle(C);
+  assert.deepEqual(((await storedFeelings(C)) || []).sort(), ['calm', 'lonely']);
+  await ctx.close();
+});
+
+test('M1 家賃編：B が読んだ後に A が「全部消す」「すぐ閉じる」をしても、B の書き込みで消した内容は戻らない', async () => {
+  for (const how of ['clear', 'exit']) {
+    const [ctx, A, B] = await raceTabs();
+    await A.goto(Y()); await A.fill('#city', '〇〇市'); await A.click('#saveBtn');
+    await B.goto(Y()); assert.equal(await B.inputValue('#city'), '〇〇市');
+    await freezeView(B);
+    if (how === 'clear') { await A.click('#clearBtn'); await A.click('#clearYes'); }
+    else { await A.click('#quickExit'); await A.waitForURL(/tenki\.jp/); }
+    await A.close();
+    await B.evaluate(() => document.getElementById('saveBtn').click()); // BroadcastChannel の知らせも届く前の形
+    await B.close();
+    const C = await ctx.newPage(); await C.goto(Y()); await settle(C);
+    assert.equal(await C.inputValue('#city'), '', how);
+    const raw = await rawOf(C, Y_KEY);
+    assert.ok(raw === null || !raw.includes('〇〇市'), `消した内容が保存に残っている（${how}）`);
+    await ctx.close();
+  }
+});
+
+test('M1 仕事：B が読んだ後に A が消し、A を閉じ、B が書いても、消した相談メモは開けない', async () => {
+  for (const deliver of [true, false]) {
+    const [ctx, A, B] = await raceTabs();
+    await A.goto(SH()); await A.fill('#m_sagyo', '接客'); await A.click('#saveBtn');
+    await B.goto(SH()); await B.click('#resumeOpen');
+    await freezeView(B);
+    await A.click('#saveDelete'); await A.close();
+    await B.click('#saveBtn');
+    if (deliver) { await releaseView(B); await settle(B); assert.equal(await B.inputValue('#m_sagyo'), ''); }
+    else await B.close();
+    const C = await ctx.newPage(); await C.goto(SH()); await settle(C);
+    assert.equal(await C.isVisible('#resumeBox'), false, '続きを開く案内は出ない');
+    const raw = await rawOf(C, SH_KEY);
+    assert.ok(raw === null || !raw.includes('接客'), `消した相談メモが保存に残っている（知らせ${deliver ? 'あり' : 'なし'}）`);
+    await ctx.close();
+  }
+});

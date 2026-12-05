@@ -124,8 +124,10 @@ class TestShigoto(unittest.TestCase):
         script = t[t.index("<script>"):]
         for w in ("sessionStorage", "indexedDB", "fetch(", "XMLHttpRequest", "sendBeacon", "document.cookie", "location.search", "localStorage.clear", "eval(", "new Function"):
             self.assertNotIn(w, script, w)
-        # localStorage はこのページのキー1つだけ。書くのは save() の中の1か所だけ
-        self.assertEqual(re.findall(r'localStorage\.(\w+)\(', script), ["getItem", "setItem", "removeItem"])
+        # localStorage はこのページのキーと、削除の世代（中身のない乱数。2026-12-05 再レビュー M1）だけ。メモを書くのは save() の中の1か所だけ
+        self.assertEqual(set(re.findall(r'localStorage\.(\w+)\(', script)), {"getItem", "setItem", "removeItem"})
+        self.assertEqual(set(re.findall(r'localStorage\.\w+\((\w+)', script)), {"KEY", "EPOCH_KEY"})
+        self.assertIn('var EPOCH_KEY = "shigoto-memo-epoch-v1";', script)
         self.assertIn('var KEY = "shigoto-memo-v1";', script)
         self.assertEqual(script.count("localStorage.setItem(KEY"), 1)
         save_fn = script[script.index("function save(force)"):script.index("function openSaved()")]

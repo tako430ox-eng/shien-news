@@ -75,3 +75,27 @@ test('削除：失敗したら「残っている可能性」を返す', () => {
 test('esc：HTML に使う文字を変える', () => {
   assert.equal(core.esc('<a href="x">\'&'), '&lt;a href=&quot;x&quot;&gt;&#39;&amp;');
 });
+
+test('削除の世代と目印（再レビュー M1）：古い世代の保存は使わず、1件ずつ消した記録は除く。目印に id や日付は残さない', () => {
+  const s = memStore();
+  // 世代のない以前の保存は、世代がまだ作られていない間だけ使える
+  s.setItem(core.KEY, JSON.stringify({version: 1, records: [rec()]}));
+  assert.equal(core.liveRecords(s, s.getItem(core.KEY)).length, 1);
+  const before = core.readEpoch(s);
+  assert.equal(before, '0');
+  core.writeSaved(s, [rec(), rec({id: 'r-2'})], before);
+  const stale = s.getItem(core.KEY);
+  const next = core.newEpoch(s);
+  assert.notEqual(next, before);
+  assert.equal(core.liveRecords(s, stale), null, '消す前の世代で書かれた保存は使わない');
+  core.writeSaved(s, [rec(), rec({id: 'r-2'})], next);
+  core.addTombs(s, ['r-1']);
+  assert.deepEqual(core.liveRecords(s, s.getItem(core.KEY)).map(r => r.id), ['r-2']);
+  const tombs = s.getItem(core.TOMB_KEY);
+  assert.doesNotMatch(tombs, /r-1|2026/, '目印は id そのものではない');
+  assert.equal(core.tombOf('r-1'), core.tombOf('r-1'));
+  assert.notEqual(core.tombOf('r-1'), core.tombOf('r-2'));
+  for (let i = 0; i < 450; i++) core.addTombs(s, ['x-' + i]);
+  assert.equal(JSON.parse(s.getItem(core.TOMB_KEY)).length, 400, '目印は直近400件まで');
+  assert.throws(() => core.parseStore(JSON.stringify({version: 1, epoch: '<x>', records: []})));
+});
