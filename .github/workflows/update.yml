@@ -81,6 +81,7 @@ jobs:
   # 別の時点の main を取り直すと、テストした版と公開する版がずれうる（保存の途中で main が進むと
   # update_and_save.sh が最新に切り替える）。そこで、上の仕事が作った公開用の包みそのものの
   # 失業編のページを、サイトを作ったコミットのテストで確かめる。通らなければ公開しない
+  # 同じ仕事で、お酒・ギャンブルと家賃編の複数タブのテスト（playwright-core と runner の Chrome）も、公開するページで走らせる
   office-search-test:
     needs: update
     runs-on: ubuntu-latest
@@ -112,6 +113,12 @@ jobs:
         env:
           OFFICE_PAGE: built-site/shitsugyo/index.html
         run: node --test tests/office_search.dom.cjs
+      # 2つのタブでの保存・削除・「すぐ閉じる」を、公開するページそのもの（CSP 込み）で本物のブラウザを使って確かめる。
+      # ブラウザは runner に入っている Google Chrome を使う（ダウンロードしない）
+      - name: 公開するお酒・ギャンブルと家賃編のページで、複数タブのテスト
+        env:
+          MULTITAB_ROOT: built-site
+        run: node --test tests/multitab.browser.cjs
 
   deploy:
     needs: [update, office-search-test]

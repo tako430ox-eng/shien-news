@@ -1,8 +1,9 @@
 {
   "name": "shien-news-tests",
   "private": true,
-  "description": "テストだけで使う部品。公開するサイトには入らない（tests/office_search.dom.cjs が使う）",
+  "description": "テストだけで使う部品。公開するサイトには入らない（tests/office_search.dom.cjs が linkedom を、tests/multitab.browser.cjs が playwright-core を使う）",
   "devDependencies": {
-    "linkedom": "0.18.12"
+    "linkedom": "0.18.12",
+    "playwright-core": "1.63.0"
   }
 }

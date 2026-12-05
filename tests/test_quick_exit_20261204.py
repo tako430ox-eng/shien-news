@@ -48,5 +48,23 @@ class TestQuickExitWording(unittest.TestCase):
         self.assertLess(handler.index("ev.preventDefault();"), handler.index("try {"))
 
 
+class TestOtherTabs(unittest.TestCase):
+    # 2026-12-05 外部レビュー指摘2・5。動きは tests/multitab.browser.cjs が本物のブラウザで確かめる
+    def test_cleared_elsewhere_is_not_written_back(self):
+        save = between(YACHIN, "  function save() {", "\n  }")
+        self.assertIn('if (linked && storedNow() === null) { clearedElsewhere(); return; }', save)
+        self.assertLess(save.index("clearedElsewhere"), save.index("localStorage.setItem"))
+        self.assertIn('window.addEventListener("storage"', YACHIN)
+        self.assertIn('new BroadcastChannel("yachin-quick-exit")', YACHIN)
+        handler = between(YACHIN, '$("quickExit").addEventListener("click"', "\n  });")
+        self.assertIn('exitChannel.postMessage("exit")', handler)
+
+    def test_help_points_to_this_page_not_site_data(self):
+        for part in (between(YACHIN, 'id="exitHelp"', "</p>"), between(YACHIN, "<noscript>", "</noscript>")):
+            self.assertNotIn("サイトのデータ", part)
+            self.assertIn("「全部消す」", part)
+            self.assertIn("履歴からこのページだけを消", part)
+
+
 if __name__ == "__main__":
     unittest.main()

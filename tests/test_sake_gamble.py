@@ -89,10 +89,19 @@ class TestSakeGamblePage(unittest.TestCase):
     def test_never_ask_to_clear_whole_site_data(self):
         # tako430ox-eng.github.io は運営者の別の道具と保存場所（オリジン）を共有する。
         # サイトデータ全体の削除を勧めると、別の道具の保存データまで消えるおそれがある（2026-12-05）
-        for page in sorted((ROOT / "pages").glob("**/*.html")):
+        # 12/5 の時点では言い回しの完全一致だけを見ていたため、家賃編の「このサイトのデータを消してください」を見逃した。
+        # 言い回しの揺れ（データを消す／削除する、サイトデータ、Cookie）まで含めて、正本と生成元の両方を見る
+        ask = re.compile(r"(サイト|Cookie|クッキー)[^。」]{0,8}データ[^。」]{0,12}(消|削除)|サイトデータ")
+        files = sorted((ROOT / "pages").glob("**/*.html")) + sorted((ROOT / "scripts").glob("make_*.py"))
+        for page in files:
             text = page.read_text(encoding="utf-8")
-            for phrase in ("サイトデータ削除", "このサイトのデータを削除", "localStorage.clear"):
-                self.assertNotIn(phrase, text, f"{page.relative_to(ROOT)}: {phrase}")
+            self.assertNotRegex(text, ask, str(page.relative_to(ROOT)))
+            self.assertNotIn("localStorage.clear", text, str(page.relative_to(ROOT)))
+
+    def test_whole_site_data_pattern_catches_known_wordings(self):
+        ask = re.compile(r"(サイト|Cookie|クッキー)[^。」]{0,8}データ[^。」]{0,12}(消|削除)|サイトデータ")
+        for bad in ("ブラウザの設定で履歴とこのサイトのデータを消してください", "サイトデータ削除", "Cookie と他のサイトデータを削除"):
+            self.assertRegex(bad, ask)
 
     def test_other_tab_deletion_is_not_written_back(self):
         # 別のタブで記録が消されたら、読み込んでいた記録を書き戻さない（2026-12-05、2つのタブで再現）
@@ -103,6 +112,29 @@ class TestSakeGamblePage(unittest.TestCase):
         # 1件だけの削除や、別のタブでの追加も取り込む：保存の前に保存データと突き合わせる（2026-12-05、2つのタブで再現）
         self.assertIn("function mergeWithStored(current)", SCRIPT)
         self.assertIn("records=mergeWithStored(parseSaved(raw))", persist)
+
+    def test_other_tabs_multitab_guards(self):
+        # 2026-12-05 外部レビュー指摘1・3・4・8。動きは tests/multitab.browser.cjs が本物のブラウザで確かめる
+        toggle = between(SCRIPT, "main.querySelector('#save-toggle')", "\n")
+        self.assertIn("raw=localStorage.getItem(KEY)", toggle)  # オンにする前に保存データを読む
+        self.assertIn("上書きせず", toggle)
+        self.assertIn("function syncMemoOutput()", SCRIPT)
+        self.assertIn("bind();syncMemoOutput();}", SCRIPT)  # 作り直すたびに印刷用もそろえる
+        self.assertIn("function rerenderKeepingInput()", SCRIPT)
+        self.assertIn("state.deletedHere.has(x.id)", between(SCRIPT, "function mergeWithStored(", "\n"))
+
+    def test_119_example_is_separate_from_clinic_example(self):
+        # 指摘6：119で読む文と、医療機関に相談するときの文を分ける。119の例は厚生労働省の案内（まず「救急です」、住所は市町村名から）に沿う
+        medical = between(SCRIPT, "function medical(){", "\n")
+        self.assertIn("${call119()}", medical)
+        self.assertIn("<h3>医療機関に電話で相談するときの例</h3>", medical)
+        self.assertNotIn("<h3>電話で伝える例</h3>", medical)
+        self.assertLess(medical.index("${call119()}"), medical.index("医療機関に電話で相談するときの例"))
+        self.assertIn("${call119()}", between(SCRIPT, "function urgent(){", "\n"))
+        c119 = between(SCRIPT, "function call119(){", "\n")
+        self.assertIn("「救急です。住所は", c119)
+        self.assertIn("市区町村名から", c119)
+        self.assertIn("kakarikata.mhlw.go.jp/kakaritsuke/urgency.html", SCRIPT)
 
     def test_noscript_does_not_promise_deletion(self):
         nos = between(PAGE, "<noscript>", "</noscript>")
