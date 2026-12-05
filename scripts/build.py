@@ -98,6 +98,7 @@ SITE_MENU = [
         ("yachin/", "家賃が払えない・滞納したとき"),
         ("shitsugyo/", "仕事を失った・辞めたとき"),
         ("seikatsuhi/", "生活費が足りないとき"),
+        ("seikatsuhogo/", "生活保護を申請したいとき"),
         ("shigoto/", "仕事を探す・学び直す"),
         ("tatenaoshi/", "暮らしを立て直す・続けるとき"),
         ("sasaeru/", "家族や友人が生活に困っているとき（支える人へ）"),
@@ -567,6 +568,8 @@ class Site:
         "steps": '<path d="M3 20h5v-5h5v-5h5V5h3"/><path d="M3 20h18"/>',
         # 2026-12-06 暮らしを立て直す・続ける：土から伸びる芽（暮らしを育て直す）。仕事の段（steps）と見分けられる形
         "sprout": '<path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7zM12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/><path d="M5 21h14"/>',
+        # 2026-12-05 生活保護を申請したいとき：浮き輪（最後の支え）。お金の絵（money）と見分けられる形
+        "lifebuoy": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>',
     }
     ROUTE_ARROW = '<svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>'
 
@@ -828,7 +831,7 @@ class Site:
                 text = SURVEY_MARK.sub(lambda m: self.survey_unei() if m.group(1) == "unei" else self.survey_block(m.group(1), depth), text)
                 if rel.as_posix() == "yachin/index.html":
                     text = prerender_yachin(text)
-                if rel.as_posix() in {"yachin/index.html", "shitsugyo/index.html", "seikatsuhi/index.html", "sasaeru/index.html", "sake-gamble/index.html", "shigoto/index.html", "tatenaoshi/index.html"}:
+                if rel.as_posix() in {"yachin/index.html", "shitsugyo/index.html", "seikatsuhi/index.html", "sasaeru/index.html", "sake-gamble/index.html", "shigoto/index.html", "tatenaoshi/index.html", "seikatsuhogo/index.html"}:
                     text = text.replace("</head>", self.share_meta() + "</head>", 1)
                 text = add_csp(text)
                 dst.write_text(text, encoding="utf-8")
