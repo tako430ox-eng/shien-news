@@ -58,7 +58,7 @@ main（b6148e6）で生活保護を扱っている所を確かめた。
 
 ## 4. つないだ所
 
-- メニュー（`scripts/build.py` の `SITE_MENU`、生活費の次）、トップの入口の7つ目（`config/site.json` の tools、アイコン `lifebuoy`）、共有画像（share_meta）。
+- メニュー（`scripts/build.py` の `SITE_MENU`、生活費の次）、トップの入口の8つ目（12/6 に /tatenaoshi/ が7つ目に入ったため）（`config/site.json` の tools、アイコン `lifebuoy`）、共有画像（share_meta）。
 - 生活費（今日の食べ物の段、毎月足りない段の生活保護の項）、失業編（「手持ちのお金がほとんどないとき：生活保護」）、家賃編（`#otherPages`）、支える人へ「生活保護」（本人が自分で読むとき）。
 - 出典の監視（`config/watch.json`）に3件追加（施行規則、研修教材、問答集改正）。ほかの出典は登録済み。
 - `scripts/design_audit.cjs` の既定の対象に足した。

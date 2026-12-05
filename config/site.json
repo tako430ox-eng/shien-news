@@ -122,6 +122,19 @@
    ]
   },
   {
+   "label": "暮らしを立て直す・続けるとき、次の相談先（くらしの助け舟）",
+   "url": "https://tako430ox-eng.github.io/shien-news/tatenaoshi/",
+   "guide_title": "暮らしを立て直す・続けるとき",
+   "guide_note": "家計を立て直す、住まいを落ち着かせる、人とのつながり、休みながら相談を続ける。選ぶと、今日できる一歩と相談先で言う文が出ます。",
+   "route_title": "暮らしを立て直す",
+   "route_desc": "家計・住まい・つながりの相談",
+   "route_icon": "sprout",
+   "topics": [
+    "money",
+    "housing"
+   ]
+  },
+  {
    "label": "生活保護を申請したいとき、窓口で言うことと申請のあと（くらしの助け舟）",
    "url": "https://tako430ox-eng.github.io/shien-news/seikatsuhogo/",
    "guide_title": "生活保護を申請したいとき",

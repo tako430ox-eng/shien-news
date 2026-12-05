@@ -57,8 +57,8 @@ class TestHome(unittest.TestCase):
     def test_three_routes_first(self):
         t = self.index
         routes = re.findall(r'<a class="route" href="([^"]+)">', t)
-        self.assertEqual([r.rsplit("/", 2)[-2] for r in routes], ["yachin", "shitsugyo", "seikatsuhi", "sasaeru", "sake-gamble", "shigoto", "seikatsuhogo"])
-        # 2026-12-05：生活保護を申請したいときを7つ目に（後ろに足す。並びの整理は「立て直しの流れの抜けを埋める」で扱う）
+        self.assertEqual([r.rsplit("/", 2)[-2] for r in routes], ["yachin", "shitsugyo", "seikatsuhi", "sasaeru", "sake-gamble", "shigoto", "tatenaoshi", "seikatsuhogo"])
+        # 2026-12-06：生活保護を申請したいときを8つ目に（後ろに足す）
         # 2026-12-05：仕事を探す・学び直すを6つ目に（急ぎの入口の順は変えない）
         # 2026-12-05：お酒・ギャンブルの入口を5つ目に。医療機器に当たらない整理のため、効果や治療をうたう語を入口に使わない
         sec = t[t.index('class="routes"'):t.index('id="help"')]
