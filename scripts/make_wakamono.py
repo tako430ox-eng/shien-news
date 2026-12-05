@@ -1,0 +1,230 @@
+"""若い人が、頼れる人がいなくて困ったときのページを作る（2026-12-06、立て直しの流れの抜け #12。docs/flow-gaps-20261206.md）。
+
+出力：pages/wakamono/index.html
+文章はこのファイルの中にある。直すときはここを直して python scripts/make_wakamono.py を実行し、pages/wakamono/ もいっしょに保存する。
+テスト TestWakamono が一致を確かめる。
+
+誰が・何をしに来るか（docs/design-standard.md の工程1）：
+  10代後半〜30代くらいで、家にいられない・親を頼れない、学費が払えない、働いていない・家から出られない人が、
+  自分で相談できる先を知りたい。親に知られずに使えるかを気にしている。
+
+決まり（根拠表は docs/wakamono.md）
+- 年齢で使える窓口が変わる（18歳未満は児童相談所など）。年齢の区切りは、公式の資料で確かめたものだけ書く。
+- 働くこと・学校に戻ることを条件にしない。休むことも選べる。
+- 「親に知られない」とは約束しない（制度によって親の所得を見るものがある）。
+- ページを開いただけで外のサーバーに接続するものを入れない。選んだ内容はどこにも送らず、保存もしない。
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from make_shitsugyo import LOGO, say
+from make_seikatsuhi import SCRIPT as _SCRIPT, a, e, nexts, today
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "pages" / "wakamono"
+BASE = "https://tako430ox-eng.github.io/shien-news/"
+PATH = "wakamono/"
+UPDATED = "2026年12月6日"
+
+SRC = {
+    "cfaSoudan": ("こども家庭庁：関連サービスの相談窓口（児童相談所相談専用ダイヤル 0120-189-783 は近くの児童相談所につながり、こどもの福祉の様々な相談を受け付ける。虐待の通告・相談は189。24時間子供SOSダイヤル 0120-0-78310 は子供や保護者などが夜間・休日も24時間相談できる。地域若者サポートステーション、わかものハローワーク（おおむね35歳未満で正社員を目指す人）、自立相談支援機関）",
+                  "https://www.cfa.go.jp/policies/young-carer/soudan-madoguchi", "2026-12-06"),
+    "saposute": ("厚生労働省：地域若者サポートステーション（15歳から49歳までの人の就労に向けた支援。全国179か所（令和7年度4月現在）、全都道府県にある）",
+                 "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/jinzaikaihatsu/saposute.html", "2026-12-06"),
+    "saposuteNet": ("厚生労働省：サポステ（15歳から49歳までで、仕事をしていない人・就学中でない人に無料で就労支援。専門スタッフとの個別の相談、職場見学や職場体験、職場定着まで。家族も無料で相談できる。近くのサポステの一覧）",
+                    "https://saposute-net.mhlw.go.jp/", "2026-12-06"),
+    "hikikomori": ("厚生労働省 ひきこもりVOICE STATION：全国の相談窓口（ひきこもり地域支援センターはすべての都道府県・指定都市にある、行政が運営するひきこもりに特化した相談窓口。電話・来所の相談、居場所、家族の支援。相談は本人・家族・きょうだいなど誰からでも可能。市区町村の窓口の一覧、2025年4月1日時点）",
+                   "https://hikikomori-voice-station.mhlw.go.jp/support/", "2026-12-06"),
+    "kyufu": ("文部科学省：高等教育の修学支援新制度 制度の概要（国などが確認した大学・短大・高専（4・5年）・専門学校。世帯収入や扶養する子の数に応じて、返さなくてよい給付型奨学金と授業料・入学金の減免。令和7年4月から多子世帯は所得制限なく一定額まで減免）",
+              "https://www.mext.go.jp/kyufu/outline/index.html", "2026-12-06"),
+    "kyufuQa": ("文部科学省：高等教育の修学支援新制度 Q&A（大学等）（在学中は在学している学校で申し込み、4月頃と9月頃の年2回。家計急変は随時受け付け。所得は学生本人と生計維持者（原則父母）で判定。児童養護施設等の入所者は独立した生計とみなす。父母からの虐待を理由に避難した場合は家計急変として申請できる）",
+                "https://www.mext.go.jp/kyufu/qa/qa_university.html", "2026-12-06"),
+    "ichiran": ("自立相談支援機関 相談窓口一覧（生活困窮者支援情報共有サイト。令和7年度の窓口情報）",
+                "https://minna-tunagaru.jp/ichiran/", "2026-12-04"),
+    "ouen": ("内閣府男女共同参画局 女性応援ポータルサイト：配偶者等からの暴力の被害者への支援（福祉事務所の女性相談支援員、都道府県の女性相談支援センター、必要に応じて一時保護）",
+             "https://www.gender.go.jp/policy/sokushin/ouen/safe/dv/", "2026-12-06"),
+    "fukushiList": ("厚生労働省：福祉事務所（全国の一覧）",
+                    "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/fukusijimusyo/index.html", "2026-11-25"),
+}
+
+TITLE = "若い人が、頼れる人がいなくて困ったとき"
+DESC = ("10代後半〜30代くらいで、家にいられない・親を頼れない、学費が払えない、働いていない・家から出られないときに、自分で相談できる先を案内します。"
+        "児童相談所の相談ダイヤル、24時間子供SOSダイヤル、修学支援新制度の家計急変、地域若者サポートステーション、ひきこもり地域支援センター。こども家庭庁・文部科学省・厚生労働省の資料で確かめました。")
+
+ICHIRAN = SRC["ichiran"][1]
+FUKUSHI = SRC["fukushiList"][1]
+
+SAFETY = f"""<div class="notice" id="kinkyu">
+<p class="notice-h" id="nerubasho">今夜、泊まる場所がないとき</p>
+<ul>
+<li>18歳未満の人：24時間子供SOSダイヤル <a href="tel:0120078310">0120-0-78310</a>（無料、24時間。こども家庭庁の案内）か、児童相談所相談専用ダイヤル <a href="tel:0120189783">0120-189-783</a>（無料。近くの児童相談所につながる）に、「家に帰れません。今夜泊まる場所がありません」と伝えてください。</li>
+<li>18歳以上の人：市区町村の<b>福祉事務所</b>に電話して、同じことを伝えてください。{a(FUKUSHI, "福祉事務所の一覧（厚生労働省）")}。役所が閉まっている時間のことは<a href="{{up}}seikatsuhi/#nerubasho">生活費が足りないとき</a>にあります。</li>
+</ul>
+<p class="notice-h">命の危険があるとき</p>
+<ul>
+<li>暴力などの危険が迫り、警察にすぐ来てほしいとき：<a href="tel:110">110番</a></li>
+<li>けがや急病で、救急車が必要なとき：<a href="tel:119">119番</a></li>
+<li>死にたいほどつらいとき・話を聞いてほしいとき：よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間）。声を出せないときは<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/sns/" rel="noopener">SNS・チャットの相談窓口</a>（まもろうよ こころ・厚生労働省）。</li>
+<li>家族などからの暴力・虐待を受けているとき（18歳未満）：<a href="tel:189">189</a>（児童相談所 虐待対応ダイヤル）。</li>
+</ul>
+</div>"""
+
+CHOICES = [
+    ("ie", "家にいられない・親を頼れない", "年齢に合った相談先に電話する"),
+    ("gakuhi", "学費が払えない・学校を続けたい", "学校の奨学金の窓口で、家計急変を聞く"),
+    ("hataraku", "働いていない・働くのがこわい", "地域若者サポートステーション（無料）"),
+    ("hikikomori", "家から出られない・人と会うのがつらい", "ひきこもり地域支援センター（家族も相談できる）"),
+]
+
+TOOL = (
+    '<section id="tool" class="stack" aria-labelledby="tool-h">\n'
+    '<h2 id="tool-h">困っていることを選ぶ</h2>\n'
+    '<p class="small">一つ選ぶと、今日やることと、そのまま言える文が出ます。選んだ内容はどこにも送りません。保存もしません。</p>\n'
+    '<ul class="links choices">'
+    + "".join(f'<li class="tool"><a href="#{k}" data-pick="{k}">{t}</a><span class="small">{d}</span></li>' for k, t, d in CHOICES)
+    + '</ul>\n'
+    '<p class="small">お金が足りないときは<a href="{up}seikatsuhi/">生活費が足りないとき</a>、仕事を辞めたときは<a href="{up}shitsugyo/">仕事を失った・辞めたとき</a>も見てください。若い人も同じ制度を使えます。</p>\n'
+    '<p class="btn-row" id="showAllRow" hidden><button type="button" class="btn" id="showAll">ほかの困りごとも見る</button></p>\n'
+    '<p class="status small" id="status" role="status"></p>\n'
+    '</section>'
+)
+
+IE = f"""<section class="situation stack" id="ie" aria-labelledby="ie-h" tabindex="-1">
+<h2 id="ie-h">家にいられない・親を頼れない</h2>
+{today("年齢に合った相談先に電話する", [
+    ("18歳未満", "児童相談所相談専用ダイヤル <a href=\"tel:0120189783\">0120-189-783</a>（無料。近くの児童相談所につながり、こどもの福祉のいろいろな相談を受けます）。夜や休日は、24時間子供SOSダイヤル <a href=\"tel:0120078310\">0120-0-78310</a>（無料、24時間）（こども家庭庁の案内）。"),
+    ("18歳以上", "市区町村の<b>自立相談支援機関</b>（生活の困りごとの相談窓口）。住まい・お金・仕事をまとめて相談できます（こども家庭庁の案内にも載っています）。"),
+    ("女性", "福祉事務所の女性相談支援員や、都道府県の女性相談支援センターにも相談できます。必要なときは一時保護もあります（内閣府）。"),
+], act=f'<a class="btn primary" href="{e(ICHIRAN)}" rel="noopener">自立相談支援機関を探す（18歳以上）</a>')}
+{say("ie", "電話でそのまま言う文",
+     "家族を頼れなくて、これからの住む場所とお金のことで困っています。何から相談すればよいか教えてください。")}
+{nexts([
+    ("住む場所を探したいとき", "<p>家を借りるときの手伝い（居住支援法人など）は、<a href=\"{{up}}tatenaoshi/#sumai\">暮らしを立て直す（住まい）</a>にあります。</p>"),
+    ("生活費がないとき", "<p>生活保護は、本人が申請できます。親に連絡がいくかが心配なときのことは、<a href=\"{{up}}seikatsuhogo/#shinzoku\">生活保護を申請したいとき（親族に知られたくない）</a>にあります。</p>"),
+])}
+</section>"""
+
+GAKUHI = f"""<section class="situation stack" id="gakuhi" aria-labelledby="gakuhi-h" tabindex="-1">
+<h2 id="gakuhi-h">学費が払えない・学校を続けたい</h2>
+{today("学校の奨学金・学生支援の窓口で、修学支援新制度を聞く", [
+    ("どんな制度か", "大学・短大・高専（4・5年）・専門学校で、世帯の収入などに応じて、<b>返さなくてよい給付型奨学金</b>と、授業料・入学金の減額・免除が受けられる国の制度です。国などが確認した学校だけが対象です（文部科学省）。"),
+    ("申し込み", "在学中は、通っている学校で申し込みます。ふだんは4月頃と9月頃の年2回です。家計が急に変わったとき（家計急変）は、いつでも申し込めます（文部科学省）。"),
+    ("親を頼れないとき", "収入は、原則として本人と父母で判定します。ただし、<b>父母からの虐待を理由に避難した</b>ときは、家計急変として申請できます。児童養護施設などにいた人は、本人の収入と資産で判定します（文部科学省）。"),
+])}
+{say("gakuhi", "学校の窓口でそのまま言う文",
+     "学費が払えなくなりそうです。修学支援新制度の家計急変で申し込めるか、相談したいです。")}
+{nexts([
+    ("退学を考えているとき", "<p>辞める前に、学校の窓口に相談してください。休学や、支払いの時期を変えられることもあります（当サイトの判断です。できるかは学校ごとに違います）。</p>"),
+])}
+</section>"""
+
+HATARAKU = f"""<section class="situation stack" id="hataraku" aria-labelledby="hataraku-h" tabindex="-1">
+<h2 id="hataraku-h">働いていない・働くのがこわい</h2>
+{today("地域若者サポートステーション（サポステ）に電話する", [
+    ("使える人", "15歳から49歳までで、仕事をしていない人、学校に通っていない人。<b>無料</b>です。家族だけでも相談できます（厚生労働省）。"),
+    ("してくれること", "専門のスタッフとの個別の相談、職場見学や職場体験、働き始めてからも続けられるまでの手伝い（厚生労働省）。"),
+    ("場所", "全国179か所、すべての都道府県にあります（令和7年度4月現在。厚生労働省）。"),
+], act=f'<a class="btn primary" href="{e(SRC["saposuteNet"][1])}" rel="noopener">近くのサポステを探す（厚生労働省）</a>')}
+{say("hataraku", "電話でそのまま言う文",
+     "しばらく働いていなくて、何から始めればよいか分かりません。相談に行ってもいいですか。")}
+{nexts([
+    ("正社員の仕事を探したいとき", "<p>おおむね35歳未満で正社員を目指す人には、<b>わかものハローワーク</b>があります（こども家庭庁の案内）。仕事探しの進め方は<a href=\"{{up}}shigoto/\">仕事を探す・学び直す</a>にあります。</p>"),
+    ("今は休みたいとき", "<p>働くことは、相談の条件ではありません。<a href=\"{{up}}tatenaoshi/#yasumu\">休みながら相談を続けたいとき</a>を見てください。</p>"),
+])}
+</section>"""
+
+HIKIKOMORI = f"""<section class="situation stack" id="hikikomori" aria-labelledby="hikikomori-h" tabindex="-1">
+<h2 id="hikikomori-h">家から出られない・人と会うのがつらい</h2>
+{today("ひきこもり地域支援センターに電話する", [
+    ("どんな窓口か", "すべての都道府県・指定都市にある、ひきこもりの相談の専門の窓口です。電話や来所での相談、同じ悩みを持つ人が集まれる場所、家族への支援があります（厚生労働省）。"),
+    ("相談できる人", "本人、家族、きょうだいなど、<b>誰からでも</b>相談できます（厚生労働省）。"),
+    ("近くの窓口", "市区町村の窓口もあります。一覧にない市区町村でも、相談を受けている場合があります（厚生労働省）。"),
+], act=f'<a class="btn primary" href="{e(SRC["hikikomori"][1])}" rel="noopener">全国の相談窓口（ひきこもりVOICE STATION）</a>')}
+{say("hikikomori", "電話でそのまま言う文",
+     "しばらく家から出られていません。今すぐ何かを決めなくてもいいので、話を聞いてもらえますか。")}
+<p class="small">電話がつらいときは、家族に先に相談してもらってもかまいません（相談は家族からでもできます。厚生労働省）。</p>
+</section>"""
+
+COMMON = """<h2 id="denwa">電話が苦手なとき</h2>
+<ul>
+<li>声を出せないときは、<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/sns/" rel="noopener">SNS・チャットの相談窓口</a>（まもろうよ こころ・厚生労働省）で、まず話を聞いてもらうこともできます。</li>
+<li>電話では、このページの「そのまま言う文」を読み上げるだけで大丈夫です。</li>
+<li>信頼できる大人や友人に、隣にいてもらってかまいません。<a href="{up}sasaeru/">支える人へ</a>のページもあります。</li>
+</ul>
+
+<p class="small">このページは、専門家の監修を受けたものではありません。こども家庭庁・文部科学省・厚生労働省の資料を読んで、運営者がまとめたものです。使えるかどうかは、それぞれの窓口が決めます。</p>
+"""
+
+BODY = "\n".join([
+    "<p>家族を頼れない、学校や仕事が続けられない。若い人が自分で相談できる先をまとめました。一つ選んでください。</p>",
+    TOOL, IE, GAKUHI, HATARAKU, HIKIKOMORI, COMMON,
+])
+
+SCRIPT = _SCRIPT.replace("__SEIKATSUHI_TEST__", "__WAKAMONO_TEST__")
+
+
+def render() -> dict[str, str]:
+    up = "../"
+    canon = BASE + PATH
+    src_items = "".join(
+        f'<li><a href="{e(u)}" rel="noopener">{e(n)}</a>（{e(c)} 確認）</li>' for n, u, c in SRC.values())
+    page = f"""<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(TITLE)}｜くらしの助け舟</title>
+<meta name="description" content="{e(DESC)}">
+<link rel="canonical" href="{e(canon)}">
+<meta property="og:title" content="{e(TITLE)}">
+<meta property="og:description" content="{e(DESC)}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{e(canon)}">
+<meta property="og:site_name" content="くらしの助け舟">
+<meta name="theme-color" content="#fffaf2">
+<link rel="stylesheet" href="{up}assets/fonts.css">
+<link rel="stylesheet" href="{up}assets/tokens.css">
+<link rel="stylesheet" href="{up}assets/site.css">
+<link rel="stylesheet" href="{up}assets/menu.css">
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<div class="page">
+<div class="brandrow topbar">{LOGO}<span class="brandname"><a class="brand" href="{up}">くらしの助け舟</a><span class="tag">若い人へ</span></span><!--site-menu--></div>
+<header class="hero hero-sub">
+ <nav class="crumbs" aria-label="現在の場所"><a href="{up}">トップ</a><span aria-hidden="true">/</span><span aria-current="page">若い人が困ったとき</span></nav>
+ <h1>若い人が、<br>頼れる人がいなくて<br>困ったとき</h1>
+ <p class="lead">家にいられない、学費が払えない、働いていない、家から出られない。自分で相談できる先を案内します。</p>
+</header>
+<nav class="jumps-wrap" aria-label="このページの近道"><a class="urgent-jump" href="#kinkyu">今夜の泊まる場所・命の危険の相談先 ↓</a><div class="btn-row jumps"><a class="btn primary" href="#tool-h">場面を選ぶ ↓</a><a class="btn" href="#denwa">電話が苦手 ↓</a></div></nav>
+{SAFETY.replace("{up}", up)}
+<main id="main" class="prose">
+{BODY.replace("{{up}}", up).replace("{up}", up)}
+<div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="#tool-h">場面を選び直す</a></div>
+<!--survey:wakamono-->
+</main>
+<footer class="foot">
+ <p>このページは「くらしの助け舟」の案内です（{UPDATED}作成）。制度の内容は、下の出典で確かめたものです。制度や受付時間は変わることがあります。申し込む前に、必ず窓口で確かめてください。</p>
+ <p>このページは無償で提供しています。利用する人からお金を受け取ることはありません。「すぐ稼げる」「審査なしで貸す」などとうたう誘いには注意してください。困ったときは、消費者ホットライン <a href="tel:188">188</a> に相談できます。</p>
+ <p><a href="{up}unei.html">運営者と連絡先</a> ・ <a href="{up}seikatsuhi/">生活費が足りないとき</a> ・ <a href="{up}shigoto/">仕事を探す・学び直す</a> ・ <a href="{up}">支援の新着</a></p>
+ <details><summary>出典と確認日</summary><ul class="srcs">{src_items}</ul></details>
+</footer>
+</div>
+{SCRIPT}
+</body>
+</html>
+"""
+    return {"index.html": page}
+
+
+def main() -> None:
+    for rel, text in render().items():
+        f = OUT / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text, encoding="utf-8")
+    print("wrote", OUT)
+
+
+if __name__ == "__main__":
+    main()

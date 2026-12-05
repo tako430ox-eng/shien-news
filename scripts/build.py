@@ -107,6 +107,7 @@ SITE_MENU = [
         ("gaikoku/", "外国籍・日本語が苦手な人が困ったとき"),
         ("shogai/", "障害や難病があって、仕事や暮らしに困ったとき"),
         ("hanarete/", "暴力から離れたあと、暮らしを立て直すとき"),
+        ("wakamono/", "若い人が、頼れる人がいなくて困ったとき"),
         ("sasaeru/", "家族や友人が生活に困っているとき（支える人へ）"),
         ("sake-gamble/", "お酒・ギャンブルの困りごと（相談の準備）"),
         ("#help", "困ったときの相談先"),
@@ -588,6 +589,8 @@ class Site:
         "hand": '<circle cx="14" cy="6" r="3"/><path d="M2 14h4v7H2zM6 15h3.5l3.5 2h3a1.5 1.5 0 0 0 0-3h-3M16 16l4-2.5a1.5 1.5 0 0 1 2 2L15 20H6"/>',
         # 2026-12-06 暴力から離れたあと：傘（守られる場所）。人の絵や暴力を思わせる形は使わない
         "umbrella": '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 3v1M12 12v7a2 2 0 0 1-4 0"/>',
+        # 2026-12-06 若い人が困ったとき：リュック（学校や仕事へ出かける持ち物）。人の絵の入口と見分けられる形
+        "bag": '<rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M5 13h14M10 13v3h4v-3"/>',
     }
     ROUTE_ARROW = '<svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>'
 
@@ -851,7 +854,7 @@ class Site:
                 text = SURVEY_MARK.sub(lambda m: self.survey_unei() if m.group(1) == "unei" else self.survey_block(m.group(1), depth), text)
                 if rel.as_posix() == "yachin/index.html":
                     text = prerender_yachin(text)
-                if rel.as_posix() in {"yachin/index.html", "shitsugyo/index.html", "seikatsuhi/index.html", "sasaeru/index.html", "sake-gamble/index.html", "shigoto/index.html", "tatenaoshi/index.html", "seikatsuhogo/index.html", "kosodate/index.html", "korei/index.html", "byouki/index.html", "gaikoku/index.html", "shogai/index.html", "hanarete/index.html"}:
+                if rel.as_posix() in {"yachin/index.html", "shitsugyo/index.html", "seikatsuhi/index.html", "sasaeru/index.html", "sake-gamble/index.html", "shigoto/index.html", "tatenaoshi/index.html", "seikatsuhogo/index.html", "kosodate/index.html", "korei/index.html", "byouki/index.html", "gaikoku/index.html", "shogai/index.html", "hanarete/index.html", "wakamono/index.html"}:
                     text = text.replace("</head>", self.share_meta() + "</head>", 1)
                 text = add_csp(text)
                 dst.write_text(text, encoding="utf-8")
