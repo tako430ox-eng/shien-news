@@ -45,8 +45,9 @@ function page(hash = '', clip = null, store = makeStore()) {
   const type = (k, v) => { id(k).value = v; id('memoForm').dispatchEvent(new Event('input', {bubbles: true})); };
   const choose = (name, v) => {
     // ブラウザの同じ名前のラジオと同じく、1つだけを選んだ状態にする（linkedom は自動でほかを外さない）
-    for (const r of document.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === v;
-    id('memoForm').dispatchEvent(new Event('change', {bubbles: true}));
+    let target = id('memoForm');
+    for (const r of document.querySelectorAll(`input[name="${name}"]`)) { r.checked = r.value === v; if (r.checked) target = r; }
+    target.dispatchEvent(new Event('change', {bubbles: true}));  // 本人が押したときと同じく、そのラジオから知らせる
   };
   const click = k => id(k).dispatchEvent(new Event('click', {bubbles: true}));
   return {document, id, type, choose, api, stored, Event, store, click};
@@ -82,15 +83,96 @@ test('相談したいことを選ぶと、その確かめたいことだけが�
   assert.doesNotMatch(memo, /応募書類と面接/);
 });
 
-test('入口を選ぶとその段だけが出て、メモの相談したいことがまだなら合わせる。選んであれば変えない', () => {
+const pick = (p, k) => p.document.querySelector(`[data-pick="${k}"]`).dispatchEvent(new p.Event('click', {bubbles: true}));
+
+test('入口を選ぶとその段だけが出て、メモの相談したいことが空なら合わせる。入口を選び直すと、自動で入れた値もついてくる（R3）', () => {
   const p = page();
-  const link = p.document.querySelector('[data-pick="heikou"]');
-  link.dispatchEvent(new p.Event('click', {bubbles: true}));
+  pick(p, 'heikou');
   const shown = [...p.document.querySelectorAll('.situation')].filter(s => !s.hidden).map(s => s.id);
   assert.deepEqual(shown, ['heikou']);
   assert.equal(checkedOf(p, 'm_want'), 'heikou');
-  p.document.querySelector('[data-pick="kunren"]').dispatchEvent(new p.Event('click', {bubbles: true}));
-  assert.equal(checkedOf(p, 'm_want'), 'heikou');
+  pick(p, 'kunren');
+  assert.equal(checkedOf(p, 'm_want'), 'kunren');
+  assert.match(p.id('memoText').textContent, /職業訓練や学び直しを考えたい/);
+  assert.equal(p.id('wantDiff').hidden, true);
+});
+
+test('メモで本人が選んだ希望は、入口を選び直しても変えず、合わせるかを聞く（R3）', () => {
+  const p = page();
+  pick(p, 'heikou');
+  p.choose('m_want', 'hatarakikata');
+  pick(p, 'kunren');
+  assert.equal(checkedOf(p, 'm_want'), 'hatarakikata');
+  assert.equal(p.id('wantDiff').hidden, false);
+  assert.match(p.id('wantDiffMsg').textContent, /職業訓練や学び直しを考えたい.*働き方/);
+  p.click('wantDiffYes');
+  assert.equal(checkedOf(p, 'm_want'), 'kunren');
+  assert.equal(p.id('wantDiff').hidden, true);
+  pick(p, 'mada');  // 本人が合わせると決めた値も、勝手には変えない
+  assert.equal(checkedOf(p, 'm_want'), 'kunren');
+  assert.equal(p.id('wantDiff').hidden, false);
+});
+
+test('保存から戻した希望は、入口を選んでも変えない（R3）', () => {
+  const store = makeStore();
+  store.m.set('shigoto-memo-v1', JSON.stringify({v: 1, rev: 'r1', savedAt: '2026-12-05T00:00:00Z', radios: {m_want: 'keiken'}, texts: {m_sagyo: '接客'}}));
+  const p = page('', null, store);
+  p.click('resumeOpen');
+  pick(p, 'kunren');
+  assert.equal(checkedOf(p, 'm_want'), 'keiken');
+  assert.equal(p.id('wantDiff').hidden, false);
+  assert.equal(p.id('m_sagyo').value, '接客');
+});
+
+test('選んだ項目だけを未選択に戻せる。ほかの欄は残り、メモからも消え、保存して開き直しても未選択（R4）', () => {
+  const store = makeStore();
+  const p = page('', null, store);
+  const btn = () => p.document.querySelector('[data-unset="m_income"]');
+  assert.equal(btn().hidden, true, '選ぶ前は出さない');
+  p.choose('m_income', 'kongetsu');
+  p.type('m_sagyo', '接客');
+  assert.equal(btn().hidden, false);
+  assert.match(p.id('memoText').textContent, /収入が必要な時期/);
+  btn().dispatchEvent(new p.Event('click', {bubbles: true}));
+  assert.equal(checkedOf(p, 'm_income'), '');
+  assert.doesNotMatch(p.id('memoText').textContent, /収入が必要な時期/);
+  assert.equal(p.id('m_sagyo').value, '接客');
+  p.click('saveBtn');
+  const p2 = page('', null, store);
+  p2.click('resumeOpen');
+  assert.equal(checkedOf(p2, 'm_income'), '');
+  assert.equal(p2.id('m_sagyo').value, '接客');
+  for (const n of ['m_want', 'm_income', 'a_status', 'a_kind']) assert.ok(p.document.querySelector(`[data-unset="${n}"]`), n + ' にも外すボタン');
+});
+
+test('長すぎる欄は保存せず理由を出し、画面の内容は残す。20000字ちょうどは保存して戻せる（R2）', () => {
+  const store = makeStore();
+  const p = page('', null, store);
+  p.type('a_heard', 'あ'.repeat(20000));
+  p.click('saveBtn');
+  const p2 = page('', null, store);
+  p2.click('resumeOpen');
+  assert.equal(p2.id('a_heard').value.length, 20000);
+  p2.type('a_heard', 'あ'.repeat(20001));
+  assert.match(p2.id('saveState').textContent, /「聞いたこと」が20001字/);
+  p2.click('saveBtn');
+  assert.match(p2.id('saveState').textContent, /保存しませんでした/);
+  assert.equal(p2.id('a_heard').value.length, 20001);
+  assert.equal(JSON.parse(store.getItem('shigoto-memo-v1')).texts.a_heard.length, 20000, '前に保存した内容はそのまま');
+});
+
+test('前の版で保存した2万字を超える記録も、欄を落とさず開き、そのままでは保存し直さない（R2）', () => {
+  const store = makeStore();
+  store.m.set('shigoto-memo-v1', JSON.stringify({v: 1, rev: 'r1', savedAt: '2026-12-05T00:00:00Z', radios: {}, texts: {a_heard: 'い'.repeat(25000), a_next: '短い'}}));
+  const p = page('', null, store);
+  p.click('resumeOpen');
+  assert.equal(p.id('a_heard').value.length, 25000);
+  assert.equal(p.id('a_next').value, '短い');
+  assert.match(p.id('status').textContent, /保存し直せません/);
+  const writes = store.writes;
+  p.click('saveBtn');
+  assert.equal(store.writes, writes);
+  assert.equal(JSON.parse(store.getItem('shigoto-memo-v1')).texts.a_heard.length, 25000);
 });
 
 test('アドレスの #kunren で開くと、その段だけを出す', () => {
