@@ -16,7 +16,11 @@ before(async () => {
   }
 });
 
-function page(hash = '', clip = null) {
+function makeStore() {
+  const m = new Map();
+  return {m, writes: 0, getItem(k) { return m.has(k) ? m.get(k) : null; }, setItem(k, v) { this.writes++; m.set(k, String(v)); }, removeItem(k) { m.delete(k); }};
+}
+function page(hash = '', clip = null, store = makeStore()) {
   const {document, Event} = parseHTML(html);
   // 画面の配置はないので、移る・フォーカスの動きは何もしない形にする
   for (const s of document.querySelectorAll('.situation')) { s.scrollIntoView = () => {}; s.focus = () => {}; }
@@ -34,8 +38,8 @@ function page(hash = '', clip = null) {
   const trap = name => new Proxy({}, {get() { throw new Error(name + ' を使った'); }});
   vm.runInNewContext(script.textContent, {
     window, document, location: {hash}, history: {replaceState() {}}, navigator: {clipboard: clip || {writeText: t => { stored.push(t); return Promise.resolve(); }}},
-    localStorage: trap('localStorage'), sessionStorage: trap('sessionStorage'), fetch: () => { throw new Error('fetch を使った'); },
-    setTimeout: fn => fn(), console, Array, JSON,
+    localStorage: store, sessionStorage: trap('sessionStorage'), fetch: () => { throw new Error('fetch を使った'); },
+    setTimeout: fn => fn(), console, Array, JSON, Date, Math, Object, isNaN, Number, String,
   });
   const id = k => document.getElementById(k);
   const type = (k, v) => { id(k).value = v; id('memoForm').dispatchEvent(new Event('input', {bubbles: true})); };
@@ -44,7 +48,8 @@ function page(hash = '', clip = null) {
     for (const r of document.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === v;
     id('memoForm').dispatchEvent(new Event('change', {bubbles: true}));
   };
-  return {document, id, type, choose, api, stored, Event};
+  const click = k => id(k).dispatchEvent(new Event('click', {bubbles: true}));
+  return {document, id, type, choose, api, stored, Event, store, click};
 }
 
 const checkedOf = (p, name) => ([...p.document.querySelectorAll(`input[name="${name}"]`)].find(r => r.checked) || {value: ''}).value;
@@ -142,4 +147,130 @@ test('書いた文字はそのまま文字として出し、タグとして動�
   const out = p.id('memoText');
   assert.equal(out.querySelectorAll('script,b').length, 0);
   assert.match(out.textContent, /<script>alert\(1\)<\/script><b>太字<\/b>/);
+});
+
+// ---- 端末への保存（2026-12-05 コタローさんが「ボタンで保存を足す」を選んだ）
+const KEY = 'shigoto-memo-v1';
+
+test('開いただけ・書いただけでは保存しない。押したときだけ保存する', () => {
+  const p = page();
+  p.type('m_sagyo', '接客');
+  p.choose('a_status', 'matsu');
+  assert.equal(p.store.writes, 0);
+  assert.match(p.id('saveState').textContent, /まだ保存していません/);
+  p.click('saveBtn');
+  assert.equal(p.store.writes, 1);
+  const rec = JSON.parse(p.store.getItem(KEY));
+  assert.equal(rec.v, 1);
+  assert.equal(rec.texts.m_sagyo, '接客');
+  assert.equal(rec.radios.a_status, 'matsu');
+  assert.match(p.id('saveState').textContent, /に保存した内容です/);
+  p.type('m_sagyo', '接客と発注');
+  assert.match(p.id('saveState').textContent, /まだ保存していません/);
+});
+
+test('次に開いたときは自動で読み込まず、「続きを開く」を押したときだけ戻す', () => {
+  const store = makeStore();
+  const a = page('', null, store);
+  a.type('m_joken', '17時まで');
+  a.click('saveBtn');
+  const b = page('', null, store);
+  assert.equal(b.id('m_joken').value, '');
+  assert.equal(b.id('resumeBox').hidden, false);
+  assert.equal(b.id('resumeTop').hidden, false);
+  b.click('resumeOpen');
+  assert.equal(b.id('m_joken').value, '17時まで');
+  assert.equal(b.id('resumeBox').hidden, true);
+});
+
+test('壊れた保存データは開かず、黙って上書きもしない', () => {
+  const store = makeStore();
+  store.setItem(KEY, '{"v":1,"rev":');
+  const p = page('', null, store);
+  assert.equal(p.id('resumeBox').hidden, false);
+  assert.equal(p.id('resumeOpen').hidden, true);
+  p.type('m_ki', '事務');
+  p.click('saveBtn');
+  assert.equal(store.getItem(KEY), '{"v":1,"rev":');
+  assert.equal(p.id('overwriteRow').hidden, false);
+  p.click('overwriteYes');
+  assert.equal(JSON.parse(store.getItem(KEY)).texts.m_ki, '事務');
+});
+
+test('保存データの値は確かめてから使う：知らない選択肢・不正な日付・タグは使わない／文字として扱う', () => {
+  const store = makeStore();
+  store.setItem(KEY, JSON.stringify({v: 1, rev: 'x', savedAt: new Date().toISOString(),
+    radios: {a_status: 'hacked', m_want: 'kunren', __proto__: {}}, texts: {a_date: '2026-13-45', m_sagyo: '<img src=x onerror=alert(1)>', evil: 'x'}}));
+  const p = page('', null, store);
+  p.click('resumeOpen');
+  assert.equal(checkedOf(p, 'a_status'), '');
+  assert.equal(checkedOf(p, 'm_want'), 'kunren');
+  assert.equal(p.id('a_date').value, '');
+  assert.equal(p.id('m_sagyo').value, '<img src=x onerror=alert(1)>');
+  assert.equal(p.id('memoText').querySelectorAll('img').length, 0);
+});
+
+test('別のタブで消されたら、この画面の内容も消し、保存し直さない', () => {
+  const store = makeStore();
+  const a = page('', null, store);
+  a.type('m_sagyo', '清掃');
+  a.click('saveBtn');
+  store.removeItem(KEY);           // 別のタブで「保存した内容を消す」
+  a.type('m_sagyo', '清掃と受付');
+  a.click('saveBtn');              // 知らせが届かなかった画面で保存を押す
+  assert.equal(store.getItem(KEY), null);
+  assert.equal(a.id('m_sagyo').value, '');
+  assert.match(a.status = a.id('saveState').textContent, /別の画面で/);
+});
+
+test('別のタブの新しい保存を、古い画面から黙って上書きしない', () => {
+  const store = makeStore();
+  const a = page('', null, store);
+  a.type('m_sagyo', 'A');
+  a.click('saveBtn');
+  const b = page('', null, store);
+  b.click('resumeOpen');
+  b.type('m_sagyo', 'B');
+  b.click('saveBtn');
+  a.type('m_sagyo', 'A2');
+  a.click('saveBtn');
+  assert.equal(JSON.parse(store.getItem(KEY)).texts.m_sagyo, 'B');
+  assert.equal(a.id('overwriteRow').hidden, false);
+  a.click('overwriteNo');
+  assert.equal(JSON.parse(store.getItem(KEY)).texts.m_sagyo, 'B');
+});
+
+test('保存した内容を消すと、保存データと画面の内容が消える。ほかのキーは消さない', () => {
+  const store = makeStore();
+  store.setItem('yachin-tsugi-no-ippo-v1', '{"keep":1}');
+  const p = page('', null, store);
+  p.type('m_ki', '介護');
+  p.click('saveBtn');
+  p.click('saveDelete');
+  assert.equal(store.getItem(KEY), null);
+  assert.equal(store.getItem('yachin-tsugi-no-ippo-v1'), '{"keep":1}');
+  assert.equal(p.id('m_ki').value, '');
+  assert.match(p.id('saveState').textContent, /消しました/);
+});
+
+test('保存に失敗したら、保存したと出さない', () => {
+  const store = makeStore();
+  store.setItem = () => { throw new Error('QuotaExceededError'); };
+  const p = page('', null, store);
+  p.type('m_ki', '介護');
+  p.click('saveBtn');
+  assert.match(p.id('saveState').textContent, /保存できませんでした/);
+  assert.doesNotMatch(p.id('saveState').textContent, /に保存した内容です/);
+});
+
+test('相談したあと：日付は本人が書いた日だけ、種類を選んでいなければそう書く', () => {
+  const p = page();
+  p.type('a_date', '2026-12-10');
+  assert.match(p.id('memoText').textContent, /次の日付：2026年12月10日（何の日かはまだ選んでいません）/);
+  p.choose('a_kind', 'henji');
+  assert.match(p.id('memoText').textContent, /次の日付：2026年12月10日（窓口が言った返事の予定）/);
+  p.type('a_date', '');
+  assert.match(p.id('memoText').textContent, /次の日付：まだ分かっていない（窓口が言った返事の予定）/);
+  p.choose('a_status', 'komaru');
+  assert.match(p.id('aHint').innerHTML, /ato-shorui/);
 });

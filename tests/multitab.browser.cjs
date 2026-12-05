@@ -231,3 +231,70 @@ test('家賃編：ふだんの保存と読み込みは変わらない', async ()
   assert.equal(await A.inputValue('#city'), '□□市');
   await ctx.close();
 });
+
+// ---- 仕事を探す・学び直す（相談メモ。保存は「この端末に保存」を押したときだけ） ----
+const SH = () => base + '/shigoto/';
+const SH_KEY = 'shigoto-memo-v1';
+const shStored = p => p.evaluate(k => { const r = localStorage.getItem(k); return r === null ? null : (JSON.parse(r).texts || {}).m_sagyo || ""; }, SH_KEY);
+
+test('仕事：書いただけでは保存されず、押したときだけ残る。開いただけでは読み込まない', async () => {
+  const [ctx, A, B] = await twoTabs();
+  await A.goto(SH()); await A.fill('#m_sagyo', '接客');
+  assert.equal(await shStored(A), null);
+  await A.click('#saveBtn');
+  assert.equal(await shStored(A), '接客');
+  await B.goto(SH());
+  assert.equal(await B.inputValue('#m_sagyo'), '', '自動では開かない');
+  assert.equal(await B.isVisible('#resumeBox'), true, '続きを開く案内が出る');
+  await B.click('#resumeOpen');
+  assert.equal(await B.inputValue('#m_sagyo'), '接客');
+  await ctx.close();
+});
+
+test('仕事：別のタブで消されたら、この画面も消え、保存を押しても復活しない', async () => {
+  const [ctx, A, B] = await twoTabs();
+  await A.goto(SH()); await A.fill('#m_sagyo', '接客'); await A.click('#saveBtn');
+  await B.goto(SH()); await B.click('#resumeOpen');
+  await A.click('#saveDelete');
+  await settle(B);
+  assert.equal(await B.inputValue('#m_sagyo'), '');
+  assert.match(await B.textContent('#saveState'), /別の画面で/);
+  await B.fill('#m_sagyo', '新しく書いた');
+  await B.click('#saveBtn');
+  assert.equal(await shStored(B), '新しく書いた', '消したあとに新しく書いた分は保存できる');
+  await ctx.close();
+});
+
+test('仕事：知らせが届かなくても（同じタブで消えた形）、保存のときに消える前の内容を書き戻さない', async () => {
+  const [ctx, A] = await twoTabs();
+  await A.goto(SH()); await A.fill('#m_sagyo', '接客'); await A.click('#saveBtn');
+  await A.evaluate(k => localStorage.removeItem(k), SH_KEY); // 同じタブなので storage イベントは来ない
+  await A.click('#saveBtn');
+  assert.equal(await shStored(A), null);
+  assert.equal(await A.inputValue('#m_sagyo'), '');
+  await ctx.close();
+});
+
+test('仕事：別のタブで新しく保存されたら、黙って上書きせず確かめる。やめれば新しい方が残る', async () => {
+  const [ctx, A, B] = await twoTabs();
+  await A.goto(SH()); await A.fill('#m_sagyo', '古い'); await A.click('#saveBtn');
+  await B.goto(SH()); await B.click('#resumeOpen'); await B.fill('#m_sagyo', '新しい'); await B.click('#saveBtn');
+  await settle(A);
+  await A.fill('#m_sagyo', '古い画面で書き足し'); await A.click('#saveBtn');
+  assert.equal(await A.isVisible('#overwriteRow'), true);
+  assert.equal(await shStored(A), '新しい');
+  await A.click('#overwriteNo');
+  assert.equal(await shStored(A), '新しい');
+  await A.click('#saveBtn'); await A.click('#overwriteYes');
+  assert.equal(await shStored(A), '古い画面で書き足し', '確かめたうえでなら上書きできる');
+  await ctx.close();
+});
+
+test('仕事：消すのはこのページの保存だけで、家賃編の保存は残る', async () => {
+  const [ctx, A] = await twoTabs();
+  await A.goto(Y()); await A.fill('#city', '〇〇市'); await A.click('#saveBtn');
+  await A.goto(SH()); await A.fill('#m_sagyo', '接客'); await A.click('#saveBtn'); await A.click('#saveDelete');
+  assert.equal(await shStored(A), null);
+  assert.notEqual(await A.evaluate(k => localStorage.getItem(k), Y_KEY), null);
+  await ctx.close();
+});
