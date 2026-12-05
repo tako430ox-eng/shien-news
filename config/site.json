@@ -210,6 +210,18 @@
    "topics": [
     "disability"
    ]
+  },
+  {
+   "label": "暴力から離れたあと、暮らしを立て直すとき（くらしの助け舟）",
+   "url": "https://tako430ox-eng.github.io/shien-news/hanarete/",
+   "guide_title": "暴力から離れたあと",
+   "guide_note": "住所を知られないための手続き、お金と健康保険、法律の相談、子どもの学校。",
+   "route_title": "暴力から離れたあと",
+   "route_desc": "住所を守る手続き・お金・法律",
+   "route_icon": "umbrella",
+   "topics": [
+    "safety"
+   ]
   }
  ],
  "brand": "くらしの助け舟"
