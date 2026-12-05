@@ -282,3 +282,8 @@ test('memo request names what to ask after a stalled consultation, only for the 
   for(const after of ['applied','next']){a.setState({after});assert.equal(base(),plain,after);}});
 test('a rewritten memo is not overwritten when the consultation outcome changes',()=>{const {a,el}=appAt();a.setState({memoCustom:'自分で書いたメモ',memoBase:a.memoText(a.decide())});a.getState().after='docs';a.setMemo();assert.equal(el('memoOut').value,'自分で書いたメモ');assert.equal(el('memoStale').hidden,false);});
 test('rent page links to the job-loss and living-cost pages without JavaScript',()=>{const body=html.slice(0,html.indexOf('<script>'));assert.match(body,/href="\.\.\/shitsugyo\/"/);assert.match(body,/href="\.\.\/seikatsuhi\/"/);});
+test('retirement step says to choose one of three health insurances and splits pension by dependency (rereview M4)',()=>{const {a,el}=appAt();a.setState({a:{reason:'jobloss',when:'within2',rent:'now'}});a.renderPlan(a.decide());const h=el('planOut').innerHTML;const step=h.slice(h.indexOf('data-step="taishoku"'));
+  assert.match(step,/国民健康保険・任意継続・家族の健康保険の扶養から、条件と保険料を比べて1つを選びます/);assert.match(step,/全部の手続きをするのではありません/);
+  assert.match(step,/任意継続は条件があり/);assert.match(step,/期限内に届くように/);
+  assert.match(step,/第1号/);assert.match(step,/第3号/);assert.match(step,/あなたが扶養していた配偶者/);
+  assert.match(step,/href="\.\.\/shitsugyo\/#kenpo-company"/);assert.match(step,/href="\.\.\/shitsugyo\/#nenkin"/);assert.match(step,/家賃の相談の結果を待たずに/);});

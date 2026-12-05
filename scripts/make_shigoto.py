@@ -201,7 +201,7 @@ KUNREN = f"""<section class="situation stack" id="kunren" aria-labelledby="kunre
          ("しくみ", "厚生労働大臣が指定した講座を受けたとき、払った受講料などの一部が支給されます。一般は20%（上限10万円）、特定一般は40%（上限20万円）、専門実践は50%（年間上限40万円）で、修了後に資格を取って就職するなどの条件を満たすと割合が上がります（厚生労働省）。"),
          ("対象", "受講を始める日に、雇用保険に入っていた期間が3年以上（初めて受ける人は、一般・特定一般は1年以上、専門実践は2年以上）。辞めた人は、辞めた日の翌日から受講を始める日まで<b>原則1年以内</b>です（ハローワーク）。"),
          ("1年を過ぎそうなとき", "妊娠・出産・育児・病気・けがなどで、続けて30日以上受講を始められなかった人は、その日数の分だけ期間を延ばせます（延ばせるのは最大19年）。住所地のハローワークに延長の申請書を出します。早めに出すのが原則です（厚生労働省・ハローワーク）。1年を過ぎていても、自分で対象外と決めず、ハローワークで確かめてください。"),
-         ("受講の前", "特定一般と専門実践は、訓練前キャリアコンサルティングを受け、<b>受講を始める日の2週間前まで</b>にハローワークで受給資格確認の手続きをします（ハローワーク）。"),
+         ("受講の前", "特定一般と専門実践は、訓練前キャリアコンサルティングを受け、<b>受講を始める日の原則2週間前まで</b>にハローワークで受給資格確認の手続きをします（ハローワーク・厚生労働省）。期限が近くても、自分で間に合わないと決めず、ハローワークで確かめてください。"),
          ("受講中", "専門実践は、受講を始めた日から6か月ごとの期間が終わるたびに、その翌日から1か月以内に支給の申請をします（厚生労働省・ハローワーク）。"),
          ("修了したあと", "支給の申請は、原則として修了した日の翌日から<b>1か月以内</b>です（一般・特定一般・専門実践。厚生労働省）。過ぎてしまったときも、すぐハローワークに相談してください。一般教育訓練の給付金は、申請期限を過ぎても、修了日の翌日から2年の時効までは申請できると案内されています（厚生労働省）。"),
          ("注意", "指定講座を選んだだけでは、受けられるかは決まりません。受講料を払う時期と、給付金が出る時期は違います。当てはまるか分からないときは、申し込む前に住所地のハローワークで確かめてください。"),
@@ -491,6 +491,7 @@ SCRIPT = r"""<script>
   var linkedRev = "";      // そのときの保存の版
   var linkedAt = "";       // そのときの保存日時
   var linkedEp = "";       // そのときの削除の世代
+  var linkedLossy = false; // 開いた保存に、形が合わず開けなかった項目があったか（保存し直す前に確かめる）
   var dirty = false;       // 開いた・保存したあとに書き換えたか
   function readRaw() { try { return localStorage.getItem(KEY); } catch (e) { return undefined; } }
   function epochNow() { try { var v = localStorage.getItem(EPOCH_KEY); return typeof v === "string" && /^[a-z0-9]{1,40}$/.test(v) ? v : "0"; } catch (e) { return "0"; } }
@@ -516,11 +517,15 @@ SCRIPT = r"""<script>
     var r = { v: 1, rev: o.rev, savedAt: o.savedAt, ep: o.ep || "0", radios: {}, texts: {} };
     var ra = o.radios && typeof o.radios === "object" && !Array.isArray(o.radios) ? o.radios : {};
     var tx = o.texts && typeof o.texts === "object" && !Array.isArray(o.texts) ? o.texts : {};
+    // 形の合わない項目は使わないが、黙って捨てずに数える（2026-12-05 再レビュー M2）
+    var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+    r.dropped = 0;
     Object.keys(RADIOS).forEach(function (n) {
-      if (Object.prototype.hasOwnProperty.call(ra, n) && typeof ra[n] === "string" && Object.prototype.hasOwnProperty.call(RADIOS[n], ra[n])) r.radios[n] = ra[n];
+      if (!has(ra, n)) return;
+      if (typeof ra[n] === "string" && has(RADIOS[n], ra[n])) r.radios[n] = ra[n]; else r.dropped++;
     });
-    TEXTS.forEach(function (id) { if (Object.prototype.hasOwnProperty.call(tx, id) && str(tx[id], MAX_READ) !== null) r.texts[id] = tx[id]; });
-    if (Object.prototype.hasOwnProperty.call(tx, "a_date") && typeof tx.a_date === "string" && validDate(tx.a_date)) r.texts.a_date = tx.a_date;
+    TEXTS.forEach(function (id) { if (!has(tx, id)) return; if (str(tx[id], MAX_READ) !== null) r.texts[id] = tx[id]; else r.dropped++; });
+    if (has(tx, "a_date")) { if (typeof tx.a_date === "string" && validDate(tx.a_date)) r.texts.a_date = tx.a_date; else r.dropped++; }
     return r;
   }
   function when(iso) {
@@ -546,7 +551,7 @@ SCRIPT = r"""<script>
   }
   function say(t) { status.textContent = t; $("saveState").textContent = t; }
   function hideOverwrite() { $("overwriteRow").hidden = true; }
-  function unlink() { linked = false; linkedRev = ""; linkedAt = ""; linkedEp = ""; dirty = false; }
+  function unlink() { linked = false; linkedRev = ""; linkedAt = ""; linkedEp = ""; linkedLossy = false; dirty = false; }
   function clearedElsewhere() {
     unlink();
     clearScreen();
@@ -566,8 +571,9 @@ SCRIPT = r"""<script>
     if (big.length) { say("保存しませんでした。" + longMsg(big)); $(big[0]).focus(); return; }
     if (linked && (raw === null || epochNow() !== linkedEp)) { clearedElsewhere(); return; }
     var cur = raw === null ? null : parse(raw);
-    if (raw !== null && !force && (!linked || !cur || cur.rev !== linkedRev)) {
-      $("overwriteMsg").textContent = (linked ? "別の画面で、この端末に保存した内容が新しくなっています。" : "この端末には、前に保存した相談メモがあります。")
+    if (raw !== null && !force && (!linked || !cur || cur.rev !== linkedRev || linkedLossy)) {
+      $("overwriteMsg").textContent = (linked && linkedLossy && cur && cur.rev === linkedRev ? "保存した内容には、形が合わず開けなかった項目があります。保存し直すと、その項目はなくなります。"
+        : linked ? "別の画面で、この端末に保存した内容が新しくなっています。" : "この端末には、前に保存した相談メモがあります。")
         + "この画面の内容で上書きしますか。上書きすると、前の内容には戻せません。";
       $("overwriteRow").hidden = false;
       return;
@@ -580,7 +586,7 @@ SCRIPT = r"""<script>
     var json = JSON.stringify(rec);
     try { localStorage.setItem(KEY, json); } catch (e) { say("保存できませんでした（ブラウザの設定や空き容量のため）。メモをコピーするか印刷して残してください。"); return; }
     if (readRaw() !== json) { say("保存できたか確かめられませんでした。メモをコピーするか印刷して残してください。"); return; }
-    linked = true; linkedRev = rec.rev; linkedAt = rec.savedAt; linkedEp = rec.ep; dirty = false;
+    linked = true; linkedRev = rec.rev; linkedAt = rec.savedAt; linkedEp = rec.ep; linkedLossy = false; dirty = false;
     hideOverwrite();
     updateResume();
     showSaveState();
@@ -590,11 +596,13 @@ SCRIPT = r"""<script>
     var rec = parse(liveRaw());
     if (!rec) { updateResume(); say("保存した内容を開けませんでした。"); return; }
     apply(rec);
-    linked = true; linkedRev = rec.rev; linkedAt = rec.savedAt; linkedEp = rec.ep; dirty = false;
+    linked = true; linkedRev = rec.rev; linkedAt = rec.savedAt; linkedEp = rec.ep; linkedLossy = rec.dropped > 0; dirty = false;
     hideOverwrite();
     updateResume();
     showSaveState();
-    status.textContent = "保存した相談メモを開きました。日付や相談先が今も合っているか、確かめてから使ってください。";
+    status.textContent = rec.dropped > 0
+      ? "保存した相談メモを開きましたが、" + rec.dropped + "つの項目は形が合わず開けませんでした。保存した内容はこの端末にそのまま残っています。保存し直す前に確かめます。"
+      : "保存した相談メモを開きました。日付や相談先が今も合っているか、確かめてから使ってください。";
     var big = tooLong();
     if (big.length) status.textContent += "この内容は長すぎて、このままでは保存し直せません。" + longMsg(big);
   }
@@ -783,7 +791,7 @@ def render() -> dict[str, str]:
  <h1>仕事を探す・学び直すとき<br><em>次の一歩</em>と相談先</h1>
  <p class="lead">したいことを選ぶと、今日できる一歩と、相談先でそのまま言える文が出ます。まだ決めていなくても、今は休みたくても使えます。</p>
 </header>
-<nav class="jumps-wrap" aria-label="このページの近道"><a class="urgent-jump" href="#kinkyu">生活費・住まい・命の相談先 ↓</a><div class="btn-row jumps"><a class="btn primary" href="#tool-h">始め方を選ぶ ↓</a><a class="btn" href="#memo">メモを作る ↓</a></div></nav>
+<nav class="jumps-wrap" aria-label="このページの近道"><a class="urgent-jump" href="#kinkyu">生活費・住まい・命・暴力の相談先 ↓</a><div class="btn-row jumps"><a class="btn primary" href="#tool-h">始め方を選ぶ ↓</a><a class="btn" href="#memo">メモを作る ↓</a></div></nav>
 {SAFETY.replace("{up}", up)}
 <main id="main" class="prose">
 {BODY.replace("{up}", up)}

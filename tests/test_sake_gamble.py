@@ -136,6 +136,13 @@ class TestSakeGamblePage(unittest.TestCase):
         self.assertIn("「救急です。住所は", c119)
         self.assertIn("市区町村名から", c119)
         self.assertIn("kakarikata.mhlw.go.jp/kakaritsuke/urgency.html", SCRIPT)
+        # 再レビュー M5：症状を固定しない。置き換える部分を示し、病名を決めさせない。選んだ内容で文を変えない（引数も分岐もない）
+        self.assertNotIn("お酒をやめた人が、けいれんしています", c119)
+        self.assertIn("［だれが］、［いま、どうなっているか］", c119)
+        self.assertIn("置き換えて", c119)
+        self.assertIn("病名を決める必要はありません", c119)
+        self.assertTrue(c119.startswith("function call119(){return '"))
+        self.assertNotIn("state.", c119)
 
     def test_noscript_does_not_promise_deletion(self):
         nos = between(PAGE, "<noscript>", "</noscript>")
