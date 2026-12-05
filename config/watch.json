@@ -1,6 +1,6 @@
 {
  "_説明": "出典の本文・本文外を監視し、人が制度の記述を見直すために知らせる。標準ライブラリのみ。本文/見出しは保存せず、ブロックのハッシュ・順序・個数だけを保存。本文は数字1桁やリンク先も含めて比較する。本文範囲の未設定ページは文書全体を本文として保守的に監視する。ignore は本文外に限り全文一致するメタデータだけに適用。周辺欄の無条件除外はしない。法テラスのトップは2026-11-17に監視から除外し、根拠となるサポートダイヤルの監視を継続。詳細はdocs/watch-design.md。",
- "used_by": "pages/yachin/index.html, pages/sasaeru/（scripts/make_sasaeru.py）, pages/shitsugyo/（scripts/make_shitsugyo.py）, pages/seikatsuhi/（scripts/make_seikatsuhi.py）, pages/sake-gamble/index.html, pages/shigoto/（scripts/make_shigoto.py）, pages/tatenaoshi/（scripts/make_tatenaoshi.py）, pages/seikatsuhogo/（scripts/make_seikatsuhogo.py）, pages/kosodate/（scripts/make_kosodate.py）",
+ "used_by": "pages/yachin/index.html, pages/sasaeru/（scripts/make_sasaeru.py）, pages/shitsugyo/（scripts/make_shitsugyo.py）, pages/seikatsuhi/（scripts/make_seikatsuhi.py）, pages/sake-gamble/index.html, pages/shigoto/（scripts/make_shigoto.py）, pages/tatenaoshi/（scripts/make_tatenaoshi.py）, pages/seikatsuhogo/（scripts/make_seikatsuhogo.py）, pages/kosodate/（scripts/make_kosodate.py）, pages/korei/（scripts/make_korei.py）",
  "pages": [
   {
    "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000059425.html",
@@ -537,6 +537,18 @@
   {
    "url": "https://www.mext.go.jp/a_menu/shotou/career/05010502/017.htm",
    "what": "文部科学省：就学援助制度について（/kosodate/）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/nenkinkyuufukin/system.html",
+   "what": "厚生労働省：年金生活者支援給付金制度について（/korei/）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/nenkinkyuufukin/faq.html",
+   "what": "厚生労働省：年金生活者支援給付金 よくあるご質問（/korei/）"
+  },
+  {
+   "url": "https://www.nenkin.go.jp/service/jukyu/seido/sonota-kyufu/shienkyufukin/20190805.html",
+   "what": "日本年金機構：年金生活者支援給付金（/korei/）"
   }
  ],
  "ignore": [
