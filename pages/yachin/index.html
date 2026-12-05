@@ -479,14 +479,14 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
         <div class="contact"><span class="who">死にたいほどつらいとき・話を聞いてほしいとき（よりそいホットライン）</span><span class="phone-row"><a class="tel" href="tel:0120279338"><span class="n">0120-279-338</span> <small>に電話する</small></a></span><span class="small muted">一般の電話相談は24時間・無料。福島県からは 0120-279-226、IP電話からは 050-3655-0279（厚生労働省のページで2026年11月21日確認）。</span></div>
         <div class="contact"><span class="who">暴力から逃げている・逃げたいとき（DV相談＋）</span><span class="phone-row"><a class="tel" href="tel:0120279889"><span class="n">0120-279-889</span> <small>に電話する</small></a></span><span class="small muted">電話相談は24時間・無料（内閣府、2026年11月21日確認）。近くの相談窓口につながる DV相談ナビは <a href="tel:%238008">#8008</a>（受付時間は窓口ごとに違います）。</span></div>
         <div class="contact"><span class="who">今夜寝る場所がない・今日明日の食べ物やお金がないとき</span><span>住んでいる市区町村（または今いる場所の市区町村）の福祉事務所（役所の生活保護の担当）に、今日困っていることを伝えてください。役所が閉まっている時間は、市区町村の代表番号に電話して「今夜泊まる場所がありません（今日・明日の食べ物やお金がありません）。今日対応できる福祉事務所か担当の方につないでください」と伝えます。夜間・休日に対応しているかは自治体によって違います。</span></div>
-        <p class="small">画面の下の「すぐ閉じる」は、天気予報のページに移るだけです。以前この端末に保存した内容は消えません。このページはブラウザの閲覧履歴に残ります。必要なら、ブラウザの設定で履歴とこのサイトのデータを消してください。</p>
+        <p class="small">画面の下の「すぐ閉じる」は、天気予報のページに移るだけです。以前この端末に保存した内容は消えません。消すときは、ページのプログラムが動く状態でこのページを開き、下の「全部消す」を押してください。このページを開いたことはブラウザの閲覧履歴に残ります。履歴からこのページだけを消すこともできます（方法はブラウザによって違います）。</p>
       </div></div>
     </noscript>
     <!-- 2026-12-03 第3版のデザイン試作から：緊急の4つのすぐ下に、退去を迫られている本人と、電話も外出も難しい人の入口を置く -->
     <div class="side-links">
       <a href="#evict">退去を迫られている → 自分の相談先と言える文</a>
       <a href="#noCallEntry">電話も外出も難しく、頼める人もいない → メール相談</a>
-      <p class="small exit-help" id="exitHelp">画面の下の「すぐ閉じる」は、人に見られそうなときに押します。天気予報のページに移り、選んだ内容と、この端末に保存した内容を消します。ただし、ブラウザの設定などによっては残ることがあります。このページを開いたことはブラウザの閲覧履歴に残るので、必要ならブラウザの設定で履歴とこのサイトのデータを消してください。</p>
+      <p class="small exit-help" id="exitHelp">画面の下の「すぐ閉じる」は、人に見られそうなときに押します。天気予報のページに移り、選んだ内容と、この端末に保存した内容を消します。ただし、ブラウザの設定などによっては残ることがあります。次に開いたときに残っていたら、下の「全部消す」を押してください。このページを開いたことはブラウザの閲覧履歴に残るので、必要なら履歴からこのページだけを消してください（方法はブラウザによって違います）。</p>
     </div>
   </section>
 
@@ -1512,8 +1512,25 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
 
   // ---- storage (opt-in only) ----
   var KEY = "yachin-tsugi-no-ippo-v1";
+  // この画面の内容を、保存データから読み込んだか、保存したか。
+  // 別のタブ（同じブラウザで開いたこのページ）で「すぐ閉じる」「全部消す」が押されて保存データが消えたら、
+  // この画面の内容も消し、消される前の内容を保存し直さない（2026-12-05 外部レビュー指摘2、2つのタブで再現）。
+  var linked = false;
+  function storedNow() { try { return localStorage.getItem(KEY); } catch (e) { return undefined; } }
+  function clearedElsewhere() {
+    clearTimeout(textTimer);
+    linked = false;
+    state = freshState();
+    syncInputs(); renderAll();
+    setStatus("別の画面でこのページの内容が消されたため、この画面で選んだ内容と入力も消しました。");
+  }
+  function checkClearedElsewhere() { if (linked && storedNow() === null) clearedElsewhere(); }
+  // 保存していなくても、別のタブで「すぐ閉じる」が押されたら、この画面の内容を消す
+  var exitChannel = null;
+  try { exitChannel = new BroadcastChannel("yachin-quick-exit"); exitChannel.onmessage = function () { clearedElsewhere(); }; } catch (e) {}
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); setStatus("この端末のブラウザに保存しました。"); }
+    if (linked && storedNow() === null) { clearedElsewhere(); return; }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); linked = true; setStatus("この端末のブラウザに保存しました。"); }
     catch (e) { setStatus("このブラウザでは保存できませんでした。メモをコピーするか、スクリーンショットを撮って残してください。"); }
   }
   function load() {
@@ -1530,12 +1547,13 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
       ["memoCustom", "memoBase"].forEach(function (k) { if (typeof s[k] === "string") next[k] = s[k]; });
       if (AFTER.some(function (o) { return o[0] === s.after; })) next.after = s.after;
       if (Array.isArray(s.log)) next.log = s.log.filter(function (r) { return r && ["d", "o", "n", "next"].every(function (k) { return typeof r[k] === "string"; }); });
-      state = next; return true;
+      state = next; linked = true; return true;
     } catch (e) { return false; }
   }
   function clearAll() {
     var removed = true;
     try { localStorage.removeItem(KEY); } catch (e) { removed = false; }
+    linked = false;
     clearTimeout(textTimer);
     state = freshState();
     syncInputs(); renderAll();
@@ -1634,6 +1652,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     try {
       clearTimeout(textTimer);
       try { localStorage.removeItem(KEY); } catch (e) {}
+      try { if (exitChannel) exitChannel.postMessage("exit"); } catch (e) {}
       state = freshState();
       $("pageMain").innerHTML = "";
       $("quickExit").hidden = true;
@@ -1656,6 +1675,15 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   openFirstUnanswered();
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") refreshIfTimeChanged(); });
   window.addEventListener("pageshow", refreshIfTimeChanged);
+  // 別のタブで保存データが消されたとき（key が null なのは、同じ場所の保存データがまとめて消されたとき）
+  window.addEventListener("storage", function (e) {
+    if (e.key === KEY && e.newValue === null) clearedElsewhere();
+    else if (e.key === null) checkClearedElsewhere();
+  });
+  // storage イベントを受け取れなかった場合（画面が止まっていた等）に備え、画面に戻ったときにも確かめる
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkClearedElsewhere(); });
+  window.addEventListener("pageshow", checkClearedElsewhere);
+  window.addEventListener("focus", checkClearedElsewhere);
   window.addEventListener("focus", refreshIfTimeChanged);
   document.addEventListener("focusout", function () { setTimeout(refreshIfTimeChanged, 0); });
   setInterval(refreshIfTimeChanged, 60000);

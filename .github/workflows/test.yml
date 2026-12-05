@@ -14,11 +14,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      # 失業編の窓口検索のテスト（office_search.dom.cjs）が使う linkedom を、package-lock.json の版のまま入れる。
+      # 失業編の窓口検索のテスト（office_search.dom.cjs）が使う linkedom と、複数タブのテスト（multitab.browser.cjs）が使う
+      # playwright-core を、package-lock.json の版のまま入れる。ブラウザは runner の Google Chrome を使い、ダウンロードしない。
       # 入れる部品の追加の処理（install スクリプト）は走らせない
       - name: テスト用の部品を入れる
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: 家賃編・失業編・お酒とギャンブルのページのテスト（失業編の窓口検索を含む）
+      - name: 家賃編・失業編・お酒とギャンブルのページのテスト（失業編の窓口検索と、複数タブのテストを含む）
         run: node --test tests/*.cjs
       - uses: actions/setup-python@v5
         with:
