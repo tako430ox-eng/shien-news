@@ -160,7 +160,7 @@ TOOL = (
     + "".join(f'<li class="tool"><a href="#{k}" data-pick="{k}">{t}</a><span class="small">{d}</span></li>' for k, t, d in CHOICES)
     + '</ul>\n'
     '<p><a href="#denwa">電話や外出が難しいときの相談の始め方 ↓</a></p>\n'
-    '<p class="small">家賃が払えないときは<a href="{up}yachin/">家賃が払えないとき</a>、仕事を失った・辞めたときは<a href="{up}shitsugyo/">仕事を失った・辞めたとき</a>のページに、期限のある手続きをまとめています。</p>\n'
+    '<p class="small">家賃が払えないときは<a href="{up}yachin/">家賃が払えないとき</a>、仕事を失った・辞めたときは<a href="{up}shitsugyo/">仕事を失った・辞めたとき</a>のページに、期限のある手続きをまとめています。病気やけがで働けない・医療費が払えないときは<a href="{up}byouki/">病気やけがで働けないとき</a>へ。</p>\n'
     '<p class="btn-row" id="showAllRow" hidden><button type="button" class="btn" id="showAll">ほかの困りごとも見る</button></p>\n'
     '<p class="status small" id="status" role="status"></p>\n'
     '</section>'

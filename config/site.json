@@ -17,7 +17,8 @@
    "news": "支援の新着",
    "sasaeru": "家族や友人を支えるとき(支える人へ)",
    "shitsugyo": "仕事を失った・辞めたとき",
-   "seikatsuhi": "生活費が足りないとき"
+   "seikatsuhi": "生活費が足りないとき",
+   "byouki": "病気やけがで働けないとき"
   }
  },
  "repo_url": "https://github.com/tako430ox-eng/shien-news",
@@ -171,6 +172,19 @@
    "topics": [
     "elderly",
     "money"
+   ]
+  },
+  {
+   "label": "病気やけがで働けないとき、今日することと相談先（くらしの助け舟）",
+   "url": "https://tako430ox-eng.github.io/shien-news/byouki/",
+   "guide_title": "病気やけがで働けないとき",
+   "guide_note": "給料が出ない、医療費が払えない、長く働けない。困りごとを選ぶと、今日やることと相談先で言う文が出ます。",
+   "route_title": "病気やけがで働けない",
+   "route_desc": "給料・医療費・年金の相談先",
+   "route_icon": "bed",
+   "topics": [
+    "money",
+    "work"
    ]
   }
  ],
