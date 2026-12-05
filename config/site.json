@@ -146,6 +146,19 @@
     "money",
     "housing"
    ]
+  },
+  {
+   "label": "子育て中・ひとり親で生活が苦しいとき、手当と相談先（くらしの助け舟）",
+   "url": "https://tako430ox-eng.github.io/shien-news/kosodate/",
+   "guide_title": "子育て中・ひとり親で生活が苦しいとき",
+   "guide_note": "児童扶養手当、子どもの給食費や学用品の援助、養育費の相談、ひとり親の就業支援。場面を選ぶと、今日できる一歩と窓口で言う文が出ます。",
+   "route_title": "子育て中・ひとり親",
+   "route_desc": "手当・学校のお金・養育費",
+   "route_icon": "family",
+   "topics": [
+    "children",
+    "money"
+   ]
   }
  ],
  "brand": "くらしの助け舟"
