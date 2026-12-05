@@ -1,6 +1,6 @@
 {
  "_説明": "出典の本文・本文外を監視し、人が制度の記述を見直すために知らせる。標準ライブラリのみ。本文/見出しは保存せず、ブロックのハッシュ・順序・個数だけを保存。本文は数字1桁やリンク先も含めて比較する。本文範囲の未設定ページは文書全体を本文として保守的に監視する。ignore は本文外に限り全文一致するメタデータだけに適用。周辺欄の無条件除外はしない。法テラスのトップは2026-11-17に監視から除外し、根拠となるサポートダイヤルの監視を継続。詳細はdocs/watch-design.md。",
- "used_by": "pages/yachin/index.html, pages/sasaeru/（scripts/make_sasaeru.py）, pages/shitsugyo/（scripts/make_shitsugyo.py）, pages/seikatsuhi/（scripts/make_seikatsuhi.py）, pages/sake-gamble/index.html, pages/shigoto/（scripts/make_shigoto.py）",
+ "used_by": "pages/yachin/index.html, pages/sasaeru/（scripts/make_sasaeru.py）, pages/shitsugyo/（scripts/make_shitsugyo.py）, pages/seikatsuhi/（scripts/make_seikatsuhi.py）, pages/sake-gamble/index.html, pages/shigoto/（scripts/make_shigoto.py）, pages/tatenaoshi/（scripts/make_tatenaoshi.py）",
  "pages": [
   {
    "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000059425.html",
@@ -457,6 +457,30 @@
   {
    "url": "https://jsite.mhlw.go.jp/tokyo-hellowork/kakushu_jouhou/koyouhoken/koyouhoken/QA/kyuusyokusyakyuufu_QA.html",
    "what": "東京労働局（ハローワーク）：求職者給付Q&A（30日以上働けないときの受給期間の"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/content/001563364.pdf",
+   "what": "厚生労働省：生活困窮者自立支援制度のチラシ（/tatenaoshi/）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/content/001719389.pdf",
+   "what": "厚生労働省：生活困窮者自立支援法等に基づく各事業の令和6年度事業実績調査 集計結果（/tatenaoshi/）"
+  },
+  {
+   "url": "https://www.mlit.go.jp/jutakukentiku/house/jutakukentiku_house_tk3_000055.html",
+   "what": "国土交通省：住宅セーフティネット制度（/tatenaoshi/）"
+  },
+  {
+   "url": "https://www.mlit.go.jp/jutakukentiku/house/jutakukentiku_house_fr7_000026.html",
+   "what": "国土交通省：居住支援法人制度（/tatenaoshi/）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/kokoro/youth/consultation/window/window_01.html",
+   "what": "厚生労働省「こころもメンテしよう」：こころの相談の窓口について（/tatenaoshi/）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/content/12300000/001671185.pdf",
+   "what": "厚生労働省：地域包括支援センターについて（/tatenaoshi/）"
   }
  ],
  "ignore": [
