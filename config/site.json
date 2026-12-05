@@ -198,6 +198,18 @@
    "topics": [
     "foreign"
    ]
+  },
+  {
+   "label": "障害や難病があって、仕事や暮らしに困ったとき（くらしの助け舟）",
+   "url": "https://tako430ox-eng.github.io/shien-news/shogai/",
+   "guide_title": "障害や難病があって困ったとき",
+   "guide_note": "相談の窓口、障害者手帳、働く場、暮らしの手伝い。手帳がなくても使える支援を案内します。",
+   "route_title": "障害や難病がある",
+   "route_desc": "手帳・働く場・暮らしの手伝い",
+   "route_icon": "hand",
+   "topics": [
+    "disability"
+   ]
   }
  ],
  "brand": "くらしの助け舟"

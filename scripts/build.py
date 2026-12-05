@@ -105,6 +105,7 @@ SITE_MENU = [
         ("korei/", "年金だけでは暮らせないとき"),
         ("byouki/", "病気やけがで働けないとき"),
         ("gaikoku/", "外国籍・日本語が苦手な人が困ったとき"),
+        ("shogai/", "障害や難病があって、仕事や暮らしに困ったとき"),
         ("sasaeru/", "家族や友人が生活に困っているとき（支える人へ）"),
         ("sake-gamble/", "お酒・ギャンブルの困りごと（相談の準備）"),
         ("#help", "困ったときの相談先"),
@@ -582,6 +583,8 @@ class Site:
         "lifebuoy": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>',
         # 2026-12-06 病気やけがで働けないとき：休むためのベッド。十字などの医療の記号は使わない（診断や治療のページではないため）
         "bed": '<path d="M3 6v13M3 15h18v4M21 15v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11.5" r="1.8"/>',
+        # 2026-12-06 障害や難病があるとき：差し出した手が支える丸（車いすなど特定の障害の記号は使わない）
+        "hand": '<circle cx="14" cy="6" r="3"/><path d="M2 14h4v7H2zM6 15h3.5l3.5 2h3a1.5 1.5 0 0 0 0-3h-3M16 16l4-2.5a1.5 1.5 0 0 1 2 2L15 20H6"/>',
     }
     ROUTE_ARROW = '<svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>'
 
@@ -845,7 +848,7 @@ class Site:
                 text = SURVEY_MARK.sub(lambda m: self.survey_unei() if m.group(1) == "unei" else self.survey_block(m.group(1), depth), text)
                 if rel.as_posix() == "yachin/index.html":
                     text = prerender_yachin(text)
-                if rel.as_posix() in {"yachin/index.html", "shitsugyo/index.html", "seikatsuhi/index.html", "sasaeru/index.html", "sake-gamble/index.html", "shigoto/index.html", "tatenaoshi/index.html", "seikatsuhogo/index.html", "kosodate/index.html", "korei/index.html", "byouki/index.html", "gaikoku/index.html"}:
+                if rel.as_posix() in {"yachin/index.html", "shitsugyo/index.html", "seikatsuhi/index.html", "sasaeru/index.html", "sake-gamble/index.html", "shigoto/index.html", "tatenaoshi/index.html", "seikatsuhogo/index.html", "kosodate/index.html", "korei/index.html", "byouki/index.html", "gaikoku/index.html", "shogai/index.html"}:
                     text = text.replace("</head>", self.share_meta() + "</head>", 1)
                 text = add_csp(text)
                 dst.write_text(text, encoding="utf-8")
