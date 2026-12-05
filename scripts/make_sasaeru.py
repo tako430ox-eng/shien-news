@@ -94,20 +94,16 @@ def e(s: str) -> str:
 
 LOGO = '<svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 3.5 V20" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linecap="round"/><path d="M17 5 L25 18.5 H17 Z" fill="var(--c-sign-ink)"/><path d="M13 9 L7 18.5 H13 Z" fill="var(--c-sign-accent)"/><path d="M3.5 21 H26.5 L22.5 27 H7.5 Z" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linejoin="round"/></svg>'
 
-# 110番・119番（2026-12-03 第3版のデザイン試作から）：条件と番号を、ページの最初の画面（大見出しのすぐ下）に置く。
-# 文は失業編（scripts/make_shitsugyo.py の CALLS）と同じ。テストで一致を確かめる
-CALLS = ('<div class="calls" role="group" aria-label="今すぐの危険">'
-         '<div><span>暴力などの危険が迫り、警察にすぐ来てほしいとき</span><a href="tel:110">110番</a></div>'
-         '<div><span>けがや急病で、救急車が必要なとき</span><a href="tel:119">119番</a></div></div>')
-
 # パンくずに出す場面の短い名前（第3版のデザイン試作の言い方）
 CRUMB = {"oya-yachin": "親の家賃が払えない", "shitsugyo-yachin": "失業と家賃", "taikyo": "退去を迫られている",
          "denwa": "本人の代わりに電話する", "seikatsuhogo": "生活保護を一緒に考える"}
 
 # 緊急の案内（2026-12-02 見つけやすさの改修）：状況ごとに「どんなとき：すること」の形にそろえる。連絡先・受付の条件・注意は出したまま
 SAFETY = ('<div class="notice" id="kinkyu">'
-          '<p class="notice-h">命の危険があるとき、暴力を受けているとき（110番・119番は、このページのいちばん上）</p>'
+          '<p class="notice-h">命の危険があるとき、暴力を受けているとき</p>'
           '<ul>'
+          '<li>暴力などの危険が迫り、警察にすぐ来てほしいとき：<a href="tel:110">110番</a></li>'
+          '<li>けがや急病で、救急車が必要なとき：<a href="tel:119">119番</a></li>'
           '<li>「死にたい」と言われた：<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>を本人と一緒に見る。声を出しにくいときは<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/sns/" rel="noopener">SNS・チャットの相談窓口</a>（どちらも、まもろうよ こころ・厚生労働省）</li>'
           '</ul>'
           '<p class="notice-h">今日食べるものがない、今夜泊まる場所がないとき</p>'
@@ -172,7 +168,6 @@ def page(path: str, title: str, h1: str, lead: str, desc: str, body: str, srcs: 
 <header class="hero hero-sub">
  <nav class="crumbs" aria-label="現在の場所">{crumbs}</nav>
  <h1>{h1}</h1>
- {CALLS}
  <p class="lead">{lead}</p>
 </header>
 {jump}

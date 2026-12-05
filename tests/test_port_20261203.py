@@ -88,32 +88,21 @@ class TestGuides(unittest.TestCase):
         for rel, text in self.pages().items():
             self.assertEqual((ROOT / "pages" / rel).read_text(encoding="utf-8"), text, rel)
 
-    def test_calls_same_text_and_first(self):
-        # 支える人へは、大見出しのすぐ下に 110番・119番（.calls）。
-        # 失業編は 2026-12-05 コタローさんの依頼で冒頭から外し、緊急の案内（#kinkyu）の「命の危険があるとき」へ移した（test_calls_moved_to_notice）
-        for rel, t in self.pages().items():
-            if rel.startswith("shitsugyo/"):
-                continue
-            calls = t.index('<div class="calls"')
-            self.assertLess(t.index("<h1>"), calls, rel)
-            self.assertLess(calls, t.index('<p class="lead">'), rel)
-            self.assertLess(calls, t.index('<div class="notice" id="kinkyu">'), rel)
-            for must in ("警察にすぐ来てほしいとき", 'href="tel:110"', "救急車が必要なとき", 'href="tel:119"'):
-                self.assertIn(must, t[calls:t.index("</div></div>", calls)], rel)
-
     def test_calls_moved_to_notice(self):
-        """2026-12-05 コタローさん：失業・生活費・仕事を探すの3ページは、110番・119番の欄を冒頭に置かない。
+        """2026-12-05 コタローさん：失業・生活費・仕事を探す・支える人へは、110番・119番の欄を冒頭に置かない。
         消すと電話番号のリンクがページからなくなるので、緊急の案内の「命の危険があるとき」の箇条に、同じ条件の文で置く。"""
         pages = {"shitsugyo": make_shitsugyo.render()["index.html"],
                  "seikatsuhi": make_seikatsuhi.render()["index.html"],
                  "shigoto": make_shigoto.render()["index.html"]}
+        # 2026-12-05 コタローさん「このページも同じ様に」：支える人へ（入口と5つの場面。同じ部品から出る）も同じ形にした
+        pages.update({"sasaeru/" + k.removesuffix("index.html"): v for k, v in make_sasaeru.render().items()})
         for name, t in pages.items():
-            self.assertEqual((ROOT / "pages" / name / "index.html").read_text(encoding="utf-8"), t, name)
+            self.assertEqual((ROOT / "pages" / name.rstrip("/") / "index.html").read_text(encoding="utf-8"), t, name)
             self.assertNotIn('class="calls"', t, name)
             self.assertNotIn("このページのいちばん上", t, name)
             start = t.index('<div class="notice" id="kinkyu">')
             notice = t[start:t.index("</div>", start)]
-            life = notice[notice.index('<p class="notice-h">命の危険があるとき</p>'):]
+            life = notice[notice.index('<p class="notice-h">命の危険があるとき'):]
             for must in ('暴力などの危険が迫り、警察にすぐ来てほしいとき：<a href="tel:110">110番</a>',
                          'けがや急病で、救急車が必要なとき：<a href="tel:119">119番</a>'):
                 self.assertIn(must, life, name)
