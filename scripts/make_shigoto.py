@@ -487,7 +487,7 @@ def render() -> dict[str, str]:
  {CALLS}
  <p class="lead">したいことを選ぶと、今日できる一歩と、相談先でそのまま言える文が出ます。まだ決めていなくても、今は休みたくても使えます。</p>
 </header>
-<nav class="jumps-wrap" aria-label="このページの近道"><a class="urgent-jump" href="#kinkyu">生活費・住まい・命の相談先 ↓</a><div class="btn-row jumps"><a class="btn primary" href="#tool-h">したいことを選ぶ ↓</a><a class="btn" href="#memo">相談メモを作る ↓</a></div></nav>
+<nav class="jumps-wrap" aria-label="このページの近道"><a class="urgent-jump" href="#kinkyu">生活費・住まい・命の相談先 ↓</a><div class="btn-row jumps"><a class="btn primary" href="#tool-h">始め方を選ぶ ↓</a><a class="btn" href="#memo">メモを作る ↓</a></div></nav>
 {SAFETY.replace("{up}", up)}
 <main id="main" class="prose">
 {BODY.replace("{up}", up)}
