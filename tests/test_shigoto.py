@@ -66,7 +66,7 @@ class TestShigoto(unittest.TestCase):
             near = t[m.start():m.start() + 200]
             self.assertTrue("条件" in t[max(0, m.start() - 40):m.start()] or "収入" in near, "月10万円の近くに条件がない")
         # 教育訓練給付の期限（2週間前・1年以内）は畳まずに出す
-        self.assertIn("受講を始める日の2週間前まで", k)
+        self.assertIn("受講を始める日の原則2週間前まで", k)
         self.assertIn("<b>原則1年以内</b>", k)
         # 原則の期限のすぐ隣に、延ばせる場合と相談先を置く（2026-12-05 公開版レビュー R1）
         i = k.index("<b>原則1年以内</b>")
@@ -173,3 +173,12 @@ class TestShigoto(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRereview20261205(unittest.TestCase):
+    def test_top_jump_names_violence_like_other_pages(self):
+        # 再レビュー L2：上部の近道に「暴力」も出す（失業・生活費・支える人へと同じく、下の欄に110番の案内がある）
+        text = make_shigoto.render()["index.html"]
+        self.assertIn('href="#kinkyu">生活費・住まい・命・暴力の相談先 ↓</a>', text)
+        kinkyu = text[text.index('id="kinkyu"'):]
+        self.assertIn('href="tel:110"', kinkyu[:kinkyu.index("</div>")])

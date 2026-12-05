@@ -356,3 +356,19 @@ test('相談したあと：日付は本人が書いた日だけ、種類を選�
   p.choose('a_status', 'komaru');
   assert.match(p.id('aHint').innerHTML, /ato-shorui/);
 });
+
+test('形の合わない項目があれば、黙って捨てず知らせ、保存し直す前に確かめる（再レビュー M2）', () => {
+  const store = makeStore();
+  const raw = JSON.stringify({v: 1, rev: 'r1', savedAt: '2026-12-05T00:00:00Z', radios: {m_want: 'nai-sentakushi'}, texts: {a_next: '短い', a_date: 'kinou', a_heard: 123}});
+  store.m.set('shigoto-memo-v1', raw);
+  const p = page('', null, store);
+  p.click('resumeOpen');
+  assert.equal(p.id('a_next').value, '短い');
+  assert.match(p.id('status').textContent, /3つの項目は形が合わず開けませんでした/);
+  assert.doesNotMatch(p.id('status').textContent, /日付や相談先が今も合っているか/);
+  p.click('saveBtn');
+  assert.equal(store.getItem('shigoto-memo-v1'), raw, '確かめる前は書かない');
+  assert.match(p.id('overwriteMsg').textContent, /形が合わず開けなかった項目/);
+  p.click('overwriteYes');
+  assert.equal(JSON.parse(store.getItem('shigoto-memo-v1')).texts.a_next, '短い');
+});
