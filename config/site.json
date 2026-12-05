@@ -186,6 +186,18 @@
     "money",
     "work"
    ]
+  },
+  {
+   "label": "外国籍・日本語が苦手な人が困ったとき、外国語で話せる相談先（くらしの助け舟）",
+   "url": "https://tako430ox-eng.github.io/shien-news/gaikoku/",
+   "guide_title": "外国籍・日本語が苦手な人が困ったとき",
+   "guide_note": "外国語で相談できる国の窓口（FRESC、法テラス、よりそいホットライン）を、やさしい日本語で案内します。",
+   "route_title": "外国籍・日本語が苦手",
+   "route_desc": "外国語で話せる相談先",
+   "route_icon": "globe",
+   "topics": [
+    "foreign"
+   ]
   }
  ],
  "brand": "くらしの助け舟"
