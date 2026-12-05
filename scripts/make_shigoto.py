@@ -16,7 +16,9 @@
 - 就職・収入・受講・給付を約束しない。「受講と給付は別に決まる」「勧められたことは決まったことではない」を書く。
 - 「無料」は何が無料かを書く（受講料は無料、テキスト代などは自己負担）。月10万円の給付金は、条件と一緒にだけ書く。
 - 当サイトの判断は「当サイトの判断です」と書く。
-- 相談メモは、この画面の中だけで作る。どこにも送らず、保存もしない（localStorage なども使わない）。
+- 相談メモは、どこにも送らない。端末（localStorage、キー shigoto-memo-v1 の1件だけ）に残すのは、本人が「この端末に保存」を押したときだけ
+  （2026-12-05 コタローさんが選んだ）。自動では保存しない。開いたときも自動では読み込まず、「続きを開く」を押したときだけ戻す。
+  別のタブで消された記録を書き戻さない・別のタブの新しい保存を黙って上書きしない（docs/review-20261205-multitab.md と同じ考え方）。
   書いていない欄はメモに出さない（「分からない」を勝手に埋めない）。
 - ページを開いただけで外のサーバーに接続するものを入れない。
 """
@@ -74,7 +76,7 @@ SRC = {
 TITLE = "仕事を探す・学び直すとき、次の一歩と相談先"
 DESC = ("再就職したい、学び直したい、どんな働き方なら続けられるか迷っている人へ。したいことを選ぶと、今日できる一歩と、ハローワークなどでそのまま言える文が出ます。"
         "職業訓練（受講料は原則無料、テキスト代は自己負担）、求職者支援制度、教育訓練給付金の条件と手続きの期限、job tag・ジョブ・カード・無料キャリアコンサルティングの使い方。"
-        "相談に持っていくメモも作れます（送らず、保存もしません）。厚生労働省などの資料で確かめました。")
+        "相談に持っていくメモも作れます（送りません。端末に残すのは保存を押したときだけ）。厚生労働省などの資料で確かめました。")
 
 HWLIST = SRC["hwList"][1]
 HWIS = SRC["hwis"][1]
@@ -114,11 +116,12 @@ CHOICES = [
 TOOL = (
     '<section id="tool" class="stack" aria-labelledby="tool-h">\n'
     '<h2 id="tool-h">今、考えていることを選ぶ</h2>\n'
-    '<p class="small">一つ選ぶと、今日できる一歩と、相談先でそのまま言える文に進みます。あとで選び直せます。選んだ内容はどこにも送らず、保存もしません。</p>\n'
+    '<p class="small">一つ選ぶと、今日できる一歩と、相談先でそのまま言える文に進みます。あとで選び直せます。選んだ内容はどこにも送りません。</p>\n'
     '<ul class="links choices">'
     + "".join(f'<li class="tool"><a href="#{k}" data-pick="{k}">{t}</a><span class="small">{d}</span></li>' for k, t, d, _ in CHOICES)
     + '</ul>\n'
     '<p><a href="#memo">相談に持っていくメモを作る ↓</a></p>\n'
+    '<p id="resumeTop" hidden><a href="#memo"><b>前に保存した相談メモの続きを開く ↓</b></a></p>\n'
     '<p><a href="#denwa">電話や外出が難しいときの相談の始め方 ↓</a></p>\n'
     '<p class="btn-row" id="showAllRow" hidden><button type="button" class="btn" id="showAll">ほかの選び方も見る</button></p>\n'
     '<p class="status small" id="status" role="status"></p>\n'
@@ -229,7 +232,7 @@ MADA = f"""<section class="situation stack" id="mada" aria-labelledby="mada-h" t
 ])}
 </section>"""
 
-# ---------------------------------------------------------------- 相談メモ（画面の中だけ。送らない・保存しない）
+# ---------------------------------------------------------------- 相談メモ（送らない。端末に残すのは「この端末に保存」を押したときだけ）
 MEMO_PLAIN = ["今、相談したいこと（上の5つのどれか、または分からない）", "収入が必要な時期（今月が厳しい・数か月のうち・今は急がない・分からない）",
               "これまでしてきた作業（職業名でなくてかまいません）", "働くときに大切な条件・難しいこと", "学ぶ場合の条件（通える時間・費用・パソコンなど）",
               "気になる仕事・求人・講座", "手伝ってほしいこと"]
@@ -242,6 +245,23 @@ FIELDS = [  # (id, ラベル, 例, 複数行か)
     ("m_ki", "気になる仕事・求人・講座", "例：求人の名前やアドレス", False),
     ("m_tetsudai", "手伝ってほしいこと", "例：仕事選び、応募書類、費用のこと", True),
 ]
+# 相談したあとの記録（2026-12-05 コタローさんが保存ありを選んだのに合わせて足した。GPT の着手仕様 6.2 の状態7つと日付の種類）
+STATUS = [("mada", "まだ相談していない"), ("junbi", "相談の準備をしている"), ("matsu", "返事や予定を待っている"), ("komaru", "進められず困っている"),
+          ("kimatta", "次にすることが決まった"), ("yasumu", "今は休む"), ("owaru", "この相談はいったん終える")]
+DATE_KIND = [("yoyaku", "窓口との予約"), ("henji", "窓口が言った返事の予定"), ("kigen", "通知に書かれた期限"), ("jibun", "自分で決めた確認の日")]
+AFTER_FIELDS = [
+    ("a_where", "相談した先・日付", "例：〇〇ハローワーク、12月8日", False),
+    ("a_heard", "聞いたこと", "窓口で言われたことを、自分の言葉で", True),
+    ("a_next", "次にすること", "例：離職票のコピーを持っていく", True),
+]
+# 状態ごとに、このページの中の手助けへのリンク（文は固定。HTML として作る）
+STATUS_HINT = {
+    "junbi": '電話や外出が難しいときは<a href="#denwa">相談の始め方</a>を見てください。',
+    "matsu": '<a href="#ato-matsu">「返事を待っている」</a>の聞き方を見てください。',
+    "komaru": '<a href="#ato-shorui">書類がそろわない</a>・<a href="#ato-betsu">別の窓口を案内された</a>・<a href="#denwa">電話や外出が難しい</a>ときの説明があります。',
+    "yasumu": '休むことも一つの選び方です。生活のことは<a href="#mada">「まだ決まっていない・今は休みたい」</a>の相談先へ。',
+    "owaru": '希望や条件が変わったら、<a href="#tool-h">選ぶところ</a>からいつでも選び直せます。',
+}
 
 
 def radios(name: str, legend: str, opts: list[tuple[str, str]]) -> str:
@@ -249,8 +269,9 @@ def radios(name: str, legend: str, opts: list[tuple[str, str]]) -> str:
     return f'<fieldset><legend>{legend}</legend><div class="opts">{rows}</div></fieldset>'
 
 
-def field(fid: str, label: str, hint: str, multi: bool) -> str:
+def field(fid: str, label: str, hint: str, multi: bool, kind: str = "text") -> str:
     box = (f'<textarea id="{fid}" rows="3" aria-describedby="{fid}_h"></textarea>' if multi
+           else f'<input type="date" id="{fid}" aria-describedby="{fid}_h">' if kind == "date"
            else f'<input type="text" class="wide" id="{fid}" aria-describedby="{fid}_h">')
     return f'<div class="field"><label for="{fid}">{label}</label><span class="small" id="{fid}_h">{hint}</span>{box}</div>'
 
@@ -261,13 +282,25 @@ MEMO = (
     '<p>相談の前に、次のことを書き出しておくと話しやすくなります。全部埋まっていなくてかまいません。名前・住所・病名は書かなくてかまいません。</p>\n'
     '<ul id="memoPlain">' + "".join(f"<li>{t}</li>" for t in MEMO_PLAIN) + '</ul>\n'
     '<div id="memoForm" class="choose" hidden>\n'
-    '<p class="small">書いた内容は、この画面の中だけで使います。どこにも送らず、保存もしません。ページを閉じたり読み込み直したりすると消え、このサイトのほかのページにも引き継がれません。要るときはコピーか印刷をしてください。</p>\n'
+    '<div class="box" id="resumeBox" hidden><p><b>この端末に、前に保存した相談メモがあります</b></p><p id="resumeWhen"></p>'
+    '<p class="btn-row"><button type="button" class="btn primary" id="resumeOpen">続きを開く</button> <button type="button" class="btn" id="resumeDelete">保存した内容を消す</button></p></div>\n'
+    '<p class="small">書いた内容は、どこにも送りません。この端末に残すのは、下の「この端末に保存」を押したときだけです。保存しないと、ページを閉じたり読み込み直したりしたときに消えます。このサイトのほかのページにも引き継がれません。</p>\n'
     + radios("m_want", "今、相談したいこと", [(k, t) for k, t, _, _ in CHOICES[:4]] + [("mada", "まだ決まっていない・分からない")]) + "\n"
     + radios("m_income", "収入が必要な時期", INCOME) + "\n"
     + "\n".join(field(*f) for f in FIELDS) + "\n"
+    '<h3 id="after-h">相談したあとで（書ける所だけ）</h3>\n'
+    + radios("a_status", "今の状態", STATUS) + "\n"
+    '<p class="small" id="aHint" role="status"></p>\n'
+    + "\n".join(field(*f) for f in AFTER_FIELDS) + "\n"
+    + field("a_date", "次の日付", "分かっていなければ空のままで", False, "date") + "\n"
+    + radios("a_kind", "その日付は何の日ですか", DATE_KIND) + "\n"
     '<div class="say memo-out"><p class="say-h">相談メモ（見せる前に読み直してください）</p><p id="memoText" class="memo-text"></p>'
     '<p class="btn-row"><button type="button" class="copy" data-copy="memoText">メモをコピー</button> <button type="button" class="copy" id="memoPrint">メモだけを印刷</button> <span class="copy-msg" role="status"></span></p></div>\n'
-    '<p class="btn-row"><button type="button" class="btn" id="memoClear">書いた内容を消す</button></p>\n'
+    '<div class="save-box stack" id="saveBox"><p class="save-state" id="saveState" role="status">まだ保存していません。</p>'
+    '<p class="btn-row"><button type="button" class="btn" id="saveBtn">この端末に保存</button> <button type="button" class="btn" id="saveDelete">保存した内容を消す</button></p>'
+    '<div id="overwriteRow" class="notice" hidden><p id="overwriteMsg"></p><p class="btn-row"><button type="button" class="btn" id="overwriteYes">上書きして保存</button> <button type="button" class="btn" id="overwriteNo">やめる</button></p></div>'
+    '<p class="small">保存すると、このブラウザに残り、次にこのページを開いたときに「続きを開く」で戻せます。人と共用の端末では保存しないか、使い終わったら「保存した内容を消す」を押してください。印刷した紙、コピーした先、閲覧履歴は、ここでは消えません。ブラウザの設定や空き容量によっては、保存した内容が消えることがあります。</p></div>\n'
+    '<p class="btn-row"><button type="button" class="btn" id="memoClear">画面の内容を消す（保存した内容は残ります）</button></p>\n'
     '</div>\n'
     '</section>'
 )
@@ -283,19 +316,19 @@ COMMON = f"""<h2 id="denwa">電話や外出が難しいとき</h2>
 </ul>
 
 <h2 id="ato">相談のあとで</h2>
-<h3>訓練や講座を勧められた</h3>
+<h3 id="ato-susume">訓練や講座を勧められた</h3>
 <p>勧められたことは、受講や給付金が決まったことではありません。<a href="#kunren">「職業訓練や学び直しを考えたい」の「申し込む前に確かめること」</a>を見て、分からない所を聞いてから決めてかまいません（当サイトの判断です）。</p>
-<h3>返事を待っている</h3>
+<h3 id="ato-matsu">返事を待っている</h3>
 <p>いつごろ連絡が来るか、誰に聞けばよいかをメモしておきます。日付は「窓口との予約」「窓口が言った返事の予定」「通知に書かれた期限」「自分で決めた確認の日」を分けて書くと、取り違えません（当サイトの判断です）。予定の日を過ぎても連絡がないときは、相談した窓口に「〇月〇日に相談した件は、どうなっていますか」と聞いてください。連絡がないことは、断られたこととは限りません（当サイトの判断です）。</p>
-<h3>書類がそろわない</h3>
+<h3 id="ato-shorui">書類がそろわない</h3>
 <p>何が足りないかと、代わりに使えるものがあるかを、窓口に聞いてください。全部そろうまで相談を待たなくてかまいません（当サイトの判断です）。離職票が届かないときは、<a href="{{up}}shitsugyo/#hellowork">仕事を失った・辞めたときの「ハローワークで失業給付」</a>に、待たずにハローワークへ問い合わせる方法があります。</p>
-<h3>別の窓口を案内された</h3>
+<h3 id="ato-betsu">別の窓口を案内された</h3>
 <p>案内された窓口の名前、そこで何を相談するか、連絡の方法をメモします。前の窓口で話したことは、相談メモを見せて伝え直せます。案内されたことは、受け付けてもらえると決まったことではありません（当サイトの判断です）。</p>
-<h3>不採用だった・合わなかった</h3>
+<h3 id="ato-fusaiyo">不採用だった・合わなかった</h3>
 <p>一つの結果で、ほかの道が閉じるわけではありません。ハローワークで、応募書類や探し方を相談し直せます（厚生労働省）。訓練を続けられそうにないときは、やめる前に、訓練の実施機関かハローワークに相談してください。求職者支援制度の給付金を受けている人には、出席の条件があります（厚生労働省）。</p>
-<h3>給付金や失業給付の決定に納得できない</h3>
+<h3 id="ato-kettei">給付金や失業給付の決定に納得できない</h3>
 <p>決定の通知を捨てずにしまい、届いた日をメモします。雇用保険の決定への不服の申し立てには期限があります。<a href="{{up}}shitsugyo/#tomatta">仕事を失った・辞めたときの「手続きのあとで止まったとき」</a>を見てください。</p>
-<h3>希望や生活の条件が変わった</h3>
+<h3 id="ato-kawatta">希望や生活の条件が変わった</h3>
 <p><a href="#tool-h">選ぶところ</a>から選び直してください。選び直すこと、途中で休むことは、失敗ではありません。</p>
 
 <h2>家族や友人と一緒に使うとき</h2>
@@ -320,7 +353,7 @@ def js_obj(d: dict) -> str:
     return json.dumps(d, ensure_ascii=False)
 
 
-# ---------------------------------------------------------------- 画面の中だけで動く部分（送らない・保存しない）
+# ---------------------------------------------------------------- 画面の中だけで動く部分（送らない。端末に残すのは「この端末に保存」を押したときだけ）
 SCRIPT = r"""<script>
 (function () {
   "use strict";
@@ -329,6 +362,9 @@ SCRIPT = r"""<script>
   var ids = sections.map(function (s) { return s.id; });
   var status = $("status");
   var WANT = __WANT__, ASK = __ASK__, INCOME = __INCOME__, FIELDS = __FIELDS__;
+  var STATUS = __STATUS__, KIND = __KIND__, AFTER = __AFTER__, HINT = __HINT__;
+  var RADIOS = { m_want: WANT, m_income: INCOME, a_status: STATUS, a_kind: KIND };
+  var TEXTS = FIELDS.concat(AFTER).map(function (f) { return f[0]; });
 
   function showOnly(id, focus) {
     if (ids.indexOf(id) < 0) return false;
@@ -359,18 +395,35 @@ SCRIPT = r"""<script>
     var r = radiosOf(name).filter(function (x) { return x.checked; })[0];
     return r ? r.value : "";
   }
+  function setRadio(name, v) { radiosOf(name).forEach(function (r) { r.checked = r.value === v; }); }
+  function validDate(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(new Date(v + "T00:00:00").getTime()); }
+  function jpDate(v) { var p = v.split("-"); return Number(p[0]) + "年" + Number(p[1]) + "月" + Number(p[2]) + "日"; }
+  function val(id) { return ($(id).value || "").trim(); }
+
+  function afterBlock() {
+    var lines = [];
+    var st = checked("a_status"), kind = checked("a_kind"), d = val("a_date");
+    if (st) lines.push("今の状態：" + STATUS[st]);
+    AFTER.forEach(function (f) { var v = val(f[0]); if (v) lines.push(f[1] + "：" + (v.indexOf("\n") >= 0 ? "\n" + v : v)); });
+    // 日付は、本人が書いた日だけを出す。種類を選んでいなければ、そう書く（法定の期限などと取り違えないため）
+    if (d && validDate(d)) lines.push("次の日付：" + jpDate(d) + "（" + (kind ? KIND[kind] : "何の日かはまだ選んでいません") + "）");
+    else if (kind) lines.push("次の日付：まだ分かっていない（" + KIND[kind] + "）");
+    return lines;
+  }
   function buildMemo() {
     var out = [];
     var want = checked("m_want"), income = checked("m_income");
     if (want) out.push("【今、相談したいこと】" + WANT[want]);
     if (income) out.push("【収入が必要な時期】" + INCOME[income]);
     FIELDS.forEach(function (f) {
-      var v = ($(f[0]).value || "").trim();
+      var v = val(f[0]);
       if (v) out.push("【" + f[1] + "】\n" + v);
     });
-    if (!out.length) return "";
+    var after = afterBlock();
+    if (!out.length && !after.length) return "";
     if (want && ASK[want]) out.push("【相談で確かめたいこと】\n" + ASK[want].map(function (q) { return "・" + q; }).join("\n"));
-    out.push("【相談したあとで（書き足す）】\n相談した先・日付：\n聞いたこと：\nまだ分からないこと：\n次にすること：\n次の日付と、その種類（予約／窓口が言った返事の予定／通知の期限／自分で決めた確認の日）：");
+    if (after.length) out.push("【相談したあとで】\n" + after.join("\n"));
+    else out.push("【相談したあとで（書き足す）】\n相談した先・日付：\n聞いたこと：\nまだ分からないこと：\n次にすること：\n次の日付と、その種類（予約／窓口が言った返事の予定／通知の期限／自分で決めた確認の日）：");
     return out.join("\n\n");
   }
   var EMPTY = "上の欄に書くか選ぶと、ここにメモができます。";
@@ -378,16 +431,140 @@ SCRIPT = r"""<script>
     var text = buildMemo();
     $("memoText").textContent = text || EMPTY;
     $("memoText").setAttribute("data-empty", text ? "" : "1");
+    var st = checked("a_status");
+    $("aHint").innerHTML = st && HINT[st] ? HINT[st] : "";
+  }
+  function collect() {
+    var r = { radios: {}, texts: {} };
+    Object.keys(RADIOS).forEach(function (n) { var v = checked(n); if (v) r.radios[n] = v; });
+    TEXTS.concat(["a_date"]).forEach(function (id) { var v = $(id).value || ""; if (v) r.texts[id] = v; });
+    return r;
+  }
+  function apply(r) {
+    Object.keys(RADIOS).forEach(function (n) { setRadio(n, (r && r.radios && r.radios[n]) || ""); });
+    TEXTS.concat(["a_date"]).forEach(function (id) { $(id).value = (r && r.texts && r.texts[id]) || ""; });
+    syncMemo();
+  }
+  function clearScreen() { apply(null); }
+
+  // ---- 端末への保存（押したときだけ。自動では保存しない。このページの1件だけ）
+  // 別のタブ（同じブラウザで開いたこのページ）とのずれ：消された記録を書き戻さない、別のタブの新しい保存を黙って上書きしない
+  // （2026-12-05 家賃編・お酒とギャンブルの複数タブの直し docs/review-20261205-multitab.md と同じ考え方）
+  var KEY = "shigoto-memo-v1";
+  var linked = false;      // この画面の内容が、保存データを開いたもの・保存したものか
+  var linkedRev = "";      // そのときの保存の版
+  var linkedAt = "";       // そのときの保存日時
+  var dirty = false;       // 開いた・保存したあとに書き換えたか
+  function readRaw() { try { return localStorage.getItem(KEY); } catch (e) { return undefined; } }
+  function str(v, max) { return typeof v === "string" && v.length <= max ? v : null; }
+  // 保存データは信用せず、形を確かめてから使う。合わなければ使わない（消しもしない）
+  function parse(raw) {
+    if (typeof raw !== "string") return null;
+    var o;
+    try { o = JSON.parse(raw); } catch (e) { return null; }
+    if (!o || typeof o !== "object" || Array.isArray(o) || o.v !== 1) return null;
+    if (!str(o.rev, 64) || !str(o.savedAt, 40) || isNaN(new Date(o.savedAt).getTime())) return null;
+    var r = { v: 1, rev: o.rev, savedAt: o.savedAt, radios: {}, texts: {} };
+    var ra = o.radios && typeof o.radios === "object" && !Array.isArray(o.radios) ? o.radios : {};
+    var tx = o.texts && typeof o.texts === "object" && !Array.isArray(o.texts) ? o.texts : {};
+    Object.keys(RADIOS).forEach(function (n) {
+      if (Object.prototype.hasOwnProperty.call(ra, n) && typeof ra[n] === "string" && Object.prototype.hasOwnProperty.call(RADIOS[n], ra[n])) r.radios[n] = ra[n];
+    });
+    TEXTS.forEach(function (id) { if (Object.prototype.hasOwnProperty.call(tx, id) && str(tx[id], 20000) !== null) r.texts[id] = tx[id]; });
+    if (Object.prototype.hasOwnProperty.call(tx, "a_date") && typeof tx.a_date === "string" && validDate(tx.a_date)) r.texts.a_date = tx.a_date;
+    return r;
+  }
+  function when(iso) {
+    var d = new Date(iso);
+    return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+  function showSaveState() {
+    var t;
+    if (linked && dirty) t = when(linkedAt) + " に保存しました。そのあとに書き換えた所は、まだ保存していません。";
+    else if (linked) t = when(linkedAt) + " に保存した内容です。";
+    else t = "まだ保存していません。";
+    $("saveState").textContent = t;
+  }
+  function updateResume() {
+    var raw = readRaw();
+    var has = !linked && typeof raw === "string";
+    var rec = has ? parse(raw) : null;
+    $("resumeBox").hidden = !has;
+    $("resumeTop").hidden = !has;
+    $("resumeOpen").hidden = !rec;
+    $("resumeWhen").textContent = rec ? "保存：" + when(rec.savedAt) + "。開くと、この画面に書いた内容は、保存した内容に置き換わります。"
+      : "保存した内容の形が合わず、開けません。消すときは「保存した内容を消す」を押してください。";
+  }
+  function say(t) { status.textContent = t; $("saveState").textContent = t; }
+  function hideOverwrite() { $("overwriteRow").hidden = true; }
+  function unlink() { linked = false; linkedRev = ""; linkedAt = ""; dirty = false; }
+  function clearedElsewhere() {
+    unlink();
+    clearScreen();
+    hideOverwrite();
+    updateResume();
+    say("別の画面で、この端末に保存した相談メモが消されたため、この画面の内容も消しました。");
+  }
+  function checkElsewhere() {
+    var raw = readRaw();
+    if (linked && raw === null) { clearedElsewhere(); return; }
+    if (!linked) updateResume();
+  }
+  function save(force) {
+    var raw = readRaw();
+    if (raw === undefined) { say("このブラウザでは保存できませんでした。メモをコピーするか印刷して残してください。"); return; }
+    if (linked && raw === null) { clearedElsewhere(); return; }
+    var cur = raw === null ? null : parse(raw);
+    if (raw !== null && !force && (!linked || !cur || cur.rev !== linkedRev)) {
+      $("overwriteMsg").textContent = (linked ? "別の画面で、この端末に保存した内容が新しくなっています。" : "この端末には、前に保存した相談メモがあります。")
+        + "この画面の内容で上書きしますか。上書きすると、前の内容には戻せません。";
+      $("overwriteRow").hidden = false;
+      return;
+    }
+    var rec = collect();
+    rec.v = 1;
+    rec.rev = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    rec.savedAt = new Date().toISOString();
+    var json = JSON.stringify(rec);
+    try { localStorage.setItem(KEY, json); } catch (e) { say("保存できませんでした（ブラウザの設定や空き容量のため）。メモをコピーするか印刷して残してください。"); return; }
+    if (readRaw() !== json) { say("保存できたか確かめられませんでした。メモをコピーするか印刷して残してください。"); return; }
+    linked = true; linkedRev = rec.rev; linkedAt = rec.savedAt; dirty = false;
+    hideOverwrite();
+    updateResume();
+    showSaveState();
+    status.textContent = "この端末に保存しました。";
+  }
+  function openSaved() {
+    var rec = parse(readRaw());
+    if (!rec) { updateResume(); say("保存した内容を開けませんでした。"); return; }
+    apply(rec);
+    linked = true; linkedRev = rec.rev; linkedAt = rec.savedAt; dirty = false;
+    hideOverwrite();
+    updateResume();
+    showSaveState();
+    status.textContent = "保存した相談メモを開きました。日付や相談先が今も合っているか、確かめてから使ってください。";
+  }
+  function deleteSaved() {
+    var ok = true;
+    try { localStorage.removeItem(KEY); } catch (e) { ok = false; }
+    if (ok && readRaw() !== null) ok = false;
+    unlink();
+    clearScreen();
+    hideOverwrite();
+    updateResume();
+    say(ok ? "この端末に保存した相談メモと、画面の内容を消しました。印刷した紙やコピーした先、閲覧履歴は残ります。"
+      : "画面の内容は消しましたが、保存した内容を消せませんでした。少し時間をおいて、もう一度「保存した内容を消す」を押してください。");
   }
   function clearMemo() {
-    radiosOf("m_want").concat(radiosOf("m_income")).forEach(function (r) { r.checked = false; });
-    FIELDS.forEach(function (f) { $(f[0]).value = ""; });
-    syncMemo();
-    status.textContent = "相談メモに書いた内容を消しました。";
+    clearScreen();
+    if (linked) dirty = true;
+    showSaveState();
+    status.textContent = "画面に書いた内容を消しました。" + (linked ? "保存した内容は残っています。" : "");
   }
+  function edited() { if (linked) dirty = true; syncMemo(); showSaveState(); }
 
   if (typeof window !== "undefined" && window.__SHIGOTO_TEST__) {
-    window.__SHIGOTO_TEST__({ showOnly: showOnly, showAll: showAll, sectionOf: sectionOf, buildMemo: buildMemo, syncMemo: syncMemo, clearMemo: clearMemo });
+    window.__SHIGOTO_TEST__({ showOnly: showOnly, showAll: showAll, sectionOf: sectionOf, buildMemo: buildMemo, syncMemo: syncMemo, clearMemo: clearMemo, parse: parse, save: save, openSaved: openSaved, deleteSaved: deleteSaved, checkElsewhere: checkElsewhere });
   }
 
   document.addEventListener("click", function (ev) {
@@ -399,7 +576,7 @@ SCRIPT = r"""<script>
       showOnly(id, true);
       // メモの「今、相談したいこと」がまだ選ばれていなければ、選んだ入口に合わせる（選び直せる）
       if (!checked("m_want")) {
-        radiosOf("m_want").forEach(function (r) { if (r.value === id) { r.checked = true; syncMemo(); } });
+        radiosOf("m_want").forEach(function (r) { if (r.value === id) { r.checked = true; edited(); } });
       }
       return;
     }
@@ -434,16 +611,36 @@ SCRIPT = r"""<script>
   // 相談メモ：スクリプトが動くときだけ、書く欄を出す（動かないときは、書き出す項目の一覧だけ）
   $("memoForm").hidden = false;
   $("memoPlain").hidden = true;
-  $("memoForm").addEventListener("input", syncMemo);
-  $("memoForm").addEventListener("change", syncMemo);
+  $("memoForm").addEventListener("input", edited);
+  $("memoForm").addEventListener("change", edited);
   $("memoClear").addEventListener("click", clearMemo);
+  $("saveBtn").addEventListener("click", function () { save(false); });
+  $("overwriteYes").addEventListener("click", function () { save(true); });
+  $("overwriteNo").addEventListener("click", function () { hideOverwrite(); status.textContent = "保存しませんでした。"; });
+  $("saveDelete").addEventListener("click", deleteSaved);
+  $("resumeDelete").addEventListener("click", deleteSaved);
+  $("resumeOpen").addEventListener("click", openSaved);
   $("memoPrint").addEventListener("click", function () {
     if ($("memoText").getAttribute("data-empty") === "1") { status.textContent = "まだメモに何も書かれていません。"; return; }
     document.documentElement.classList.add("print-memo");
     try { window.print(); } finally { setTimeout(function () { document.documentElement.classList.remove("print-memo"); }, 0); }
   });
   window.addEventListener("afterprint", function () { document.documentElement.classList.remove("print-memo"); });
+  // 別のタブで保存・削除されたとき（key が null なのは、ブラウザ側で全体が片付けられたとき）
+  window.addEventListener("storage", function (e) {
+    if (e.key === KEY) {
+      if (e.newValue === null) { if (linked) clearedElsewhere(); else updateResume(); }
+      else if (linked) { var r = parse(e.newValue); if (!r || r.rev !== linkedRev) status.textContent = "別の画面で、この端末に保存した内容が新しくなりました。この画面で保存するときは、上書きするか確かめます。"; }
+      else updateResume();
+    } else if (e.key === null) checkElsewhere();
+  });
+  // 知らせを受け取れなかった場合に備え、画面に戻ったときにも確かめる
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkElsewhere(); });
+  window.addEventListener("pageshow", checkElsewhere);
+  window.addEventListener("focus", checkElsewhere);
   syncMemo();
+  showSaveState();
+  updateResume();
 
   // 選び方のアドレス（#kunren など）で開いたときは、その段だけを出す
   var first = location.hash ? location.hash.slice(1) : "";
@@ -454,7 +651,9 @@ SCRIPT = r"""<script>
 
 def script() -> str:
     return (SCRIPT.replace("__WANT__", js_obj(WANT_LABEL)).replace("__ASK__", js_obj(ASK))
-            .replace("__INCOME__", js_obj(INCOME_LABEL)).replace("__FIELDS__", js_obj([[f[0], f[1]] for f in FIELDS])))
+            .replace("__INCOME__", js_obj(INCOME_LABEL)).replace("__FIELDS__", js_obj([[f[0], f[1]] for f in FIELDS]))
+            .replace("__STATUS__", js_obj(dict(STATUS))).replace("__KIND__", js_obj(dict(DATE_KIND)))
+            .replace("__AFTER__", js_obj([[f[0], f[1]] for f in AFTER_FIELDS])).replace("__HINT__", js_obj(STATUS_HINT)))
 
 
 def render() -> dict[str, str]:

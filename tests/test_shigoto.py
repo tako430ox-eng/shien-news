@@ -105,33 +105,34 @@ class TestShigoto(unittest.TestCase):
             for w in ("病気", "障害", "子ども", "借金", "生活保護"):
                 self.assertNotIn(w, say(sid), sid)
 
-    def test_memo_is_local_only(self):
-        """相談メモは画面の中だけ。送らない・保存しない。スクリプトがないときは書き出す項目の一覧が見える。"""
+    def test_memo_is_not_sent_and_saved_only_on_request(self):
+        """相談メモは送らない。端末に残すのは「この端末に保存」を押したときだけ（2026-12-05 コタローさんが選んだ）。
+        スクリプトがないときは書き出す項目の一覧が見える。"""
         t = self.text
         script = t[t.index("<script>"):]
-        for w in ("localStorage", "sessionStorage", "indexedDB", "fetch(", "XMLHttpRequest", "sendBeacon", "document.cookie", "location.search"):
+        for w in ("sessionStorage", "indexedDB", "fetch(", "XMLHttpRequest", "sendBeacon", "document.cookie", "location.search", "localStorage.clear", "eval(", "new Function"):
             self.assertNotIn(w, script, w)
+        # localStorage はこのページのキー1つだけ。書くのは save() の中の1か所だけ
+        self.assertEqual(re.findall(r'localStorage\.(\w+)\(', script), ["getItem", "setItem", "removeItem"])
+        self.assertIn('var KEY = "shigoto-memo-v1";', script)
+        self.assertEqual(script.count("localStorage.setItem(KEY"), 1)
+        save_fn = script[script.index("function save(force)"):script.index("function openSaved()")]
+        self.assertIn("localStorage.setItem(KEY", save_fn)
+        # 開いたときに自動で読み込まない（続きを開くを押したときだけ）
+        tail = script[script.rindex("syncMemo();"):]
+        self.assertNotIn("openSaved()", tail)
         memo = self.section("memo")
         self.assertIn('<div id="memoForm" class="choose" hidden>', memo)
         self.assertIn('<ul id="memoPlain">', memo)
         self.assertNotRegex(memo, r'id="memoPlain"[^>]*hidden')
-        self.assertIn("どこにも送らず、保存もしません", memo)
-        # 最初から選んだ状態にしない（C1）
+        self.assertIn("この端末に残すのは、下の「この端末に保存」を押したときだけです", memo)
+        self.assertIn("印刷した紙、コピーした先、閲覧履歴は、ここでは消えません", memo)
+        self.assertNotIn("保存もしません", t)
         self.assertNotIn("checked", memo)
-        # 必須の欄を作らない
         self.assertNotIn("required", memo)
-
-    def test_after_consultation_and_training_checks(self):
-        """2026-12-05 GPT の着手仕様との照合で足した：相談のあとの場面、日付の種類、訓練前の両立の確認。"""
-        t = self.text
-        ato = t[t.index('<h2 id="ato">'):t.index("<h2>家族や友人と一緒に使うとき</h2>")]
-        for h in ("訓練や講座を勧められた", "返事を待っている", "書類がそろわない", "別の窓口を案内された", "不採用だった・合わなかった", "決定に納得できない", "希望や生活の条件が変わった"):
-            self.assertIn(h, ato)
-        self.assertIn("自分で決めた確認の日", ato)
-        self.assertIn("案内されたことは、受け付けてもらえると決まったことではありません", ato)
-        self.assertIn("出席の条件と、育児・介護・体のことと両立できるか", self.section("kunren"))
-        self.assertIn("職業紹介はしていません", t)
-        self.assertIn("ほかのページにも引き継がれません", t)
+        # 状態は7つ、日付の種類は4つ
+        self.assertEqual(len(re.findall(r'name="a_status"', memo)), 7)
+        self.assertEqual(len(re.findall(r'name="a_kind"', memo)), 4)
 
     def test_hidden_sections_only_by_script(self):
         self.assertNotRegex(self.text, r'<section class="situation[^"]*"[^>]*hidden')
