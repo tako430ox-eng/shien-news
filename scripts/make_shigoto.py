@@ -27,7 +27,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from make_seikatsuhi import SRC as SEI_SRC, a, e, facts, nexts, today
-from make_shitsugyo import CALLS, LOGO, SRC as SHI_SRC, say
+from make_shitsugyo import LOGO, SRC as SHI_SRC, say
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "pages" / "shigoto"
@@ -94,8 +94,12 @@ SAFETY = f"""<div class="notice" id="kinkyu">
 <li>家賃：<a href="{{up}}yachin/">家賃が払えないとき</a></li>
 <li>辞めた直後の健康保険・年金・失業給付（期限があります）：<a href="{{up}}shitsugyo/">仕事を失った・辞めたとき</a></li>
 </ul>
-<p class="notice-h">死にたいほどつらいとき・話を聞いてほしいとき</p>
-<p>よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間）。ほかの<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>もあります（まもろうよ こころ・厚生労働省）。</p>
+<p class="notice-h">命の危険があるとき</p>
+<ul>
+<li>暴力などの危険が迫り、警察にすぐ来てほしいとき：<a href="tel:110">110番</a></li>
+<li>けがや急病で、救急車が必要なとき：<a href="tel:119">119番</a></li>
+<li>死にたいほどつらいとき・話を聞いてほしいとき：よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間）。ほかの<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>もあります（まもろうよ こころ・厚生労働省）。</li>
+</ul>
 </div>"""
 
 # ---------------------------------------------------------------- したいことを選ぶ（リンクなので、スクリプトが動かなくても使える）
@@ -687,7 +691,6 @@ def render() -> dict[str, str]:
 <header class="hero hero-sub">
  <nav class="crumbs" aria-label="現在の場所"><a href="{up}">トップ</a><span aria-hidden="true">/</span><span aria-current="page">仕事を探す・学び直す</span></nav>
  <h1>仕事を探す・学び直すとき<br><em>次の一歩</em>と相談先</h1>
- {CALLS}
  <p class="lead">したいことを選ぶと、今日できる一歩と、相談先でそのまま言える文が出ます。まだ決めていなくても、今は休みたくても使えます。</p>
 </header>
 <nav class="jumps-wrap" aria-label="このページの近道"><a class="urgent-jump" href="#kinkyu">生活費・住まい・命の相談先 ↓</a><div class="btn-row jumps"><a class="btn primary" href="#tool-h">始め方を選ぶ ↓</a><a class="btn" href="#memo">メモを作る ↓</a></div></nav>
