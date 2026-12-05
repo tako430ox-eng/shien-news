@@ -135,7 +135,8 @@ class TestByouki(unittest.TestCase):
     def test_links_to_other_pages(self):
         t = self.text
         for href in ("../shitsugyo/#hatarakenai", "../shitsugyo/#notyet", "../seikatsuhi/#tarinai", "../seikatsuhi/#shokuhi",
-                     "../seikatsuhi/#nerubasho", "../shigoto/", "../yachin/", "../sasaeru/denwa/", "../yachin/#after"):
+                     "../seikatsuhi/#nerubasho", "../shigoto/", "../yachin/", "../sasaeru/denwa/", "../yachin/#after",
+                     "../seikatsuhogo/#kyou", "../seikatsuhogo/#tomatta"):
             self.assertIn(f'href="{href}"', t, href)
 
     def test_other_pages_link_here(self):
