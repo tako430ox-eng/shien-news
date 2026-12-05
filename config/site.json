@@ -120,6 +120,19 @@
    "topics": [
     "work"
    ]
+  },
+  {
+   "label": "生活保護を申請したいとき、窓口で言うことと申請のあと（くらしの助け舟）",
+   "url": "https://tako430ox-eng.github.io/shien-news/seikatsuhogo/",
+   "guide_title": "生活保護を申請したいとき",
+   "guide_note": "福祉事務所で言う文、書類がそろわなくても申請できること、申請のあとの流れ、連絡がない・断られたときの次の一歩。",
+   "route_title": "生活保護を申請したい",
+   "route_desc": "窓口で言うことと申請のあと",
+   "route_icon": "lifebuoy",
+   "topics": [
+    "money",
+    "housing"
+   ]
   }
  ],
  "brand": "くらしの助け舟"

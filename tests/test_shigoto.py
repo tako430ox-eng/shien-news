@@ -153,9 +153,11 @@ class TestShigoto(unittest.TestCase):
         import build
         self.assertIn(("shigoto/", "仕事を探す・学び直す"), build.SITE_MENU[0][1])
         tools = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["tools"]
-        self.assertEqual(tools[-1]["url"].rsplit("/", 2)[-2], "shigoto")
-        self.assertLessEqual(len(tools[-1]["route_desc"]), 14)
-        self.assertIn(tools[-1]["route_icon"], build.Site.ROUTE_ICONS)
+        # 2026-12-05 生活保護を申請したいときを後ろに足したので、末尾ではなく「入口にあること」を確かめる
+        tool = [t for t in tools if t["url"].rsplit("/", 2)[-2] == "shigoto"]
+        self.assertEqual(len(tool), 1)
+        self.assertLessEqual(len(tool[0]["route_desc"]), 14)
+        self.assertIn(tool[0]["route_icon"], build.Site.ROUTE_ICONS)
         self.assertIn('<a href="../shigoto/">仕事を探す・学び直す</a>', (ROOT / "pages" / "shitsugyo" / "index.html").read_text(encoding="utf-8"))
 
     def test_sources_are_watched(self):

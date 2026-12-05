@@ -1,6 +1,6 @@
 {
  "_説明": "出典の本文・本文外を監視し、人が制度の記述を見直すために知らせる。標準ライブラリのみ。本文/見出しは保存せず、ブロックのハッシュ・順序・個数だけを保存。本文は数字1桁やリンク先も含めて比較する。本文範囲の未設定ページは文書全体を本文として保守的に監視する。ignore は本文外に限り全文一致するメタデータだけに適用。周辺欄の無条件除外はしない。法テラスのトップは2026-11-17に監視から除外し、根拠となるサポートダイヤルの監視を継続。詳細はdocs/watch-design.md。",
- "used_by": "pages/yachin/index.html, pages/sasaeru/（scripts/make_sasaeru.py）, pages/shitsugyo/（scripts/make_shitsugyo.py）, pages/seikatsuhi/（scripts/make_seikatsuhi.py）, pages/sake-gamble/index.html, pages/shigoto/（scripts/make_shigoto.py）",
+ "used_by": "pages/yachin/index.html, pages/sasaeru/（scripts/make_sasaeru.py）, pages/shitsugyo/（scripts/make_shitsugyo.py）, pages/seikatsuhi/（scripts/make_seikatsuhi.py）, pages/sake-gamble/index.html, pages/shigoto/（scripts/make_shigoto.py）, pages/seikatsuhogo/（scripts/make_seikatsuhogo.py）",
  "pages": [
   {
    "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000059425.html",
@@ -457,6 +457,18 @@
   {
    "url": "https://jsite.mhlw.go.jp/tokyo-hellowork/kakushu_jouhou/koyouhoken/koyouhoken/QA/kyuusyokusyakyuufu_QA.html",
    "what": "東京労働局（ハローワーク）：求職者給付Q&A（30日以上働けないときの受給期間の"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=82050000",
+   "what": "生活保護法施行規則（厚生労働省 法令等データベース。第1条第2項 申請の援助）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/content/12000000/001482897.pdf",
+   "what": "厚生労働省：生活保護ケースワーカー向け研修教材 No.2-1「生活保護の基本的な実務」（申請権）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/content/000746075.pdf",
+   "what": "厚生労働省：事務連絡「『生活保護問答集について』の一部改正について」（令和3年、扶養照会）"
   }
  ],
  "ignore": [

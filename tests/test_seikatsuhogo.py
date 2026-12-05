@@ -1,0 +1,142 @@
+"""生活保護を申請したいとき（pages/seikatsuhogo/、2026-12-05）。
+
+生成元と一致し、誤案内しやすい所の決まり（受けられると断定しない、書類がなくても申請できる、
+110番・119番は緊急の案内の中、何も送らず保存しない）を守り、ほかのページから来られることを確かめる。
+"""
+import json
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import build  # noqa: E402
+import make_seikatsuhogo  # noqa: E402
+
+
+class TestSeikatsuhogo(unittest.TestCase):
+    def setUp(self):
+        self.m = make_seikatsuhogo
+        self.text = make_seikatsuhogo.render()["index.html"]
+
+    def sec(self, sid):
+        t = self.text
+        start = t.index(f'id="{sid}"')
+        return t[start:t.index("</section>", start)]
+
+    def test_files_match_generator(self):
+        f = ROOT / "pages" / "seikatsuhogo" / "index.html"
+        self.assertEqual(f.read_text(encoding="utf-8"), self.text, "pages/seikatsuhogo/ が古い：python scripts/make_seikatsuhogo.py を実行")
+
+    def test_search_fields_sources_and_words(self):
+        base = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["base_url"]
+        t = self.text
+        self.assertIn(f'<link rel="canonical" href="{base}seikatsuhogo/">', t)
+        self.assertRegex(t, r'<meta name="description" content="[^"]{40,}">')
+        self.assertIn("出典と確認日", t)
+        self.assertIn("<!--survey:seikatsuhogo-->", t)
+        self.assertIn("専門家の監修を受けたものではありません", t)
+        # 受けられると断定しない。申請代行をうたわない。何も保存せず、送らない
+        for w in ("受給できます", "必ず受けられ", "受けられます。", "申請代行", "申請サポート", "noindex",
+                  "localStorage", "sessionStorage", "fetch(", "XMLHttpRequest", "sendBeacon"):
+            self.assertFalse(w in t, w)
+        self.assertNotRegex(t, r'<(script|img|iframe)[^>]+src=')
+        for _, url, checked in self.m.SRC.values():
+            self.assertTrue(url.startswith("https://"))
+            self.assertRegex(checked, r"^\d{4}-\d{2}-\d{2}$")
+
+    def test_sources_are_watched(self):
+        watched = {p["url"] for p in json.loads((ROOT / "config" / "watch.json").read_text(encoding="utf-8"))["pages"]}
+        for name, url, _ in self.m.SRC.values():
+            self.assertIn(url, watched, name)
+
+    def test_safety_first_and_calls_in_notice(self):
+        t = self.text
+        start = t.index('<div class="notice" id="kinkyu">')
+        self.assertLess(start, t.index('<main id="main"'))
+        self.assertLess(t.index('<a class="urgent-jump" href="#kinkyu">'), start)
+        notice = t[start:t.index("</div>", start)]
+        life = notice[notice.index('<p class="notice-h">命の危険があるとき'):]
+        self.assertTrue(life.split("<li>")[1].startswith('暴力などの危険が迫り、警察にすぐ来てほしいとき：<a href="tel:110">110番</a>'))
+        self.assertIn('けがや急病で、救急車が必要なとき：<a href="tel:119">119番</a>', life)
+        for tel in ('href="tel:110"', 'href="tel:119"'):
+            self.assertEqual(t.count(tel), 1)
+        self.assertNotIn('class="calls"', t)
+
+    def test_apply_section(self):
+        s = self.sec("kyou")
+        self.assertEqual(s.count('<div class="today">'), 1)
+        self.assertEqual(s.count("btn primary"), 1)
+        self.assertIn('<p id="say_shinsei">生活保護を申請したいです。申請書をください。</p>', s)
+        self.assertIn("必要な書類がそろっていなくても、申請できます（厚生労働省）", s)
+        self.assertIn("生活保護法施行規則", s)
+        self.assertIn("申請書がなくても申請できます", s)
+
+    def test_worries_link_to_items(self):
+        s = self.sec("shinpai")
+        links = re.findall(r'<li class="tool"><a href="#(\w+)">', s)
+        self.assertEqual(links, ["hataraite", "mochiie", "kuruma", "sumai", "shinzoku", "gaikoku"])
+        for k in links:
+            self.assertIn(f'<li id="{k}"><h4>', s)
+        # 扶養照会：照会しない例と、最後は福祉事務所が判断すること
+        self.assertIn("10年程度", s)
+        self.assertIn("最後に判断するのは福祉事務所", s)
+        # 在留資格で判定しない
+        self.assertIn("在留資格で受けられるかどうかを判断しません", s)
+
+    def test_after_and_stopped(self):
+        ato = self.sec("ato")
+        self.assertIn("原則14日以内", ato)
+        self.assertIn("最長30日", ato)
+        self.assertIn("臨時特例つなぎ資金貸付", ato)
+        self.assertIn("返す必要があります", ato)
+        stop = self.sec("tomatta")
+        for must in ("30日たっても通知がない", "3か月以内", "1年", "都道府県知事", "あなたが決めます", 'href="../yachin/#after"'):
+            self.assertIn(must, stop)
+        mado = self.sec("madoguchi")
+        self.assertIn('id="say_madoguchi"', mado)
+        self.assertIn("当サイトの判断です", mado)
+
+    def test_jumps_and_end(self):
+        t = self.text
+        nav = t[t.index('<nav class="jumps-wrap"'):t.index("</nav>", t.index('<nav class="jumps-wrap"'))]
+        self.assertEqual(nav.count('class="btn primary"'), 1)
+        for href in re.findall(r'href="#([^"]+)"', t):
+            self.assertIn(f'id="{href}"', t, href)
+        self.assertLess(t.index('class="guide-end"'), t.index("<!--survey:"))
+
+
+class TestSeikatsuhogoLinks(unittest.TestCase):
+    """ほかのページ・メニュー・トップから来られる。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp())
+        cls.out = cls.tmp / "site"
+        build.Site(ROOT / "data").build(cls.out)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def test_linked_from_pages(self):
+        for rel, href in (("seikatsuhi/index.html", "../seikatsuhogo/"), ("shitsugyo/index.html", "../seikatsuhogo/"),
+                          ("yachin/index.html", "../seikatsuhogo/"), ("sasaeru/seikatsuhogo/index.html", "../../seikatsuhogo/")):
+            t = (self.out / rel).read_text(encoding="utf-8")
+            self.assertIn(f'href="{href}"', t, rel)
+
+    def test_menu_home_and_sitemap(self):
+        t = (self.out / "seikatsuhogo" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<a href="../seikatsuhogo/" aria-current="page">生活保護を申請したいとき</a>', t)
+        self.assertIn('property="og:image"', t)  # 共有の画像（share_meta）
+        self.assertIn("Content-Security-Policy", t)
+        home = (self.out / "index.html").read_text(encoding="utf-8")
+        self.assertIn('seikatsuhogo/"><span class="route-ico">', home)
+        self.assertIn("seikatsuhogo/", (self.out / "sitemap.xml").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()
