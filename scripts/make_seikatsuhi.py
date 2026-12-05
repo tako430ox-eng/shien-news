@@ -28,7 +28,7 @@ OUT = ROOT / "pages" / "seikatsuhi"
 BASE = "https://tako430ox-eng.github.io/shien-news/"
 PATH = "seikatsuhi/"
 UPDATED = "2026年12月4日"
-REVISED = "2026年12月5日"  # 2026-12-05 生活再建の流れ（docs/flow-20261205.md）：退職後の手続きの14日・20日を、生活費の相談と並行して進めるよう添えた
+REVISED = "2026年12月6日"  # 2026-12-06 立て直しの流れの抜け（docs/flow-gaps-20261206.md）：子育て・年金・外国籍のページへのつなぎ。12-05：退職後の手続きの14日・20日を並行して進めるよう添えた
 
 # ---------------------------------------------------------------- 出典
 # (名前, URL, 確かめた日)。名前の中の更新日は、そのページに書いてあったもの。
@@ -161,6 +161,7 @@ TOOL = (
     + '</ul>\n'
     '<p><a href="#denwa">電話や外出が難しいときの相談の始め方 ↓</a></p>\n'
     '<p class="small">家賃が払えないときは<a href="{up}yachin/">家賃が払えないとき</a>、仕事を失った・辞めたときは<a href="{up}shitsugyo/">仕事を失った・辞めたとき</a>のページに、期限のある手続きをまとめています。病気やけがで働けない・医療費が払えないときは<a href="{up}byouki/">病気やけがで働けないとき</a>へ。</p>\n'
+    '<p class="small">子どもを育てているときは<a href="{up}kosodate/">子育て中・ひとり親のとき</a>、年金で暮らしているときは<a href="{up}korei/">年金だけでは暮らせないとき</a>、外国語で相談したいときは<a href="{up}gaikoku/">外国籍・日本語が苦手なとき</a>にも、使える手当や相談先をまとめています。</p>\n'
     '<p class="btn-row" id="showAllRow" hidden><button type="button" class="btn" id="showAll">ほかの困りごとも見る</button></p>\n'
     '<p class="status small" id="status" role="status"></p>\n'
     '</section>'
