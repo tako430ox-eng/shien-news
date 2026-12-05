@@ -1,4 +1,5 @@
 // Run with Node.js and linkedom 0.18.12 (or its standalone worker.js as .mjs).
+// linkedom は package.json で版を固定している。先に `npm ci --ignore-scripts` で入れる（CI も同じ）。
 const {test, before} = require('node:test');
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
@@ -11,7 +12,13 @@ const html = readFileSync(pageFile, 'utf8');
 let parseHTML;
 before(async () => {
   const module = process.env.OFFICE_DOM ? pathToFileURL(path.resolve(process.env.OFFICE_DOM)).href : 'linkedom';
-  ({parseHTML} = await import(module));
+  try {
+    ({parseHTML} = await import(module));
+  } catch (e) {
+    if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e;
+    // ページの不具合と見分けがつくよう、部品が入っていないことをはっきり書いて止める
+    throw new Error('テスト用の部品 linkedom が入っていません。リポジトリの直下で `npm ci --ignore-scripts` を実行してから、もう一度走らせてください。（ページの不具合ではありません）');
+  }
 });
 
 function page(clock = null) {
