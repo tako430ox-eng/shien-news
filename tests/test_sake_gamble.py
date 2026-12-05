@@ -100,6 +100,9 @@ class TestSakeGamblePage(unittest.TestCase):
         persist = between(SCRIPT, "function persist(){", "\n")
         self.assertTrue(persist.startswith("function persist(){if(state.save){if(deletedElsewhere()){dropDeletedElsewhere();return;}"))
         self.assertIn("state.records=state.records.filter(r=>!state.storedIds.has(r.id))", SCRIPT)
+        # 1件だけの削除や、別のタブでの追加も取り込む：保存の前に保存データと突き合わせる（2026-12-05、2つのタブで再現）
+        self.assertIn("function mergeWithStored(current)", SCRIPT)
+        self.assertIn("records=mergeWithStored(parseSaved(raw))", persist)
 
     def test_noscript_does_not_promise_deletion(self):
         nos = between(PAGE, "<noscript>", "</noscript>")
