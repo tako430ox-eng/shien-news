@@ -86,6 +86,21 @@ class TestSakeGamblePage(unittest.TestCase):
         dialog = between(PAGE, '<dialog id="delete-dialog"', "</dialog>")
         self.assertIn("js-quick-exit", dialog)
 
+    def test_never_ask_to_clear_whole_site_data(self):
+        # tako430ox-eng.github.io は運営者の別の道具と保存場所（オリジン）を共有する。
+        # サイトデータ全体の削除を勧めると、別の道具の保存データまで消えるおそれがある（2026-12-05）
+        for page in sorted((ROOT / "pages").glob("**/*.html")):
+            text = page.read_text(encoding="utf-8")
+            for phrase in ("サイトデータ削除", "このサイトのデータを削除", "localStorage.clear"):
+                self.assertNotIn(phrase, text, f"{page.relative_to(ROOT)}: {phrase}")
+
+    def test_other_tab_deletion_is_not_written_back(self):
+        # 別のタブで記録が消されたら、読み込んでいた記録を書き戻さない（2026-12-05、2つのタブで再現）
+        self.assertIn("window.addEventListener('storage',", SCRIPT)
+        persist = between(SCRIPT, "function persist(){", "\n")
+        self.assertTrue(persist.startswith("function persist(){if(state.save){if(deletedElsewhere()){dropDeletedElsewhere();return;}"))
+        self.assertIn("state.records=state.records.filter(r=>!state.storedIds.has(r.id))", SCRIPT)
+
     def test_noscript_does_not_promise_deletion(self):
         nos = between(PAGE, "<noscript>", "</noscript>")
         self.assertIn("天気予報のページに移るだけです", nos)

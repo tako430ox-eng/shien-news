@@ -1539,7 +1539,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     clearTimeout(textTimer);
     state = freshState();
     syncInputs(); renderAll();
-    setStatus(removed ? "選んだ内容と、このページで保存したデータを消しました。閲覧履歴やコピー先の内容は残ります。" : "画面の内容は消しましたが、保存データを削除できませんでした。ブラウザの設定で、このサイトのデータを削除してください。");
+    setStatus(removed ? "選んだ内容と、このページで保存したデータを消しました。閲覧履歴やコピー先の内容は残ります。" : "画面の内容は消しましたが、保存データを削除できませんでした。少し時間をおいて、もう一度「全部消す」を押してください。");
   }
   function setStatus(t) { $("status").textContent = t; }
 
