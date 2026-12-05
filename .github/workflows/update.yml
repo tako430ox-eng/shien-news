@@ -18,7 +18,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 失業編の窓口検索のテストは外の部品（linkedom）を使う。外の部品は書き込みの権限を持つ仕事では動かさず、
+  # 読むだけの仕事で走らせる。通らなければ「取得と作成」も「公開」も進めない
+  office-search-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: テスト用の部品を入れる
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: 失業編の窓口検索のテスト
+        run: node --test tests/office_search.dom.cjs
+
   update:
+    needs: office-search-test
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:

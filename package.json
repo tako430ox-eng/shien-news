@@ -1,0 +1,8 @@
+{
+  "name": "shien-news-tests",
+  "private": true,
+  "description": "テストだけで使う部品。公開するサイトには入らない（tests/office_search.dom.cjs が使う）",
+  "devDependencies": {
+    "linkedom": "0.18.12"
+  }
+}
