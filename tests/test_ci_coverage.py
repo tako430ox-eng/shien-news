@@ -39,8 +39,16 @@ class TestCiCoverage(unittest.TestCase):
         lines = node_test_lines(text)
         missing = [n for n in self.cjs if not covered(lines, n)]
         self.assertEqual(missing, [], "update.yml（公開）で走らない node のテスト")
-        # 窓口検索のテストが通らなければ、取得・作成（と公開）に進まない
-        self.assertRegex(text, r"\n  update:\n    needs: office-search-test\n")
+        # 窓口検索のテストは、公開用の包みそのもののページを、サイトを作ったコミットのテストで確かめ、
+        # 通らなければ公開しない（別の時点の main を取り直すと、テストした版と公開する版がずれうる）
+        self.assertIn("\n  deploy:\n    needs: [update, office-search-test]\n", text)
+        job = text.split("\n  office-search-test:\n", 1)[1].split("\n  deploy:\n", 1)[0]
+        self.assertIn("needs: update", job)
+        self.assertIn("ref: ${{ needs.update.outputs.built_sha }}", job)
+        self.assertIn("name: github-pages", job)
+        self.assertIn("OFFICE_PAGE: built-site/shitsugyo/index.html", job)
+        self.assertNotIn("ref: main", job)
+        self.assertIn("built_sha: ${{ steps.built.outputs.sha }}", text)
 
     def test_dom_library_is_installed_from_lockfile(self):
         pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))

@@ -18,32 +18,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # 失業編の窓口検索のテストは外の部品（linkedom）を使う。外の部品は書き込みの権限を持つ仕事では動かさず、
-  # 読むだけの仕事で走らせる。通らなければ「取得と作成」も「公開」も進めない
-  office-search-test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: テスト用の部品を入れる
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: 失業編の窓口検索のテスト
-        run: node --test tests/office_search.dom.cjs
-
   update:
-    needs: office-search-test
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       notify_failed: ${{ steps.notify.outputs.notify_failed }}
+      # サイトを作ったときのコミット。窓口検索のテストは、このコミットのテストと部品の版で走らせる
+      built_sha: ${{ steps.built.outputs.sha }}
     permissions:
       contents: write
       issues: write
@@ -85,7 +66,10 @@ jobs:
           node --test tests/test_yachin.cjs tests/test_shitsugyo.cjs tests/test_sake_gamble.cjs
           python -m unittest discover -s tests
       - name: サイトを作る
-        run: python scripts/build.py --out site
+        id: built
+        run: |
+          python scripts/build.py --out site
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -93,8 +77,44 @@ jobs:
 
   # 公開は別の仕事にする。同じ仕事の中で公開すると、作ったサイトの包み（artifact）が
   # まだ見えない瞬間に探しに行き「No artifacts named github-pages」で失敗することがあった（2026-11-25 に4回）
-  deploy:
+  # 失業編の窓口検索のテストは外の部品（linkedom）を使うので、書き込みの権限を持たない別の仕事で走らせる。
+  # 別の時点の main を取り直すと、テストした版と公開する版がずれうる（保存の途中で main が進むと
+  # update_and_save.sh が最新に切り替える）。そこで、上の仕事が作った公開用の包みそのものの
+  # 失業編のページを、サイトを作ったコミットのテストで確かめる。通らなければ公開しない
+  office-search-test:
     needs: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.update.outputs.built_sha }}
+          persist-credentials: false
+      - name: 公開用の包みを取り出す
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: built-artifact
+      - name: 包みを開く
+        run: |
+          mkdir built-site
+          tar -xf built-artifact/artifact.tar -C built-site
+          test -f built-site/shitsugyo/index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: テスト用の部品を入れる
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: 公開する失業編のページで、窓口検索のテスト
+        env:
+          OFFICE_PAGE: built-site/shitsugyo/index.html
+        run: node --test tests/office_search.dom.cjs
+
+  deploy:
+    needs: [update, office-search-test]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

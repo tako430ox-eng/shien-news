@@ -60,7 +60,7 @@ config/rules.json の topics（分野）と kinds（種類）の keywords に言
 
 - 手元：`npm ci --ignore-scripts`（初回だけ。テスト用の部品 linkedom を package-lock.json の版のまま入れる）→ `node --test tests/*.cjs` と `python -m unittest discover -s tests`。
 - `tests/office_search.dom.cjs`（失業編の窓口検索）は linkedom がないと8件とも失敗する。そのときの失敗はページの不具合ではない（2026-12-05 に、12/2 以降の失業編のどの版でも、部品を入れれば8件通ることを確かめた）。
-- CI：PR では test.yml が tests/*.cjs を全部走らせる。公開（update.yml）では、窓口検索のテストを書き込み権限のない別の仕事で走らせ、通らなければ取得・公開に進まない。node のテストを足したら、`tests/test_ci_coverage.py` がどちらかの workflow で走っていないことを知らせる。
+- CI：PR では test.yml が tests/*.cjs を全部走らせる。公開（update.yml）では、サイトを作ったあと、公開用の包みそのものの失業編のページを、サイトを作ったコミットのテストで確かめ（書き込み権限のない別の仕事）、通らなければ公開しない。テストと公開で別々に main を取り直すと、その間に main が進んだときにテストしていない版を公開しうるため（2026-12-05 に作りを変えた）。node のテストを足したら、`tests/test_ci_coverage.py` がどちらかの workflow で走っていないことを知らせる。
 
 ## 情報源を増やすとき
 
