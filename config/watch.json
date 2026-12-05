@@ -1,6 +1,6 @@
 {
  "_説明": "出典の本文・本文外を監視し、人が制度の記述を見直すために知らせる。標準ライブラリのみ。本文/見出しは保存せず、ブロックのハッシュ・順序・個数だけを保存。本文は数字1桁やリンク先も含めて比較する。本文範囲の未設定ページは文書全体を本文として保守的に監視する。ignore は本文外に限り全文一致するメタデータだけに適用。周辺欄の無条件除外はしない。法テラスのトップは2026-11-17に監視から除外し、根拠となるサポートダイヤルの監視を継続。詳細はdocs/watch-design.md。",
- "used_by": "pages/yachin/index.html, pages/sasaeru/（scripts/make_sasaeru.py）, pages/shitsugyo/（scripts/make_shitsugyo.py）, pages/seikatsuhi/（scripts/make_seikatsuhi.py）, pages/sake-gamble/index.html, pages/shigoto/（scripts/make_shigoto.py）",
+ "used_by": "pages/yachin/index.html, pages/sasaeru/（scripts/make_sasaeru.py）, pages/shitsugyo/（scripts/make_shitsugyo.py）, pages/seikatsuhi/（scripts/make_seikatsuhi.py）, pages/sake-gamble/index.html, pages/shigoto/（scripts/make_shigoto.py）, pages/byouki/（scripts/make_byouki.py）",
  "pages": [
   {
    "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000059425.html",
@@ -457,6 +457,82 @@
   {
    "url": "https://jsite.mhlw.go.jp/tokyo-hellowork/kakushu_jouhou/koyouhoken/koyouhoken/QA/kyuusyokusyakyuufu_QA.html",
    "what": "東京労働局（ハローワーク）：求職者給付Q&A（30日以上働けないときの受給期間の"
+  },
+  {
+   "url": "https://www.kyoukaikenpo.or.jp/benefit/injury_and_sickness_allowance/index.html",
+   "what": "協会けんぽ：傷病手当金（条件・額・期間・退職後の継続給付）"
+  },
+  {
+   "url": "https://www.kyoukaikenpo.or.jp/faq/benefit/002",
+   "what": "協会けんぽ：よくあるご質問 傷病手当金（申請書の記入者・労災・退職日の出勤・支払いまでの日数）"
+  },
+  {
+   "url": "https://www.kyoukaikenpo.or.jp/faq/benefit/001/",
+   "what": "協会けんぽ：よくあるご質問 健康保険給付（時効2年）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000166858.html",
+   "what": "厚生労働省：各労災保険給付の支給事由と内容（休業4日目から60％＋特別支給金20％）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/juuyou/kougakuiryou/index.html",
+   "what": "厚生労働省：高額療養費制度を利用される皆さまへ（令和8年8月の見直し・年間上限）"
+  },
+  {
+   "url": "https://www.kyoukaikenpo.or.jp/faq/benefit/004",
+   "what": "協会けんぽ：よくあるご質問 高額療養費（申請・3か月以上・貸付8割）"
+  },
+  {
+   "url": "https://www.kyoukaikenpo.or.jp/faq/benefit/003",
+   "what": "協会けんぽ：よくあるご質問 限度額適用認定証（マイナ保険証）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tb0072&dataType=1&pageNo=1",
+   "what": "厚生労働省：無料低額診療事業の基準（社援発第1276号）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/bunya/shougaihoken/jiritsushienhou04/",
+   "what": "厚生労働省：自立支援医療について（原則1割・月の上限）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/bunya/shougaihoken/jiritsu/seishin.html",
+   "what": "厚生労働省：自立支援医療（精神通院医療）の概要"
+  },
+  {
+   "url": "https://www.nenkin.go.jp/service/jukyu/seido/shougainenkin/jukyu-yoken/20150401-01.html",
+   "what": "日本年金機構：障害年金（基礎と厚生の違い）"
+  },
+  {
+   "url": "https://www.nenkin.go.jp/service/jukyu/seido/shougainenkin/jukyu-yoken/20150514.html",
+   "what": "日本年金機構：障害基礎年金の受給要件（納付要件の特例は令和18年3月末まで）"
+  },
+  {
+   "url": "https://www.nenkin.go.jp/section/soudan/index.html",
+   "what": "日本年金機構：全国の相談・手続き窓口"
+  },
+  {
+   "url": "https://www.fdma.go.jp/publication/hakusho/r7/report4/69209.html",
+   "what": "総務省消防庁：令和7年版 消防白書 救急需要への対応（♯7119 の実施地域数）"
+  },
+  {
+   "url": "https://www.nenkin.go.jp/service/pamphlet/kyufu.files/LK03-2.pdf",
+   "what": "日本年金機構：障害年金ガイド 令和8年度版（請求先・ねんきんダイヤル・障害認定日・時効5年）"
+  },
+  {
+   "url": "https://www.nenkin.go.jp/service/pamphlet/kyufu.files/2-8.pdf",
+   "what": "日本年金機構：傷病手当金を受給されている皆様へ 障害年金のご案内"
+  },
+  {
+   "url": "https://www.hellowork.mhlw.go.jp/doc/sy_le_guide.pdf",
+   "what": "ハローワーク：障害のある求職者のみなさまへ（手帳の有無は問わない）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/toukei/list/dl/muryou_sinryoujigyou_r07.pdf",
+   "what": "厚生労働省：無料低額診療事業等の実施状況の概要（令和6年度実績）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/content/10800000/001673455.pdf",
+   "what": "厚生労働省：医療ソーシャルワーカー業務指針の全部改正（令和8年3月13日）"
   }
  ],
  "ignore": [

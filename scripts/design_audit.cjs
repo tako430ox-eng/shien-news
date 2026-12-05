@@ -33,7 +33,7 @@ const path = require('path');
 
 const root = path.resolve(process.argv[2] || 'site');
 let pages = process.argv.slice(3);
-if (!pages.length) pages = ['', 'shitsugyo/', 'seikatsuhi/', 'shigoto/', 'sake-gamble/', 'yachin/', 'sasaeru/', 'sasaeru/oya-yachin/', 'sasaeru/shitsugyo-yachin/',
+if (!pages.length) pages = ['', 'shitsugyo/', 'seikatsuhi/', 'shigoto/', 'byouki/', 'sake-gamble/', 'yachin/', 'sasaeru/', 'sasaeru/oya-yachin/', 'sasaeru/shitsugyo-yachin/',
   'sasaeru/taikyo/', 'sasaeru/denwa/', 'sasaeru/seikatsuhogo/', 'unei.html', 'about.html',
   // 新着の一覧も測る（2026-12-03 公開後レビュー：会議の長い題名がはみ出していないか）。中身は取得ごとに変わる
   'news.html', 'talk.html', 'other.html'];
