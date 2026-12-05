@@ -205,6 +205,13 @@ th, td { border: 1px solid var(--c-line-strong); padding: var(--s-2); text-align
 .choose .field { display: grid; gap: var(--sp-pair); }
 .choose .field label { font-weight: 700; }
 .choose .field input[type="date"], .choose .field input[type="text"] { font: inherit; width: 100%; min-width: 0; max-width: 20em; min-height: 48px; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--c-ink); background: var(--c-surface); color: var(--c-ink); }
+/* 書く欄（2026-12-05 仕事を探す・学び直すの相談メモ）：1行の欄と同じ見た目で、幅は本文いっぱい */
+.choose .field textarea { font: inherit; width: 100%; min-width: 0; min-height: 96px; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--c-ink); background: var(--c-surface); color: var(--c-ink); resize: vertical; }
+.choose .field input.wide { max-width: none; } /* 内容が長くなる1行の欄（求人の名前やアドレスなど） */
+.choose .field :is(input, textarea):focus-visible { outline: 3px solid var(--c-link); outline-offset: 2px; }
+/* 相談メモの出来上がり：改行をそのまま出す。「メモだけを印刷」のときは、ほかを全部隠す（html.print-memo はスクリプトが印刷の間だけ付ける） */
+.memo-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media print { html.print-memo body > :not(.page), html.print-memo .page > :not(main), html.print-memo main > :not(#memo), html.print-memo #memo > :not(#memoForm), html.print-memo #memoForm > :not(.memo-out) { display: none !important; } html.print-memo .memo-out { border: 0; background: none; padding: 0; } }
 /* 今日やること（2026-12-02 見つけやすさの改修）：色の枠には、最優先の行動と、その行動に要ることだけを入れる。
    「見出し（今日やること）→ 行動の名前 → 対象・期限・相談先・すること → 主な操作（塗りのボタン）→ 補助のリンク」の順。
    続けてやることは枠の外（.next-list）に置く */

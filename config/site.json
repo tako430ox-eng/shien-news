@@ -108,6 +108,18 @@
     "safety",
     "money"
    ]
+  },
+  {
+   "label": "仕事を探す・学び直すとき、次の一歩と相談先（くらしの助け舟）",
+   "url": "https://tako430ox-eng.github.io/shien-news/shigoto/",
+   "guide_title": "仕事を探す・学び直す",
+   "guide_note": "今ある経験で探す、学びながら探す、職業訓練、働き方の相談。したいことを選ぶと、今日できる一歩と相談先で言う文が出ます。",
+   "route_title": "仕事を探す・学び直す",
+   "route_desc": "次の一歩と相談先を探す",
+   "route_icon": "steps",
+   "topics": [
+    "work"
+   ]
   }
  ],
  "brand": "くらしの助け舟"
