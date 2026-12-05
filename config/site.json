@@ -95,6 +95,19 @@
     "housing",
     "money"
    ]
+  },
+  {
+   "label": "お酒やギャンブルのことで困ったとき、相談の準備（くらしの助け舟）",
+   "url": "https://tako430ox-eng.github.io/shien-news/sake-gamble/",
+   "guide_title": "お酒・ギャンブルの困りごと",
+   "guide_note": "本人と家族・身近な人のための相談の準備。全国の相談窓口と、相談で伝えることを選んで作るメモ。",
+   "route_title": "お酒・ギャンブルの困りごと",
+   "route_desc": "本人・家族の相談の準備をする",
+   "route_icon": "note",
+   "topics": [
+    "safety",
+    "money"
+   ]
   }
  ],
  "brand": "くらしの助け舟"

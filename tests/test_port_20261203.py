@@ -55,7 +55,11 @@ class TestHome(unittest.TestCase):
     def test_three_routes_first(self):
         t = self.index
         routes = re.findall(r'<a class="route" href="([^"]+)">', t)
-        self.assertEqual([r.rsplit("/", 2)[-2] for r in routes], ["yachin", "shitsugyo", "seikatsuhi", "sasaeru"])
+        self.assertEqual([r.rsplit("/", 2)[-2] for r in routes], ["yachin", "shitsugyo", "seikatsuhi", "sasaeru", "sake-gamble"])
+        # 2026-12-05：お酒・ギャンブルの入口を5つ目に。医療機器に当たらない整理のため、効果や治療をうたう語を入口に使わない
+        sec = t[t.index('class="routes"'):t.index('id="help"')]
+        for ng in ("回復", "治す", "治療", "再発", "克服", "依存症"):
+            self.assertNotIn(ng, sec)
         # 2026-12-04：生活費の入口を足して4つ。緊急の1行 → 入口 → 困ったときの相談先 → 新着 の順
         order = [t.index('class="urgent-line"'), t.index('class="routes"'), t.index('id="help"'), t.index('id="news"')]
         self.assertEqual(order, sorted(order))
