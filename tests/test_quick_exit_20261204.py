@@ -52,7 +52,8 @@ class TestOtherTabs(unittest.TestCase):
     # 2026-12-05 外部レビュー指摘2・5。動きは tests/multitab.browser.cjs が本物のブラウザで確かめる
     def test_cleared_elsewhere_is_not_written_back(self):
         save = between(YACHIN, "  function save() {", "\n  }")
-        self.assertIn('if (linked && storedNow() === null) { clearedElsewhere(); return; }', save)
+        # 2026-12-05 再レビュー M1：別のタブで消されて削除の世代が変わったときも、書き戻さない
+        self.assertIn('if (linked && (storedNow() === null || epochNow() !== linkedEp)) { clearedElsewhere(); return; }', save)
         self.assertLess(save.index("clearedElsewhere"), save.index("localStorage.setItem"))
         self.assertIn('window.addEventListener("storage"', YACHIN)
         self.assertIn('new BroadcastChannel("yachin-quick-exit")', YACHIN)

@@ -1546,26 +1546,44 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   // 別のタブ（同じブラウザで開いたこのページ）で「すぐ閉じる」「全部消す」が押されて保存データが消えたら、
   // この画面の内容も消し、消される前の内容を保存し直さない（2026-12-05 外部レビュー指摘2、2つのタブで再現）。
   var linked = false;
-  function storedNow() { try { return localStorage.getItem(KEY); } catch (e) { return undefined; } }
+  // 削除と保存が別のタブで交差したとき（2026-12-05 再レビュー M1）：localStorage にはタブの間のロックがなく、別のタブの変更は少し遅れて届く。
+  // 「別のタブが保存前に読む → この画面で消す → 別のタブが読んだ内容で書く」は止められないので、書かれても使わない形にする。
+  // 「全部消す」「すぐ閉じる」は先に「削除の世代」を新しくする。保存データには、その内容の元になった世代を入れ、いまの世代と違うものは読まず、見つけたら消す。
+  // 消した画面を閉じても世代は残るので、次に開いた画面や書き戻した画面がそれを見て消す。
+  var EPOCH_KEY = "yachin-tsugi-no-ippo-epoch-v1";
+  var linkedEp = "";
+  function epochNow() { try { var v = localStorage.getItem(EPOCH_KEY); return typeof v === "string" && /^[a-z0-9]{1,40}$/.test(v) ? v : "0"; } catch (e) { return "0"; } }
+  function newEpoch() { try { localStorage.setItem(EPOCH_KEY, Date.now().toString(36) + Math.random().toString(36).slice(2, 10)); } catch (e) {} }
+  function epochOf(raw) { try { var s = JSON.parse(raw); return s && typeof s === "object" && typeof s.ep === "string" ? s.ep : "0"; } catch (e) { return "0"; } }
+  // 保存データ。古い世代のもの（消される前の内容を知っていた画面が書いたもの）は消して null を返す
+  function storedNow() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (typeof raw === "string" && epochOf(raw) !== epochNow()) { localStorage.removeItem(KEY); return null; }
+      return raw;
+    } catch (e) { return undefined; }
+  }
   function clearedElsewhere() {
     clearTimeout(textTimer);
-    linked = false;
+    linked = false; linkedEp = "";
     state = freshState();
     syncInputs(); renderAll();
     setStatus("別の画面でこのページの内容が消されたため、この画面で選んだ内容と入力も消しました。");
   }
-  function checkClearedElsewhere() { if (linked && storedNow() === null) clearedElsewhere(); }
+  function checkClearedElsewhere() { if (linked && (storedNow() === null || epochNow() !== linkedEp)) clearedElsewhere(); }
   // 保存していなくても、別のタブで「すぐ閉じる」が押されたら、この画面の内容を消す
   var exitChannel = null;
   try { exitChannel = new BroadcastChannel("yachin-quick-exit"); exitChannel.onmessage = function () { clearedElsewhere(); }; } catch (e) {}
   function save() {
-    if (linked && storedNow() === null) { clearedElsewhere(); return; }
-    try { localStorage.setItem(KEY, JSON.stringify(state)); linked = true; setStatus("この端末のブラウザに保存しました。"); }
+    if (linked && (storedNow() === null || epochNow() !== linkedEp)) { clearedElsewhere(); return; }
+    // 読み込んだ・保存した内容を保存し直すときは、そのときの世代のまま（その間に消されていれば使われない）
+    var ep = linked ? linkedEp : epochNow();
+    try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, state, { ep: ep }))); linked = true; linkedEp = ep; setStatus("この端末のブラウザに保存しました。"); }
     catch (e) { setStatus("このブラウザでは保存できませんでした。メモをコピーするか、スクリーンショットを撮って残してください。"); }
   }
   function load() {
     try {
-      var raw = localStorage.getItem(KEY); if (!raw) return false;
+      var raw = storedNow(); if (!raw) return false;
       var s = JSON.parse(raw); if (!s || typeof s !== "object" || Array.isArray(s)) return false;
       var next = freshState();
       QUESTIONS.forEach(function (q) { if (s.a && q.opts.some(function (o) { return o[0] === s.a[q.id]; })) next.a[q.id] = s.a[q.id]; });
@@ -1577,13 +1595,14 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
       ["memoCustom", "memoBase"].forEach(function (k) { if (typeof s[k] === "string") next[k] = s[k]; });
       if (AFTER.some(function (o) { return o[0] === s.after; })) next.after = s.after;
       if (Array.isArray(s.log)) next.log = s.log.filter(function (r) { return r && ["d", "o", "n", "next"].every(function (k) { return typeof r[k] === "string"; }); });
-      state = next; linked = true; return true;
+      state = next; linked = true; linkedEp = epochNow(); return true;
     } catch (e) { return false; }
   }
   function clearAll() {
     var removed = true;
+    newEpoch();  // 先に世代を変える。別のタブが消す前の内容を書いても使われない
     try { localStorage.removeItem(KEY); } catch (e) { removed = false; }
-    linked = false;
+    linked = false; linkedEp = "";
     clearTimeout(textTimer);
     state = freshState();
     syncInputs(); renderAll();
@@ -1681,6 +1700,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     ev.preventDefault();
     try {
       clearTimeout(textTimer);
+      newEpoch();  // 例外を外に出さない。待つ処理もない
       try { localStorage.removeItem(KEY); } catch (e) {}
       try { if (exitChannel) exitChannel.postMessage("exit"); } catch (e) {}
       state = freshState();
@@ -1707,7 +1727,13 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   window.addEventListener("pageshow", refreshIfTimeChanged);
   // 別のタブで保存データが消されたとき（key が null なのは、同じ場所の保存データがまとめて消されたとき）
   window.addEventListener("storage", function (e) {
-    if (e.key === KEY && e.newValue === null) clearedElsewhere();
+    if (e.key === EPOCH_KEY) { checkClearedElsewhere(); storedNow(); }  // 別のタブで消された（世代が変わった）。古い保存が残っていれば消す
+    else if (e.key === KEY && e.newValue === null) clearedElsewhere();
+    else if (e.key === KEY && epochOf(e.newValue) !== epochNow()) {
+      // 消される前の内容を知っていた画面が書いた。使わずに消す。この画面が読み込んだ保存も、もう残っていない
+      storedNow();
+      if (linked && epochNow() === linkedEp) { linked = false; linkedEp = ""; setStatus("別の画面で、このページの保存が古い内容で上書きされたため、取り除きました。この画面の内容は残っています。必要ならもう一度保存してください。"); }
+    }
     else if (e.key === null) checkClearedElsewhere();
   });
   // storage イベントを受け取れなかった場合（画面が止まっていた等）に備え、画面に戻ったときにも確かめる

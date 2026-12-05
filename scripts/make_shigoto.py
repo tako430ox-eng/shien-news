@@ -482,11 +482,28 @@ SCRIPT = r"""<script>
   // 別のタブ（同じブラウザで開いたこのページ）とのずれ：消された記録を書き戻さない、別のタブの新しい保存を黙って上書きしない
   // （2026-12-05 家賃編・お酒とギャンブルの複数タブの直し docs/review-20261205-multitab.md と同じ考え方）
   var KEY = "shigoto-memo-v1";
+  // 削除と保存が別のタブで交差したとき（2026-12-05 再レビュー M1）：localStorage にはタブの間のロックがなく、別のタブの変更は少し遅れて届く。
+  // 「別のタブが保存前に読む → この画面で消す → 別のタブが読んだ内容で書く」は止められないので、書かれても使わない形にする。
+  // 消すときは先に「削除の世代」を新しくする。保存データには、その内容の元になった世代を入れ、いまの世代と違うものは開かず、見つけたら消す。
+  // 消した画面を閉じても世代は残るので、次に開いた画面や書き戻した画面がそれを見て消す。
+  var EPOCH_KEY = "shigoto-memo-epoch-v1";
   var linked = false;      // この画面の内容が、保存データを開いたもの・保存したものか
   var linkedRev = "";      // そのときの保存の版
   var linkedAt = "";       // そのときの保存日時
+  var linkedEp = "";       // そのときの削除の世代
   var dirty = false;       // 開いた・保存したあとに書き換えたか
   function readRaw() { try { return localStorage.getItem(KEY); } catch (e) { return undefined; } }
+  function epochNow() { try { var v = localStorage.getItem(EPOCH_KEY); return typeof v === "string" && /^[a-z0-9]{1,40}$/.test(v) ? v : "0"; } catch (e) { return "0"; } }
+  function newEpoch() { try { localStorage.setItem(EPOCH_KEY, Date.now().toString(36) + Math.random().toString(36).slice(2, 10)); } catch (e) {} }
+  // 保存データ。古い世代（消される前の内容を知っていた画面が書いたもの）なら消して null を返す。形が合わないものはそのまま返す
+  function liveRaw() {
+    var raw = readRaw();
+    if (typeof raw === "string") {
+      var r = parse(raw);
+      if (r && r.ep !== epochNow()) { try { localStorage.removeItem(KEY); } catch (e) {} return null; }
+    }
+    return raw;
+  }
   function str(v, max) { return typeof v === "string" && v.length <= max ? v : null; }
   // 保存データは信用せず、形を確かめてから使う。合わなければ使わない（消しもしない）
   function parse(raw) {
@@ -495,7 +512,8 @@ SCRIPT = r"""<script>
     try { o = JSON.parse(raw); } catch (e) { return null; }
     if (!o || typeof o !== "object" || Array.isArray(o) || o.v !== 1) return null;
     if (!str(o.rev, 64) || !str(o.savedAt, 40) || isNaN(new Date(o.savedAt).getTime())) return null;
-    var r = { v: 1, rev: o.rev, savedAt: o.savedAt, radios: {}, texts: {} };
+    if (o.ep !== undefined && !(typeof o.ep === "string" && /^[a-z0-9]{1,40}$/.test(o.ep))) return null;
+    var r = { v: 1, rev: o.rev, savedAt: o.savedAt, ep: o.ep || "0", radios: {}, texts: {} };
     var ra = o.radios && typeof o.radios === "object" && !Array.isArray(o.radios) ? o.radios : {};
     var tx = o.texts && typeof o.texts === "object" && !Array.isArray(o.texts) ? o.texts : {};
     Object.keys(RADIOS).forEach(function (n) {
@@ -517,7 +535,7 @@ SCRIPT = r"""<script>
     $("saveState").textContent = t;
   }
   function updateResume() {
-    var raw = readRaw();
+    var raw = liveRaw();
     var has = !linked && typeof raw === "string";
     var rec = has ? parse(raw) : null;
     $("resumeBox").hidden = !has;
@@ -528,7 +546,7 @@ SCRIPT = r"""<script>
   }
   function say(t) { status.textContent = t; $("saveState").textContent = t; }
   function hideOverwrite() { $("overwriteRow").hidden = true; }
-  function unlink() { linked = false; linkedRev = ""; linkedAt = ""; dirty = false; }
+  function unlink() { linked = false; linkedRev = ""; linkedAt = ""; linkedEp = ""; dirty = false; }
   function clearedElsewhere() {
     unlink();
     clearScreen();
@@ -537,16 +555,16 @@ SCRIPT = r"""<script>
     say("別の画面で、この端末に保存した相談メモが消されたため、この画面の内容も消しました。");
   }
   function checkElsewhere() {
-    var raw = readRaw();
-    if (linked && raw === null) { clearedElsewhere(); return; }
+    var raw = liveRaw();
+    if (linked && (raw === null || epochNow() !== linkedEp)) { clearedElsewhere(); return; }
     if (!linked) updateResume();
   }
   function save(force) {
-    var raw = readRaw();
+    var raw = liveRaw();
     if (raw === undefined) { say("このブラウザでは保存できませんでした。メモをコピーするか印刷して残してください。"); return; }
     var big = tooLong();
     if (big.length) { say("保存しませんでした。" + longMsg(big)); $(big[0]).focus(); return; }
-    if (linked && raw === null) { clearedElsewhere(); return; }
+    if (linked && (raw === null || epochNow() !== linkedEp)) { clearedElsewhere(); return; }
     var cur = raw === null ? null : parse(raw);
     if (raw !== null && !force && (!linked || !cur || cur.rev !== linkedRev)) {
       $("overwriteMsg").textContent = (linked ? "別の画面で、この端末に保存した内容が新しくなっています。" : "この端末には、前に保存した相談メモがあります。")
@@ -558,20 +576,21 @@ SCRIPT = r"""<script>
     rec.v = 1;
     rec.rev = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     rec.savedAt = new Date().toISOString();
+    rec.ep = linked ? linkedEp : epochNow();  // 開いた内容を保存し直すときは、開いたときの世代のまま（その間に消されていれば使われない）
     var json = JSON.stringify(rec);
     try { localStorage.setItem(KEY, json); } catch (e) { say("保存できませんでした（ブラウザの設定や空き容量のため）。メモをコピーするか印刷して残してください。"); return; }
     if (readRaw() !== json) { say("保存できたか確かめられませんでした。メモをコピーするか印刷して残してください。"); return; }
-    linked = true; linkedRev = rec.rev; linkedAt = rec.savedAt; dirty = false;
+    linked = true; linkedRev = rec.rev; linkedAt = rec.savedAt; linkedEp = rec.ep; dirty = false;
     hideOverwrite();
     updateResume();
     showSaveState();
     status.textContent = "この端末に保存しました。";
   }
   function openSaved() {
-    var rec = parse(readRaw());
+    var rec = parse(liveRaw());
     if (!rec) { updateResume(); say("保存した内容を開けませんでした。"); return; }
     apply(rec);
-    linked = true; linkedRev = rec.rev; linkedAt = rec.savedAt; dirty = false;
+    linked = true; linkedRev = rec.rev; linkedAt = rec.savedAt; linkedEp = rec.ep; dirty = false;
     hideOverwrite();
     updateResume();
     showSaveState();
@@ -581,6 +600,7 @@ SCRIPT = r"""<script>
   }
   function deleteSaved() {
     var ok = true;
+    newEpoch();  // 先に世代を変える。別のタブが消す前の内容を書いても使われない
     try { localStorage.removeItem(KEY); } catch (e) { ok = false; }
     if (ok && readRaw() !== null) ok = false;
     unlink();
@@ -693,7 +713,16 @@ SCRIPT = r"""<script>
   window.addEventListener("afterprint", function () { document.documentElement.classList.remove("print-memo"); });
   // 別のタブで保存・削除されたとき（key が null なのは、ブラウザ側で全体が片付けられたとき）
   window.addEventListener("storage", function (e) {
+    if (e.key === EPOCH_KEY) { checkElsewhere(); return; }  // 別のタブで消された（世代が変わった）
     if (e.key === KEY) {
+      var nv = e.newValue === null ? null : parse(e.newValue);
+      if (nv && nv.ep !== epochNow()) {
+        // 消される前の内容を知っていた画面が書いた。使わずに消す。この画面が開いていた保存も、もう残っていない
+        liveRaw();
+        if (linked && epochNow() === linkedEp) { unlink(); showSaveState(); status.textContent = "別の画面で、この端末に保存した相談メモが古い内容で上書きされたため、取り除きました。この画面の内容は残っています。必要ならもう一度保存してください。"; }
+        updateResume();
+        return;
+      }
       if (e.newValue === null) { if (linked) clearedElsewhere(); else updateResume(); }
       else if (linked) { var r = parse(e.newValue); if (!r || r.rev !== linkedRev) status.textContent = "別の画面で、この端末に保存した内容が新しくなりました。この画面で保存するときは、上書きするか確かめます。"; }
       else updateResume();
