@@ -1,0 +1,108 @@
+"""暴力から離れたあと、暮らしを立て直すとき（pages/hanarete/、2026-12-06）。根拠表と安全の判断は docs/hanarete.md。"""
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import make_hanarete  # noqa: E402
+
+
+class TestHanarete(unittest.TestCase):
+    def setUp(self):
+        self.m = make_hanarete
+        self.text = make_hanarete.render()["index.html"]
+
+    def section(self, sid):
+        t = self.text
+        start = t.index(f'id="{sid}"')
+        return t[start:t.index("</section>", start)]
+
+    def test_files_match_generator(self):
+        f = ROOT / "pages" / "hanarete" / "index.html"
+        self.assertEqual(f.read_text(encoding="utf-8"), self.text, "pages/hanarete/ が古い：python scripts/make_hanarete.py を実行")
+
+    def test_head_sources(self):
+        base = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["base_url"]
+        t = self.text
+        self.assertIn(f'<link rel="canonical" href="{base}hanarete/">', t)
+        self.assertIn("<!--site-menu-->", t)
+        self.assertIn("専門家の監修を受けたものではありません", t)
+        self.assertNotIn("{up}", t)
+        self.assertNotRegex(t, r'<(script|img|iframe)[^>]+src=')
+        self.assertLess(t.index('id="kinkyu"'), t.index('<main id="main"'))
+        for _, url, checked in self.m.SRC.values():
+            self.assertTrue(url.startswith("https://"))
+            self.assertRegex(checked, r"^\d{4}-\d{2}-\d{2}$")
+
+    def test_leaves_no_trace(self):
+        """閲覧の痕跡を増やさない：保存・入力・コピー・アンケート・外部送信を置かない。"""
+        t = self.text
+        for w in ("localStorage", "sessionStorage", "indexedDB", "document.cookie", "fetch(", "XMLHttpRequest", "sendBeacon",
+                  "<input", "<textarea", "<form", "clipboard", 'class="copy"', "survey:"):
+            if w == "clipboard":
+                continue  # 共通スクリプトに関数はあるが、コピーのボタン（.copy）がないので使われない
+            self.assertNotIn(w, t, w)
+        self.assertNotIn('class="copy-row"', t)
+
+    def test_quick_exit(self):
+        """すぐ閉じる：リンクとして必ず移る（スクリプトなしでも）、スクリプトは履歴を置き換える。履歴が消えるとは言わない。"""
+        t = self.text
+        self.assertIn('<a class="exit-btn" id="quickExit" href="https://tenki.jp/" rel="noreferrer"', t)
+        self.assertIn('location.replace("https://tenki.jp/")', t)
+        k = t[t.index('id="konseki"'):t.index("</div>", t.index('id="konseki"'))]
+        self.assertIn("閲覧履歴に残ります", k)
+        self.assertNotRegex(t, r"履歴(も|を)?消します|履歴が消え")
+        self.assertIn('<meta name="referrer" content="no-referrer">', t)
+
+    def test_choices_and_sections(self):
+        t = self.text
+        tool = t[t.index('id="tool"'):t.index("</section>", t.index('id="tool"'))]
+        picks = re.findall(r'<a href="#(\w+)" data-pick="(\w+)">', tool)
+        self.assertEqual([p for p, _ in picks], ["sodan", "jusho", "okane", "houritsu", "kodomo"])
+        for href, key in picks:
+            self.assertEqual(href, key)
+            sec = self.section(key)
+            self.assertEqual(sec.count('<div class="today">'), 1, key)
+            self.assertIn(f'id="say_{key}"', sec)
+        kinkyu = t[t.index('id="kinkyu"'):t.index('<main id="main"')]
+        for must in ('href="tel:110"', 'href="tel:119"', 'href="tel:0120279889"', 'href="tel:%238008"'):
+            self.assertIn(must, kinkyu)
+
+    def test_facts_as_checked(self):
+        j = self.section("jusho")
+        for must in ("はじめに", "住民票がある市区町村", "1年", "1か月前"):
+            self.assertIn(must, j)
+        h = self.section("houritsu")
+        for must in ('href="tel:0120079714"', "資力に関わらず", "300万円以下なら無料", "5,500円", "11,000円", "2024年4月", "1年"):
+            self.assertIn(must, h)
+        self.assertIn("暴力があったことを証明するものではなく", self.section("okane"))
+        self.assertIn("区域外就学", self.section("kodomo"))
+
+    def test_internal_links_exist(self):
+        for path, frag in set(re.findall(r'href="\.\./([^"#]*)(#[^"]*)?"', self.text)):
+            if path == "" or path.startswith("assets/"):
+                continue
+            f = ROOT / "pages" / path / "index.html" if path.endswith("/") else ROOT / "pages" / path
+            self.assertTrue(f.exists(), path)
+            if frag:
+                self.assertIn(f'id="{frag[1:]}"', f.read_text(encoding="utf-8"), path + frag)
+
+    def test_watched_and_listed(self):
+        import build
+        watch = json.loads((ROOT / "config" / "watch.json").read_text(encoding="utf-8"))
+        urls = {p["url"] for p in watch["pages"]}
+        self.assertIn("pages/hanarete/", watch["used_by"])
+        for key in ("dvShien", "hogoMeirei", "houterasu", "shugaku"):
+            self.assertIn(self.m.SRC[key][1], urls, key)
+        self.assertIn(("hanarete/", "暴力から離れたあと、暮らしを立て直すとき"), build.SITE_MENU[0][1])
+        tools = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["tools"]
+        tool = [t for t in tools if t["url"].endswith("/hanarete/")][0]
+        self.assertLessEqual(len(tool["route_desc"]), 14)
+        self.assertIn(tool["route_icon"], build.Site.ROUTE_ICONS)
+
+
+if __name__ == "__main__":
+    unittest.main()

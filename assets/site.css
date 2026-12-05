@@ -392,3 +392,14 @@ main > .urgent-line + .routes-sec { margin-top: calc(-1 * var(--s-2)); }
 /* 下のページ（失業編・支える人へ）：上の行とパンくずの間を詰める（パンくずのリンクは押せる高さ 44px のまま） */
 .topbar + .hero.hero-sub { margin-top: calc(-1 * var(--s-4)); padding-top: 0; }
 .hero-sub + .jumps-wrap { margin-top: calc(-1 * var(--s-2)); }
+/* C14 すぐ閉じる（暴力から離れたあとのページ、2026-12-06）：画面の下に固定。家賃編の帯と同じ考え方（押す場所だけを置き、何が残るかは本文に書く）。
+   家賃編はこのファイルを読まないので、名前を分けた（.exit-dock・.exit-btn） */
+.exit-dock { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; justify-content: flex-end; align-items: center;
+  padding: 6px max(12px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  background: var(--c-bg); border-top: 1px solid var(--c-line); }
+.exit-btn { display: inline-flex; align-items: center; min-height: var(--tap); padding: 2px 16px; font-weight: 700; text-decoration: none;
+  background: var(--c-surface); color: var(--c-ink); border: 2px solid var(--c-ink); border-radius: var(--r-sm); white-space: nowrap; }
+.exit-btn:hover { text-decoration: underline; }
+body.has-exit-dock { padding-bottom: calc(var(--tap) + 16px + env(safe-area-inset-bottom, 0px)); }
+body.has-exit-dock :target, body.has-exit-dock :focus { scroll-margin-bottom: calc(var(--tap) + 24px); }
+@media print { .exit-dock { display: none; } body.has-exit-dock { padding-bottom: 0; } }
