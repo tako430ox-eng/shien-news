@@ -57,7 +57,10 @@ class TestHome(unittest.TestCase):
     def test_three_routes_first(self):
         t = self.index
         routes = re.findall(r'<a class="route" href="([^"]+)">', t)
-        self.assertEqual([r.rsplit("/", 2)[-2] for r in routes], ["yachin", "shitsugyo", "seikatsuhi", "sasaeru", "sake-gamble", "shigoto", "tatenaoshi", "seikatsuhogo", "kosodate", "korei", "byouki", "gaikoku", "shogai", "hanarete", "wakamono"])
+        self.assertEqual([r.rsplit("/", 2)[-2] for r in routes], ["yachin", "shitsugyo", "seikatsuhi", "seikatsuhogo", "byouki", "kosodate", "korei", "gaikoku", "shogai", "hanarete", "wakamono", "sasaeru", "sake-gamble", "shigoto", "tatenaoshi"])
+        # 2026-12-06：入口を3つのまとまりに（1つ目は見出しなし、家賃・失業・生活費の順は変えない）
+        self.assertEqual(re.findall(r'<h3 class="routes-h"[^>]*>([^<]+)</h3>', t), ["こんな事情・立場のときも", "落ち着いたら・その先のこと"])
+        self.assertLess(t.index("/byouki/"), t.index('class="routes-h"'))
         # 2026-12-06：病気やけがで働けないときを11番目に（年金だけでは暮らせないの後ろ）（末尾に足すだけ。並びの整理は別の作業）
         # 2026-12-06：生活保護を申請したいときを8つ目に（後ろに足す）
         # 2026-12-05：仕事を探す・学び直すを6つ目に（急ぎの入口の順は変えない）
