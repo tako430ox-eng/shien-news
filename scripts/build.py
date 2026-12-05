@@ -104,6 +104,7 @@ SITE_MENU = [
         ("kosodate/", "子育て中・ひとり親で生活が苦しいとき"),
         ("korei/", "年金だけでは暮らせないとき"),
         ("byouki/", "病気やけがで働けないとき"),
+        ("gaikoku/", "外国籍・日本語が苦手な人が困ったとき"),
         ("sasaeru/", "家族や友人が生活に困っているとき（支える人へ）"),
         ("sake-gamble/", "お酒・ギャンブルの困りごと（相談の準備）"),
         ("#help", "困ったときの相談先"),
@@ -574,6 +575,8 @@ class Site:
         "family": '<circle cx="8" cy="6" r="2.5"/><path d="M4 21v-6a4 4 0 0 1 8 0v6"/><circle cx="17" cy="11" r="2"/><path d="M14 21v-3a3 3 0 0 1 6 0v3"/>',
         # 2026-12-06 年金だけでは暮らせないとき：杖をついて歩く人（ほかの人形の入口と見分けられる形）
         "cane": '<circle cx="10" cy="4.5" r="2.5"/><path d="M10 8v6l-3 7M10 14l3 7M10 9.5l4 2.5"/><path d="M15 12v9"/>',
+        # 2026-12-06 外国籍・日本語が苦手：地球（ほかの入口と見分けられる形。国旗は使わない）
+        "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
         "sprout": '<path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7zM12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/><path d="M5 21h14"/>',
         # 2026-12-05 生活保護を申請したいとき：浮き輪（最後の支え）。お金の絵（money）と見分けられる形
         "lifebuoy": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>',
@@ -842,7 +845,7 @@ class Site:
                 text = SURVEY_MARK.sub(lambda m: self.survey_unei() if m.group(1) == "unei" else self.survey_block(m.group(1), depth), text)
                 if rel.as_posix() == "yachin/index.html":
                     text = prerender_yachin(text)
-                if rel.as_posix() in {"yachin/index.html", "shitsugyo/index.html", "seikatsuhi/index.html", "sasaeru/index.html", "sake-gamble/index.html", "shigoto/index.html", "tatenaoshi/index.html", "seikatsuhogo/index.html", "kosodate/index.html", "korei/index.html", "byouki/index.html"}:
+                if rel.as_posix() in {"yachin/index.html", "shitsugyo/index.html", "seikatsuhi/index.html", "sasaeru/index.html", "sake-gamble/index.html", "shigoto/index.html", "tatenaoshi/index.html", "seikatsuhogo/index.html", "kosodate/index.html", "korei/index.html", "byouki/index.html", "gaikoku/index.html"}:
                     text = text.replace("</head>", self.share_meta() + "</head>", 1)
                 text = add_csp(text)
                 dst.write_text(text, encoding="utf-8")
