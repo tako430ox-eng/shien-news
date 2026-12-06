@@ -81,6 +81,20 @@ class TestHanarete(unittest.TestCase):
         self.assertIn("暴力があったことを証明するものではなく", self.section("okane"))
         self.assertIn("区域外就学", self.section("kodomo"))
 
+    def test_mynumber_and_insurance_privacy(self):
+        """12/6 公開版レビュー 重大1：住民票だけでなく、マイナンバーと健康保険の情報を見せない扱いを、住所とお金の両方から案内する。
+        全員に同じ届出を義務づけない（支援措置で届出不要の例がある）。被害の詳しい中身を話すよう求めない。"""
+        j, o = self.section("jusho"), self.section("okane")
+        for must in ("最初に", "不開示の措置", "住民票を移したかどうかには関わりません", 'href="tel:0120950178"', "代理人", "#okane"):
+            self.assertIn(must, j, must)
+        for must in ("情報を見せない設定", "資格確認書", "本人と相談して", "自動では引き継がれない", "届出が要らない例", "送り先"):
+            self.assertIn(must, o, must)
+        self.assertIn("居場所を知られたくありません", self.text[self.text.index('id="say_okane"'):])
+        self.assertNotRegex(self.text, r"必ず(届け出|申し出|申請)")
+        self.assertIn("どこまで詳しく話すかは、あなたが決めてかまいません", self.text)
+        for key in ("mynumber", "mynaDial", "kenpoFlag", "kenpoFlag2020", "iwata"):
+            self.assertIn(key, self.m.SRC)
+
     def test_internal_links_exist(self):
         for path, frag in set(re.findall(r'href="\.\./([^"#]*)(#[^"]*)?"', self.text)):
             if path == "" or path.startswith("assets/"):
