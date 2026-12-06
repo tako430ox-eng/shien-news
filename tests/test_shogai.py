@@ -75,7 +75,7 @@ class TestShogai(unittest.TestCase):
 
     def test_internal_links_exist(self):
         for path, frag in set(re.findall(r'href="\.\./([^"#]*)(#[^"]*)?"', self.text)):
-            if path == "" or path.startswith("assets/"):
+            if path == "" or path.startswith("assets/") or path == "news.html":  # news.html は build.py が作る
                 continue
             f = ROOT / "pages" / path / "index.html" if path.endswith("/") else ROOT / "pages" / path
             self.assertTrue(f.exists(), path)
