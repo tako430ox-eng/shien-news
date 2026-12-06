@@ -118,5 +118,34 @@ class TestAudit20261206Benefits(unittest.TestCase):
         self.assertIn("納付を待ってもらえるか", t)
 
 
+class TestAudit20261206Links(unittest.TestCase):
+    """④ 電話番号なしの文字相談と、紹介の導線。"""
+
+    def test_text_consultation_next_to_sumakoma(self):
+        for p in ("seikatsuhi", "byouki", "tatenaoshi", "shigoto", "shitsugyo", "yachin"):
+            t = html(p)
+            i = t.index("すまこま。")
+            self.assertIn("https://comarigoto.jp/", t, p)
+            self.assertIn("電話番号を持っていない・使えない", t, p)
+
+    def test_denwa_absent_anchor(self):
+        d = html("sasaeru/denwa")
+        self.assertIn('<div class="say" id="fuzai" tabindex="-1"><p class="say-h">本人がその場にいないとき</p>', d)
+        for p in ("sasaeru/oya-yachin", "sasaeru/shitsugyo-yachin"):
+            self.assertIn('sasaeru/denwa/#fuzai"', html(p), p)
+
+    def test_unei_and_host_root(self):
+        u = (PAGES / "unei.html").read_text(encoding="utf-8")
+        self.assertIn("<b>https://tako430ox-eng.github.io/</b>", u)
+        h = (ROOT / "host-root" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="/shien-news/#guides-h"', h)
+
+    def test_about_share_links(self):
+        b = (ROOT / "scripts" / "build.py").read_text(encoding="utf-8")
+        s = b[b.index('<h2 id="share">'):b.index("<h2>種類の見方</h2>")]
+        self.assertIn('href="seikatsuhi/"', s)
+        self.assertIn('href="index.html#guides-h"', s)
+
+
 if __name__ == "__main__":
     unittest.main()

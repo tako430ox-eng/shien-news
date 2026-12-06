@@ -24,7 +24,7 @@ CSS = (ROOT / "assets/site.css").read_text(encoding="utf-8")
 
 def says(html: str) -> list[str]:
     """コピーできる「そのまま言う文」の本文だけ。"""
-    return re.findall(r'<div class="say"><p class="say-h">[^<]*</p><p id="say_[^"]+">(.*?)</p>', html, re.S)
+    return re.findall(r'<div class="say"(?: id="(?!iu")[^"]+" tabindex="-1")?><p class="say-h">[^<]*</p><p id="say_[^"]+">(.*?)</p>', html, re.S)
 
 
 def section(html: str, sid: str) -> str:
