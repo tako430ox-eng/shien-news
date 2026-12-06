@@ -148,6 +148,9 @@ class TestBlockers20261206(unittest.TestCase):
             self.assertIn(must, t, must)
         tn = (ROOT / "pages" / "tatenaoshi" / "index.html").read_text(encoding="utf-8")
         self.assertIn("保証人を付けることを条件にせず", tn)
+        # 12/6 本人が貼った外部AIの指摘：適用の条件（認定保証業者×住宅確保要配慮者）と、審査・入居の約束ではないこと、一覧と聞く先
+        for must in ("認定保証業者", "住宅確保要配慮者", "入居できることを約束する制度ではありません", "jutakukentiku_house_fr7_000064.html", 'id="say_hosho"'):
+            self.assertIn(must, tn, must)
         sh = (ROOT / "pages" / "seikatsuhi" / "index.html").read_text(encoding="utf-8")
         self.assertIn("本人確認書類", sh)
         self.assertIn("seikatsuhogo/#ikenai", sh)
