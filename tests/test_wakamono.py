@@ -56,7 +56,7 @@ class TestWakamono(unittest.TestCase):
 
     def test_facts_as_checked(self):
         g = self.section("gakuhi")
-        for must in ("4月頃と9月頃", "1年を通して受け付けています", "<b>入学してから3か月以内</b>", "<b>申し込んだ月の分から</b>", "父母からの虐待を理由に避難した", "返さなくてよい給付型奨学金"):
+        for must in ("4月頃と9月頃", "1年を通して受け付けています", "<b>入学してから3か月以内</b>", "<b>申し込んだ月の分から</b>", "施設へ入所するなどして避難した", "返さなくてよい給付型奨学金"):
             self.assertIn(must, g)
         # 2026-12-06 外部レビュー：「いつでも」は期限がないように読める（JASSO：進学前の事由は進学後3か月以内）
         self.assertNotIn("いつでも申し込めます", g)
