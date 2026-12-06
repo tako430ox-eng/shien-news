@@ -56,6 +56,8 @@ SRC = {
               "https://www.city.iwata.shizuoka.jp/kurashi_tetsuzuki/kokuho_nenkin/kokuminkenkouhoken/1014095/1014187.html", "2026-12-06"),
     "hogoMeirei": ("内閣府：改正配偶者暴力防止法の施行について（2024年4月1日から。自由・名誉・財産に対する脅迫を受けた人も保護命令を申し立てられる。接近禁止命令は6か月から1年に。緊急時以外の連続した文書・SNS等の送信、GPSによる位置情報の無承諾取得も禁止の対象に）",
                    "https://www.cao.go.jp/press/new_wave/20240314.html", "2026-12-06"),
+    "fuyo": ("厚生労働省 社会・援護局保護課：事務連絡「扶養義務履行が期待できない者の判断基準の留意点等について」（令和3年2月26日。夫の暴力から逃れてきた母子など、扶養を求めると自立を阻害する者は、夫婦・親子の間でも扶養照会を控える。関係先調査では、相手に調査の事実や居住地が伝わらないよう特に慎重に行う）",
+             "https://www.mhlw.go.jp/content/000746078.pdf", "2026-12-06"),
     "houterasu": ("法テラス：DV等被害者法律相談援助（DV・ストーカー・児童虐待を受けている人や受けるおそれがある人に弁護士の法律相談。資力に関わらず利用できる。現金・預貯金が300万円以下なら無料、超えると60分未満5,500円・60分以上11,000円。犯罪被害者支援ダイヤル 0120-079714、IP電話 03-6745-5601、平日9時〜21時・土曜9時〜17時）",
                   "https://www.houterasu.or.jp/site/higaishashien/hanzaihigai-seido-2.html", "2026-12-06"),
     "kenpo": ("厚生労働省保険局国民健康保険課長通知（平成25年11月18日 保国発1118第1号、内閣府男女共同参画局の掲載）：配偶者からの暴力を受けた者の取扱い（被害者は、証明書を持って保険者に申し出ることで被扶養者から外れる。年金事務所への申請にも証明書を添付。証明書は暴力の事実を証明するものではない）",
@@ -157,7 +159,7 @@ JUSHO = f"""<section class="situation stack" id="jusho" aria-labelledby="jusho-h
 OKANE = f"""<section class="situation stack" id="okane" aria-labelledby="okane-h" tabindex="-1">
 <h2 id="okane-h">お金・健康保険が心配</h2>
 {today("相談の窓口で、使える制度を聞く", [
-    ("今の生活費", "生活保護は、本人が申請できます。被害のことをどこまで詳しく話すかは、あなたが決めてかまいません。申請の仕方と、親族に知られたくないときのことは<a href=\"{{up}}seikatsuhogo/#shinzoku\">生活保護を申請したいとき</a>にあります。"),
+    ("今の生活費", "生活保護は、本人が申請できます。被害のことをどこまで詳しく話すかは、あなたが決めてかまいません。ただ、相手に連絡や問い合わせをされると危ないことと、今いる場所を知られたくないことは、申請のときに伝えてください。暴力から逃れてきた人の相手には、夫婦の間でも問い合わせ（扶養照会）を控える取り扱いで、伝えたことをもとに判断されます（厚生労働省 事務連絡）。申請の仕方と、親族に知られたくないときのことは<a href=\"{{up}}seikatsuhogo/#shinzoku\">生活保護を申請したいとき</a>にあります。"),
     ("健康保険・年金", "相手の健康保険の扶養に入っているときは、配偶者暴力相談支援センターなどが出す証明書を持って保険者に申し出ると、扶養から外れられます。年金事務所への申請にも、この証明書を付けます（厚生労働省の通知）。"),
     ("子どもがいるとき", "父または母が裁判所から保護命令を受けた子どもも、児童扶養手当（ひとり親の手当）の対象です（内閣府）。手当のことは<a href=\"{{up}}kosodate/\">子育て中・ひとり親のとき</a>にあります。"),
 ])}
@@ -211,6 +213,22 @@ BODY = "\n".join([
 ])
 
 EXIT_SCRIPT = f"""
+  // ページ内のリンク（#…）は、履歴を増やさずに移る。増えると「すぐ閉じる」で置き換わるのは最後の1件だけになり、
+  // 「戻る」でこのページに戻れてしまう（2026-12-06 内部レビュー C-01）。ほかの処理が止めたクリックと、新しいタブで開く操作には触れない。
+  document.addEventListener("click", function (ev) {{
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var a = ev.target.closest && ev.target.closest('a[href^="#"]');
+    if (!a || !history.replaceState) return;
+    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    var t = id ? document.getElementById(id) : null;
+    if (!t) return;
+    ev.preventDefault();
+    history.replaceState(history.state, "", "#" + id);
+    for (var p = t; p; p = p.parentElement) {{ if (p.tagName === "DETAILS") p.open = true; }}
+    if (!t.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName)) t.setAttribute("tabindex", "-1");
+    t.scrollIntoView({{ block: "start" }});
+    try {{ t.focus({{ preventScroll: true }}); }} catch (e) {{}}
+  }});
   // すぐ閉じる：今のページの履歴を置き換えて天気予報のページへ移る（戻るボタンでこのページに戻りにくくする）。
   // 閲覧履歴そのものは消せないので、説明（#konseki）では消えると言わない。失敗しても、リンクとして必ず移る。
   var qe = document.getElementById("quickExit");

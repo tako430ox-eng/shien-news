@@ -443,3 +443,29 @@ test('M1 仕事：B が読んだ後に A が消し、A を閉じ、B が書い�
     await ctx.close();
   }
 });
+
+// 2026-12-06 内部レビュー C-01：ページ内のリンク（#…）を押してから「すぐ閉じる」を押し、「戻る」を押しても、
+// 暴力から離れたあと・家賃編に戻らない（ページ内のリンクが履歴を増やすと、置き換わるのは最後の1件だけになっていた）。
+for (const [page, link] of [['hanarete/', '#konseki'], ['hanarete/', '#kinkyu'], ['yachin/', '#evict']]) {
+  test(`内部レビュー C-01：${page} で ${link} を押してから すぐ閉じる → 戻る でこのページに戻らない`, async () => {
+    const ctx = await browser.newContext();
+    await ctx.route('**/*', route => {
+      const u = route.request().url();
+      if (u.startsWith(base)) return route.continue();
+      if (u.startsWith('https://tenki.jp/')) return route.fulfill({status: 200, contentType: 'text/html', body: '<title>tenki</title>'});
+      return route.abort();
+    });
+    const p = await ctx.newPage();
+    await p.goto(base + '/unei.html');
+    await p.goto(base + '/' + page);
+    const before = await p.evaluate(() => history.length);
+    await p.locator(`a[href="${link}"]`).first().evaluate(a => a.click());
+    assert.equal(await p.evaluate(() => history.length), before, 'ページ内のリンクで履歴が増えた');
+    assert.equal(await p.evaluate(() => location.hash), link);
+    await p.locator('#quickExit').click();
+    await p.waitForURL('https://tenki.jp/');
+    await p.goBack();
+    assert.ok(!p.url().includes(page), `戻ると ${p.url()} が開いた`);
+    await ctx.close();
+  });
+}
