@@ -248,7 +248,7 @@ def render() -> dict[str, str]:
 <footer class="foot">
  <p>このページは「くらしの助け舟」の案内です（{UPDATED}作成）。制度の内容は、下の出典で確かめたものです。制度や金額は変わることがあります。申し込む前に、必ず窓口で確かめてください。</p>
  <p>このページは無償で提供しています。利用する人からお金を受け取ることはなく、書類を代わりに作ることもしません。役所や相談窓口の手続きに、当サイトの手数料はかかりません。「必ず障害年金がもらえる」などとうたって高い手数料を求める業者には注意してください。困ったときは、消費者ホットライン <a href="tel:188">188</a> に相談できます。</p>
- <p><a href="{up}unei.html">運営者と連絡先</a> ・ <a href="{up}byouki/">病気やけがで働けないとき</a> ・ <a href="{up}seikatsuhi/">生活費が足りないとき</a> ・ <a href="{up}sasaeru/">支える人へ</a> ・ <a href="{up}">支援の新着</a></p>
+ <p><a href="{up}unei.html">運営者と連絡先</a> ・ <a href="{up}byouki/">病気やけがで働けないとき</a> ・ <a href="{up}seikatsuhi/">生活費が足りないとき</a> ・ <a href="{up}sasaeru/">支える人へ</a> ・ <a href="{up}">トップ（くらしの助け舟）</a> ・ <a href="{up}news.html">支援の新着の一覧</a></p>
  <details><summary>出典と確認日</summary><ul class="srcs">{src_items}</ul></details>
 </footer>
 </div>
