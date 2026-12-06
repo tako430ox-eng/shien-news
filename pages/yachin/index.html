@@ -4,6 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <title>家賃が払えない・滞納したとき、電話で何て言う？｜くらしの助け舟</title>
 <meta name="description" content="家賃が払えない、滞納した、出ていくよう言われた。今日やることを1つだけ出し、電話でそのまま読める文、持ち物、相談先まで示します。サイト利用無料・登録なし。入力は運営者に届きません。">
 <meta name="theme-color" content="#faf6ef">
@@ -471,6 +472,8 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     </div>
     <div id="urgentOut" aria-live="polite"></div>
     <noscript>
+      <!-- 2026-12-06 内部レビュー B1-10：プログラムが動かないときは削除の処理も動かないので、「消します」という #exitHelp の説明を隠し、下の「移るだけ」の説明だけを出す -->
+      <style>#exitHelp { display: none; }</style>
       <div class="urgent"><span class="dots" aria-hidden="true"></span><div class="inner">
         <h3>今すぐの相談先</h3>
         <p class="small">このブラウザではページのプログラムが動いていないため、押しても相談先が出ません。代わりに、4つの場合の相談先をここにまとめて出します。</p>
@@ -567,7 +570,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     <div class="cands" id="candOut" aria-live="polite"></div>
     <div id="exclOut"></div>
     <p class="small" id="moreSearch">もっと広く探すとき：<a href="https://sumakoma.mhlw.go.jp/wiki/" target="_blank" rel="noopener">すまこま。（厚生労働省）</a>、<a href="https://top.com-pass.site/" target="_blank" rel="noopener">COMPASS 支援検索ナビ（もやい）</a>、<a href="https://www.notalone-cao.go.jp/" target="_blank" rel="noopener">あなたはひとりじゃない（内閣府）</a></p>
-    <p class="small" id="otherPages">家賃のほかの困りごと：<a href="../shitsugyo/">仕事を失った・辞めたとき（健康保険・年金・失業給付の手続きと期限）</a>、<a href="../seikatsuhi/">生活費が足りないとき（食べ物、電気・ガス・水道、税や保険料、借金）</a>、<a href="../seikatsuhogo/">生活保護を申請したいとき（窓口で言う文、申請のあと）</a>、<a href="../byouki/">病気やけがで働けないとき（休んでいる間の収入、医療費、障害年金）</a>、<a href="../korei/">年金だけでは暮らせないとき（年金生活者支援給付金、介護の相談）</a>、<a href="../kosodate/">子育て中・ひとり親のとき（児童扶養手当、学校のお金）</a></p>
+    <p class="small" id="otherPages">家賃のほかの困りごと：<a href="../shitsugyo/">仕事を失った・辞めたとき（健康保険・年金・失業給付の手続きと期限）</a>、<a href="../seikatsuhi/">生活費が足りないとき（食べ物、電気・ガス・水道、税や保険料、借金）</a>、<a href="../seikatsuhogo/">生活保護を申請したいとき（窓口で言う文、申請のあと）</a>、<a href="../byouki/">病気やけがで働けないとき（休んでいる間の収入、医療費、障害年金）</a>、<a href="../korei/">年金だけでは暮らせないとき（年金生活者支援給付金、介護の相談）</a>、<a href="../kosodate/">子育て中・ひとり親のとき（児童扶養手当、学校のお金）</a>。落ち着いたら：<a href="../shigoto/">仕事を探す・学び直す</a>、<a href="../tatenaoshi/">暮らしを立て直す（家計の見直し、住まい、人とのつながり）</a></p>
   </section>
 
   <section id="after" class="stack-lg" aria-labelledby="after-h">
@@ -660,7 +663,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
       ["pension", "年金だけでは足りない（仕事を失ったわけではない）"],
       ["other", "そのほか・わからない"]
     ]},
-    { id: "when", q: "それはいつごろですか", opts: [
+    { id: "when", q: "仕事を失った・収入が減ったのはいつごろですか", opts: [
       ["within2", "2年以内"],
       ["over2", "2年より前"],
       ["unknown", "わからない"]
@@ -735,7 +738,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     sumakoma: { t: "すまこま。（主催：厚生労働省、運営：ホームレス支援全国ネットワーク）：初めての方へ（メール相談は24時間、困りごとの整理、窓口へのつなぎ・つなぎ直し）", u: "https://sumakoma.mhlw.go.jp/first-time_users/", c: "2026-12-01" },
     sumakomaForm: { t: "すまこま。：住まいの困りごと相談窓口（相談のフォームの入力欄）", u: "https://sumakoma.mhlw.go.jp/contact/", c: "2026-12-01" },
     hogoQA: { t: "厚生労働省：生活保護制度に関するQ&A（決定までの日数は原則14日・最長30日、申請書や書類を付けられない特別な事情があるとき、臨時特例つなぎ資金）", u: "https://www.mhlw.go.jp/content/001768162.pdf", c: "2026-12-02" },
-    hogoLaw: { t: "生活保護法（日本法令外国語訳データベースの日本語本文。第24条の30日のみなし却下、第25条の急迫の場合、第29条の調査、第64条の審査庁）", u: "https://www.japaneselawtranslation.go.jp/ja/laws/view/24/ja", c: "2026-12-02" },
+    hogoLaw: { t: "生活保護法（厚生労働省 法令等データベース。第24条の30日のみなし却下、第25条の急迫の場合、第29条の調査、第64条の審査庁）", u: "https://www.mhlw.go.jp/web/t_doc?dataId=82048000&dataType=0", c: "2026-12-06" },
     tsunagi: { t: "厚生労働省：臨時特例つなぎ資金貸付制度（対象は住居のない離職者で、公的給付・貸付の申請が受理され開始までの生活に困窮し、本人名義の口座がある人。10万円以内・無利子・保証人不要、実施は都道府県社会福祉協議会、各制度の窓口で相談）", u: "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/tsunagishikin/index.html", c: "2026-12-02" },
     gyoshinHo: { t: "行政不服審査法 第18条（審査請求期間：知った日の翌日から3か月、処分の日の翌日から1年。正当な理由があるときは例外）", u: "https://www.mhlw.go.jp/web/t_doc?dataId=08ab4095&dataType=0&pageNo=1", c: "2026-12-02" },
     soumuFufuku: { t: "総務省：行政不服審査法の概要（審査請求ができる期間は原則3か月、知らなかった場合も処分の日の翌日から1年、正当な理由があるときは例外。処分のときに申立て先等を教示）", u: "https://www.soumu.go.jp/main_sosiki/gyoukan/kanri/fufuku/gaiyou02.html", c: "2026-12-02" },
@@ -785,7 +788,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
       plain: "世帯の収入が大きく減り、転居で家賃や通院の交通費などの負担を減らす必要があると認められた場合に、運搬費や礼金などを補助する制度です。配偶者と死別して年金収入が減った人なども対象になり得ます。2025年度から始まりました。",
       ask: ["引っ越し費用の補助は、この地域で使えますか。家計の見直しの相談も受けたいです"],
       bring: ["household"],
-      caution: "収入減少の時期、収入・資産、家計改善の相談などの条件があります。家賃補助とは条件が異なり、求職活動は要件ではありません。契約や引っ越しの前に相談してください。敷金、前家賃、家具・家電の購入は対象外です。",
+      caution: "収入減少の時期、収入・資産、家計改善の相談などの条件があります。家賃補助とは条件が異なり、求職活動は要件ではありません。契約や引っ越しの前に相談してください。対象になる費用は自治体の案内で確かめます。たとえば浜松市は、運搬費と、礼金・仲介手数料・家賃債務保証料・住宅保険料などの初期費用を対象とし、敷金・前家賃・家具や家電などの購入費は対象外としています。",
       local: true, src: ["tenkyoRules", "tenkyoNational", "hamamatsu", "fukuoka"]
     },
     koguchi: {
@@ -1139,7 +1142,9 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     if (!city) return '<p class="small muted">上の欄に市区町村名を入れると、ここに検索ボタンが出ます。</p>';
     return '<div class="find-links">' + terms.map(function (t) {
       return '<a href="https://www.google.com/search?q=' + encodeURIComponent(city + " " + t) + '" target="_blank" rel="noopener">検索：' + esc(city + " " + t) + '</a>';
-    }).join("") + '</div><p class="small muted">検索ボタンを押したときだけ、ボタンに書いた言葉（市区町村名と用件）が Google に送られ、新しいタブで検索結果が開きます。</p>';
+    }).join("") + '</div><p class="small muted">検索ボタンを押したときだけ、ボタンに書いた言葉（市区町村名と用件）が Google に送られ、新しいタブで検索結果が開きます。</p>' +
+      // 2026-12-06 内部レビュー C-07：暴力から逃げている人には、検索語（逃げた先の市区町村名）がアカウントに残りうることを添える
+      (needDv() ? '<p class="small">Google にログインしていると、検索した言葉や予定がアカウントの記録に残り、同じアカウントのほかの端末からも見えることがあります。相手が知っているアカウントでは押さないでください。番号は、役所の代表番号に電話して聞くこともできます。</p>' : '');
   }
   function renderFind() {
     var urgentNow = (state.safety.night || state.safety.food);
@@ -1256,7 +1261,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     if (evict) steps.push({ id: "law", when: "受付時間内にできるだけ早く", title: "法テラスに電話する", body: lawBody });
 
     if (has("welfare", "yes")) steps.push({ id: "case", when: "早めに", title: "担当のケースワーカーに相談する", body: '<p>家賃の不足、滞納、転居の必要があることを担当者へ伝えてください。急に食べ物や寝る場所がなくなったときは、そのことも先に伝えてください。</p>' });
-    else steps.push({ id: "call", when: urgent ? "福祉事務所のあと" : (evict ? "総合窓口の受付時間内に早めに" : "今日か明日（平日の昼間）"), title: "総合窓口（自立相談支援機関）に電話して、相談の予約をする", body:
+    else steps.push({ id: "call", when: urgent ? "福祉事務所のあと" : (evict ? "総合窓口の受付時間内に早めに" : (officeOpen() ? "今日か明日（平日の昼間）" : nextWeekdayLabel())), title: "総合窓口（自立相談支援機関）に電話して、相談の予約をする", body:
       '<p>家賃の給付金も、生活保護以外の多くの制度も、ここが入口です。' + (firstIsCall ? '言うことと、番号の探し方は、<a href="#first">いちばん上の「今日やること」</a>にあります。' : '番号の探し方は、<a href="#first">いちばん上の「今日やること」</a>にあります。') + '電話がこわいときは、支える人に隣にいてもらうか、直接窓口に行ってもかまいません。電話も外出もむずかしいときは、<a href="#after">「相談のあとで」</a>の「まだ行けていない・電話できていない」に、メールで相談を始める方法があります。</p>' + (firstIsCall ? '' : sayBox("call", callScript(), null, true)) +
       checkList("call", ["相談の日時をメモした", "担当の人の名前をメモした", "持っていくものを聞いた"]) });
 
@@ -1272,6 +1277,13 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
         '<li>雇用保険に入っていた人：離職票が届いたら、住所地のハローワークへ。</li></ul>' +
         '<p class="small">店を閉めた人や自営業だった人には、当てはまらないものがあります。14日を過ぎていても、できるだけ早く進めてください。保険料が払えないときの免除・軽減も、次のページにあります。</p>' +
         '<p><a href="../shitsugyo/#tool">仕事を失った・辞めたとき：あなたの場合の手順と、期限の日付を出す</a></p>' });
+    }
+
+    // 2026-12-06 内部レビュー B1-07：病気やけがを選んだ人にも、休んでいる間の収入と医療費の案内への行き先を出す（前は仕事を失った人にだけ手順があった）。
+    if (has("reason", "sick")) {
+      steps.push({ id: "byouki", when: "家賃の相談と並行して", title: "休んでいる間の収入と、医療費の負担を軽くする制度を確かめる", body:
+        '<p>病気やけがで働けないときの収入（傷病手当金・労災保険など）や、医療費が高いときの制度は、次のページで困りごとを選ぶと、相談先と言う文が出ます。</p>' +
+        '<p><a href="../byouki/">病気やけがで働けないとき：休んでいる間の収入、医療費、障害年金</a></p>' });
     }
 
     if (ids.indexOf("hogo") >= 0 && !urgent) {
@@ -1350,7 +1362,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   var AFTER_TEXT = {
     applied: ["結果の連絡がいつ来るかを、メモ欄に書いておきます。", "住居確保給付金の家賃補助の場合、受けている間は求職活動等が必要です（自営業者は事業再生の活動に代えられる場合があります）。転居費用補助には求職活動の要件はありません。必要な活動と期限を窓口で確認します。", "大家さん・管理会社に「申請した」ことと、結果が出る見込みの時期を伝えます。", "決まるまでの生活費が足りないときは、総合窓口に「その間の生活費」について相談します。", "連絡が来ないまま予定の日を過ぎたら、「申請したが、連絡が来るはずの日を過ぎても連絡がない」を選んでください。"],
     nocall: ["申請した窓口に電話して、「〇月〇日に〇〇を申請した〇〇です。結果がいつ出るか教えてください」と聞きます。答えと、担当の人の名前をメモします。", "生活保護は、申請した日から原則14日以内（調査に時間がかかる特別な理由があるときは最長30日）に、受けられるかどうかを知らせると、厚生労働省は説明しています。延ばすときは、通知にその理由が書かれます。", "生活保護で、申請してから30日たっても通知がないときは、却下されたものとみなして、不服を申し立てる（審査請求）ことができると法律に書かれています（生活保護法第24条）。", "住居確保給付金などで、決まるまでの日数の決まりは、国の資料では確かめられませんでした。窓口に「いつごろ決まりそうか」を聞いてください。", "待っている間に支払日が来るときは、大家さん・管理会社に「申請して結果を待っている」ことを伝えます。"],
-    notice: ["通知は捨てずにしまっておき、届いた日をメモします。", "「却下」「不支給」の理由を読みます。分からないところは、通知を出した窓口に聞いてかまいません。", "通知の終わりのほうに、不服があるときの申し立て先と期限が書かれていないか見てください。不服を申し立てられる決定のときは、それを知らせることになっています（総務省）。", "不服の申し立て（審査請求）ができる期間は、原則として、決定を知った日の翌日から3か月以内です。生活保護など、行政不服審査法による審査請求では、決定を知らなかった場合も、決定の日の翌日から1年を過ぎるとできなくなります。どちらも、正当な理由があるときは例外が認められます（行政不服審査法第18条、総務省）。通知に書かれた期限を確かめて、メモ欄と「次の予約日・期限」に入れておきます。", "期限を過ぎてしまっても、自分で「もう無理」と決めずに、通知に書かれた申し立て先や法テラスに事情を伝えて確かめてください。", "生活保護の決定に納得できないときは、都道府県知事に審査請求をする仕組みです（生活保護法第64条、福岡市の案内）。申し立て先は通知で確かめてください。", "申し立てるか迷うときは、通知を持って、法テラスや支援団体に相談できます。", "審査請求をしても、結果が出るまで時間がかかります。その間の食べ物やお金が足りないときは、「相談はしたが、今日・明日の食べ物や、今夜寝る場所がまだない」も見てください。"],
+    notice: ["通知は捨てずにしまっておき、届いた日をメモします。", "「却下」「不支給」の理由を読みます。分からないところは、通知を出した窓口に聞いてかまいません。", "通知の終わりのほうに、不服があるときの申し立て先と期限が書かれていないか見てください。不服を申し立てられる決定のときは、それを知らせることになっています（総務省）。", "不服の申し立て（審査請求）ができる期間は、原則として、決定を知った日の翌日から3か月以内です。生活保護など、行政不服審査法による審査請求では、決定を知らなかった場合も、決定の日の翌日から1年を過ぎるとできなくなります。どちらも、正当な理由があるときは例外が認められます（行政不服審査法第18条、総務省）。通知に書かれた期限を確かめて、メモ欄と「次の予約日・期限」に入れておきます。", "期限を過ぎてしまっても、自分で「もう無理」と決めずに、通知に書かれた申し立て先や法テラスに事情を伝えて確かめてください。", "生活保護の決定に納得できないときは、審査請求ができます。市区町村の福祉事務所がした決定への審査請求は、都道府県知事にする仕組みです（生活保護法第64条、福岡市の案内）。決定した機関によって申し立て先が違うことがあるので、通知に書かれた申し立て先で確かめてください。", "申し立てるか迷うときは、通知を持って、法テラスや支援団体に相談できます。", "審査請求をしても、結果が出るまで時間がかかります。その間の食べ物やお金が足りないときは、「相談はしたが、今日・明日の食べ物や、今夜寝る場所がまだない」も見てください。"],
     next: ["次の日時と持ち物を、メモ欄に書いておきます。", "そろえにくい書類（離職票など）は、どこで手に入るかを窓口で聞いておきます。", "支払日が近いときは、大家さん・管理会社に「相談中」であることを伝えます。"],
     docs: ["窓口に「どの書類が、なぜそろえられないか」を伝えて、代わりになるものや、窓口で確かめてもらう方法がないか聞きます。", "出す期限があるときは、間に合わないまま待たずに、期限の前に窓口へ連絡して事情を伝えます。新しい期限をメモします。", "生活保護は、必要な書類がそろっていなくても申請できます（厚生労働省）。書類を付けられない特別な事情があるときは、付けなくてもよいと法律に書かれています（生活保護法第24条）。", "福祉事務所は、生活保護を決めるために必要なとき、銀行や勤め先などに問い合わせて調べることができます（生活保護法第29条）。", "取り寄せや書き方は、家族や友人、支援団体の人に手伝ってもらってかまいません。"],
     other: ["案内された窓口の名前と電話番号をメモします。", "電話では「〇〇（最初の窓口）の〇〇さんから案内されて電話しました」と伝えると話が早くなります。", "たらい回しのように感じたら、最初の窓口に「どこに、何を頼めばいいか」をもう一度確認してかまいません。"],
@@ -1416,6 +1428,8 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
       extra = '<p class="small"><strong>生活保護を申請したいときに見せるメモ（下書き）</strong>　空いているところは自分で書きます。正式な申請書は窓口でもらえます（<a href="https://top.com-pass.site/" target="_blank" rel="noopener">もやいの PASS</a> で前もって作ることもできます）。このメモは、申請したい気持ちをはっきり伝えるためのものです。' + (has("nat", "foreign") ? "外国籍の人は、在留資格によって対象にならない場合があります。" : "") + '</p>' +
         '<div class="say"><p class="text" id="say_intent">' + esc(INTENT + situationSentence()) + '</p><div class="row"><button class="copy" type="button" data-copy-from="say_intent">この文をコピー</button></div></div>';
     }
+    // 2026-12-06 内部レビュー B1-08：申請できたあとの「その先」への行き先
+    if (k === "applied") extra = '<p class="small">結果を待つ間や、落ち着いたら：<a href="../shigoto/">仕事を探す・学び直す</a>、<a href="../tatenaoshi/">暮らしを立て直す（家計の見直し、住まい、人とのつながり）</a></p>';
     if (k === "notyet") extra = sumakomaNote() + yorisoiContact("気持ちがつらいとき");
     if (k === "refused" || k === "notice") extra += '<p class="small">前に相談した窓口でうまくいかなかったときは、厚生労働省の「すまこま。」に、窓口への「つなぎ直し」をメールのフォームで頼む方法もあります（<a href="https://sumakoma.mhlw.go.jp/first-time_users/" target="_blank" rel="noopener">すまこま。「初めての方へ」</a>）。返事がいつ来るかは、案内に書かれていません。</p>';
     if (k === "notice") extra += '<p class="small">審査請求の期間と教示：<a href="https://www.soumu.go.jp/main_sosiki/gyoukan/kanri/fufuku/gaiyou02.html" target="_blank" rel="noopener">総務省「行政不服審査法の概要」</a></p>' + contact("法テラス（制度・法律相談窓口の案内）", "0570-078374", LAW_NOTE);
@@ -1439,7 +1453,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     var anyNext = state.log.some(function (r) { return !!r.next; });
     $("logOut").innerHTML = '<details class="loglist" id="logList"' + (logOpen ? " open" : "") + '><summary>これまでの記録（' + state.log.length + '件）</summary><ul class="log">' + state.log.slice().reverse().map(function (r) {
       return '<li><span class="d">' + esc(jpDate(r.d)) + '</span><span class="o">' + esc(r.o) + '</span>' + (r.n ? '<span class="n">' + esc(r.n) + '</span>' : '') + (r.next ? '<span class="nx">次：' + esc(jpDate(r.next)) + '　' + calLink(r.next, "相談の予約・期限") + '</span>' : '') + '</li>';
-    }).join("") + '</ul>' + (anyNext ? '<p class="small muted">「カレンダーに入れる」を押すと、予定の名前と日付だけが Google に送られます。</p>' : '') + '</details>';
+    }).join("") + '</ul>' + (anyNext ? '<p class="small muted">「カレンダーに入れる」を押すと、予定の名前と日付だけが Google に送られます。</p>' + (needDv() ? '<p class="small">Google にログインしていると、検索した言葉や予定がアカウントの記録に残り、同じアカウントのほかの端末からも見えることがあります。相手が知っているアカウントでは押さないでください。</p>' : '') : '') + '</details>';
     $("logList").addEventListener("toggle", function () { logOpen = this.open; });
   }
   function addLog() {
