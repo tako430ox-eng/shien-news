@@ -1689,6 +1689,43 @@ class TestEventKind(unittest.TestCase):
         self.assertIn("work", lib.classify("「地域若者サポートステーション（サポステ）」 特設サイトをリニューアルしました", rules)["topics"])
 
 
+class TestReportKind(unittest.TestCase):
+    """終わった行事の報告・広報は「そのほかのお知らせ」に分ける（2026-12-06 コタローさん「新着の分け方は進めてください」）。
+    役立つお知らせを誤って外すほうが害が大きいので、ほかの種類の言葉がある見出しはそちらを優先する。"""
+
+    def setUp(self):
+        self.rules = json.loads((ROOT / "config" / "rules.json").read_text(encoding="utf-8"))
+
+    def kind(self, t):
+        return lib.classify(t, self.rules)["kind"]
+
+    def test_reports_and_pr_go_to_other(self):
+        # 2026-12-06 の本番データで「暮らしに役立つお知らせ」に出ていた例
+        for t in ("熊本でラウンドテーブルを開催しました", "こどもまんなか社会実現プラットフォーム事業のチーム活動情報を掲載しました"):
+            self.assertEqual(self.kind(t), "report", t)
+        for t in ("広報資料に「スマートフォンのマイナンバーカード」に関するポスターを掲載しました",
+                  "人事労務マガジン 特集第250号　12月は「職場のハラスメント撲滅月間」他"):
+            self.assertEqual(self.kind(t), "pr", t)
+        groups = {k["id"]: k.get("group") for k in self.rules["kinds"]}
+        self.assertEqual(groups["report"], "other")
+        self.assertEqual(groups["pr"], "other")
+
+    def test_useful_words_win(self):
+        # 相談・募集・申請・制度の変更の言葉があれば、終わった報告の言葉があっても役立つ側に残す
+        self.assertEqual(self.kind("ひとり親家庭のための相談会を開催しました"), "consult")
+        self.assertEqual(self.kind("求職者支援訓練の受講者募集説明会を開催しました"), "apply")
+        self.assertEqual(self.kind("児童扶養手当のオンライン申請の受付を開始しました"), "apply")
+        self.assertEqual(self.kind("生活困窮者向けの電話相談を実施しました"), "consult")
+        # 会議の開催は今までどおり「国で話し合っていること」
+        self.assertEqual(self.kind("第１５回特定技能制度及び育成就労制度の基本方針及び分野別運用方針に関する有識者会議を開催しました。"), "discussion")
+        # これからの行事の案内や、手当の案内は報告にしない
+        self.assertNotIn(self.kind("「年金の日」・「ねんきん月間」のお知らせ"), ("report", "pr"))
+        self.assertNotIn(self.kind("生活オリエンテーション動画（ショート版）を配信しています！"), ("report", "pr"))
+        # 新しい2種類は、ほかのどの種類よりも後ろに置く（最初に当てはまった種類になるため）
+        ids = [k["id"] for k in self.rules["kinds"]]
+        self.assertEqual(ids[-2:], ["report", "pr"])
+
+
 class TestSasaeru(unittest.TestCase):
     """支える人向けの場面別ページ（pages/sasaeru/）。生成元と一致し、検索向けの項目と出典があり、使わない言葉がない。"""
 
