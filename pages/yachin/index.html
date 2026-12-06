@@ -1284,6 +1284,8 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
         '<li>会社の健康保険に入っていた人：次の会社にすぐ入らないときは、<strong>国民健康保険・任意継続・家族の健康保険の扶養から、条件と保険料を比べて1つを選びます</strong>（全部の手続きをするのではありません）。国民健康保険の届出は退職日の翌日から原則14日以内。任意継続は条件があり（退職日まで続けて2か月以上加入など）、申し出は20日以内で、郵送は期限内に届くように送ります。<a href="../shitsugyo/#kenpo-company">3つの比べ方</a></li>' +
         '<li>厚生年金に入っていた20歳以上60歳未満で、次の会社にすぐ入らない人：市区町村で国民年金（第1号）への切り替え（14日以内）。会社員・公務員の配偶者の扶養に入るなら、配偶者の勤め先を通して第3号の届出（14日以内）。あなたが扶養していた配偶者も、国民年金の手続きが必要です。<a href="../shitsugyo/#nenkin">年金の手続きの分かれ方</a></li>' +
         '<li>雇用保険に入っていた人：離職票が届いたら、住所地のハローワークへ。</li></ul>' +
+        // 2026-12-06 5つの状況の確認（docs/flow-five-cases-20261206.md）：期限が今日だと気づけるよう、退職日から14日目・20日目の目安を出す（入れた日付は保存しない）
+        '<div class="field"><label for="leaveDay">退職日（分かれば。入れると期限の目安の日付が出ます。この日付は保存しません）</label><input type="date" id="leaveDay"></div><p class="small" id="leaveOut" aria-live="polite"></p>' +
         '<p class="small">店を閉めた人や自営業だった人には、当てはまらないものがあります。14日を過ぎていても、できるだけ早く進めてください。保険料が払えないときの免除・軽減も、次のページにあります。</p>' +
         '<p><a href="../shitsugyo/#tool">仕事を失った・辞めたとき：あなたの場合の手順と、期限の日付を出す</a></p>' });
     }
@@ -1349,12 +1351,29 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
         '<label class="donebox"><input type="checkbox" id="done_' + s.id + '" data-done="' + s.id + '"' + (done ? " checked" : "") + '>終わった</label></div></details></li>';
     });
     $("planOut").innerHTML = html;
+    if ($("leaveDay")) { $("leaveDay").value = leaveDayValue; renderLeave(); }
 
     var dl = daysLeft();
     if (dl === null) $("daysOut").innerHTML = "";
     else if (dl >= 0) $("daysOut").innerHTML = '<span class="daysleft num">支払日（' + esc(jpDate(state.payday)) + '）まで あと ' + dl + ' 日</span> <span class="small muted">住居確保給付金は、申請から決まるまでに時間がかかることがあります。早めに相談してください。</span><br>' + calLink(state.payday, "家賃の支払日（その前に大家さんへ連絡）");
     else $("daysOut").innerHTML = '<span class="daysleft num">支払日（' + esc(jpDate(state.payday)) + '）を ' + (-dl) + ' 日過ぎています</span> <span class="small muted">保存した支払日です。現在の支払い状況を確認してください。</span>';
   }
+
+  // 退職日からの期限の目安（家賃編の手順「退職後の健康保険・年金・失業給付の手続き」の中。保存しない）
+  var leaveDayValue = "";
+  function renderLeave() {
+    var out = $("leaveOut"); if (!out) return;
+    var v = leaveDayValue, d = v ? new Date(v + "T00:00:00") : null;
+    if (!d || isNaN(d)) { out.textContent = ""; return; }
+    function plus(n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+    function iso(x) { return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }
+    var d14 = plus(14), d20 = plus(20);
+    var left = Math.round((new Date(iso(d14) + "T00:00:00") - new Date(today() + "T00:00:00")) / 86400000);
+    var when = left > 0 ? "（今日から あと " + left + " 日）" : left === 0 ? "（今日です）" : "（" + (-left) + " 日過ぎています。過ぎていても、できるだけ早く届け出ます）";
+    out.innerHTML = "<strong>国民健康保険・国民年金の届出：" + esc(jpDate(iso(d14))) + "まで" + esc(when) + "</strong>　退職日の翌日から数えて14日目の目安です。土日・祝日の扱いは市区町村で確かめてください。" +
+      "<br>任意継続を選ぶとき：" + esc(jpDate(iso(d20))) + "（20日目）までに届くように。20日目が土日・祝日なら翌営業日です（協会けんぽ）。くわしい日付は失業編で出せます。";
+  }
+  ["input", "change"].forEach(function (k) { document.addEventListener(k, function (ev) { if (ev.target && ev.target.id === "leaveDay") { leaveDayValue = ev.target.value; renderLeave(); } }); });
 
   // ---- after ----
   var AFTER = [

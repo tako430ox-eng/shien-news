@@ -845,6 +845,14 @@
   {
    "url": "https://comarigoto.jp/language.html",
    "what": "よりそいホットライン：外国語のチャット相談の入口（/gaikoku/）"
+  },
+  {
+   "url": "https://www.nenkin.go.jp/service/jukyu/seido/kyotsu/fufuku/20140709.html",
+   "what": "年金の決定に不服があるとき（審査請求、日本年金機構）"
+  },
+  {
+   "url": "https://www.check-roudou.mhlw.go.jp/soudan/foreigner.html",
+   "what": "外国人労働者向け相談機関（労働条件相談ほっとライン 外国語）"
   }
  ],
  "ignore": [
