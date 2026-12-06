@@ -79,7 +79,7 @@ class TestKosodate(unittest.TestCase):
 
     def test_internal_links_exist(self):
         for path, frag in set(re.findall(r'href="\.\./([^"#]*)(#[^"]*)?"', self.text)):
-            if path == "" or path.startswith("assets/"):
+            if path == "" or path.startswith("assets/") or path == "news.html":  # news.html は build.py が作る
                 continue
             f = ROOT / "pages" / path / "index.html" if path.endswith("/") else ROOT / "pages" / path
             self.assertTrue(f.exists(), path)
@@ -98,6 +98,14 @@ class TestKosodate(unittest.TestCase):
         tool = [t for t in tools if t["url"].endswith("/kosodate/")][0]
         self.assertLessEqual(len(tool["route_desc"]), 14)
         self.assertIn(tool["route_icon"], build.Site.ROUTE_ICONS)
+
+
+    def test_high_school_20261206(self):
+        """高校生の子の学費（12/6 内部レビュー B2-16）。"""
+        t = self.text
+        g = t[t.index('id="gakko"'):t.index("</section>", t.index('id="gakko"'))]
+        for must in ("高等学校等就学支援金", "所得の制限がなく", "高校生等奨学給付金", "7月1日"):
+            self.assertIn(must, g)
 
 
 if __name__ == "__main__":

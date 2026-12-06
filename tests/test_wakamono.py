@@ -56,7 +56,7 @@ class TestWakamono(unittest.TestCase):
 
     def test_facts_as_checked(self):
         g = self.section("gakuhi")
-        for must in ("4月頃と9月頃", "1年を通して受け付けています", "<b>入学してから3か月以内</b>", "<b>申し込んだ月の分から</b>", "父母からの虐待を理由に避難した", "返さなくてよい給付型奨学金"):
+        for must in ("4月頃と9月頃", "1年を通して受け付けています", "<b>入学してから3か月以内</b>", "<b>申し込んだ月の分から</b>", "施設へ入所するなどして避難した", "返さなくてよい給付型奨学金"):
             self.assertIn(must, g)
         # 2026-12-06 外部レビュー：「いつでも」は期限がないように読める（JASSO：進学前の事由は進学後3か月以内）
         self.assertNotIn("いつでも申し込めます", g)
@@ -67,7 +67,7 @@ class TestWakamono(unittest.TestCase):
 
     def test_internal_links_exist(self):
         for path, frag in set(re.findall(r'href="\.\./([^"#]*)(#[^"]*)?"', self.text)):
-            if path == "" or path.startswith("assets/"):
+            if path == "" or path.startswith("assets/") or path == "news.html":  # news.html は build.py が作る
                 continue
             f = ROOT / "pages" / path / "index.html" if path.endswith("/") else ROOT / "pages" / path
             self.assertTrue(f.exists(), path)
@@ -86,6 +86,20 @@ class TestWakamono(unittest.TestCase):
         tool = [t for t in tools if t["url"].endswith("/wakamono/")][0]
         self.assertLessEqual(len(tool["route_desc"]), 14)
         self.assertIn(tool["route_icon"], build.Site.ROUTE_ICONS)
+
+
+    def test_gaps_20261206_review(self):
+        """12/6 内部レビューの流れの抜け：夜に帰れない10代（189）、18歳以上の家族からの暴力、高校生の学費。"""
+        t = self.text
+        kinkyu = t[t.index('id="kinkyu"'):t.index('<main id="main"')]
+        night = kinkyu[:kinkyu.index('id="nerubasho"') + 2000]
+        self.assertIn('href="tel:189"', night)
+        self.assertIn("親に連絡されると危ない", kinkyu)
+        self.assertIn('href="../hanarete/#kazoku"', kinkyu)
+        self.assertIn('href="../hanarete/#kazoku"', self.section("ie"))
+        g = self.section("gakuhi")
+        for must in ("高等学校等就学支援金", "11万8,800円", "45万7,200円", "高校生等奨学給付金", "7月1日"):
+            self.assertIn(must, g)
 
 
 if __name__ == "__main__":

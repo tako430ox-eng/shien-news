@@ -61,7 +61,7 @@ class TestHanarete(unittest.TestCase):
         t = self.text
         tool = t[t.index('id="tool"'):t.index("</section>", t.index('id="tool"'))]
         picks = re.findall(r'<a href="#(\w+)" data-pick="(\w+)">', tool)
-        self.assertEqual([p for p, _ in picks], ["sodan", "jusho", "okane", "houritsu", "kodomo"])
+        self.assertEqual([p for p, _ in picks], ["sodan", "jusho", "okane", "houritsu", "kodomo", "kazoku"])
         for href, key in picks:
             self.assertEqual(href, key)
             sec = self.section(key)
@@ -97,7 +97,7 @@ class TestHanarete(unittest.TestCase):
 
     def test_internal_links_exist(self):
         for path, frag in set(re.findall(r'href="\.\./([^"#]*)(#[^"]*)?"', self.text)):
-            if path == "" or path.startswith("assets/"):
+            if path == "" or path.startswith("assets/") or path == "news.html":  # news.html は build.py が作る
                 continue
             f = ROOT / "pages" / path / "index.html" if path.endswith("/") else ROOT / "pages" / path
             self.assertTrue(f.exists(), path)
@@ -116,6 +116,16 @@ class TestHanarete(unittest.TestCase):
         tool = [t for t in tools if t["url"].endswith("/hanarete/")][0]
         self.assertLessEqual(len(tool["route_desc"]), 14)
         self.assertIn(tool["route_icon"], build.Site.ROUTE_ICONS)
+
+
+    def test_kazoku_non_spouse(self):
+        """配偶者以外の家族からの暴力（12/6 内部レビュー B2-07）。"""
+        k = self.section("kazoku")
+        for must in ('href="tel:%239110"', 'href="tel:0570003110"', "相手に連絡や問い合わせをされると危ない", "これらに準ずる行為", 'href="tel:189"'):
+            self.assertIn(must, k)
+        self.assertNotIn('class="copy"', k)
+        kinkyu = self.text[self.text.index('id="kinkyu"'):self.text.index('<main id="main"')]
+        self.assertIn('href="#kazoku"', kinkyu)
 
 
 if __name__ == "__main__":

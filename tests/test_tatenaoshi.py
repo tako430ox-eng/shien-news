@@ -82,7 +82,7 @@ class TestTatenaoshi(unittest.TestCase):
         for href in set(re.findall(r'href="\.\./([^"#]*)(#[^"]*)?"', self.text)):
             path, frag = href
             f = ROOT / "pages" / path / "index.html" if path.endswith("/") else ROOT / "pages" / path
-            if path in ("",) or path.startswith("assets/"):
+            if path in ("", "news.html") or path.startswith("assets/"):  # news.html は build.py が作る
                 continue
             self.assertTrue(f.exists(), path)
             if frag:

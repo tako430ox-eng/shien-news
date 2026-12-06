@@ -259,6 +259,14 @@
    "what": "生活保護制度に関するQ&A（厚生労働省、決定までの日数・書類・つなぎ資金）"
   },
   {
+   "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000160564_00045.html",
+   "what": "教育訓練等を受けるときの給付制限の解除（厚生労働省、令和7年4月以降）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=82048000&dataType=0",
+   "what": "生活保護法（厚生労働省 法令等データベース、第24・25・29・64条）"
+  },
+  {
    "url": "https://www.japaneselawtranslation.go.jp/ja/laws/view/24/ja",
    "what": "生活保護法の日本語本文（日本法令外国語訳データベース、第24・25・29・64条）"
   },
@@ -757,6 +765,30 @@
   {
    "url": "https://www.post.japanpost.jp/question/690.html",
    "what": "日本郵便：郵便局留の受け取りに必要なもの（/seikatsuhi/）"
+  },
+  {
+   "url": "https://www.mext.go.jp/a_menu/shotou/mushouka/index.htm",
+   "what": "文部科学省：高校生等への修学支援（/wakamono/・/kosodate/）"
+  },
+  {
+   "url": "https://www.mext.go.jp/content/20260616-mxt_shuukyo03-100002595_7.pdf",
+   "what": "文部科学省：高等学校等就学支援金・新制度の概要（/wakamono/・/kosodate/）"
+  },
+  {
+   "url": "https://www.mext.go.jp/content/20260616-mxt_shuukyo03-100002595_18.pdf",
+   "what": "文部科学省：高校生等奨学給付金リーフレット（/wakamono/・/kosodate/）"
+  },
+  {
+   "url": "https://kodomoshien.cfa.go.jp/no-gyakutai/",
+   "what": "こども家庭庁 児童虐待防止推進特設サイト（/wakamono/・/kosodate/）"
+  },
+  {
+   "url": "https://www.gov-online.go.jp/kurashinosodan/list/ct_bouhan.html",
+   "what": "政府広報オンライン 暮らしの相談窓口：警察相談専用電話 #9110（/hanarete/）"
+  },
+  {
+   "url": "https://www.moj.go.jp/content/001327475.pdf",
+   "what": "法務省：みんなの人権110番 など（/hanarete/）"
   }
  ],
  "ignore": [
