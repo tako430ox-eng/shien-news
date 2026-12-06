@@ -102,7 +102,7 @@ test('eviction keeps two independent opening windows and an official closed-hour
       assert.match(out,/裁判所.*期限や期日/);
       assert.doesNotMatch(out,/今日か明日|同じ日に/);
     }
-    assert.match(el('planOut').innerHTML,/総合窓口の受付時間内に早めに/);
+    assert.match(el('planOut').innerHTML,/生活の困りごとの相談窓口の受付時間内に早めに/);
   }
 });
 test('Yorisoi shows the Fukushima and IP-phone numbers wherever offered (recheck 2026-11-21)',()=>{

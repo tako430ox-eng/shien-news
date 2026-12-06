@@ -65,8 +65,8 @@ html { scroll-padding-top: 76px; }
 .site-menu a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .site-menu a[aria-current] { color: var(--c-primary); box-shadow: inset 4px 0 0 var(--c-primary); padding-left: 12px; }
 /* 広い画面では、まとまりを列に並べる（2026-12-06、まとまりを4つにしたため。列の途中に空きができないよう置き場所を決める）。
-   並びは HTML の順（困っているとき → こんな事情 → その先 → 新着）のままで、読み上げの順は変わらない。
-   幅 41rem〜：2列。左に「困っているとき」「その先」「新着とこのサイト」を縦に、右に「こんな事情」。
+   並びは HTML の順（困っているとき → こんな事情 → 仕事・これからの暮らし → 新着）のままで、読み上げの順は変わらない。
+   幅 41rem〜：2列。左に「困っているとき」「仕事・これからの暮らし」「新着とこのサイト」を縦に、右に「こんな事情」。
    （3列は、本文の幅 1280px の画面でも名前が2行に折れるため使わない。2026-12-06 測定） */
 .site-menu > div { align-self: start; min-width: 0; }
 @media (min-width: 41rem) {

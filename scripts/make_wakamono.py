@@ -20,6 +20,7 @@ from pathlib import Path
 
 from make_shitsugyo import LOGO, say
 from make_seikatsuhi import SCRIPT as _SCRIPT, a, e, nexts, today
+from make_hanarete import EXIT_SCRIPT, EXIT_URL
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "pages" / "wakamono"
@@ -83,6 +84,7 @@ SAFETY = f"""<div class="notice" id="kinkyu">
 <li>家族などからの暴力・虐待を受けているとき：18歳未満は <a href="tel:189">189</a>（24時間。児童相談所 虐待対応ダイヤル）。18歳以上は<a href="{{up}}hanarete/#kazoku">親・きょうだいなど家族からの暴力のとき</a>を見てください。</li>
 </ul>
 <p class="notice-h">家族に見られるかもしれないスマホで読んでいるとき</p>
+<p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）は消えません。</p>
 <p>このページを開いたことはブラウザの閲覧履歴に、電話をかけたことは発信履歴に残ります。「この文をコピー」でコピーした文も、次に別のものをコピーするまで端末に残ることがあります。心配なときは、履歴を残さない機能（プライベートブラウズなど）を使うか、使ったあとで履歴を消してください（当サイトの判断です）。</p>
 </div>"""
 
@@ -182,7 +184,8 @@ BODY = "\n".join([
     TOOL, IE, GAKUHI, HATARAKU, HIKIKOMORI, COMMON,
 ])
 
-SCRIPT = _SCRIPT.replace("__SEIKATSUHI_TEST__", "__WAKAMONO_TEST__")
+# 親と端末を共有する10代を考えて、暴力から離れたあと（make_hanarete.py）と同じ「すぐ閉じる」を置く（2026-12-06 本人の決定、内部レビュー C-06）。
+SCRIPT = _SCRIPT.replace("__SEIKATSUHI_TEST__", "__WAKAMONO_TEST__").replace("})();\n</script>", EXIT_SCRIPT + "})();\n</script>")
 
 
 def render() -> dict[str, str]:
@@ -197,6 +200,7 @@ def render() -> dict[str, str]:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(TITLE)}｜くらしの助け舟</title>
 <meta name="description" content="{e(DESC)}">
+<meta name="referrer" content="no-referrer">
 <link rel="canonical" href="{e(canon)}">
 <meta property="og:title" content="{e(TITLE)}">
 <meta property="og:description" content="{e(DESC)}">
@@ -209,7 +213,7 @@ def render() -> dict[str, str]:
 <link rel="stylesheet" href="{up}assets/site.css">
 <link rel="stylesheet" href="{up}assets/menu.css">
 </head>
-<body>
+<body class="has-exit-dock">
 <a class="skip" href="#main">本文へ</a>
 <div class="page">
 <div class="brandrow topbar">{LOGO}<span class="brandname"><a class="brand" href="{up}">くらしの助け舟</a><span class="tag">若い人へ</span></span><!--site-menu--></div>
@@ -232,6 +236,7 @@ def render() -> dict[str, str]:
  <details><summary>出典と確認日</summary><ul class="srcs">{src_items}</ul></details>
 </footer>
 </div>
+<div class="exit-dock"><a class="exit-btn" id="quickExit" href="{EXIT_URL}" rel="noreferrer" aria-describedby="konseki">すぐ閉じる</a></div>
 {SCRIPT}
 </body>
 </html>

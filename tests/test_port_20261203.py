@@ -59,7 +59,7 @@ class TestHome(unittest.TestCase):
         routes = re.findall(r'<a class="route" href="([^"]+)">', t)
         self.assertEqual([r.rsplit("/", 2)[-2] for r in routes], ["yachin", "shitsugyo", "seikatsuhi", "seikatsuhogo", "byouki", "kosodate", "korei", "gaikoku", "shogai", "hanarete", "wakamono", "sasaeru", "sake-gamble", "shigoto", "tatenaoshi"])
         # 2026-12-06：入口を3つのまとまりに（1つ目は見出しなし、家賃・失業・生活費の順は変えない）
-        self.assertEqual(re.findall(r'<h3 class="routes-h"[^>]*>([^<]+)</h3>', t), ["こんな事情・立場のときも", "落ち着いたら・その先のこと"])
+        self.assertEqual(re.findall(r'<h3 class="routes-h"[^>]*>([^<]+)</h3>', t), ["こんな事情・立場のときも", "仕事・これからの暮らし"])
         self.assertLess(t.index("/byouki/"), t.index('class="routes-h"'))
         # 2026-12-06：病気やけがで働けないときを11番目に（年金だけでは暮らせないの後ろ）（末尾に足すだけ。並びの整理は別の作業）
         # 2026-12-06：生活保護を申請したいときを8つ目に（後ろに足す）
@@ -71,7 +71,8 @@ class TestHome(unittest.TestCase):
         # 2026-12-04：生活費の入口を足して4つ。緊急の1行 → 入口 → 困ったときの相談先 → 新着 の順
         order = [t.index('class="urgent-line"'), t.index('class="routes"'), t.index('id="help"'), t.index('id="news"')]
         self.assertEqual(order, sorted(order))
-        self.assertIn("yachin/#safety", t[order[0]:order[1]])
+        # 2026-12-06 コタローさんの決定：番号が最初から出る生活費ページの緊急欄へ（家賃編の #safety はチェックを入れるまで番号が出なかった）
+        self.assertIn("seikatsuhi/#kinkyu", t[order[0]:order[1]])
         # アイコンはページの中の線画。外部の画像やフォントを読まない
         self.assertNotRegex(t, r'<img[^>]+src="https?://')
         # 約束と相談先を残す（2026-12-03 の点検で、試作では消えていた）
