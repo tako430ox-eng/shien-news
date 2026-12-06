@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const html = fs.readFileSync(path.join(__dirname, '../pages/yachin/index.html'), 'utf8');
 const inline = html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
-const hooks = `globalThis.app={timeState,refreshIfTimeChanged,renderAll,freshState,decide,renderFirst,renderUrgent,renderCandidates,renderFind,renderPlan,renderAfter,memoText,callScript,landlordScript,checkList,officeOpen,nextWeekdayLabel,daysLeft,calLink,load,save,clearAll,copyText,setMemo,getState:()=>state,setState:s=>{state=Object.assign(freshState(),s)}};`;
+const hooks = `globalThis.app={niniDeadline,niniText,HOLIDAYS,timeState,refreshIfTimeChanged,renderAll,freshState,decide,renderFirst,renderUrgent,renderCandidates,renderFind,renderPlan,renderAfter,memoText,callScript,landlordScript,checkList,officeOpen,nextWeekdayLabel,daysLeft,calLink,load,save,clearAll,copyText,setMemo,getState:()=>state,setState:s=>{state=Object.assign(freshState(),s)}};`;
 const source = inline.slice(0, inline.lastIndexOf('  renderQuestions();')) + hooks + '\n})();';
 function appAt(when='2026-11-16T01:00:00Z', saved=null) {
   const elements = new Map(); const handlers = {};
@@ -287,3 +287,39 @@ test('retirement step says to choose one of three health insurances and splits p
   assert.match(step,/任意継続は条件があり/);assert.match(step,/期限内に届くように/);
   assert.match(step,/第1号/);assert.match(step,/第3号/);assert.match(step,/あなたが扶養していた配偶者/);
   assert.match(step,/href="\.\.\/shitsugyo\/#kenpo-company"/);assert.match(step,/href="\.\.\/shitsugyo\/#nenkin"/);assert.match(step,/家賃の相談の結果を待たずに/);});
+
+// 2026-12-06 公開版の追加点検：任意継続の期限は、暦の20日目と実際に届ける期限を分け、失業編と同じ扱いにする。
+{
+  const iso = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  const plus = (x, n) => { const y = new Date(x.getTime()); y.setDate(y.getDate() + n); return y; };
+  const d20 = leave => plus(new Date(leave + 'T00:00:00'), 20);
+  const text = leave => { const {a} = appAt(); return a.niniText(d20(leave), iso, plus); };
+  const dl = leave => { const {a} = appAt(); const r = a.niniDeadline(d20(leave)); return [iso(r.date), r.known, r.yearEnd, r.moved]; };
+  test('nini deadline: Dec 11 leave falls in the year-end closure, shows Jan 4 only as a guide and says to check the branch', () => {
+    assert.deepEqual(dl('2026-12-11'), ['2027-01-04', true, true, true]);
+    const s = text('2026-12-11');
+    assert.match(s, /20日目は12月31日（木）/); assert.match(s, /年末年始の休み（通常12月29日〜1月3日）/);
+    assert.match(s, /休み明けの目安は1月4日（月）ですが、確定した期限ではありません/); assert.match(s, /担当支部<\/a>に締め切りを確かめ/);
+    assert.match(s, /必着。消印ではありません/);
+    assert.doesNotMatch(s, /12月31日[^。]*までに届くように/);
+  });
+  test('nini deadline: a weekend 20th day moves to the next business day; a weekday stays', () => {
+    assert.deepEqual(dl('2026-11-01'), ['2026-11-24', true, false, true]);   // 20日目 11/21（土）→ 11/23 は祝日 → 11/24（火）
+    assert.match(text('2026-11-01'), /20日目の11月21日（土）が土日・祝日のため、翌営業日の<strong>11月24日（火）/);
+    assert.deepEqual(dl('2026-11-05'), ['2026-11-25', true, false, false]);
+    assert.match(text('2026-11-05'), /<strong>11月25日（水）<\/strong>（20日目）までに届くように/);
+  });
+  test('nini deadline: a year without a holiday table is not shown as a firm date', () => {
+    const r = dl('2028-03-01'); assert.equal(r[1], false);
+    assert.match(text('2028-03-01'), /祝日はまだ公表されていない/);
+  });
+  test('nini deadline: the holiday table is the same as the job-loss page', () => {
+    const sh = fs.readFileSync(path.join(__dirname, '../scripts/make_shitsugyo.py'), 'utf8').match(/var HOLIDAYS = \{[\s\S]*?\n  \};/)[0];
+    const {a} = appAt();
+    for (const y of [2026, 2027]) {
+      const want = sh.match(new RegExp(y + ': \\[([^\\]]*)\\]'))[1].replace(/[" ]/g, '').split(',');
+      assert.deepEqual(Array.from(a.HOLIDAYS[y]), want);
+    }
+    assert.deepEqual(Object.keys(a.HOLIDAYS), ['2026', '2027']);
+  });
+}
