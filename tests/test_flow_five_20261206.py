@@ -44,3 +44,25 @@ class TestFlowFive(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFlowFiveRest(unittest.TestCase):
+    """同じ日の続き：残りの抜け（退職日からの期限の日付、障害年金の不服、退職後の傷病手当金、寮、外国籍ページの長い文）。"""
+
+    def test_yachin_leave_day_not_saved(self):
+        t = page("yachin/index.html")
+        self.assertIn('id="leaveDay"', t)
+        self.assertIn("この日付は保存しません", t)
+        self.assertNotIn("state.leaveDay", t)  # 保存する state に入れない
+
+    def test_byouki_rest(self):
+        t = page("byouki/index.html")
+        self.assertIn("受けられなかった・決定に納得できないとき", t)
+        self.assertIn("社会保険審査官", t)
+        self.assertIn("もう辞めたあとに申請するとき", t)
+
+    def test_gaikoku_rest(self):
+        t = page("gaikoku/index.html")
+        self.assertIn("会社の寮を出るように言われたとき", t)
+        self.assertIn('href="tel:0120531401"', t)
+        self.assertNotIn("タブレットを使って韓国語・ポルトガル語", t)
