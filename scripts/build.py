@@ -275,6 +275,7 @@ class Site:
         # 国で話し合っていること（会議・意見募集・調査）、そのほかのお知らせ（行事・広報など）
         # useful_kinds を書かないときは、話し合い以外をすべて役立つ欄に出す（そのほかは空）
         # group が other の種類（行事・広報。2026-11-21 コタローさんの判断）は、いつも「そのほかのお知らせ」に出す
+        # 2026-12-06：終わった行事の報告（report）と広報（pr）も other に足した（コタローさん「新着の分け方は進めてください」）
         other_kinds = {k["id"] for k in self.rules["kinds"] if k.get("group") == "other"}
         useful_kinds = set(self.rules.get("useful_kinds") or {it["kind"] for it in self.items} - talk_kinds - other_kinds)
         self.useful = [it for it in self.items if it["kind"] in useful_kinds]
@@ -518,14 +519,14 @@ class Site:
 </section>"""
 
     def other_box(self, depth: int, items: list[dict], scope: str = "") -> str:
-        """行事・広報・更新のお知らせなど、4種類に入らないもの。最新3件と一覧へのリンク。"""
+        """行事・広報、終わった行事の報告など（rules.json の group が other の種類）。最新3件と一覧へのリンク。"""
         up = "../" * depth
         if not items:
             return ""
         latest = "".join(f'<li><a href="{e(it["url"])}" rel="noopener">{e(it["title"])}</a><span class="small">（{e(it["source_name"])}・{e(jdate(it.get("published")))}）</span></li>' for it in items[:3])
         return f"""<section class="box talk">
  <h2>{e(scope)}そのほかのお知らせ<span class="n">{len(items)}件</span></h2>
- <p class="small">行事や広報、ページ更新のお知らせなどです。見出しの言葉だけで分けているので、ここに役立つお知らせがまぎれていることもあります。</p>
+ <p class="small">行事や広報、すでに終わった会議や行事の報告などです。見出しの言葉だけで分けているので、ここに役立つお知らせがまぎれていることもあります。</p>
  <ul class="talk-list">{latest}</ul>
  <a class="more-link" href="{up}other.html">そのほかのお知らせの一覧を見る</a>
 </section>"""
@@ -665,7 +666,7 @@ class Site:
 
     def news_about(self) -> str:
         """新着の説明（1か所にまとめる。2026-12-02 見つけやすさの改修）。"""
-        sep = ("行事や広報は「そのほかのお知らせ」、会議の開催や意見募集は「国で話し合っていること」に分けています。"
+        sep = ("行事や広報、すでに終わった行事の報告は「そのほかのお知らせ」、会議の開催や意見募集は「国で話し合っていること」に分けています。"
                if self.other else "会議の開催や意見募集は「国で話し合っていること」に分けています。")
         return ('<p class="small">国の機関の公式ページから1日2回、暮らしに関わる新着（制度の変更、申請や募集、相談窓口、注意の呼びかけなど）を自動で集めています。'
                 f'見出しは公式のままです。日付は各機関のページに載った掲載日です。種類と分野はプログラムが見出しの言葉で付けたもので、間違うことがあります。{sep}</p>')
@@ -781,7 +782,7 @@ class Site:
         return "\n".join(body)
 
     def page_other(self) -> str:
-        desc = "行事や広報、ページ更新のお知らせなど、制度の変更・申請・相談窓口・注意のどれにも当たらない国のお知らせの一覧です。"
+        desc = "行事や広報、すでに終わった会議や行事の報告など、申請や相談の案内ではない国のお知らせの一覧です。"
         body = [self.head(f"そのほかのお知らせ｜{self.cfg.get('brand', self.cfg['name'])}", desc, "other.html", 0), self.header(0, "other.html")]
         body.append('<main id="main" class="stack">')
         body.append(self.source_warnings())
