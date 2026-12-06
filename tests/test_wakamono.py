@@ -88,5 +88,19 @@ class TestWakamono(unittest.TestCase):
         self.assertIn(tool["route_icon"], build.Site.ROUTE_ICONS)
 
 
+    def test_gaps_20261206_review(self):
+        """12/6 内部レビューの流れの抜け：夜に帰れない10代（189）、18歳以上の家族からの暴力、高校生の学費。"""
+        t = self.text
+        kinkyu = t[t.index('id="kinkyu"'):t.index('<main id="main"')]
+        night = kinkyu[:kinkyu.index('id="nerubasho"') + 2000]
+        self.assertIn('href="tel:189"', night)
+        self.assertIn("親に連絡されると危ない", kinkyu)
+        self.assertIn('href="../hanarete/#kazoku"', kinkyu)
+        self.assertIn('href="../hanarete/#kazoku"', self.section("ie"))
+        g = self.section("gakuhi")
+        for must in ("高等学校等就学支援金", "11万8,800円", "45万7,200円", "高校生等奨学給付金", "7月1日"):
+            self.assertIn(must, g)
+
+
 if __name__ == "__main__":
     unittest.main()
