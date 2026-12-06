@@ -92,7 +92,7 @@ class TestGaikoku(unittest.TestCase):
         self.assertIn("pages/gaikoku/", watch["used_by"])
         for key in ("fresc", "frescTop", "houterasuFn", "portal"):
             self.assertIn(self.m.SRC[key][1], urls, key)
-        self.assertIn(("gaikoku/", "外国籍・日本語が苦手な人が困ったとき"), build.SITE_MENU[0][1])
+        self.assertIn("gaikoku/", [path for _, items in build.SITE_MENU for path, _ in items])  # 2026-12-06 メニューはトップと同じまとまりに分けた
         tools = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["tools"]
         tool = [t for t in tools if t["url"].endswith("/gaikoku/")][0]
         self.assertLessEqual(len(tool["route_desc"]), 14)

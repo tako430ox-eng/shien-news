@@ -156,7 +156,7 @@ class TestSakeGamblePage(unittest.TestCase):
 
     def test_in_menu_and_linked_from_seikatsuhi(self):
         build = (ROOT / "scripts/build.py").read_text(encoding="utf-8")
-        self.assertIn('("sake-gamble/", "お酒・ギャンブルの困りごと（相談の準備）")', build)
+        self.assertIn('("sake-gamble/", "お酒・ギャンブルの困りごと")', build)  # 2026-12-06 メニューはトップの入口と同じ短い名前
         seikatsu = (ROOT / "pages/seikatsuhi/index.html").read_text(encoding="utf-8")
         self.assertIn('href="../sake-gamble/"', seikatsu)
 
