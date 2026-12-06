@@ -179,7 +179,7 @@ class TestByoukiInSite(unittest.TestCase):
         tool = next(t for t in json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["tools"] if t["url"].endswith("/byouki/"))
         self.assertLessEqual(len(tool["route_desc"]), 14)
         self.assertIn(tool["route_icon"], build.Site.ROUTE_ICONS)
-        self.assertIn(("byouki/", "病気やけがで働けないとき"), build.SITE_MENU[0][1])
+        self.assertIn("byouki/", [path for _, items in build.SITE_MENU for path, _ in items])  # 2026-12-06 メニューはトップと同じまとまりに分けた
 
     def test_watch_covers_sources(self):
         watch = json.loads((ROOT / "config" / "watch.json").read_text(encoding="utf-8"))

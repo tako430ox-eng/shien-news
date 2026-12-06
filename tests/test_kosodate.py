@@ -93,7 +93,7 @@ class TestKosodate(unittest.TestCase):
         self.assertIn("pages/kosodate/", watch["used_by"])
         for key in ("fuyou", "fuyouGaiyo", "center", "centerList", "kunren", "youikuhi", "youikuhiCfa", "shugaku", "portal"):
             self.assertIn(self.m.SRC[key][1], urls, key)
-        self.assertIn(("kosodate/", "子育て中・ひとり親で生活が苦しいとき"), build.SITE_MENU[0][1])
+        self.assertIn("kosodate/", [path for _, items in build.SITE_MENU for path, _ in items])  # 2026-12-06 メニューはトップと同じまとまりに分けた
         tools = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["tools"]
         tool = [t for t in tools if t["url"].endswith("/kosodate/")][0]
         self.assertLessEqual(len(tool["route_desc"]), 14)

@@ -130,7 +130,7 @@ class TestSeikatsuhogoLinks(unittest.TestCase):
 
     def test_menu_home_and_sitemap(self):
         t = (self.out / "seikatsuhogo" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('<a href="../seikatsuhogo/" aria-current="page">生活保護を申請したいとき</a>', t)
+        self.assertIn('<a href="../seikatsuhogo/" aria-current="page">生活保護を申請したい</a>', t)  # 2026-12-06 メニューはトップの入口と同じ短い名前
         self.assertIn('property="og:image"', t)  # 共有の画像（share_meta）
         self.assertIn("Content-Security-Policy", t)
         home = (self.out / "index.html").read_text(encoding="utf-8")

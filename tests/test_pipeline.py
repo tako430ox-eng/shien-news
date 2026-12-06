@@ -1472,7 +1472,7 @@ class TestSearch(unittest.TestCase):
         y = (out / "yachin" / "index.html").read_text(encoding="utf-8")
         self.assertIn('aria-current="page">家賃が払えない', y)
         d = (out / "sasaeru" / "denwa" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('aria-current="true">家族や友人が', d)
+        self.assertIn('aria-current="true">家族・友人を支えたい', d)
         top = (out / "index.html").read_text(encoding="utf-8")
         self.assertIn('href="#help"', top[top.index('<nav class="site-menu"'):])
         # 家賃編の本文を書き込むスクリプトが、メニューのスクリプトを取り違えない（本文のプログラムが先に残る）

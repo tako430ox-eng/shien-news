@@ -153,7 +153,7 @@ class TestShigoto(unittest.TestCase):
 
     def test_linked_from_menu_top_and_shitsugyo(self):
         import build
-        self.assertIn(("shigoto/", "仕事を探す・学び直す"), build.SITE_MENU[0][1])
+        self.assertIn("shigoto/", [path for _, items in build.SITE_MENU for path, _ in items])  # 2026-12-06 メニューはトップと同じまとまりに分けた
         tools = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["tools"]
         # 2026-12-06：後ろに入口が足されても（暮らしを立て直す など）、仕事を探すの入口が残っていることを確かめる
         tool = [t for t in tools if t["url"].rsplit("/", 2)[-2] == "shigoto"][0]

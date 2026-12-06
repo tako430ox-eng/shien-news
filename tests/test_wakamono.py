@@ -81,7 +81,7 @@ class TestWakamono(unittest.TestCase):
         self.assertIn("pages/wakamono/", watch["used_by"])
         for key in ("cfaSoudan", "saposuteNet", "hikikomori", "kyufuQa"):
             self.assertIn(self.m.SRC[key][1], urls, key)
-        self.assertIn(("wakamono/", "若い人が、頼れる人がいなくて困ったとき"), build.SITE_MENU[0][1])
+        self.assertIn("wakamono/", [path for _, items in build.SITE_MENU for path, _ in items])  # 2026-12-06 メニューはトップと同じまとまりに分けた
         tools = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["tools"]
         tool = [t for t in tools if t["url"].endswith("/wakamono/")][0]
         self.assertLessEqual(len(tool["route_desc"]), 14)
