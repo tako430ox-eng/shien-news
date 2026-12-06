@@ -365,7 +365,7 @@ class Site:
         up = "../" * depth
         return f"""<footer class="foot">
   <p>このページは、国の機関の公式ページに出た新着情報を、プログラムで毎日自動で集めて並べたものです。国が作ったページではありません。見出しは公式ページのままで、内容の要約や判断はしていません。申請できるか、いつまでかなどは、必ずリンク先の公式ページか窓口で確かめてください。</p>
-  <p><a href="{up}about.html">このページについて（出典・しくみ・情報源の状態）</a> ・ <a href="{up}feed.xml">新着をRSSで受け取る</a></p>
+  <p><a href="{up}about.html">新着のしくみと出典（情報源の状態）</a> ・ <a href="{up}feed.xml">新着をRSSで受け取る</a></p>
 {self.survey_foot(up)}  <p>情報源から最後に取得できた時刻：{e(self.updated_text())}</p>
 </footer>
 </div>
@@ -476,9 +476,8 @@ class Site:
                '<nav class="chips" aria-label="分野で絞る">']
         cls = ' aria-current="page"' if current is None else ""
         out.append(f'<a class="chip" href="{up}news.html"{cls}>すべて</a>')
+        # 新着が0件の分野も出す（分野のページは必ず作るので、どこからも行けないページを作らない。2026-12-06 内部レビュー B3-02）
         for slug, t in self.topics.items():
-            if not counts.get(slug) and not any(slug in it["topics"] for it in self.talk + self.other):
-                continue
             cls = ' aria-current="page"' if current == slug else ""
             out.append(f'<a class="chip" href="{up}t/{slug}.html"{cls}>{e(t["label"])}<span class="n">新着{counts.get(slug, 0)}件</span></a>')
         out.append("</nav></details>")
@@ -811,9 +810,9 @@ class Site:
         desc = "このページのしくみ、出典、情報源の状態、利用条件について。"
         survey_li = ('<li>感想のアンケート（任意）は、押した人だけが外部のフォームを開きます。くわしくは'
                      '<a href="unei.html#kansou">アンケートについて</a>。</li>') if self.survey() else ""
-        body = [self.head(f"このページについて｜{self.cfg.get('brand', self.cfg['name'])}", desc, "about.html", 0), self.header(0, "about.html")]
+        body = [self.head(f"新着のしくみと出典｜{self.cfg.get('brand', self.cfg['name'])}", desc, "about.html", 0), self.header(0, "about.html")]
         body.append(f"""<main id="main" class="prose">
-<h1 class="h1">このページについて</h1>
+<h1 class="h1">新着のしくみと出典</h1>
 <h2>何をしているページか</h2>
 <p>国の機関の公式ページに出る「新着情報」の一覧を、プログラムが1日2回読みに行き、生活・住まい・仕事・障害・子ども・高齢・外国籍の人などに関わりそうなものだけを選んで並べています。</p>
 <ul>
