@@ -116,7 +116,7 @@ SITE_MENU = [
         ("sasaeru/", "家族・友人を支えたい"),
         ("sake-gamble/", "お酒・ギャンブルの困りごと"),
     ]),
-    ("落ち着いたら・その先のこと", [
+    ("仕事・これからの暮らし", [
         ("shigoto/", "仕事を探す・学び直す"),
         ("tatenaoshi/", "暮らしを立て直す"),
     ]),
@@ -432,7 +432,7 @@ class Site:
         svc = e(sv.get("service", "外部のフォーム"))
         prefill_note = ("どのページから開いたか（家賃・失業・支える人へ・新着）は、最初から選んだ状態で開きます（変えられます）。この選んだ状態はアンケートのアドレスに入っているので、送信しなくても、開いた時点で Google社に伝わります。"
                         if sv.get("page_entry") else
-                        "アンケートは、どのページから開いても何も選ばれていない状態で開きます。どのページを使ったかは、答える人が選びます（開いただけでは伝わりません）。")
+                        "アンケートは、どのページから開いても何も選ばれていない状態で開きます。どのページを使ったかは、答える人が自分で答えます（開いただけでは伝わりません）。")
         return f"""<h2 id="kansou">感想のアンケートについて</h2>
 <ul>
 <li>ページを直すための、任意のアンケートです。答えなくても、どのページもそのまま使えます。</li>
@@ -631,7 +631,7 @@ class Site:
             h = f'\n <h3 class="routes-h" id="routes-{slugs}">{e(heading)}</h3>' if heading else ""
             lists.append(f'{h}\n <ul class="routes">{"".join(row(t) for t in members)}</ul>')
         return f"""<!-- 緊急の相談先は3つの入口の上に1行で（2026-12-02 コタローさんの判断。小さいスマホでも最初の画面に入れるため） -->
-<p class="urgent-line"><a href="{e(self.cfg.get("base_url", "") + "yachin/#safety")}">今夜の寝場所・食べ物がない、命の危険・暴力があるときの相談先</a></p>
+<p class="urgent-line"><a href="{e(self.cfg.get("base_url", "") + "seikatsuhi/#kinkyu")}">今夜の寝場所・食べ物がない、命の危険・暴力があるときの相談先</a></p>
 <section class="routes-sec guides" aria-labelledby="guides-h">
  <h2 id="guides-h">困っていることを選ぶ</h2>{"".join(lists)}
  <ul class="checks" aria-label="このサイトの約束"><li>無料です。登録はいらず、個人の情報も集めません。</li><li>制度の説明は、国などの公式資料で確かめ、出典を付けています。</li></ul>
@@ -645,7 +645,7 @@ class Site:
     ROUTE_GROUPS = [
         ("", "now", ["yachin", "shitsugyo", "seikatsuhi", "seikatsuhogo", "byouki"]),
         ("こんな事情・立場のときも", "also", ["kosodate", "korei", "gaikoku", "shogai", "hanarete", "wakamono", "sasaeru", "sake-gamble"]),
-        ("落ち着いたら・その先のこと", "next", ["shigoto", "tatenaoshi"]),
+        ("仕事・これからの暮らし", "next", ["shigoto", "tatenaoshi"]),
     ]
 
     def route_groups(self, tools: list[dict]) -> list[tuple[str, str, list[dict]]]:

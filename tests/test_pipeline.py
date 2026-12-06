@@ -1661,7 +1661,7 @@ class TestSurvey(unittest.TestCase):
         self.assertFalse(expected - seen, f"公開用HTMLがない: {sorted(expected - seen)}")
         operator = self.read(out, "unei.html")
         self.assertIn("何も選ばれていない状態で開きます", operator)
-        self.assertIn("どのページを使ったかは、答える人が選びます", operator)
+        self.assertIn("どのページを使ったかは、答える人が自分で答えます", operator)
         self.assertNotIn("最初から選んだ状態で開きます", operator)
 
     def test_rejects_bad_settings(self):
