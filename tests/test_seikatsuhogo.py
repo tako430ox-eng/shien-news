@@ -78,7 +78,7 @@ class TestSeikatsuhogo(unittest.TestCase):
     def test_worries_link_to_items(self):
         s = self.sec("shinpai")
         links = re.findall(r'<li class="tool"><a href="#(\w+)">', s)
-        self.assertEqual(links, ["hataraite", "mochiie", "kuruma", "sumai", "shinzoku", "gaikoku"])
+        self.assertEqual(links, ["hataraite", "mochiie", "kuruma", "sumai", "ikenai", "mibun", "shinzoku", "gaikoku"])  # 12/6 進めない理由：窓口に行けない・身分証や口座がない
         for k in links:
             self.assertIn(f'<li id="{k}"><h4>', s)
         # 扶養照会：照会しない例と、最後は福祉事務所が判断すること
@@ -136,6 +136,21 @@ class TestSeikatsuhogoLinks(unittest.TestCase):
         home = (self.out / "index.html").read_text(encoding="utf-8")
         self.assertIn('seikatsuhogo/"><span class="route-ico">', home)
         self.assertIn("seikatsuhogo/", (self.out / "sitemap.xml").read_text(encoding="utf-8"))
+
+
+class TestBlockers20261206(unittest.TestCase):
+    """12/6 進めない理由：窓口に行けない・身分証や口座がない（docs/review-20261206-public.md）"""
+    def test_ikenai_mibun(self):
+        import make_seikatsuhogo, make_tatenaoshi, make_seikatsuhi
+        t = make_seikatsuhogo.render()["index.html"] if hasattr(make_seikatsuhogo, "render") else ""
+        t = t or (ROOT / "pages" / "seikatsuhogo" / "index.html").read_text(encoding="utf-8")
+        for must in ('id="ikenai"', "口頭で申請", 'id="say_ikenai"', 'id="mibun"', "窓口で受け取れる", 'id="say_mibun"'):
+            self.assertIn(must, t, must)
+        tn = (ROOT / "pages" / "tatenaoshi" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("保証人を付けることを条件にせず", tn)
+        sh = (ROOT / "pages" / "seikatsuhi" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("本人確認書類", sh)
+        self.assertIn("seikatsuhogo/#ikenai", sh)
 
 
 if __name__ == "__main__":

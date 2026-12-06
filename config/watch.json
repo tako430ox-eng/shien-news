@@ -737,6 +737,26 @@
   {
    "url": "https://www.jasso.go.jp/shogakukin/moshikomi/rinji/kakei_kyuhen/index.html",
    "what": "日本学生支援機構：家計急変採用－給付奨学金（申込みの時期と進学後3か月の期限、/wakamono/）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/content/000731221.pdf",
+   "what": "厚生労働省 事務連絡：保護の要否判定等における弾力的な運用について（口頭申請・現在地保護。/seikatsuhogo/）"
+  },
+  {
+   "url": "https://www.city.kawaguchi.lg.jp/material/files/group/40/shiori.pdf",
+   "what": "川口市：生活保護のしおり（来所できないときの訪問。/seikatsuhogo/）"
+  },
+  {
+   "url": "https://www.city.soka.saitama.jp/cont/s1509/siori.pdf",
+   "what": "草加市：生活保護のしおり（来られないとき、窓口での支給。/seikatsuhogo/）"
+  },
+  {
+   "url": "https://www.mlit.go.jp/jutakukentiku/house/content/001897237.pdf",
+   "what": "国土交通省：認定家賃債務保証業者制度の概要（/tatenaoshi/）"
+  },
+  {
+   "url": "https://www.post.japanpost.jp/question/690.html",
+   "what": "日本郵便：郵便局留の受け取りに必要なもの（/seikatsuhi/）"
   }
  ],
  "ignore": [
