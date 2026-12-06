@@ -290,6 +290,39 @@ test('仕事：別のタブで新しく保存されたら、黙って上書き�
   await ctx.close();
 });
 
+test('仕事：上書きの確認を出したあとに別のタブがもう一度保存したら、古い確認では上書きせず確かめ直す（2026-12-06 点検）', async () => {
+  const [ctx, A, B] = await twoTabs();
+  await A.goto(SH()); await A.fill('#m_sagyo', '古い'); await A.click('#saveBtn');
+  await B.goto(SH()); await B.click('#resumeOpen'); await B.fill('#m_sagyo', 'Bの1回目'); await B.click('#saveBtn');
+  await settle(A);
+  await A.fill('#m_sagyo', 'Aの書き足し'); await A.click('#saveBtn');
+  assert.equal(await A.isVisible('#overwriteRow'), true, 'A に上書きの確認が出る');
+  await B.fill('#m_sagyo', 'Bの2回目'); await B.click('#saveBtn');
+  assert.equal(await shStored(B), 'Bの2回目');
+  await A.click('#overwriteYes');
+  assert.equal(await shStored(A), 'Bの2回目', '古い確認では、B のあとの保存を消さない');
+  assert.equal(await A.isVisible('#overwriteRow'), true, '確かめ直す');
+  assert.match(await A.textContent('#overwriteMsg'), /さらに新しく/);
+  assert.equal(await A.inputValue('#m_sagyo'), 'Aの書き足し', 'A の画面の内容は残る');
+  await A.click('#overwriteYes');
+  assert.equal(await shStored(A), 'Aの書き足し', '確かめ直したうえでなら上書きできる');
+  await ctx.close();
+});
+
+test('仕事：上書きの確認を出したあとに別のタブで消されたら、確認を押しても書かない（2026-12-06 点検）', async () => {
+  const [ctx, A, B] = await twoTabs();
+  await A.goto(SH()); await A.fill('#m_sagyo', '古い'); await A.click('#saveBtn');
+  await B.goto(SH());
+  await B.fill('#m_sagyo', 'Bの内容'); await B.click('#saveBtn');
+  assert.equal(await B.isVisible('#overwriteRow'), true);
+  await A.click('#saveDelete');
+  await B.click('#overwriteYes');
+  assert.equal(await shStored(B), null, '消された保存のあとに、確認だけで書かない');
+  assert.equal(await B.isVisible('#overwriteRow'), false);
+  assert.equal(await B.inputValue('#m_sagyo'), 'Bの内容', 'B の画面の内容は残る');
+  await ctx.close();
+});
+
 test('仕事：消すのはこのページの保存だけで、家賃編の保存は残る', async () => {
   const [ctx, A] = await twoTabs();
   await A.goto(Y()); await A.fill('#city', '〇〇市'); await A.click('#saveBtn');
