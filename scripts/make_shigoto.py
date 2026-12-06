@@ -59,8 +59,8 @@ SRC = {
                    "https://www.hellowork.mhlw.go.jp/doc/tokutei_ippan.pdf", "2026-12-05"),
     "senmonPdf": ("ハローワーク：専門実践教育訓練の「教育訓練給付金」のご案内（PL080801保02。適用対象期間の延長、受給資格確認は受講開始日の2週間前まで。支給申請は受講開始日から6か月ごとの期間の末日の翌日から1か月以内、修了日の属する期間は修了日の翌日から1か月以内）",
                   "https://www.hellowork.mhlw.go.jp/doc/senmonjissenkyouikukunrennokyuuhunogoannai.pdf", "2026-12-05"),
-    "jikou": ("厚生労働省・都道府県労働局・ハローワーク：雇用保険の給付金は、2年の時効の期間内であれば、支給申請が可能です（LL070401保05。一般教育訓練の教育訓練給付金は、修了日の翌日から1か月以内が申請期限、2年を経過する日が時効）",
-              "https://www.mhlw.go.jp/content/001465318.pdf", "2026-12-05"),
+    "jikou": ("厚生労働省・都道府県労働局・ハローワーク：申請期限が過ぎたことにより給付を受けられなかった方へ（雇用保険の給付金は、2年の時効の期間内であれば、支給申請が可能です。LL071001保01。一般教育訓練の教育訓練給付金は、修了日の翌日から1か月以内が申請期限、2年を経過する日が時効。2026-12-06 旧資料 001465318.pdf が取得できず差し替え）",
+              "https://www.mhlw.go.jp/content/001571595.pdf", "2026-12-06"),
     "jobtag": ("厚生労働省：職業情報提供サイト（job tag）個人での利用（仕事の内容・スキル・資格などから職業を検索、経験した職業と希望する職業の比較、職業興味検査など）",
                "https://shigoto.mhlw.go.jp/User/personaluse", "2026-12-05"),
     "jobcard": ("厚生労働省：マイジョブ・カード 求職者の方へ（職歴やスキルの整理、履歴書・職務経歴書の作成・編集。作成・編集にはアカウント登録が必要）",
@@ -497,7 +497,8 @@ SCRIPT = r"""<script>
   var dirty = false;       // 開いた・保存したあとに書き換えたか
   function readRaw() { try { return localStorage.getItem(KEY); } catch (e) { return undefined; } }
   function epochNow() { try { var v = localStorage.getItem(EPOCH_KEY); return typeof v === "string" && /^[a-z0-9]{1,40}$/.test(v) ? v : "0"; } catch (e) { return "0"; } }
-  function newEpoch() { try { localStorage.setItem(EPOCH_KEY, Date.now().toString(36) + Math.random().toString(36).slice(2, 10)); } catch (e) {} }
+  // 新しい世代を書き、書けたかを読み直して確かめる。書けなければ null（2026-12-06 公開版レビュー 中3：容量不足などの失敗を無視しない）
+  function newEpoch() { var v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); try { localStorage.setItem(EPOCH_KEY, v); return localStorage.getItem(EPOCH_KEY) === v ? v : null; } catch (e) { return null; } }
   // 保存データ。古い世代（消される前の内容を知っていた画面が書いたもの）なら消して null を返す。形が合わないものはそのまま返す
   function liveRaw() {
     var raw = readRaw();
@@ -626,14 +627,17 @@ SCRIPT = r"""<script>
   }
   function deleteSaved() {
     var ok = true;
-    newEpoch();  // 先に世代を変える。別のタブが消す前の内容を書いても使われない
+    var ep = newEpoch();  // 先に世代を変える。別のタブが消す前の内容を書いても使われない
     try { localStorage.removeItem(KEY); } catch (e) { ok = false; }
     if (ok && readRaw() !== null) ok = false;
+    if (!ep) ep = newEpoch();  // 容量がいっぱいで書けなかったときは、本体を消して空いたあとにもう一度（待つ処理はない）
     unlink();
     clearScreen();
     hideOverwrite();
     updateResume();
-    say(ok ? "この端末に保存した相談メモと、画面の内容を消しました。印刷した紙やコピーした先、閲覧履歴は残ります。"
+    // 世代を書けなかったときは、別の画面からの書き戻しを防げたとは言わない（案内はこのページの保存のことだけにする）
+    say(ok && !ep ? "画面の内容と、この端末に保存した相談メモを消しました。ただ、ブラウザの空き容量などのため、ほかに開いている画面から消す前の内容が保存し直されるのを防ぐ印を残せませんでした。ほかにこのページを開いている画面があれば、保存せずに閉じてください。印刷した紙やコピーした先、閲覧履歴は残ります。"
+      : ok ? "この端末に保存した相談メモと、画面の内容を消しました。印刷した紙やコピーした先、閲覧履歴は残ります。"
       : "画面の内容は消しましたが、保存した内容を消せませんでした。少し時間をおいて、もう一度「保存した内容を消す」を押してください。");
   }
   function clearMemo() {
