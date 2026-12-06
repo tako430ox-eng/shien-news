@@ -125,7 +125,7 @@ class TestByouki(unittest.TestCase):
     def test_key_cautions_are_present(self):
         k = self.section("kyugyo")
         self.assertIn("退職日に出勤すると、退職後の分は受けられません", k)
-        self.assertIn("<b>2年</b>で時効", k)
+        self.assertIn("その翌日から2年</b>で時効", k)
         self.assertIn("通算1年6か月", k)
         n = self.section("nagaku")
         self.assertIn("さかのぼって申請しても、障害基礎年金の条件には数えられません", n)

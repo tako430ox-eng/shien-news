@@ -60,11 +60,24 @@ test('期限：健康保険が「分からない」・未回答なら「会社�
   }
   assert.ok(!api.deadlines({kenpo: 'company', ins: 'yes'}, D('2026-11-30')).some(d => /だった場合/.test(d.what)));
 });
-test('期限：もともと国保・家族の扶養の人には切り替えの期限を出さない', () => {
+test('期限：もともと国保・家族の扶養の人には健康保険の切り替えの期限を出さず、年金は「厚生年金だった場合」で残す（2026-12-06 点検）', () => {
   for (const kenpo of ['kokuho', 'family']) {
     const ds = api.deadlines({kenpo, ins: 'yes'}, D('2026-11-30'));
-    assert.ok(!ds.some(d => /国民健康保険|国民年金|任意継続/.test(d.what)), kenpo);
+    assert.ok(!ds.some(d => /国民健康保険|任意継続/.test(d.what)), kenpo);
+    const n = ds.filter(d => /国民年金/.test(d.what));
+    assert.equal(n.length, 1, kenpo);
+    assert.match(n[0].what, /（厚生年金に入っていた場合）/);
   }
+});
+test('計画：もともと国保・家族の扶養でも、厚生年金だった人の年金の手続きを出す（建設国保＋厚生年金など。2026-12-06 点検）', () => {
+  for (const kenpo of ['kokuho', 'family']) {
+    const p = api.plan({why: 'self', kenpo, ins: 'yes', money: 'ok'}, D('2026-11-25'), D('2026-11-26'));
+    const line = all(p).find(x => /厚生年金だったなら、年金の手続きをする/.test(x));
+    assert.ok(line, kenpo);
+    assert.match(line, /国民年金に切り替える/);
+  }
+  const u = api.plan({why: 'self', kenpo: 'unknown', ins: 'yes', money: 'ok'}, D('2026-11-25'), D('2026-11-26'));
+  assert.ok(all(u).some(x => /厚生年金に入っていたかを確かめる/.test(x)));
 });
 test('期限：雇用保険に入っていなかった人には受給期間を出さない', () => {
   assert.ok(!api.deadlines({kenpo: 'company', ins: 'no'}, D('2026-11-30')).some(d => /受給期間/.test(d.what)));

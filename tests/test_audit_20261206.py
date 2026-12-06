@@ -76,5 +76,47 @@ class TestAudit20261206Urgent(unittest.TestCase):
             self.assertIn(must, t)
 
 
+class TestAudit20261206Benefits(unittest.TestCase):
+    """③ 給付の対象・期限を誤解させる文。"""
+
+    def test_byouki_partial_pay_jikou_nyuin_teishutsu(self):
+        t = html("byouki")
+        k = section(t, "kyugyo")
+        self.assertIn("差額が出ます", k)
+        self.assertIn("日ごとに、その翌日から2年", k)
+        self.assertIn("減っています", k)
+        self.assertIn("入院と外来で別", section(t, "iryouhi"))
+        n = section(t, "nagaku")
+        self.assertIn("第3号被保険者", n)
+        self.assertIn("請求書の出し先", n)
+
+    def test_kosodate_disability_age(self):
+        self.assertIn("法令で決められた程度の障害がある子どもは20歳未満", html("kosodate"))
+        self.assertNotIn("（障害のある子どもは20歳未満）", html("kosodate"))
+
+    def test_shogai_18_19_and_meals(self):
+        t = html("shogai")
+        self.assertIn("施設に入所する18歳・19歳", t)
+        self.assertIn("20歳以上で入所施設", t)
+        self.assertIn("食費・光熱水費などは別", t)
+
+    def test_sasaeru_tenkyo_appeal_deadlines(self):
+        t = html("sasaeru/oya-yachin")
+        self.assertIn("家計全体の支出が減る", t)
+        self.assertIn("2年以内", t)
+        self.assertNotIn("家賃の安い住まいへの引っ越し費用の補助", t)
+        for p in ("sasaeru/seikatsuhogo", "seikatsuhogo"):
+            self.assertIn("決定した機関によって申し立て先が違う", html(p), p)
+        s = html("sasaeru/shitsugyo-yachin")
+        self.assertIn("任意継続の申し出は20日以内で、会社の健康保険だった人だけ", s)
+
+    def test_wakamono_month_and_school(self):
+        t = section(html("wakamono"), "gakuhi")
+        self.assertIn("申し込んだ月の分から", t)
+        self.assertIn("振り込まれるという意味ではありません", t)
+        self.assertIn("入学した月の分から", t)
+        self.assertIn("納付を待ってもらえるか", t)
+
+
 if __name__ == "__main__":
     unittest.main()
