@@ -447,7 +447,9 @@ test('M1 仕事：B が読んだ後に A が消し、A を閉じ、B が書い�
 // 2026-12-06 内部レビュー C-01：ページ内のリンク（#…）を押してから「すぐ閉じる」を押し、「戻る」を押しても、
 // 暴力から離れたあと・家賃編に戻らない（ページ内のリンクが履歴を増やすと、置き換わるのは最後の1件だけになっていた）。
 // 2026-12-06 本人の決定で若い人のページにも置いた（C-06）。
-for (const [page, link] of [['hanarete/', '#konseki'], ['hanarete/', '#kinkyu'], ['yachin/', '#evict'], ['wakamono/', '#kinkyu'], ['wakamono/', '#denwa']]) {
+for (const [page, link] of [['hanarete/', '#konseki'], ['hanarete/', '#kinkyu'], ['yachin/', '#evict'], ['wakamono/', '#kinkyu'], ['wakamono/', '#denwa'],
+  // 同じ日の本人の決定で、ほかの相談のページにも置いた（scripts/quick_exit.py）。型の違うページを1つずつ
+  ['seikatsuhi/', '#kinkyu'], ['seikatsuhi/', '#shokuhi'], ['seikatsuhogo/', '#kinkyu'], ['shitsugyo/', '#kinkyu'], ['shigoto/', '#kinkyu'], ['byouki/', '#denwa'], ['sasaeru/denwa/', '#kinkyu']]) {
   test(`内部レビュー C-01：${page} で ${link} を押してから すぐ閉じる → 戻る でこのページに戻らない`, async () => {
     const ctx = await browser.newContext();
     await ctx.route('**/*', route => {

@@ -21,6 +21,7 @@ from __future__ import annotations
 import html
 from pathlib import Path
 
+from quick_exit import add_note, with_exit
 from make_shitsugyo import LOGO, more, say
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -140,10 +141,11 @@ SAFETY = f"""<div class="notice" id="kinkyu">
 <li>暴力などの危険が迫り、警察にすぐ来てほしいとき：<a href="tel:110">110番</a></li>
 <li>けがや急病で、救急車が必要なとき：<a href="tel:119">119番</a></li>
 <li>死にたいほどつらいとき・話を聞いてほしいとき：よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間。福島県からは <a href="tel:0120279226">0120-279-226</a>、050で始まるIP電話からは <a href="tel:05036550279">050-3655-0279</a>）。ほかの<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>、声を出せないときは<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/sns/" rel="noopener">SNS・チャットの相談窓口</a>もあります（どちらも、まもろうよ こころ・厚生労働省）。</li>
-<li>暴力から逃げたいとき：DV相談＋ <a href="tel:0120279889">0120-279-889</a>（電話は24時間受付。<a href="https://soudanplus.jp/" rel="noopener">チャット</a>は12時〜22時）。近くの相談窓口につながる DV相談ナビは <a href="tel:%238008">#8008</a>（受付時間は窓口ごとに違います）。どちらも内閣府です。暴力から逃げていて今夜泊まる場所がないときは、DV相談＋に「今夜泊まる場所がありません」と伝えると、子どもと一緒に一時保護を受けられることがあります（内閣府）。住所を知られないための手続きなど、そのあとのことは<a href="../hanarete/">暴力から離れたあと</a>にあります（このページには「すぐ閉じる」がありません）。</li>
+<li>暴力から逃げたいとき：DV相談＋ <a href="tel:0120279889">0120-279-889</a>（電話は24時間受付。<a href="https://soudanplus.jp/" rel="noopener">チャット</a>は12時〜22時）。近くの相談窓口につながる DV相談ナビは <a href="tel:%238008">#8008</a>（受付時間は窓口ごとに違います）。どちらも内閣府です。暴力から逃げていて今夜泊まる場所がないときは、DV相談＋に「今夜泊まる場所がありません」と伝えると、子どもと一緒に一時保護を受けられることがあります（内閣府）。住所を知られないための手続きなど、そのあとのことは<a href="../hanarete/">暴力から離れたあと</a>にあります。</li>
 </ul>
 <p>今日・明日の食べ物やお金がないときは、下の「{'<a href="#shokuhi">今日・明日の食べ物やお金がない</a>'}」へ進んでください。</p>
 </div>"""
+SAFETY = add_note(SAFETY)
 
 # ---------------------------------------------------------------- 困りごとを選ぶ（リンクなので、スクリプトが動かなくても使える）
 CHOICES = [
@@ -443,7 +445,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": page}
+    return {"index.html": with_exit(page)}
 
 
 def main() -> None:

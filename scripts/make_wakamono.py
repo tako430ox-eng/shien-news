@@ -20,7 +20,7 @@ from pathlib import Path
 
 from make_shitsugyo import LOGO, say
 from make_seikatsuhi import SCRIPT as _SCRIPT, a, e, nexts, today
-from make_hanarete import EXIT_SCRIPT, EXIT_URL
+from quick_exit import EXIT_SCRIPT, EXIT_URL
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "pages" / "wakamono"

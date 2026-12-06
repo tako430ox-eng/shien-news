@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from quick_exit import add_note, with_exit
 
 from make_shitsugyo import LOGO, say
 from make_seikatsuhi import SCRIPT as _SCRIPT, a, e, nexts, today
@@ -86,6 +87,7 @@ SAFETY = f"""<div class="notice" id="kinkyu">
 <li>家族などから暴力をふるわれる、年金やお金を勝手に使われるとき：市区町村の高齢の人の担当か、地域包括支援センターに相談できます（厚生労働省）。危険が迫っているときは110番です。</li>
 </ul>
 </div>"""
+SAFETY = add_note(SAFETY)
 
 CHOICES = [
     ("kyufukin", "年金が少なく、毎月の生活費が足りない", "年金生活者支援給付金を確かめる"),
@@ -241,7 +243,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": page}
+    return {"index.html": with_exit(page)}
 
 
 def main() -> None:

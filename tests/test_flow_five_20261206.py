@@ -28,7 +28,7 @@ class TestFlowFive(unittest.TestCase):
         self.assertIn("暴力から避難していて、住民票を移せないとき", page("kosodate/index.html"))
         h = page("hanarete/index.html")
         self.assertIn("住民票のある町へ行くのが危ないとき", h)
-        self.assertIn("「すぐ閉じる」がないものがあります", h)
+        self.assertIn("にも、画面の下に「すぐ閉じる」があります", h)
         self.assertIn('href="../seikatsuhi/#shokuhi"', h)
         self.assertNotIn("<textarea", h)  # /hanarete/ の決まり：入力欄なし
         self.assertIn('href="../hanarete/"', page("seikatsuhi/index.html"))

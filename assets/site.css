@@ -402,6 +402,7 @@ main > .urgent-line + .routes-sec { margin-top: calc(-1 * var(--s-2)); }
 .exit-btn { display: inline-flex; align-items: center; min-height: var(--tap); padding: 2px 16px; font-weight: 700; text-decoration: none;
   background: var(--c-surface); color: var(--c-ink); border: 2px solid var(--c-ink); border-radius: var(--r-sm); white-space: nowrap; }
 .exit-btn:hover { text-decoration: underline; }
-body.has-exit-dock { padding-bottom: calc(var(--tap) + 16px + env(safe-area-inset-bottom, 0px)); }
-body.has-exit-dock :target, body.has-exit-dock :focus { scroll-margin-bottom: calc(var(--tap) + 24px); }
+/* 文字を大きくすると帯も高くなるので、rem でも下限を取る（2026-12-06：320px・文字2倍で帯 79px、キーボードで動かした部品が帯に隠れていた） */
+body.has-exit-dock { padding-bottom: calc(max(var(--tap) + 16px, 3rem) + env(safe-area-inset-bottom, 0px)); }
+body.has-exit-dock :target, body.has-exit-dock :focus { scroll-margin-bottom: max(calc(var(--tap) + 24px), 3.5rem); }
 @media print { .exit-dock { display: none; } body.has-exit-dock { padding-bottom: 0; } }

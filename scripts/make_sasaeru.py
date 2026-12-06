@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import html
 from pathlib import Path
+from quick_exit import add_note, with_exit
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "pages" / "sasaeru"
@@ -116,6 +117,7 @@ SAFETY = ('<div class="notice" id="kinkyu">'
           '<li>受付：夜間や休日に電話がつながる窓口は、地域によって違います。</li>'
           '</ul>'
           '<p><a href="{up}sasaeru/seikatsuhogo/">生活保護の相談のしかた</a></p></div>')
+SAFETY = add_note(SAFETY)
 
 YACHIN = '<a class="cta" href="{up}yachin/">家賃が払えないときの道具を、本人と一緒に開く</a>'
 
@@ -146,7 +148,7 @@ def page(path: str, title: str, h1: str, lead: str, desc: str, body: str, srcs: 
         crumbs = (f'<a href="{up}">トップ</a><span aria-hidden="true">/</span><a href="{up}sasaeru/">支える人へ</a>'
                   f'<span aria-hidden="true">/</span><span aria-current="page">{e(CRUMB[slug])}</span>')
         end = f'<div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="{up}sasaeru/#basho">支えたい場面の一覧へ</a></div>'
-    return f"""<!doctype html>
+    return with_exit(f"""<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -191,7 +193,7 @@ def page(path: str, title: str, h1: str, lead: str, desc: str, body: str, srcs: 
 {COPY_JS if 'class="copy"' in body else ""}
 </body>
 </html>
-"""
+""")
 
 
 _SAY_N = [0]

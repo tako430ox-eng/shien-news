@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/menu.css">
 </head>
-<body>
+<body class="has-exit-dock">
 <a class="skip" href="#main">本文へ</a>
 <div class="page">
 <div class="brandrow topbar"><svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 3.5 V20" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linecap="round"/><path d="M17 5 L25 18.5 H17 Z" fill="var(--c-sign-ink)"/><path d="M13 9 L7 18.5 H13 Z" fill="var(--c-sign-accent)"/><path d="M3.5 21 H26.5 L22.5 27 H7.5 Z" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linejoin="round"/></svg><span class="brandname"><a class="brand" href="../">くらしの助け舟</a><span class="tag">外国籍の人へ</span></span><!--site-menu--></div>
@@ -38,6 +38,8 @@
 <li>死にたいほどつらいとき・話を聞いてほしいとき：よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（福島県からは <a href="tel:0120279226">0120-279-226</a>、050で始まるIP電話からは <a href="tel:05036550279">050-3655-0279</a>）。日本語の相談は24時間です（厚生労働省）。<b>外国語の相談は10時から22時まで</b>で、音声の案内で<b>2</b>を押します。どの日にどの言葉で話せるかは、<a href="https://www.since2011.net/yorisoi/n2/" rel="noopener">運営元の予定表</a>で確かめてください（よりそいホットライン）。</li>
 <li>夫・妻・パートナーの暴力から逃げたいとき：DV相談＋ <a href="tel:0120279889">0120-279-889</a>（24時間。内閣府）。<b>電話は日本語だけ</b>です。外国語で相談したいときは、<a href="https://soudanplus.jp/en/" rel="noopener">DV相談＋のチャット</a>（12時〜22時、10の言葉）を使えます（DV相談＋）。</li>
 </ul>
+<p class="notice-h">人に見られたくないとき</p>
+<p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）は消えません。</p>
 </div>
 <main id="main" class="prose">
 <p>日本で暮らしていて困ったとき、外国語で相談できる国の窓口があります。困っていることを一つ選んでください。</p>
@@ -170,6 +172,35 @@
   // 困りごとのアドレス（#shokuhi など）で開いたときは、その段だけを出す
   var first = location.hash ? location.hash.slice(1) : "";
   if (ids.indexOf(first) >= 0) showOnly(first, false);
+})();
+</script>
+<div class="exit-dock"><a class="exit-btn" id="quickExit" href="https://tenki.jp/" rel="noreferrer" aria-describedby="konseki">すぐ閉じる</a></div>
+<script>
+(function () {
+  "use strict";
+  // ページ内のリンク（#…）は、履歴を増やさずに移る。増えると「すぐ閉じる」で置き換わるのは最後の1件だけになり、
+  // 「戻る」でこのページに戻れてしまう（2026-12-06 内部レビュー C-01）。ほかの処理が止めたクリックと、新しいタブで開く操作には触れない。
+  document.addEventListener("click", function (ev) {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var a = ev.target.closest && ev.target.closest('a[href^="#"]');
+    if (!a || !history.replaceState) return;
+    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    var t = id ? document.getElementById(id) : null;
+    if (!t) return;
+    ev.preventDefault();
+    history.replaceState(history.state, "", "#" + id);
+    for (var p = t; p; p = p.parentElement) { if (p.tagName === "DETAILS") p.open = true; }
+    if (!t.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName)) t.setAttribute("tabindex", "-1");
+    t.scrollIntoView({ block: "start" });
+    try { t.focus({ preventScroll: true }); } catch (e) {}
+  });
+  // すぐ閉じる：今のページの履歴を置き換えて天気予報のページへ移る（戻るボタンでこのページに戻りにくくする）。
+  // 閲覧履歴そのものは消せないので、説明（#konseki）では消えると言わない。失敗しても、リンクとして必ず移る。
+  var qe = document.getElementById("quickExit");
+  if (qe) qe.addEventListener("click", function (ev) {
+    try { ev.preventDefault(); document.body.innerHTML = ""; window.location.replace("https://tenki.jp/"); }
+    catch (err) { window.location.href = "https://tenki.jp/"; }
+  });
 })();
 </script>
 </body>

@@ -25,6 +25,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from quick_exit import add_note, with_exit
 
 from make_seikatsuhi import SRC as SEI_SRC, a, e, facts, nexts, today
 from make_shitsugyo import LOGO, SRC as SHI_SRC, say
@@ -112,6 +113,7 @@ SAFETY = f"""<div class="notice" id="kinkyu">
 <li>死にたいほどつらいとき・話を聞いてほしいとき：よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間）。ほかの<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>もあります（まもろうよ こころ・厚生労働省）。</li>
 </ul>
 </div>"""
+SAFETY = add_note(SAFETY, '保存した相談メモも消えません。消すときは、相談メモの「保存した内容を消す」を押してください。')
 
 # ---------------------------------------------------------------- したいことを選ぶ（リンクなので、スクリプトが動かなくても使える）
 # (id, 入口の名前, 説明, メモの「相談で確かめたいこと」)
@@ -836,7 +838,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": page}
+    return {"index.html": with_exit(page)}
 
 
 def main() -> None:

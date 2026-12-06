@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from quick_exit import add_note, with_exit
 
 from make_shitsugyo import LOGO, say
 from make_seikatsuhi import SCRIPT as _SCRIPT, a, e, nexts, today
@@ -111,6 +112,7 @@ SAFETY = f"""<div class="notice" id="kinkyu">
 <li>子どもが虐待を受けているかもしれないとき：児童相談所 虐待対応ダイヤル <a href="tel:189">189</a>（近くの児童相談所につながります。一部のIP電話からはつながりません）。子育てや親子のことで悩んで、つらいときは、<a href="https://kodomoshien.cfa.go.jp/no-gyakutai/oyako-line/" rel="noopener">親子のための相談LINE</a>でも相談できます（受付時間は地域ごとに違います）。どちらもこども家庭庁です。</li>
 </ul>
 </div>"""
+SAFETY = add_note(SAFETY)
 
 CHOICES = [
     ("hitorioya", "ひとり親になった・ひとりで子どもを育てている", "手当と、ひとり親の支援を市区町村で聞く"),
@@ -293,7 +295,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": page}
+    return {"index.html": with_exit(page)}
 
 
 def main() -> None:

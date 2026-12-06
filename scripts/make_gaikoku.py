@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from quick_exit import add_note, with_exit
 
 from make_shitsugyo import LOGO, say
 from make_seikatsuhi import SCRIPT as _SCRIPT, a, e, nexts, today
@@ -87,6 +88,7 @@ SAFETY = f"""<div class="notice" id="kinkyu">
 <li>夫・妻・パートナーの暴力から逃げたいとき：DV相談＋ <a href="tel:0120279889">0120-279-889</a>（24時間。内閣府）。<b>電話は日本語だけ</b>です。外国語で相談したいときは、{a(SRC["dvPlusEn"][1], "DV相談＋のチャット")}（12時〜22時、10の言葉）を使えます（DV相談＋）。</li>
 </ul>
 </div>"""
+SAFETY = add_note(SAFETY)
 
 CHOICES = [
     ("doko", "どこに相談すればよいか分からない", "外国語で話せる国の窓口（FRESC）に電話する"),
@@ -232,7 +234,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": page}
+    return {"index.html": with_exit(page)}
 
 
 def main() -> None:

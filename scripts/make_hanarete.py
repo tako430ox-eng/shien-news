@@ -29,7 +29,7 @@ OUT = ROOT / "pages" / "hanarete"
 BASE = "https://tako430ox-eng.github.io/shien-news/"
 PATH = "hanarete/"
 UPDATED = "2026年12月6日"
-EXIT_URL = "https://tenki.jp/"
+from quick_exit import EXIT_SCRIPT, EXIT_URL  # noqa: E402
 
 SRC = {
     "dvPlus": ("内閣府：DV相談＋（電話 0120-279-889 は24時間受付、チャットは12時〜22時、チャットは10か国語。プラス相談箱は24時間受付。男性の相談にも対応し、毎週日曜15時〜21時は専用回線）",
@@ -106,7 +106,7 @@ KONSEKI = """<div class="notice" id="konseki">
 <li>ただし、このページを開いたことは、ブラウザの閲覧履歴に残ります。場面を選ぶと、ページのアドレスの末尾（「#jusho」など）が変わり、その形でも履歴に残ることがあります。相手が見るかもしれない端末では、履歴を残さない機能（プライベートブラウズなど）を使うか、履歴からこのページを消してください（方法はブラウザによって違います）。</li>
 <li>このページの電話番号を押してかけると、スマホの発信履歴に残ります。家族で同じ契約のときは、通話の明細に番号が載ることもあります。相手が見るかもしれないときは、かけたあとで発信履歴を消すか、ほかの電話を使うことも考えてください（当サイトの判断です）。</li>
 <li>スマホの位置情報の共有や、相手が知っているアカウントのことは、相談の窓口で一緒に確かめてください（当サイトの判断です）。</li>
-<li>このページからリンクで開くほかのページ（生活保護・子育て・住まいなど）には、「すぐ閉じる」がないものがあります。「すぐ閉じる」のあとでブラウザの「戻る」を押すと、このサイトの前のページが開くことがあります。</li>
+<li>このページからリンクで開くほかの相談のページ（生活保護・子育て・住まいなど）にも、画面の下に「すぐ閉じる」があります。トップ・新着の一覧・運営者のページにはありません。「すぐ閉じる」のあとでブラウザの「戻る」を押すと、このサイトの前のページが開くことがあります。</li>
 </ul>
 </div>"""
 
@@ -245,31 +245,6 @@ BODY = "\n".join([
     KONSEKI, TOOL, SODAN, JUSHO, OKANE, HOURITSU, KODOMO, KAZOKU, COMMON,
 ])
 
-EXIT_SCRIPT = f"""
-  // ページ内のリンク（#…）は、履歴を増やさずに移る。増えると「すぐ閉じる」で置き換わるのは最後の1件だけになり、
-  // 「戻る」でこのページに戻れてしまう（2026-12-06 内部レビュー C-01）。ほかの処理が止めたクリックと、新しいタブで開く操作には触れない。
-  document.addEventListener("click", function (ev) {{
-    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-    var a = ev.target.closest && ev.target.closest('a[href^="#"]');
-    if (!a || !history.replaceState) return;
-    var id = decodeURIComponent(a.getAttribute("href").slice(1));
-    var t = id ? document.getElementById(id) : null;
-    if (!t) return;
-    ev.preventDefault();
-    history.replaceState(history.state, "", "#" + id);
-    for (var p = t; p; p = p.parentElement) {{ if (p.tagName === "DETAILS") p.open = true; }}
-    if (!t.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName)) t.setAttribute("tabindex", "-1");
-    t.scrollIntoView({{ block: "start" }});
-    try {{ t.focus({{ preventScroll: true }}); }} catch (e) {{}}
-  }});
-  // すぐ閉じる：今のページの履歴を置き換えて天気予報のページへ移る（戻るボタンでこのページに戻りにくくする）。
-  // 閲覧履歴そのものは消せないので、説明（#konseki）では消えると言わない。失敗しても、リンクとして必ず移る。
-  var qe = document.getElementById("quickExit");
-  if (qe) qe.addEventListener("click", function (ev) {{
-    try {{ ev.preventDefault(); document.body.innerHTML = ""; window.location.replace("{EXIT_URL}"); }}
-    catch (err) {{ window.location.href = "{EXIT_URL}"; }}
-  }});
-"""
 SCRIPT = _SCRIPT.replace("__SEIKATSUHI_TEST__", "__HANARETE_TEST__").replace("})();\n</script>", EXIT_SCRIPT + "})();\n</script>")
 
 

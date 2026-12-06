@@ -19,6 +19,7 @@ from __future__ import annotations
 import html
 from pathlib import Path
 
+from quick_exit import add_note, with_exit
 from make_shitsugyo import LOGO, say
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -118,6 +119,7 @@ SAFETY = f"""<div class="notice" id="kinkyu">
 <li>暴力から逃げたいとき：DV相談＋ <a href="tel:0120279889">0120-279-889</a>（電話は24時間受付。<a href="https://soudanplus.jp/" rel="noopener">チャット</a>は12時〜22時）。近くの相談窓口につながる DV相談ナビは <a href="tel:%238008">#8008</a>（受付時間は窓口ごとに違います）。どちらも内閣府です。逃げた先でも、生活保護の相談はできます。居場所を知られたくない事情は、福祉事務所に伝えてください。</li>
 </ul>
 </div>"""
+SAFETY = add_note(SAFETY)
 
 # ---------------------------------------------------------------- A. 今日やること
 TODAY = f"""<section id="kyou" class="stack" aria-labelledby="kyou-h">
@@ -366,7 +368,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": page}
+    return {"index.html": with_exit(page)}
 
 
 def main() -> None:
