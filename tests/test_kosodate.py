@@ -100,5 +100,13 @@ class TestKosodate(unittest.TestCase):
         self.assertIn(tool["route_icon"], build.Site.ROUTE_ICONS)
 
 
+    def test_high_school_20261206(self):
+        """高校生の子の学費（12/6 内部レビュー B2-16）。"""
+        t = self.text
+        g = t[t.index('id="gakko"'):t.index("</section>", t.index('id="gakko"'))]
+        for must in ("高等学校等就学支援金", "所得の制限がなく", "高校生等奨学給付金", "7月1日"):
+            self.assertIn(must, g)
+
+
 if __name__ == "__main__":
     unittest.main()
