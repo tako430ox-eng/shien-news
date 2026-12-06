@@ -552,7 +552,15 @@ SCRIPT = r"""<script>
       : "保存した内容の形が合わず、開けません。消すときは「保存した内容を消す」を押してください。";
   }
   function say(t) { status.textContent = t; $("saveState").textContent = t; }
-  function hideOverwrite() { $("overwriteRow").hidden = true; }
+  // 上書きの確認は、出したときの保存の中身（promptRaw）と結ぶ。確認を押すまでに別のタブが保存し直した・消したときは、
+  // 古い確認のまま書かずに確かめ直す（2026-12-06 公開ページ別点検：確認の表示後に別のタブが再保存すると最新分が消えていた）
+  var promptRaw = null;
+  function hideOverwrite() { $("overwriteRow").hidden = true; promptRaw = null; }
+  function showOverwrite(msg, raw) {
+    $("overwriteMsg").textContent = msg + "この画面の内容で上書きしますか。上書きすると、前の内容には戻せません。";
+    promptRaw = raw;
+    $("overwriteRow").hidden = false;
+  }
   function unlink() { linked = false; linkedRev = ""; linkedAt = ""; linkedEp = ""; linkedLossy = false; dirty = false; }
   function clearedElsewhere() {
     unlink();
@@ -573,11 +581,19 @@ SCRIPT = r"""<script>
     if (big.length) { say("保存しませんでした。" + longMsg(big)); $(big[0]).focus(); return; }
     if (linked && (raw === null || epochNow() !== linkedEp)) { clearedElsewhere(); return; }
     var cur = raw === null ? null : parse(raw);
+    if (force && raw !== promptRaw) {
+      if (raw === null) {
+        hideOverwrite();
+        say("確かめている間に、別の画面で、この端末に保存した内容が消されました。この画面の内容は残っています。保存するときは、もう一度「この端末に保存」を押してください。");
+        return;
+      }
+      showOverwrite("確かめている間に、別の画面で、さらに新しく保存されました。", raw);
+      status.textContent = "別の画面で、さらに新しく保存されたため、まだ上書きしていません。";
+      return;
+    }
     if (raw !== null && !force && (!linked || !cur || cur.rev !== linkedRev || linkedLossy)) {
-      $("overwriteMsg").textContent = (linked && linkedLossy && cur && cur.rev === linkedRev ? "保存した内容には、形が合わず開けなかった項目があります。保存し直すと、その項目はなくなります。"
-        : linked ? "別の画面で、この端末に保存した内容が新しくなっています。" : "この端末には、前に保存した相談メモがあります。")
-        + "この画面の内容で上書きしますか。上書きすると、前の内容には戻せません。";
-      $("overwriteRow").hidden = false;
+      showOverwrite(linked && linkedLossy && cur && cur.rev === linkedRev ? "保存した内容には、形が合わず開けなかった項目があります。保存し直すと、その項目はなくなります。"
+        : linked ? "別の画面で、この端末に保存した内容が新しくなっています。" : "この端末には、前に保存した相談メモがあります。", raw);
       return;
     }
     var rec = collect();
