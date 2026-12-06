@@ -444,6 +444,31 @@ test('M1 仕事：B が読んだ後に A が消し、A を閉じ、B が書い�
   }
 });
 
+// 2026-12-06 内部レビュー C-01：ページ内のリンク（#…）を押してから「すぐ閉じる」を押し、「戻る」を押しても、
+// 暴力から離れたあと・家賃編に戻らない（ページ内のリンクが履歴を増やすと、置き換わるのは最後の1件だけになっていた）。
+for (const [page, link] of [['hanarete/', '#konseki'], ['hanarete/', '#kinkyu'], ['yachin/', '#evict']]) {
+  test(`内部レビュー C-01：${page} で ${link} を押してから すぐ閉じる → 戻る でこのページに戻らない`, async () => {
+    const ctx = await browser.newContext();
+    await ctx.route('**/*', route => {
+      const u = route.request().url();
+      if (u.startsWith(base)) return route.continue();
+      if (u.startsWith('https://tenki.jp/')) return route.fulfill({status: 200, contentType: 'text/html', body: '<title>tenki</title>'});
+      return route.abort();
+    });
+    const p = await ctx.newPage();
+    await p.goto(base + '/unei.html');
+    await p.goto(base + '/' + page);
+    const before = await p.evaluate(() => history.length);
+    await p.locator(`a[href="${link}"]`).first().evaluate(a => a.click());
+    assert.equal(await p.evaluate(() => history.length), before, 'ページ内のリンクで履歴が増えた');
+    assert.equal(await p.evaluate(() => location.hash), link);
+    await p.locator('#quickExit').click();
+    await p.waitForURL('https://tenki.jp/');
+    await p.goBack();
+    assert.ok(!p.url().includes(page), `戻ると ${p.url()} が開いた`);
+    await ctx.close();
+  });
+}
 // ---- 削除の世代を書き込めないとき（2026-12-06 公開版レビュー 中3） ----
 // 容量の模型：保存場所の全部のキーと値の文字数の合計が上限を超える書き込みは、QuotaExceededError で失敗する（特定のキーだけ失敗させるのではない）。
 // 上限は「いまの使用量＋少し」にする。消す前の世代キーの書き込みは入らず、本体を消して空いたあとなら入る。
