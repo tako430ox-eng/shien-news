@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const html = fs.readFileSync(path.join(__dirname, '../pages/shitsugyo/index.html'), 'utf8');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-assert.equal(scripts.length, 1);
+assert.equal(scripts.length, 2);  // 2つ目は「すぐ閉じる」（scripts/quick_exit.py、2026-12-06）
 let api;
 vm.runInNewContext(scripts[0], {window: {__SHITSUGYO_TEST__: x => { api = x; }}, document: {}, Date, Math, String, Array, URLSearchParams});
 const D = s => api.parseDate(s);
@@ -161,7 +161,7 @@ test('どの組み合わせでも今日やることが一つ出る', () => {
 });
 test('ページは外のサーバーから読み込まず、入力を送る仕組み（fetch・送信フォーム・保存）を持たない', () => {
   assert.doesNotMatch(html, /<script[^>]+src=/);
-  assert.doesNotMatch(scripts[0], /fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|document\.cookie/);
+  for (const s of scripts) assert.doesNotMatch(s, /fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|document\.cookie/);
   assert.doesNotMatch(html, /<form\b/);
 });
 test('本文：外部点検（2026-11-19）で直した文が残っている', () => {

@@ -12,7 +12,7 @@ def read(rel):
 
 class TestReviewFull20261206(unittest.TestCase):
     def test_c01_same_page_links_do_not_add_history(self):
-        for rel in ("pages/hanarete/index.html", "pages/yachin/index.html", "scripts/make_hanarete.py"):
+        for rel in ("pages/hanarete/index.html", "pages/yachin/index.html", "scripts/quick_exit.py"):
             s = read(rel)
             self.assertIn("内部レビュー C-01", s, rel)
             self.assertIn("history.replaceState(history.state", s, rel)

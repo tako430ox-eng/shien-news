@@ -22,6 +22,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from quick_exit import add_note, with_exit
 
 from make_shitsugyo import LOGO, say
 from make_seikatsuhi import SCRIPT as _SCRIPT, a, e, nexts, today
@@ -95,6 +96,7 @@ SAFETY = f"""<div class="notice" id="kinkyu">
 <li>暴力から逃げたいとき：DV相談＋ <a href="tel:0120279889">0120-279-889</a>（電話は24時間受付。<a href="https://soudanplus.jp/" rel="noopener">チャット</a>は12時〜22時）。近くの相談窓口につながる DV相談ナビは <a href="tel:%238008">#8008</a>（受付時間は窓口ごとに違います）。どちらも内閣府です。</li>
 </ul>
 </div>"""
+SAFETY = add_note(SAFETY)
 
 # ---------------------------------------------------------------- 希望を選ぶ（リンクなので、スクリプトが動かなくても使える）
 CHOICES = [
@@ -289,7 +291,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": page}
+    return {"index.html": with_exit(page)}
 
 
 def main() -> None:

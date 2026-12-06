@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/menu.css">
 </head>
-<body>
+<body class="has-exit-dock">
 <a class="skip" href="#main">本文へ</a>
 <div class="page">
 <div class="brandrow topbar"><svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 3.5 V20" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linecap="round"/><path d="M17 5 L25 18.5 H17 Z" fill="var(--c-sign-ink)"/><path d="M13 9 L7 18.5 H13 Z" fill="var(--c-sign-accent)"/><path d="M3.5 21 H26.5 L22.5 27 H7.5 Z" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linejoin="round"/></svg><span class="brandname"><a class="brand" href="../">くらしの助け舟</a><span class="tag">仕事を探す・学び直す</span></span><!--site-menu--></div>
@@ -43,6 +43,8 @@
 <li>夫・妻・パートナーなどの暴力から逃げたいとき：DV相談＋ <a href="tel:0120279889">0120-279-889</a>（電話は24時間受付。内閣府）。暴力から離れたあとの手続きは<a href="../hanarete/">暴力から離れたあと</a>にあります。</li>
 <li>死にたいほどつらいとき・話を聞いてほしいとき：よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間）。ほかの<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>もあります（まもろうよ こころ・厚生労働省）。</li>
 </ul>
+<p class="notice-h">人に見られたくないとき</p>
+<p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）は消えません。保存した相談メモも消えません。消すときは、相談メモの「保存した内容を消す」を押してください。</p>
 </div>
 <main id="main" class="prose">
 <p>仕事を探す、学びながら探す、職業訓練を考える、働き方から考える。どれから始めても、途中で変えてもかまいません。生活の相談と同時に進められます。</p>
@@ -549,6 +551,35 @@
   // 選び方のアドレス（#kunren など）で開いたときは、その段だけを出す
   var first = location.hash ? location.hash.slice(1) : "";
   if (ids.indexOf(first) >= 0) showOnly(first, false);
+})();
+</script>
+<div class="exit-dock"><a class="exit-btn" id="quickExit" href="https://tenki.jp/" rel="noreferrer" aria-describedby="konseki">すぐ閉じる</a></div>
+<script>
+(function () {
+  "use strict";
+  // ページ内のリンク（#…）は、履歴を増やさずに移る。増えると「すぐ閉じる」で置き換わるのは最後の1件だけになり、
+  // 「戻る」でこのページに戻れてしまう（2026-12-06 内部レビュー C-01）。ほかの処理が止めたクリックと、新しいタブで開く操作には触れない。
+  document.addEventListener("click", function (ev) {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var a = ev.target.closest && ev.target.closest('a[href^="#"]');
+    if (!a || !history.replaceState) return;
+    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    var t = id ? document.getElementById(id) : null;
+    if (!t) return;
+    ev.preventDefault();
+    history.replaceState(history.state, "", "#" + id);
+    for (var p = t; p; p = p.parentElement) { if (p.tagName === "DETAILS") p.open = true; }
+    if (!t.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName)) t.setAttribute("tabindex", "-1");
+    t.scrollIntoView({ block: "start" });
+    try { t.focus({ preventScroll: true }); } catch (e) {}
+  });
+  // すぐ閉じる：今のページの履歴を置き換えて天気予報のページへ移る（戻るボタンでこのページに戻りにくくする）。
+  // 閲覧履歴そのものは消せないので、説明（#konseki）では消えると言わない。失敗しても、リンクとして必ず移る。
+  var qe = document.getElementById("quickExit");
+  if (qe) qe.addEventListener("click", function (ev) {
+    try { ev.preventDefault(); document.body.innerHTML = ""; window.location.replace("https://tenki.jp/"); }
+    catch (err) { window.location.href = "https://tenki.jp/"; }
+  });
 })();
 </script>
 </body>

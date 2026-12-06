@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from quick_exit import add_note, with_exit
 from make_seikatsuhi import SCRIPT as SEI_SCRIPT, SRC as SEI_SRC, a, e, facts, nexts, today  # noqa: F401
 from make_shitsugyo import LOGO, say
 
@@ -136,6 +137,7 @@ SAFETY = f"""<div class="notice" id="kinkyu">
 <p>この先の手続きより先に、お住まいの地域の<b>福祉事務所</b>（生活保護の相談窓口）へ。伝える文と、役所が閉まっている時間の相談先は、<a href="../seikatsuhi/#nerubasho">今夜寝る場所がないときの案内</a>と<a href="../seikatsuhi/#shokuhi">今日・明日の食べ物やお金がないときの案内</a>にあります。</p>
 <p class="small">体の具合や治療のことは、このページでは判断しません。医師や、上の電話相談に相談してください。</p>
 </div>"""
+SAFETY = add_note(SAFETY)
 
 # ---------------------------------------------------------------- 困りごとを選ぶ（リンクなので、スクリプトが動かなくても使える）
 CHOICES = [
@@ -356,7 +358,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": page}
+    return {"index.html": with_exit(page)}
 
 
 def main() -> None:

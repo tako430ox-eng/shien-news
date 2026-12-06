@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from quick_exit import add_note, with_exit
 
 from make_shitsugyo import LOGO, say
 from make_seikatsuhi import SCRIPT as _SCRIPT, a, e, nexts, today
@@ -94,6 +95,7 @@ SAFETY = f"""<div class="notice" id="kinkyu">
 <li>家族・施設の職員・勤め先などから暴力やひどい扱いを受けているとき：市区町村の<b>障害者虐待防止センター</b>（障害福祉の窓口）に、本人から届け出ることができます（厚生労働省）。夫・妻・パートナーからの暴力は DV相談＋ <a href="tel:0120279889">0120-279-889</a>（24時間。内閣府）。</li>
 </ul>
 </div>"""
+SAFETY = add_note(SAFETY)
 
 CHOICES = [
     ("madoguchi", "どこに相談すればよいか分からない", "市区町村の障害福祉の窓口に相談する"),
@@ -266,7 +268,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": page}
+    return {"index.html": with_exit(page)}
 
 
 def main() -> None:
