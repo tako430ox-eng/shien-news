@@ -122,6 +122,7 @@ SITE_MENU = [
     ]),
     ("新着とこのサイト", [
         ("", "トップ（くらしの助け舟）"),
+        ("hajimete.html", "はじめての方へ"),
         ("news.html", "支援の新着の一覧"),
         ("talk.html", "国で話し合っていること"),
         ("about.html", "新着のしくみと出典"),
@@ -353,7 +354,7 @@ class Site:
             top = f"""<div class="brandrow topbar">{logo}<span class="brandname"><span class="brand">{brand}</span><span class="tag">困ったときの入口</span></span>{menu_html(depth, current)}</div>
 <header class="hero hero-home">
  <h1>困りごとから、<br><em>次の一歩</em>を探す。</h1>
- <p class="lead">相談先と、伝える言葉が分かります。</p>
+ <p class="lead">相談先と、伝える言葉が分かります。<a href="hajimete.html">はじめての方へ</a></p>
 </header>"""
         else:
             top = f"""<div class="brandrow topbar">{logo}<span class="brandname"><a class="brand" href="{up or './'}">{brand}</a><span class="tag">新着</span></span>{menu_html(depth, current)}</div>"""
@@ -672,7 +673,7 @@ class Site:
                 f'見出しは公式のままです。日付は各機関のページに載った掲載日です。種類と分野はプログラムが見出しの言葉で付けたもので、間違うことがあります。{sep}</p>')
 
     def page_index(self) -> str:
-        desc = "くらしの助け舟は、生活に困ったときの相談先と次の一歩を案内する無料のサイトです。家賃が払えない、仕事を失った、生活費が足りない、家族や友人を支えたいときに、今日やることと相談先、窓口で言える文を示します。お酒やギャンブルのことで困ったときの相談の準備もできます。あわせて、生活・住まい・仕事・障害・子ども・高齢・外国籍の人に関わる国のお知らせの新着を、公式ページから毎日自動で集めて並べています。"
+        desc = "くらしの助け舟は、生活に困ったときの相談先と次の一歩を案内する無料のサイトです。家賃が払えない、仕事を失った、生活費が足りない、病気やけがで働けない、生活保護を申請したい、子育てや年金、障害、家族や友人を支えたいときなどに、今日やることと相談先、窓口で言える文を示します。あわせて、生活・住まい・仕事・障害・子ども・高齢・外国籍の人に関わる国のお知らせの新着を、公式ページから毎日自動で集めて並べています。"
         # 2026-12-03：サイト名で検索したときにトップが選ばれやすいよう、サイト名を題名の先頭に置く
         # 2026-12-04：サイト名を「くらしの非常口」から「くらしの助け舟」に変更。題名の後半はコタローさんが選んだ形
         body = [self.head(self.cfg.get("brand", self.cfg["name"]) + "｜家賃・失業・生活費の支援ガイド", desc, "index.html", 0), self.header(0, "", hero=True)]
