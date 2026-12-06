@@ -609,22 +609,49 @@ class Site:
         tools = [t for t in self.cfg.get("tools", []) if t.get("guide_title")]
         if not tools:
             return ""
-        rows = []
-        for t in tools:
+
+        def row(t: dict) -> str:
             icon = self.ROUTE_ICONS.get(t.get("route_icon", ""), "")
             ico = (f'<span class="route-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{icon}</svg></span>' if icon else "")
             desc = t.get("route_desc") or t.get("guide_note", "")
-            rows.append(f'<li><a class="route" href="{e(t["url"])}">{ico}<span class="route-body"><span class="route-title">{e(t.get("route_title") or t["guide_title"])}</span>'
-                        + (f'<span class="route-desc">{e(desc)}</span>' if desc else "") + f'</span>{self.ROUTE_ARROW}</a></li>')
+            return (f'<li><a class="route" href="{e(t["url"])}">{ico}<span class="route-body"><span class="route-title">{e(t.get("route_title") or t["guide_title"])}</span>'
+                    + (f'<span class="route-desc">{e(desc)}</span>' if desc else "") + f'</span>{self.ROUTE_ARROW}</a></li>')
+
+        lists = []
+        for heading, slugs, members in self.route_groups(tools):
+            if not members:
+                continue
+            h = f'\n <h3 class="routes-h" id="routes-{slugs}">{e(heading)}</h3>' if heading else ""
+            lists.append(f'{h}\n <ul class="routes">{"".join(row(t) for t in members)}</ul>')
         return f"""<!-- 緊急の相談先は3つの入口の上に1行で（2026-12-02 コタローさんの判断。小さいスマホでも最初の画面に入れるため） -->
 <p class="urgent-line"><a href="{e(self.cfg.get("base_url", "") + "yachin/#safety")}">今夜の寝場所・食べ物がない、命の危険・暴力があるときの相談先</a></p>
 <section class="routes-sec guides" aria-labelledby="guides-h">
- <h2 id="guides-h">困っていることを選ぶ</h2>
- <ul class="routes">{"".join(rows)}</ul>
+ <h2 id="guides-h">困っていることを選ぶ</h2>{"".join(lists)}
  <ul class="checks" aria-label="このサイトの約束"><li>無料です。登録はいらず、個人の情報も集めません。</li><li>制度の説明は、国などの公式資料で確かめ、出典を付けています。</li></ul>
  <p class="small"><a href="https://sumakoma.mhlw.go.jp/first-time_users/" rel="noopener">どこに相談するか分からないとき（すまこま。厚生労働省）</a></p>
  <p class="small"><a href="about.html#share">このサイトを紹介する方へ</a></p>
 </section>"""
+
+    # 2026-12-06 入口が12になったため、3つのまとまりに分ける（コタローさんの選択。docs/flow-gaps-20261206.md）。
+    # 1つ目は見出しを付けず「困っていることを選ぶ」の直下に置く（小さいスマホの最初の画面に、家賃・失業・生活費の3つを保つため）。
+    # 並びは道筋の名前で決める。ここにない新しい入口は「こんなときも」の末尾に入る（足した入口が消えないように）。
+    ROUTE_GROUPS = [
+        ("", "now", ["yachin", "shitsugyo", "seikatsuhi", "seikatsuhogo", "byouki"]),
+        ("こんな事情・立場のときも", "also", ["kosodate", "korei", "gaikoku", "shogai", "hanarete", "wakamono", "sasaeru", "sake-gamble"]),
+        ("落ち着いたら・その先のこと", "next", ["shigoto", "tatenaoshi"]),
+    ]
+
+    def route_groups(self, tools: list[dict]) -> list[tuple[str, str, list[dict]]]:
+        slug = lambda t: t["url"].rstrip("/").rsplit("/", 1)[-1]
+        by = {slug(t): t for t in tools}
+        placed = {s for _, _, slugs in self.ROUTE_GROUPS for s in slugs}
+        out = []
+        for heading, key, slugs in self.ROUTE_GROUPS:
+            members = [by[s] for s in slugs if s in by]
+            if key == "also":
+                members += [t for t in tools if slug(t) not in placed]
+            out.append((heading, key, members))
+        return out
 
     # ------------------------------------------------------------ ページ
     HOME_NEWS = 5  # トップに出す新着の件数（2026-12-02 コタローさんの初期案「直近3〜5件」。表示を見て調整する）

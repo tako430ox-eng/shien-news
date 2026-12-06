@@ -389,6 +389,8 @@ details.more + details.more { margin-top: calc(-1 * var(--s-2)); }
 .routes-sec { gap: var(--s-2); }
 main > .urgent-line + .routes-sec { margin-top: calc(-1 * var(--s-2)); }
 .routes-sec > .checks { margin-top: var(--s-3); }
+/* 2026-12-06 入口のまとまりの小見出し（2つ目・3つ目のまとまりの上だけ。1つ目は「困っていることを選ぶ」の直下）。h3 の段の文字、上は別のまとまりの間隔 */
+.routes-sec > .routes-h { font-size: var(--fs-h3); line-height: 1.5; margin: calc(var(--sp-group) - var(--s-2)) 0 0; word-break: auto-phrase; }
 /* 下のページ（失業編・支える人へ）：上の行とパンくずの間を詰める（パンくずのリンクは押せる高さ 44px のまま） */
 .topbar + .hero.hero-sub { margin-top: calc(-1 * var(--s-4)); padding-top: 0; }
 .hero-sub + .jumps-wrap { margin-top: calc(-1 * var(--s-2)); }
