@@ -230,6 +230,7 @@ TOOL = (
                       ("unknown", "分からない")], "3. 辞める前の健康保険")
     + radio("money", [("short", "家賃や今月の生活費が足りない・足りなくなりそう"),
                       ("ok", "しばらくは暮らせる")], "4. お金")
+    + '<p class="small">今日・明日の食べ物やお金もないときは、ここで答える前に、<a href="{up}seikatsuhi/#shokuhi">福祉事務所に今日困っていると伝える</a>ほうを先にしてください。</p>\n'
     + '<div class="field"><label for="leave">5. 最後に在籍した日（退職日）</label><input type="date" id="leave"></div>\n'
     """<div class="field">
   <label for="city">6. 窓口を探す市区町村（任意）</label>
@@ -464,7 +465,7 @@ BODY = f"""
 </ul>
 
 <h2 id="money">5. お金が足りないとき</h2>
-<p>困りごとに合わせて、次の4つがあります。どれに当たるか分からないときは、まず自立相談支援機関に相談してください。</p>
+<p>困りごとに合わせて、次の4つがあります。どれに当たるか分からないときは、まず自立相談支援機関に相談してください。今日・明日の食べ物やお金もないときは、それより先に福祉事務所へ（<a href="{{up}}seikatsuhi/#shokuhi">今日・明日の食べ物やお金がないとき</a>）。</p>
 <p class="small">食べ物、電気・ガス・水道、税や保険料の支払い、借金の困りごとは、<a href="{{up}}seikatsuhi/">生活費が足りないとき</a>で、今日することと言う文を出せます。</p>
 <details class="more"><summary>どこに相談すればよいか分からないとき：自立相談支援機関</summary><div class="more-body">
 <ul>
