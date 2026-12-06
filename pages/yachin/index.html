@@ -1555,7 +1555,8 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   var EPOCH_KEY = "yachin-tsugi-no-ippo-epoch-v1";
   var linkedEp = "";
   function epochNow() { try { var v = localStorage.getItem(EPOCH_KEY); return typeof v === "string" && /^[a-z0-9]{1,40}$/.test(v) ? v : "0"; } catch (e) { return "0"; } }
-  function newEpoch() { try { localStorage.setItem(EPOCH_KEY, Date.now().toString(36) + Math.random().toString(36).slice(2, 10)); } catch (e) {} }
+  // 新しい世代を書き、書けたかを読み直して確かめる。書けなければ null（2026-12-06 公開版レビュー 中3：容量不足などの失敗を無視しない）
+  function newEpoch() { var v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); try { localStorage.setItem(EPOCH_KEY, v); return localStorage.getItem(EPOCH_KEY) === v ? v : null; } catch (e) { return null; } }
   function epochOf(raw) { try { var s = JSON.parse(raw); return s && typeof s === "object" && typeof s.ep === "string" ? s.ep : "0"; } catch (e) { return "0"; } }
   // 保存データ。古い世代のもの（消される前の内容を知っていた画面が書いたもの）は消して null を返す
   function storedNow() {
@@ -1602,13 +1603,15 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   }
   function clearAll() {
     var removed = true;
-    newEpoch();  // 先に世代を変える。別のタブが消す前の内容を書いても使われない
+    var ep = newEpoch();  // 先に世代を変える。別のタブが消す前の内容を書いても使われない
     try { localStorage.removeItem(KEY); } catch (e) { removed = false; }
+    if (!ep) ep = newEpoch();  // 容量がいっぱいで書けなかったときは、本体を消して空いたあとにもう一度（待つ処理はない）
     linked = false; linkedEp = "";
     clearTimeout(textTimer);
     state = freshState();
     syncInputs(); renderAll();
-    setStatus(removed ? "選んだ内容と、このページで保存したデータを消しました。閲覧履歴やコピー先の内容は残ります。" : "画面の内容は消しましたが、保存データを削除できませんでした。少し時間をおいて、もう一度「全部消す」を押してください。");
+    // 世代を書けなかったときは、別の画面からの書き戻しを防げたとは言わない（案内はこのページの保存のことだけにする）
+    setStatus(removed && !ep ? "選んだ内容と、このページで保存したデータを消しました。ただ、ブラウザの空き容量などのため、ほかに開いている画面から消す前の内容が保存し直されるのを防ぐ印を残せませんでした。ほかにこのページを開いている画面があれば、保存せずに閉じてください。閲覧履歴やコピー先の内容は残ります。" : removed ? "選んだ内容と、このページで保存したデータを消しました。閲覧履歴やコピー先の内容は残ります。" : "画面の内容は消しましたが、保存データを削除できませんでした。少し時間をおいて、もう一度「全部消す」を押してください。");
   }
   function setStatus(t) { $("status").textContent = t; }
 
@@ -1718,8 +1721,9 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     ev.preventDefault();
     try {
       clearTimeout(textTimer);
-      newEpoch();  // 例外を外に出さない。待つ処理もない
+      var ep = newEpoch();  // 例外を外に出さない。待つ処理もない
       try { localStorage.removeItem(KEY); } catch (e) {}
+      if (!ep) newEpoch();  // 容量がいっぱいだったときは、空いたあとにもう一度（すぐ終わる。待たない）
       try { if (exitChannel) exitChannel.postMessage("exit"); } catch (e) {}
       state = freshState();
       $("pageMain").innerHTML = "";

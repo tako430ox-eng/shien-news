@@ -469,3 +469,126 @@ for (const [page, link] of [['hanarete/', '#konseki'], ['hanarete/', '#kinkyu'],
     await ctx.close();
   });
 }
+// ---- 削除の世代を書き込めないとき（2026-12-06 公開版レビュー 中3） ----
+// 容量の模型：保存場所の全部のキーと値の文字数の合計が上限を超える書き込みは、QuotaExceededError で失敗する（特定のキーだけ失敗させるのではない）。
+// 上限は「いまの使用量＋少し」にする。消す前の世代キーの書き込みは入らず、本体を消して空いたあとなら入る。
+// all=true のときは、どの書き込みも失敗する（容量が別の道具でいっぱい、書き込みが拒まれる環境など）。
+async function nearlyFull(p, {all = false, slack = 8} = {}) {
+  await p.evaluate(({all, slack}) => {
+    const set = Storage.prototype.setItem;
+    const used = s => { let n = 0; for (let i = 0; i < s.length; i++) { const k = s.key(i); n += k.length + (Storage.prototype.getItem.call(s, k) || '').length; } return n; };
+    const limit = used(localStorage) + slack;
+    Storage.prototype.setItem = function (k, v) {
+      const before = Storage.prototype.getItem.call(this, k);
+      const after = used(this) - (before === null ? 0 : k.length + before.length) + k.length + String(v).length;
+      if (all || after > limit) throw new DOMException('quota', 'QuotaExceededError');
+      return set.call(this, k, v);
+    };
+  }, {all, slack});
+}
+
+test('中3 仕事：保存場所がほぼいっぱいでも、消すと世代が変わり、B が古い内容を書き戻しても開けない', async () => {
+  const [ctx, A, B] = await raceTabs();
+  await A.goto(SH()); await A.fill('#m_sagyo', '削除する架空メモ'); await A.click('#saveBtn');
+  await B.goto(SH()); await B.click('#resumeOpen');
+  await freezeView(B);
+  const epBefore = await rawOf(A, 'shigoto-memo-epoch-v1');
+  await nearlyFull(A);
+  await A.click('#saveDelete');
+  assert.notEqual(await rawOf(A, 'shigoto-memo-epoch-v1'), epBefore, '世代が変わる（本体を消して空いたあとに書く）');
+  await A.close();
+  await B.click('#saveBtn'); await B.close();
+  const C = await ctx.newPage(); await C.goto(SH()); await settle(C);
+  assert.equal(await C.isVisible('#resumeBox'), false, '続きを開く案内は出ない');
+  const raw = await rawOf(C, SH_KEY);
+  assert.ok(raw === null || !raw.includes('削除する架空メモ'), '消した相談メモが保存に残っている');
+  await ctx.close();
+});
+
+test('中3 仕事：世代をどうしても書けないときは、消したとだけ言わず、ほかの画面のことを伝える', async () => {
+  const [ctx, A] = await twoTabs();
+  await A.goto(SH()); await A.fill('#m_sagyo', '削除する架空メモ'); await A.click('#saveBtn');
+  await nearlyFull(A, {all: true});
+  await A.click('#saveDelete');
+  const msg = await A.textContent('#status');
+  assert.equal(await rawOf(A, SH_KEY), null, '本体は消える');
+  assert.match(msg, /ほかに開いている画面/);
+  assert.doesNotMatch(msg, /サイトのデータ|Cookie|閲覧データ/, 'サイトデータ全体の削除は勧めない');
+  await ctx.close();
+});
+
+test('中3 家賃編：保存場所がほぼいっぱいでも、「全部消す」「すぐ閉じる」で世代が変わり、書き戻しで戻らない', async () => {
+  for (const how of ['clear', 'exit']) {
+    const [ctx, A, B] = await raceTabs();
+    await A.goto(Y()); await A.fill('#city', '架空市'); await A.click('#saveBtn');
+    await B.goto(Y()); assert.equal(await B.inputValue('#city'), '架空市');
+    await freezeView(B);
+    await nearlyFull(A);
+    if (how === 'clear') { await A.click('#clearBtn'); await A.click('#clearYes'); }
+    else { await A.click('#quickExit'); await A.waitForURL(/tenki\.jp/); }
+    await A.close();
+    await B.evaluate(() => document.getElementById('saveBtn').click());
+    await B.close();
+    const C = await ctx.newPage(); await C.goto(Y()); await settle(C);
+    assert.equal(await C.inputValue('#city'), '', how);
+    const raw = await rawOf(C, Y_KEY);
+    assert.ok(raw === null || !raw.includes('架空市'), `消した内容が保存に残っている（${how}）`);
+    await ctx.close();
+  }
+});
+
+test('中3 家賃編：世代をどうしても書けないときは、ほかの画面のことを伝える', async () => {
+  const [ctx, A] = await twoTabs();
+  await A.goto(Y()); await A.fill('#city', '架空市'); await A.click('#saveBtn');
+  await nearlyFull(A, {all: true});
+  await A.click('#clearBtn'); await A.click('#clearYes');
+  assert.equal(await rawOf(A, Y_KEY), null);
+  const msg = await A.textContent('#status');
+  assert.match(msg, /ほかに開いている画面/);
+  assert.doesNotMatch(msg, /サイトのデータ|Cookie|閲覧データ/);
+  await ctx.close();
+});
+
+test('中3 お酒・ギャンブル：保存場所がほぼいっぱいでも、全部消すと世代が変わり、書き戻しで戻らない', async () => {
+  const [ctx, A, B] = await raceTabs();
+  await start(A); await toSettings(A); await A.check('#save-toggle'); await addReflection(A, 'tired'); await addReflection(A, 'calm');
+  await start(B); await toSettings(B); await B.click('#load-records');
+  await freezeView(B);
+  await nearlyFull(A);
+  await toSettings(A); await A.click('#delete-all'); await A.click('#confirm-delete');
+  await A.close();
+  await addReflection(B, 'lonely'); await B.close();
+  const C = await ctx.newPage(); await C.goto(SG()); await settle(C);
+  const left = await storedFeelings(C);
+  assert.ok(left === null || (!left.includes('tired') && !left.includes('calm')), `消した記録が保存に残っている: ${left}`);
+  await ctx.close();
+});
+
+test('中3 お酒・ギャンブル：1件消すときの目印を書けなくても、記録を減らした保存のあとに書き、書き戻しで戻らない', async () => {
+  const [ctx, A, B] = await raceTabs();
+  await start(A); await toSettings(A); await A.check('#save-toggle'); await addReflection(A, 'tired'); await addReflection(A, 'calm');
+  await start(B); await toSettings(B); await B.click('#load-records');
+  await freezeView(B);
+  await nearlyFull(A, {slack: 20});
+  await deleteReflection(A, '疲れている');
+  await A.close();
+  await addReflection(B, 'lonely'); await B.close();
+  const C = await ctx.newPage(); await C.goto(SG()); await settle(C);
+  assert.ok(!((await storedFeelings(C)) || []).includes('tired'), '消した1件が戻っている');
+  await ctx.close();
+});
+
+test('中3 お酒・ギャンブル：世代や目印をどうしても書けないときは、ほかの画面のことを伝える', async () => {
+  const [ctx, A] = await twoTabs();
+  await start(A); await toSettings(A); await A.check('#save-toggle'); await addReflection(A, 'tired'); await addReflection(A, 'calm');
+  await nearlyFull(A, {all: true});
+  await deleteReflection(A, '疲れている');
+  let msg = await A.textContent('body');
+  assert.match(msg, /ほかに開いている画面/, '1件');
+  await toSettings(A); await A.click('#delete-all'); await A.click('#confirm-delete');
+  assert.equal(await rawOf(A, SG_KEY), null);
+  msg = await A.textContent('body');
+  assert.match(msg, /ほかに開いている画面/, '全部');
+  assert.doesNotMatch(msg, /サイトのデータ|Cookie|閲覧データ/);
+  await ctx.close();
+});
