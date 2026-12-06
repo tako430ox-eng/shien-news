@@ -98,7 +98,7 @@ class TestWakamono(unittest.TestCase):
         self.assertIn('href="../hanarete/#kazoku"', kinkyu)
         self.assertIn('href="../hanarete/#kazoku"', self.section("ie"))
         g = self.section("gakuhi")
-        for must in ("高等学校等就学支援金", "11万8,800円", "45万7,200円", "高校生等奨学給付金", "7月1日"):
+        for must in ("高等学校等就学支援金", "11万8,800円", "45万7,200円", "高校生等奨学給付金", "7月1日", "令和8年度からは住民税がかかる世帯でも", "7月2日以降は月割り", "締め切りではありません", "国籍・在留資格"):
             self.assertIn(must, g)
 
 

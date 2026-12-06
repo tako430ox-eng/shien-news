@@ -104,7 +104,7 @@ class TestKosodate(unittest.TestCase):
         """高校生の子の学費（12/6 内部レビュー B2-16）。"""
         t = self.text
         g = t[t.index('id="gakko"'):t.index("</section>", t.index('id="gakko"'))]
-        for must in ("高等学校等就学支援金", "所得の制限がなく", "高校生等奨学給付金", "7月1日"):
+        for must in ("高等学校等就学支援金", "所得の制限がなく", "高校生等奨学給付金", "7月1日", "令和8年度からは住民税がかかる世帯でも", "7月2日以降は月割り", "締め切りではありません", "国籍・在留資格"):
             self.assertIn(must, g)
 
 
