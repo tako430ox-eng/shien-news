@@ -18,6 +18,7 @@ from __future__ import annotations
 import html
 from pathlib import Path
 from quick_exit import add_note, with_exit
+from urgent_fold import fold_urgent
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "pages" / "sasaeru"
@@ -158,7 +159,7 @@ def page(path: str, title: str, h1: str, lead: str, desc: str, body: str, srcs: 
         crumbs = (f'<a href="{up}">トップ</a><span aria-hidden="true">/</span><a href="{up}sasaeru/">支える人へ</a>'
                   f'<span aria-hidden="true">/</span><span aria-current="page">{e(CRUMB[slug])}</span>')
         end = f'<div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="{up}sasaeru/#basho">支えたい場面の一覧へ</a></div>'
-    return with_exit(f"""<!doctype html>
+    return with_exit(fold_urgent(f"""<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -203,7 +204,7 @@ def page(path: str, title: str, h1: str, lead: str, desc: str, body: str, srcs: 
 {COPY_JS if 'class="copy"' in body else ""}
 </body>
 </html>
-""")
+"""))
 
 
 _SAY_N = [0]

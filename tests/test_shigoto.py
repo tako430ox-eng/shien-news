@@ -179,6 +179,7 @@ class TestRereview20261205(unittest.TestCase):
     def test_top_jump_names_violence_like_other_pages(self):
         # 再レビュー L2：上部の近道に「暴力」も出す（失業・生活費・支える人へと同じく、下の欄に110番の案内がある）
         text = make_shigoto.render()["index.html"]
-        self.assertIn('href="#kinkyu">生活費・住まい・命・暴力の相談先 ↓</a>', text)
+        # 2026-12-07：近道の1行は畳んだ行になった。「暴力」は、命の危険の行の2行目に出す
+        self.assertRegex(text, r'<span class="fold-h">命の危険があるとき</span><span class="fold-sub">[^<]*暴力から逃げたいとき')
         kinkyu = text[text.index('id="kinkyu"'):]
         self.assertIn('href="tel:110"', kinkyu[:kinkyu.index("</div>")])

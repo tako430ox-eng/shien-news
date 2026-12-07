@@ -21,6 +21,7 @@ from pathlib import Path
 from make_shitsugyo import LOGO, say
 from make_seikatsuhi import SCRIPT as _SCRIPT, a, e, nexts, today
 from quick_exit import EXIT_SCRIPT, EXIT_SKIP, EXIT_URL
+from urgent_fold import fold_urgent
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "pages" / "wakamono"
@@ -249,7 +250,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": page}
+    return {"index.html": fold_urgent(page)}
 
 
 def main() -> None:

@@ -106,21 +106,23 @@ class TestGuides(unittest.TestCase):
             self.assertEqual((ROOT / "pages" / name.rstrip("/") / "index.html").read_text(encoding="utf-8"), t, name)
             self.assertNotIn('class="calls"', t, name)
             self.assertNotIn("このページのいちばん上", t, name)
-            start = t.index('<div class="notice" id="kinkyu">')
+            start = t.index('<div class="urgent-folds" id="kinkyu">')
             notice = t[start:t.index("</div>", start)]
-            life = notice[notice.index('<p class="notice-h">命の危険があるとき'):]
+            life = notice[notice.index('<span class="fold-h">命の危険があるとき'):]
             for must in ('暴力などの危険が迫り、警察にすぐ来てほしいとき：<a href="tel:110">110番</a>',
                          'けがや急病で、救急車が必要なとき：<a href="tel:119">119番</a>'):
                 self.assertIn(must, life, name)
             for tel in ('href="tel:110"', 'href="tel:119"'):
                 self.assertEqual(t.count(tel), 1, name)
-            # 冒頭の近道から、その欄へ移れる
-            self.assertLess(t.index('<a class="urgent-jump" href="#kinkyu">'), start, name)
+            # 2026-12-07：その欄は大見出しのすぐ下の畳んだ行（近道のボタンより上）。近道の「…の相談先 ↓」の1行は外した
+            self.assertLess(start, t.index('<nav class="jumps-wrap"'), name)
+            self.assertNotIn("urgent-jump", t, name)
 
     def test_jumps_and_end(self):
         for rel, t in self.pages().items():
             nav = t[t.index('<nav class="jumps-wrap"'):t.index("</nav>", t.index('<nav class="jumps-wrap"'))]
-            self.assertIn('<a class="urgent-jump" href="#kinkyu">', nav, rel)
+            self.assertNotIn("urgent-jump", nav, rel)  # 2026-12-07：緊急の案内は、近道の上の畳んだ行（#kinkyu）になった
+            self.assertLess(t.index('<div class="urgent-folds" id="kinkyu">'), t.index('<nav class="jumps-wrap"'), rel)
             self.assertEqual(nav.count('class="btn primary"'), 1, rel)  # 主な操作は1つ
             for href in re.findall(r'href="#([^"]+)"', nav):
                 self.assertIn(f'id="{href}"', t, rel)

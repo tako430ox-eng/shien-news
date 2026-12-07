@@ -447,9 +447,10 @@ test('M1 仕事：B が読んだ後に A が消し、A を閉じ、B が書い�
 // 2026-12-06 内部レビュー C-01：ページ内のリンク（#…）を押してから「すぐ閉じる」を押し、「戻る」を押しても、
 // 暴力から離れたあと・家賃編に戻らない（ページ内のリンクが履歴を増やすと、置き換わるのは最後の1件だけになっていた）。
 // 2026-12-06 本人の決定で若い人のページにも置いた（C-06）。
-for (const [page, link] of [['hanarete/', '#konseki'], ['hanarete/', '#kinkyu'], ['yachin/', '#evict'], ['wakamono/', '#kinkyu'], ['wakamono/', '#denwa'],
+// 2026-12-07：緊急の案内を畳んだ行にして近道の「…の相談先 ↓」（#kinkyu）を外したので、そのリンクがなくなったページは近道のボタン（#tool-h・#iu）で確かめる。
+for (const [page, link] of [['hanarete/', '#konseki'], ['hanarete/', '#tool-h'], ['yachin/', '#evict'], ['wakamono/', '#tool-h'], ['wakamono/', '#denwa'],
   // 同じ日の本人の決定で、ほかの相談のページにも置いた（scripts/quick_exit.py）。型の違うページを1つずつ
-  ['seikatsuhi/', '#kinkyu'], ['seikatsuhi/', '#shokuhi'], ['seikatsuhogo/', '#kinkyu'], ['shitsugyo/', '#kinkyu'], ['shigoto/', '#kinkyu'], ['byouki/', '#denwa'], ['sasaeru/denwa/', '#kinkyu']]) {
+  ['seikatsuhi/', '#tool-h'], ['seikatsuhi/', '#shokuhi'], ['seikatsuhogo/', '#kinkyu'], ['shitsugyo/', '#kinkyu'], ['shigoto/', '#tool-h'], ['byouki/', '#denwa'], ['sasaeru/denwa/', '#iu']]) {
   test(`内部レビュー C-01：${page} で ${link} を押してから すぐ閉じる → 戻る でこのページに戻らない`, async () => {
     const ctx = await browser.newContext();
     await ctx.route('**/*', route => {
@@ -472,6 +473,41 @@ for (const [page, link] of [['hanarete/', '#konseki'], ['hanarete/', '#kinkyu'],
     await ctx.close();
   });
 }
+// ---- 緊急の行（2026-12-07 本人の指示：緊急の案内を、押すと開く行に畳む。scripts/urgent_fold.py） ----
+for (const page of ['kosodate/', 'seikatsuhi/', 'hanarete/', 'sasaeru/denwa/', 'shitsugyo/']) {
+  test(`緊急の行：${page} は最初は閉じていて、1回押すと110番が見える。#kinkyu で来ると全部開く。履歴は増えない`, async () => {
+    const ctx = await browser.newContext({viewport: {width: 390, height: 844}});
+    const p = await ctx.newPage();
+    await p.goto(base + '/' + page);
+    const before = await p.evaluate(() => history.length);
+    assert.equal(await p.locator('details.urgent-fold[open]').count(), 0);
+    assert.ok(await p.locator('details.urgent-fold').count() >= 2);
+    assert.equal(await p.locator('#kinkyu a[href="tel:110"]').first().isVisible(), false);
+    // 110番の入っている行を押す
+    await p.locator('details.urgent-fold:has(a[href="tel:110"]) > summary').first().click();
+    assert.equal(await p.locator('#kinkyu a[href="tel:110"]').first().isVisible(), true);
+    assert.equal(await p.evaluate(() => history.length), before);
+    await p.goto(base + '/' + page + '#kinkyu');
+    await p.waitForFunction(() => [...document.querySelectorAll('details.urgent-fold')].every(d => d.open));
+    await ctx.close();
+  });
+}
+test('緊急の行：ほかのページから seikatsuhi/#nerubasho で来ると、その行だけが開く。スクリプトなしでも行が見える', async () => {
+  const ctx = await browser.newContext({viewport: {width: 390, height: 844}});
+  const p = await ctx.newPage();
+  await p.goto(base + '/seikatsuhi/#nerubasho');
+  await p.waitForFunction(() => document.getElementById('nerubasho').open);
+  assert.equal(await p.locator('details.urgent-fold[open]').count(), 1);
+  await ctx.close();
+  const plain = await browser.newContext({viewport: {width: 390, height: 844}, javaScriptEnabled: false});
+  const q = await plain.newPage();
+  await q.goto(base + '/seikatsuhi/#nerubasho');
+  const box = await q.locator('#nerubasho > summary').boundingBox();
+  assert.ok(box && box.y > -5 && box.y < 844, 'スクリプトなしで、行き先の行が画面に入らない');
+  await q.locator('#nerubasho > summary').click();
+  assert.equal(await q.locator('#nerubasho a').first().isVisible(), true);
+  await plain.close();
+});
 // ---- 削除の世代を書き込めないとき（2026-12-06 公開版レビュー 中3） ----
 // 容量の模型：保存場所の全部のキーと値の文字数の合計が上限を超える書き込みは、QuotaExceededError で失敗する（特定のキーだけ失敗させるのではない）。
 // 上限は「いまの使用量＋少し」にする。消す前の世代キーの書き込みは入らず、本体を消して空いたあとなら入る。

@@ -406,3 +406,23 @@ main > .urgent-line + .routes-sec { margin-top: calc(-1 * var(--s-2)); }
 body.has-exit-dock { padding-bottom: calc(max(var(--tap) + 16px, 3rem) + env(safe-area-inset-bottom, 0px)); }
 body.has-exit-dock :target, body.has-exit-dock :focus { scroll-margin-bottom: max(calc(var(--tap) + 24px), 3.5rem); }
 @media print { .exit-dock { display: none; } body.has-exit-dock { padding-bottom: 0; } }
+/* C15 緊急の行（.urgent-fold、2026-12-07 本人の指示）：大見出しの下の緊急の案内を、押すと開く行に畳む。
+   家賃編の「いま、こんなことはありますか」の行と同じ見た目（2px の赤い枠・角 8px・太字・影なし）。行の文は「どんなときか」。
+   開くと、同じ枠の中に相談先が出る。右の山形は details.q と同じ。スクリプトがなくても開ける（scripts/urgent_fold.py） */
+.urgent-folds { display: grid; gap: var(--s-2); }
+.urgent-hint { color: var(--c-ink-soft); }
+details.urgent-fold { background: var(--c-surface); border: 2px solid var(--c-warn); border-radius: var(--r-sm); }
+details.urgent-fold > summary { list-style: none; cursor: pointer; position: relative; display: grid; gap: 2px; align-content: center; min-height: 48px; padding: 8px 44px 8px 12px; line-height: 1.5; }
+details.urgent-fold > summary::-webkit-details-marker { display: none; }
+details.urgent-fold > summary::after { content: ""; position: absolute; right: 18px; top: 50%; width: 10px; height: 10px; margin-top: -8px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg); color: var(--c-ink-soft); }
+details.urgent-fold[open] > summary::after { transform: rotate(225deg); margin-top: -3px; }
+details.urgent-fold > summary:hover .fold-h { text-decoration: underline; text-underline-offset: 3px; }
+.fold-h { font-weight: 700; color: var(--c-ink); }
+.fold-sub { font-size: var(--fs-small); color: var(--c-ink-soft); }
+details.urgent-fold > :not(summary) { margin: var(--s-2) 12px 0; }
+details.urgent-fold > summary + * { margin-top: var(--s-1); }
+details.urgent-fold > :last-child:not(summary) { margin-bottom: 12px; }
+details.urgent-fold > ul { padding-left: 1.2em; display: grid; gap: var(--s-1); }
+details.urgent-fold a[href^="tel:"] { font-weight: 700; }
+.hero-sub + .urgent-folds { margin-top: calc(-1 * var(--s-2)); }
+@media print { .urgent-hint, details.urgent-fold > summary::after { display: none; } details.urgent-fold { border-width: 1px; } }

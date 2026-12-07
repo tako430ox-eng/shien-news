@@ -1781,7 +1781,8 @@ class TestSasaeru(unittest.TestCase):
             self.assertNotIn("収入が少ない", say)
         for rel, text in self.pages.items():
             if 'class="btn-row jumps"' in text:
-                self.assertLess(text.index('class="btn-row jumps"'), text.index('<div class="notice"'), rel)
+                # 2026-12-07：緊急の案内は畳んだ行（.urgent-folds）になり、近道のボタンより上に置く
+                self.assertLess(text.index('<div class="urgent-folds" id="kinkyu">'), text.index('class="btn-row jumps"'), rel)
         h = self.pages["seikatsuhogo/index.html"]
         self.assertNotIn('href="../../sasaeru/seikatsuhogo/"', h)
         self.assertIn('href="#kyou"', h)
@@ -1792,14 +1793,15 @@ class TestSasaeru(unittest.TestCase):
         """見つけやすさの改修（2026-12-02）：緊急の案内は「どんなとき：すること」の箇条で連絡先を出したまま。
         相談前の確認は「分かる範囲で」とし、今日やることより後に置く（全部そろえるまで相談できないように読ませない）。"""
         for rel, text in self.pages.items():
-            notice = text[text.index('<div class="notice"'):text.index('</div>', text.index('<div class="notice"'))]
+            notice = text[text.index('<div class="urgent-folds"'):text.index('</div>', text.index('<div class="urgent-folds"'))]
             for must in ("soudan/sns/", "福祉事務所", "夜間や休日"):
                 self.assertIn(must, notice, rel)
             # 2026-12-05 コタローさんの依頼で、110番・119番は大見出しのすぐ下（.calls、12-03）から緊急の案内の箇条へ戻した
             self.assertNotIn('class="calls"', text, rel)
             for must in ('href="tel:110"', 'href="tel:119"'):
                 self.assertIn(must, notice, rel)
-            self.assertLess(text.index('<div class="notice"'), text.index('<main id="main"'), rel)
+            # 2026-12-07 本人の指示で、押すと開く行に畳んだ（連絡先は行の中。行の文に「どんなときか」を出す）
+            self.assertLess(text.index('<div class="urgent-folds"'), text.index('<main id="main"'), rel)
         t = self.pages["oya-yachin/index.html"]
         self.assertLess(t.index('id="kyou"'), t.index("分かる範囲で確認すること"))
         self.assertIn("全部そろうのを待たずに電話してかまいません", t)

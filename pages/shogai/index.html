@@ -28,11 +28,12 @@
  <h1>障害や難病があって、<br>仕事や暮らしに<br>困ったとき</h1>
  <p class="lead">相談の窓口、障害者手帳、働く場、暮らしの手伝い。手帳がなくても使える支援があります。</p>
 </header>
-<nav class="jumps-wrap" aria-label="このページの近道"><a class="urgent-jump" href="#kinkyu">寝場所・食べ物・命の危険の相談先 ↓</a><div class="btn-row jumps"><a class="btn primary" href="#tool-h">場面を選ぶ ↓</a><a class="btn" href="#denwa">電話や外出が難しいとき ↓</a></div></nav>
-<div class="notice" id="kinkyu">
-<p class="notice-h" id="nerubasho">今夜寝る場所がない・今日の食べ物やお金がないとき</p>
+<div class="urgent-folds" id="kinkyu">
+<p class="small urgent-hint">急ぐとき（押すと相談先が出ます）</p>
+<details class="urgent-fold" id="nerubasho"><summary><span class="fold-h">今夜寝る場所がない・今日の食べ物やお金がないとき</span></summary>
 <p>お住まいの地域の<b>福祉事務所</b>に電話して、「今夜泊まる場所がありません」「今日の食べ物とお金がありません」と伝えてください。<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/fukusijimusyo/index.html" rel="noopener">福祉事務所の一覧（厚生労働省）</a>。伝える文と、役所が閉まっている時間の相談先は、<a href="../seikatsuhi/#nerubasho">今夜寝る場所がないときの案内</a>と<a href="../seikatsuhi/#shokuhi">今日・明日の食べ物やお金がないときの案内</a>にあります。</p>
-<p class="notice-h">命の危険があるとき</p>
+</details>
+<details class="urgent-fold"><summary><span class="fold-h">命の危険があるとき</span><span class="fold-sub">警察、救急車、死にたいほどつらいとき、暴力から逃げたいとき</span></summary>
 <ul>
 <li>暴力などの危険が迫り、警察にすぐ来てほしいとき：<a href="tel:110">110番</a></li>
 <li>けがや急病で、救急車が必要なとき：<a href="tel:119">119番</a></li>
@@ -40,9 +41,12 @@
 <li>声で110番・119番をかけるのが難しいとき：文字や画像で警察に通報できる「110番アプリシステム」があります（警察庁）。119番は、文字で消防に通報できる「Net119緊急通報システム」があり、<b>前もって登録が必要</b>です。登録のしかたは、住んでいる地域の消防本部に問い合わせてください（総務省消防庁）。</li>
 <li>家族・施設の職員・勤め先などから暴力やひどい扱いを受けているとき：市区町村の<b>障害者虐待防止センター</b>（障害福祉の窓口）に、本人から届け出ることができます（厚生労働省）。夫・妻・パートナーからの暴力は DV相談＋ <a href="tel:0120279889">0120-279-889</a>（24時間。内閣府）。</li>
 </ul>
-<p class="notice-h">人に見られたくないとき</p>
+</details>
+<details class="urgent-fold"><summary><span class="fold-h">人に見られたくないとき</span></summary>
 <p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）と、このサイトで保存した内容は消えません。「戻る」を押すと、前に見たページが開くことがあります。</p>
+</details>
 </div>
+<nav class="jumps-wrap" aria-label="このページの近道"><div class="btn-row jumps"><a class="btn primary" href="#tool-h">場面を選ぶ ↓</a><a class="btn" href="#denwa">電話や外出が難しいとき ↓</a></div></nav>
 <main id="main" class="prose">
 <p>障害や難病があって、仕事や暮らしに困ったときに使える支援と、相談する先をまとめました。障害者手帳がない人も読んでください。</p>
 <section id="tool" class="stack" aria-labelledby="tool-h">
@@ -187,6 +191,25 @@
   "use strict";
   // ページ内のリンク（#…）は、履歴を増やさずに移る。増えると「すぐ閉じる」で置き換わるのは最後の1件だけになり、
   // 「戻る」でこのページに戻れてしまう（2026-12-06 内部レビュー C-01）。ほかの処理が止めたクリックと、新しいタブで開く操作には触れない。
+  // 畳んだ中（緊急の行 .urgent-fold など）が行き先のときは、開いてから移る。緊急の案内そのもの（#kinkyu）が行き先のときは、全部の行を開く。
+  var reveal = function (t) {
+    for (var p = t; p; p = p.parentElement) { if (p.tagName === "DETAILS") p.open = true; }
+    if (t.id === "kinkyu") { var f = t.querySelectorAll("details.urgent-fold"); for (var i = 0; i < f.length; i++) f[i].open = true; }
+  };
+  // ほかのページから #… 付きで来たとき（例：トップの「…の相談先」→ #kinkyu、「今夜寝る場所がないときの案内」→ #nerubasho）も同じ。
+  var fromHash = function () {
+    var id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    var t = id ? document.getElementById(id) : null;
+    if (!t || !(t.id === "kinkyu" || (t.closest && t.closest("details.urgent-fold")))) return;
+    reveal(t);
+    t.scrollIntoView({ block: "start" });
+  };
+  fromHash();
+  window.addEventListener("hashchange", fromHash);
+  // 印刷のときは、緊急の行を全部開く（紙では押せないため）。
+  window.addEventListener("beforeprint", function () {
+    var f = document.querySelectorAll("details.urgent-fold"); for (var i = 0; i < f.length; i++) f[i].open = true;
+  });
   document.addEventListener("click", function (ev) {
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     var a = ev.target.closest && ev.target.closest('a[href^="#"]');
@@ -196,7 +219,7 @@
     if (!t) return;
     ev.preventDefault();
     history.replaceState(history.state, "", "#" + id);
-    for (var p = t; p; p = p.parentElement) { if (p.tagName === "DETAILS") p.open = true; }
+    reveal(t);
     if (!t.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName)) t.setAttribute("tabindex", "-1");
     t.scrollIntoView({ block: "start" });
     try { t.focus({ preventScroll: true }); } catch (e) {}
