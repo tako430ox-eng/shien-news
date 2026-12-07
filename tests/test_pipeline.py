@@ -1961,6 +1961,15 @@ class TestSeikatsuhi(unittest.TestCase):
         f = ROOT / "pages" / "seikatsuhi" / "index.html"
         self.assertEqual(f.read_text(encoding="utf-8"), self.text, "pages/seikatsuhi/ が古い：python scripts/make_seikatsuhi.py を実行")
 
+    def test_source_note_does_not_read_as_actor(self):
+        """2026-12-07 コタローさん「(どれも金融庁)という書き方だと語弊があります」。
+        出典をまとめて示すときは、何が誰の資料によるのかを文で書く（「どれも〇〇」と括弧だけで済ませない）。"""
+        import re
+        self.assertNotIn("どれも金融庁", self.text)
+        self.assertIsNone(re.search(r"（(どれも|いずれも|すべて)[^）]{1,12}(庁|省|機構|協会)）", self.text))
+        self.assertIn("金融庁の注意の呼びかけ</a>をもとにまとめています", self.text)
+        self.assertNotIn("相談してください（金融庁）", self.text)
+
     def test_search_fields_sources_and_words(self):
         base = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["base_url"]
         t = self.text
