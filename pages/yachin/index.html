@@ -279,6 +279,18 @@ details.q[open] > summary::after, details.step[open] > summary::after { transfor
 .q-ans.set::before { content: "✓ "; }
 details.q > fieldset, details.q > .opts { padding: 0 14px 14px; }
 details.q[open] { border-color: var(--c-primary); }
+/* 押すとその場で説明が開く行（2026-12-07）。見た目は質問（details.q）と同じ */
+.fold-rows { display: grid; gap: var(--s-2); }
+details.fold { background: var(--c-surface); border: 1.5px solid var(--c-line-strong); border-radius: var(--r-md); padding: 0; }
+details.fold > summary { list-style: none; display: grid; gap: 2px; padding: 10px 44px 10px 14px; position: relative; min-height: 56px; align-content: center; font-weight: 400; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ""; position: absolute; right: 18px; top: 50%; margin-top: -8px; width: 10px; height: 10px; border-right: 2.5px solid var(--c-ink-soft); border-bottom: 2.5px solid var(--c-ink-soft); transform: rotate(45deg); }
+details.fold[open] > summary::after { transform: rotate(225deg); margin-top: -3px; }
+details.fold[open] { border-color: var(--c-primary); }
+details.fold > summary h2 { font: inherit; font-weight: 700; line-height: 1.5; }
+details.fold > .fold-body { padding: 0 14px 14px; margin: 0; }
+.fold-body .exit-help { margin: 0; }
+@media print { details.fold > summary::after { display: none; } #exitHelpRow, #noCallFold { display: none; } }
 .q-inline legend { margin-bottom: 6px; }
 .cand-plain { color: var(--c-ink-soft); margin: 0; }
 details.cand > summary { gap: 6px; padding-top: 12px; padding-bottom: 12px; }
@@ -426,7 +438,6 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
 /* 安全の選択のすぐ下の入口（試作の「退去を迫られている」「メール相談」）と、「すぐ閉じる」の説明 */
 .side-links { display: grid; gap: 0; }
 .side-links a { display: block; min-height: var(--tap); padding-block: var(--s-2); font-weight: 700; line-height: 1.5; }
-.side-links .exit-help { margin-top: var(--s-2); }
 #evict .phone-row { margin: 0; }
 /* すぐ閉じる：帯には押す場所（と、ふつうの文字の大きさのときだけ短い用途）を置く。何が消え、何が残るかは本文（#exitHelp）に書く */
 .quick-exit { background: var(--c-surface); color: var(--c-ink); border: 2px solid var(--c-ink); border-radius: var(--r-sm); min-height: var(--tap); padding: 2px 16px; }
@@ -473,7 +484,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     <div id="urgentOut" aria-live="polite"></div>
     <noscript>
       <!-- 2026-12-06 内部レビュー B1-10：プログラムが動かないときは削除の処理も動かないので、「消します」という #exitHelp の説明を隠し、下の「移るだけ」の説明だけを出す -->
-      <style>#exitHelp { display: none; }</style>
+      <style>#exitHelp { display: none; } #exitHelpRow { display: none; }</style>
       <div class="urgent"><span class="dots" aria-hidden="true"></span><div class="inner">
         <h3>今すぐの相談先</h3>
         <p class="small">このブラウザではページのプログラムが動いていないため、押しても相談先が出ません。代わりに、4つの場合の相談先をここにまとめて出します。</p>
@@ -488,23 +499,32 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     <!-- 2026-12-03 第3版のデザイン試作から：緊急の4つのすぐ下に、退去を迫られている本人と、電話も外出も難しい人の入口を置く -->
     <div class="side-links">
       <a href="#first">質問に答えずに進む → 今日やること</a>
-      <a href="#evict">退去を迫られている → 自分の相談先と言える文</a>
-      <a href="#noCallEntry">電話も外出も難しく、頼める人もいない → メール相談</a>
-      <p class="small exit-help" id="exitHelp">画面の下の「すぐ閉じる」は、人に見られそうなときに押します。天気予報のページに移り、このページで選んだ内容と、このページがこの端末に保存した内容を消します。ただし、ブラウザの設定などによっては残ることがあります。次に開いたときに残っていたら、下の「全部消す」を押してください。ほかのページで保存した内容（仕事のページの相談メモ、お酒・ギャンブルのページの記録）は消えません。「戻る」を押すと、前に見たページが開くことがあります。このページを開いたことはブラウザの閲覧履歴に残るので、必要なら履歴からこのページだけを消してください（方法はブラウザによって違います）。</p>
     </div>
   </section>
 
   <!-- 2026-12-03 第3版のデザイン試作から：「出ていくよう言われた」本人が、質問に答えなくても退去の相談先と言える文にたどり着けるように。
        中身は「今の状況」で「出ていくよう言われた」を選んだときの「今日やること」と同じ（スクリプトの LAW_NOTE・EVICT_SCRIPT・LAW_CLOSED から作る） -->
-  <section id="evict" class="stack" aria-labelledby="evict-h" tabindex="-1">
-    <h2 id="evict-h">退去を迫られているあなたへ</h2>
-    <div id="evictOut" class="stack">
+  <!-- 2026-12-07 コタローさん「ここも同じ仕様に変えてください」：緊急の4つの下にあった、下へ飛ぶリンク2本と「すぐ閉じる」の長い説明を、
+       押すとその場で開く行（details.fold）にした。退去の行は、この段（#evict）そのもの。 -->
+  <div class="fold-rows">
+  <section id="evict" aria-labelledby="evict-h" tabindex="-1">
+    <details class="fold" id="evictFold"><summary><h2 id="evict-h" class="q-label">退去を迫られているあなたへ</h2><span class="q-ans">相談先と、そのまま言える文</span></summary>
+    <div id="evictOut" class="stack fold-body">
       <p class="lead2">法テラスに電話して、退去の問題を相談できる法律相談窓口を聞く</p>
       <p><a href="tel:0570078374">0570-078374</a></p>
       <p class="small muted">制度や法律相談窓口の案内です。この電話で個別の法律判断は行いません。平日9時〜21時、土曜9時〜17時（日本時間、祝日・年末年始を除く）。通話料がかかります。IP電話などは03-6745-5600へ（2026年11月17日確認）。大家さんなどから書類を出されても、その場ではサインしないでください。</p>
       <p>言うこと：大家さん（管理会社・保証会社）から出ていくように言われています。無料で相談できる方法があれば教えてください。</p>
     </div>
+      </details>
   </section>
+    <!-- 文は「今日やること」の #noCallEntry と同じ（tests/test_branch_fold_20261207.py が一致を検査） -->
+    <details class="fold" id="noCallFold"><summary><span class="q-label">電話も外出も難しく、頼める人もいない</span><span class="q-ans">メールで相談を始める方法があります</span></summary>
+    <div class="fold-body"><p class="small" id="noCallTop">厚生労働省の「すまこま。」に、メールのフォームで相談を始める方法もあります。メールは24時間送れます。返事がいつ来るかは、案内に書かれていません。<a href="https://sumakoma.mhlw.go.jp/first-time_users/" target="_blank" rel="noopener">すまこま。「初めての方へ」</a>　<a href="https://sumakoma.mhlw.go.jp/contact/" target="_blank" rel="noopener">相談のフォーム</a>　すまこま。のフォームには電話番号の欄があり、窓口へつなぐときは名前や電話番号を聞かれます。<b>電話番号を持っていない・使えない</b>ときは、よりそいホットラインの<a href="https://comarigoto.jp/" target="_blank" rel="noopener">チャット相談</a>（毎日16時〜22時）で、暮らしの困りごとを文字で相談できます（社会的包摂サポートセンター）。</p></div>
+    </details>
+    <details class="fold" id="exitHelpRow"><summary><span class="q-label">画面の下の「すぐ閉じる」について</span><span class="q-ans">天気予報のページに移ります。閲覧履歴は残ります</span></summary>
+    <div class="fold-body"><p class="small exit-help" id="exitHelp">画面の下の「すぐ閉じる」は、人に見られそうなときに押します。天気予報のページに移り、このページで選んだ内容と、このページがこの端末に保存した内容を消します。ただし、ブラウザの設定などによっては残ることがあります。次に開いたときに残っていたら、下の「全部消す」を押してください。ほかのページで保存した内容（仕事のページの相談メモ、お酒・ギャンブルのページの記録）は消えません。「戻る」を押すと、前に見たページが開くことがあります。このページを開いたことはブラウザの閲覧履歴に残るので、必要なら履歴からこのページだけを消してください（方法はブラウザによって違います）。</p></div>
+    </details>
+  </div>
 
   <section id="situation" class="stack-lg" aria-labelledby="situation-h">
     <div class="section-head">
@@ -909,8 +929,9 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   var LAW_CLOSED = '<p>受付時間外は、言われたことや届いた書類を整理して、<a href="https://www.houterasu.or.jp/site/faq/sumai-kaiyakukoushin-001.html" rel="noreferrer">法テラスのよくある相談「家賃不払を理由に、部屋の明渡しを求められた」</a>を確認できます。裁判所から書類が届いている場合は、書類に書かれた期限や期日を先に確認してください。</p>';
 
   // ---- render questions ----
-  // 選択肢が横1行に収まる質問は、そのまま並べる。ほかは押すと選択肢が開く
-  var INLINE_Q = ["when", "debt", "welfare", "nat"];
+  // 質問は全部、押すと選択肢が開く形にする（2026-12-07 コタローさん「この選択欄も畳んでください」。
+  // それまでは、選択肢が横1行に収まる4問（when・debt・welfare・nat）だけ開いたまま並べていた。1問だけ畳むと形がそろわないので、4問とも畳んだ）
+  var INLINE_Q = [];
   // 長い選択肢は、短い主文と補足に分ける（「年金だけでは足りない（仕事を失ったわけではない）」→ 下の行に小さく補足）
   function optText(t) {
     var m = /^(.+)（(.+)）$/.exec(t);
@@ -1803,6 +1824,17 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     t.scrollIntoView({ block: "start" });
     try { t.focus({ preventScroll: true }); } catch (e) {}
   });
+  // #… 付きで開いたとき、行き先が畳んだ行（details）か、その中なら、開いてから移る
+  (function () {
+    var id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    var t = id ? document.getElementById(id) : null;
+    if (!t) return;
+    var d = t.querySelector && t.id === "evict" ? t.querySelector("details.fold") : null;
+    if (d) d.open = true;
+    var any = !!d;
+    for (var p = t; p; p = p.parentElement) { if (p.tagName === "DETAILS" && !p.open) { p.open = true; any = true; } }
+    if (any) t.scrollIntoView({ block: "start" });
+  })();
   // すぐ閉じる：消す処理のどこかで失敗しても、必ず天気予報のページへ移る（画面を離れることを最優先にする）。
   // 保存データの削除は試みるが、ブラウザによっては失敗して残ることがある。そのため説明文（#exitHelp など）では削除を言い切らない。
   $("quickExit").addEventListener("click", function (ev) {
@@ -1856,7 +1888,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   document.addEventListener("focusout", function () { setTimeout(refreshIfTimeChanged, 0); });
   setInterval(refreshIfTimeChanged, 60000);
   // 印刷では、たたんだ中身もすべて出す
-  window.addEventListener("beforeprint", function () { Array.prototype.forEach.call(document.querySelectorAll("details.step, details.cand"), function (d) { d.setAttribute("data-was", d.open ? "1" : ""); d.open = true; }); });
+  window.addEventListener("beforeprint", function () { Array.prototype.forEach.call(document.querySelectorAll("details.step, details.cand, details.fold"), function (d) { d.setAttribute("data-was", d.open ? "1" : ""); d.open = true; }); });
   window.addEventListener("afterprint", function () { Array.prototype.forEach.call(document.querySelectorAll("details[data-was]"), function (d) { d.open = d.getAttribute("data-was") === "1"; d.removeAttribute("data-was"); }); });
 })();
 </script>

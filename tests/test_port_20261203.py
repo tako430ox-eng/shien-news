@@ -143,8 +143,12 @@ class TestRent(unittest.TestCase):
 
     def test_side_links_point_to_existing_sections(self):
         side = YACHIN[YACHIN.index('<div class="side-links">'):YACHIN.index("</div>", YACHIN.index('<div class="side-links">'))]
-        self.assertIn('href="#evict"', side)
-        self.assertIn('href="#noCallEntry"', side)
+        # 2026-12-07 本人の指示：下へ飛ぶリンク2本は、押すとその場で開く行（details.fold）にした。残る近道は「今日やること」だけ。
+        self.assertEqual(re.findall(r'href="(#\w+)"', side), ["#first"])
+        self.assertIn('<details class="fold" id="evictFold"><summary><h2 id="evict-h"', YACHIN)
+        self.assertIn('<details class="fold" id="noCallFold">', YACHIN)
+        self.assertIn('<details class="fold" id="exitHelpRow">', YACHIN)
+        self.assertLess(YACHIN.index('id="evictFold"'), YACHIN.index('<section id="situation"'))
         self.assertIn('id="evict"', YACHIN)
         self.assertIn('id="noCallEntry"', YACHIN)
         self.assertLess(YACHIN.index('<div class="side-links">'), YACHIN.index('<section id="first"'))

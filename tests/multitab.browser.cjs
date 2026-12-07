@@ -448,7 +448,7 @@ test('M1 仕事：B が読んだ後に A が消し、A を閉じ、B が書い�
 // 暴力から離れたあと・家賃編に戻らない（ページ内のリンクが履歴を増やすと、置き換わるのは最後の1件だけになっていた）。
 // 2026-12-06 本人の決定で若い人のページにも置いた（C-06）。
 // 2026-12-07：緊急の案内を畳んだ行にして近道の「…の相談先 ↓」（#kinkyu）を外したので、そのリンクがなくなったページは近道のボタン（#tool-h・#iu）で確かめる。
-for (const [page, link] of [['hanarete/', '#konseki'], ['hanarete/', '#tool-h'], ['yachin/', '#evict'], ['wakamono/', '#tool-h'], ['wakamono/', '#denwa'],
+for (const [page, link] of [['hanarete/', '#konseki'], ['hanarete/', '#tool-h'], ['yachin/', '#first'], ['wakamono/', '#tool-h'], ['wakamono/', '#denwa'],
   // 同じ日の本人の決定で、ほかの相談のページにも置いた（scripts/quick_exit.py）。型の違うページを1つずつ
   ['seikatsuhi/', '#tool-h'], ['seikatsuhi/', '#shokuhi'], ['seikatsuhogo/', '#kinkyu'], ['shitsugyo/', '#kinkyu'], ['shigoto/', '#tool-h'], ['byouki/', '#denwa'], ['sasaeru/denwa/', '#iu']]) {
   test(`内部レビュー C-01：${page} で ${link} を押してから すぐ閉じる → 戻る でこのページに戻らない`, async () => {
