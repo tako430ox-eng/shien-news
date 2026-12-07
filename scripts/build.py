@@ -150,9 +150,13 @@ def menu_html(depth: int, current: str) -> str:
     """
     up = "../" * depth
     current = current[: -len("index.html")] if current.endswith("index.html") else current
+    # 2026-12-08 コタローさんの依頼「メニューもかなり増えてきたので畳んでください」：まとまりごとに、見出しを押すと開く行にする
+    # （details と summary。スクリプトなしで開閉でき、キーボードでも使える）。今いるページのまとまりは開いておく。
+    # どのまとまりにも入らないページ（404 など）では、1つ目の「困っているとき」を開いておく。
     groups = []
     for title, items in SITE_MENU:
         rows = []
+        here = False
         for path, label in items:
             if path == "#help":
                 href = "#help" if current == "" else up + "index.html#help"
@@ -163,8 +167,12 @@ def menu_html(depth: int, current: str) -> str:
                 mark = ' aria-current="page"'
             elif path and path.endswith("/") and current.startswith(path):
                 mark = ' aria-current="true"'
+            here = here or bool(mark)
             rows.append(f'<li><a href="{e(href)}"{mark}>{e(label)}</a></li>')
-        groups.append(f'<div><p class="site-menu-h">{e(title)}</p><ul>{"".join(rows)}</ul></div>')
+        groups.append((here, f'<summary><span class="site-menu-h">{e(title)}</span></summary><ul>{"".join(rows)}</ul></details>'))
+    if not any(here for here, _ in groups):
+        groups[0] = (True, groups[0][1])
+    groups = ['<details class="site-menu-group"' + (" open" if here else "") + ">" + body for here, body in groups]
     return (f'<button type="button" class="menu-btn" data-site-menu aria-expanded="false" aria-controls="site-menu" hidden>'
             f'{MENU_ICON}<span class="menu-label">メニュー</span></button>'
             f'<nav class="site-menu" id="site-menu" aria-label="サイトのメニュー" hidden>{"".join(groups)}</nav>'
