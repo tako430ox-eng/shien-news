@@ -77,10 +77,13 @@ class TestSeikatsuhogo(unittest.TestCase):
 
     def test_worries_link_to_items(self):
         s = self.sec("shinpai")
-        links = re.findall(r'<li class="tool"><a href="#(\w+)">', s)
+        # 2026-12-07 本人の指示：選ぶと下の説明へ飛ぶ形をやめ、押すとその場で説明が開く行にした。id は行そのもの。行の2行目に要点。
+        links = re.findall(r'<details class="more" id="(\w+)"><summary><h3>[^<]+</h3><span class="more-key">[^<]+</span></summary><div class="more-body">', s)
         self.assertEqual(links, ["hataraite", "mochiie", "kuruma", "sumai", "ikenai", "mibun", "shinzoku", "gaikoku"])  # 12/6 進めない理由：窓口に行けない・身分証や口座がない
-        for k in links:
-            self.assertIn(f'<li id="{k}"><h4>', s)
+        self.assertEqual(s.count("<details"), 8)  # 畳んだ中に畳んだ欄を入れない
+        self.assertNotIn('class="links choices"', s)
+        self.assertNotIn(" open", "".join(re.findall(r"<details[^>]*>", s)))
+        self.assertIn("必要な書類がそろっていなくても、申請できます。</span>", s)
         # 扶養照会：照会しない例と、最後は福祉事務所が判断すること
         self.assertIn("10年程度", s)
         self.assertIn("最後に判断するのは福祉事務所", s)

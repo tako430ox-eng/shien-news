@@ -289,6 +289,8 @@ details.more > summary .more-key { display: inline-block; width: 100%; margin-to
 .more-body { border-left: 4px solid var(--c-line-strong); padding: 0 0 var(--s-2) var(--s-4); margin-left: 6px; display: grid; gap: var(--s-3); }
 .prose .more-body ul { margin: 0; }
 details.more + details.more { margin-top: calc(-1 * var(--s-2)); }
+/* 分かれ道の行（2026-12-07）：押せる見出しの中に h3 を置く。見た目は行の文のまま（大きさ・色・下線を受け継ぐ）で、見出しの一覧には出る */
+details.more > summary > h3 { display: inline; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; }
 @media print { .choose details.q, .choose fieldset, .choose .field, .btn-row, .copy-row, .survey, footer details { display: none !important; } .choose { border: 0; padding: 0; } }
 @media print { details.more > summary { color: var(--c-ink); text-decoration: none; padding-left: 0; } details.more > summary::before { display: none; } .more-body { border-left: 0; padding-left: 0; margin-left: 0; } }
 

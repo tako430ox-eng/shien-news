@@ -45,7 +45,8 @@ class TestReview20261204First(unittest.TestCase):
     def test_r2_folded_conditions_in_summary(self):
         keys = re.findall(r'<details class="more" id="(\w+)"><summary>[^<]*<span class="more-key">([^<]+)</span></summary>', SHITSUGYO)
         got = dict(keys)
-        self.assertIn("65歳未満", got.get("keigen", ""))
+        # 保険料の軽減（#keigen）は、2026-12-07 に「会社の健康保険だった人」の行の中へ開いたまま移した（畳んだ中に畳んだ欄を入れない）。条件は見出しのすぐ下。
+        self.assertIn('<h4 id="keigen">解雇・雇止め・病気などで辞めた人は、国民健康保険料が大きく軽くなる場合があります</h4>\n<p>離職の時に65歳未満の人が対象で、申請が必要です。</p>', SHITSUGYO)
         self.assertIn("世帯主と配偶者の所得", got.get("menjo", ""))
         self.assertIn("50歳未満", got["menjo"])
         self.assertIn("無効", got["menjo"])
