@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from quick_exit import add_note, with_exit
+from urgent_fold import fold_urgent
 
 from make_seikatsuhi import SRC as SEI_SRC, a, e, facts, nexts, today
 from make_shitsugyo import LOGO, SRC as SHI_SRC, say
@@ -838,7 +839,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": with_exit(page)}
+    return {"index.html": with_exit(fold_urgent(page))}
 
 
 def main() -> None:

@@ -28,9 +28,9 @@
  <h1>仕事を失った・辞めたとき<br><em>まずやる手続き</em>と期限</h1>
  <p class="lead">健康保険と年金の手続きには、退職日の翌日から14日・20日という期限があります。質問に答えると、あなたの場合の手順と期限の日付が出ます。</p>
 </header>
-<nav class="jumps-wrap" aria-label="このページの近道"><a class="urgent-jump" href="#kinkyu">寝場所・食べ物・命・暴力の相談先 ↓</a><div class="btn-row jumps"><a class="btn primary" href="#tool-h">自分の手順を出す ↓</a><a class="btn" href="#toc-h">手続きの一覧 ↓</a></div></nav>
-<div class="notice" id="kinkyu">
-<p class="notice-h">今夜寝る場所がない、今日食べるものやお金がないとき</p>
+<div class="urgent-folds" id="kinkyu">
+<p class="small urgent-hint">急ぐとき（押すと相談先が出ます）</p>
+<details class="urgent-fold"><summary><span class="fold-h">今夜寝る場所がない、今日食べるものやお金がないとき</span></summary>
 <p>この先の手続きより先に、お住まいの地域の<b>福祉事務所</b>（生活保護の相談窓口）へ。住むところがない場合は、今いる場所の近くの福祉事務所に相談・申請できます（厚生労働省）。</p>
 <ul>
 <li>伝えること：「今日困っています。生活保護を申請したいです」。迷っていても「申請したい」と伝えてかまいません。予約がなくてもかまいません。</li>
@@ -39,16 +39,20 @@
 <li>役所が閉まっている時間は、代表番号に電話して「今夜泊まる場所がありません（今日・明日の食べ物やお金がありません）。今日対応できる担当の方につないでください」と伝えます。夜間・休日に対応しているかは、自治体によって違います。</li>
 <li><b>役所につながらない</b>・今日は対応できないと言われたとき：よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間、無料。福島県からは <a href="tel:0120279226">0120-279-226</a>）に電話し、音声案内が流れたら<b>1</b>（暮らしの困りごと・悩みを聞いてほしい方）を押して、今夜困っていることを伝えてください。命の危険がなくても相談できます（よりそいホットライン）。泊まる場所や食べ物をその場で用意してもらえるとは限りません。次に役所が開く日（土日や祝日をはさむときは休み明け）に、もう一度福祉事務所に電話してください。</li>
 </ul>
-<p class="notice-h">命の危険があるとき</p>
+</details>
+<details class="urgent-fold"><summary><span class="fold-h">命の危険があるとき</span><span class="fold-sub">警察、救急車、死にたいほどつらいとき、暴力から逃げたいとき</span></summary>
 <ul>
 <li>暴力などの危険が迫り、警察にすぐ来てほしいとき：<a href="tel:110">110番</a></li>
 <li>けがや急病で、救急車が必要なとき：<a href="tel:119">119番</a></li>
 <li>死にたいほどつらいとき・話を聞いてほしいとき：よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間。福島県からは <a href="tel:0120279226">0120-279-226</a>、050で始まるIP電話からは <a href="tel:05036550279">050-3655-0279</a>）。ほかの<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>、声を出せないときは<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/sns/" rel="noopener">SNS・チャットの相談窓口</a>もあります（どちらも、まもろうよ こころ・厚生労働省）。</li>
 <li>暴力から逃げたいとき：DV相談＋ <a href="tel:0120279889">0120-279-889</a>（電話は24時間受付。<a href="https://soudanplus.jp/" rel="noopener">チャット</a>は12時〜22時）。近くの相談窓口につながる DV相談ナビは <a href="tel:%238008">#8008</a>（受付時間は窓口ごとに違います）。どちらも内閣府です。</li>
 </ul>
-<p class="notice-h">人に見られたくないとき</p>
+</details>
+<details class="urgent-fold"><summary><span class="fold-h">人に見られたくないとき</span></summary>
 <p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）と、このサイトで保存した内容は消えません。「戻る」を押すと、前に見たページが開くことがあります。</p>
+</details>
 </div>
+<nav class="jumps-wrap" aria-label="このページの近道"><div class="btn-row jumps"><a class="btn primary" href="#tool-h">自分の手順を出す ↓</a><a class="btn" href="#toc-h">手続きの一覧 ↓</a></div></nav>
 <main id="main" class="prose">
 
 <p>仕事を失った直後は、気持ちも生活も揺れています。それでも、<b>期限が短い手続き</b>がいくつかあります。上から順に、一つずつ進めてください。全部を一度にやらなくて大丈夫です。</p>
@@ -822,6 +826,25 @@
   "use strict";
   // ページ内のリンク（#…）は、履歴を増やさずに移る。増えると「すぐ閉じる」で置き換わるのは最後の1件だけになり、
   // 「戻る」でこのページに戻れてしまう（2026-12-06 内部レビュー C-01）。ほかの処理が止めたクリックと、新しいタブで開く操作には触れない。
+  // 畳んだ中（緊急の行 .urgent-fold など）が行き先のときは、開いてから移る。緊急の案内そのもの（#kinkyu）が行き先のときは、全部の行を開く。
+  var reveal = function (t) {
+    for (var p = t; p; p = p.parentElement) { if (p.tagName === "DETAILS") p.open = true; }
+    if (t.id === "kinkyu") { var f = t.querySelectorAll("details.urgent-fold"); for (var i = 0; i < f.length; i++) f[i].open = true; }
+  };
+  // ほかのページから #… 付きで来たとき（例：トップの「…の相談先」→ #kinkyu、「今夜寝る場所がないときの案内」→ #nerubasho）も同じ。
+  var fromHash = function () {
+    var id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    var t = id ? document.getElementById(id) : null;
+    if (!t || !(t.id === "kinkyu" || (t.closest && t.closest("details.urgent-fold")))) return;
+    reveal(t);
+    t.scrollIntoView({ block: "start" });
+  };
+  fromHash();
+  window.addEventListener("hashchange", fromHash);
+  // 印刷のときは、緊急の行を全部開く（紙では押せないため）。
+  window.addEventListener("beforeprint", function () {
+    var f = document.querySelectorAll("details.urgent-fold"); for (var i = 0; i < f.length; i++) f[i].open = true;
+  });
   document.addEventListener("click", function (ev) {
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     var a = ev.target.closest && ev.target.closest('a[href^="#"]');
@@ -831,7 +854,7 @@
     if (!t) return;
     ev.preventDefault();
     history.replaceState(history.state, "", "#" + id);
-    for (var p = t; p; p = p.parentElement) { if (p.tagName === "DETAILS") p.open = true; }
+    reveal(t);
     if (!t.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName)) t.setAttribute("tabindex", "-1");
     t.scrollIntoView({ block: "start" });
     try { t.focus({ preventScroll: true }); } catch (e) {}

@@ -35,8 +35,8 @@ def section(html: str, sid: str) -> str:
 
 class TestReview20261204First(unittest.TestCase):
     def test_r1_night_next_step(self):
-        safety = re.search(r'<div class="notice" id="kinkyu">.*?</div>', SEIKATSUHI, re.S).group(0)
-        for html in (safety, section(SEIKATSUHI, "shokuhi"), re.search(r'<div class="notice" id="kinkyu">.*?</div>', SHITSUGYO, re.S).group(0)):
+        safety = re.search(r'<div class="urgent-folds" id="kinkyu">.*?</div>', SEIKATSUHI, re.S).group(0)
+        for html in (safety, section(SEIKATSUHI, "shokuhi"), re.search(r'<div class="urgent-folds" id="kinkyu">.*?</div>', SHITSUGYO, re.S).group(0)):
             self.assertIn("役所につながらない", html)
             self.assertIn('href="tel:0120279338"', html)
             self.assertIn("暮らしの困りごと", html)

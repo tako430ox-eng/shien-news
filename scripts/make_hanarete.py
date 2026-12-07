@@ -30,6 +30,7 @@ BASE = "https://tako430ox-eng.github.io/shien-news/"
 PATH = "hanarete/"
 UPDATED = "2026年12月7日"
 from quick_exit import EXIT_SCRIPT, EXIT_SKIP, EXIT_URL  # noqa: E402
+from urgent_fold import fold_urgent  # noqa: E402
 
 SRC = {
     "dvPlus": ("内閣府：DV相談＋（電話 0120-279-889 は24時間受付、チャットは12時〜22時、チャットは10か国語。プラス相談箱は24時間受付。男性の相談にも対応し、毎週日曜15時〜21時は専用回線）",
@@ -303,7 +304,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": page}
+    return {"index.html": fold_urgent(page)}
 
 
 def main() -> None:

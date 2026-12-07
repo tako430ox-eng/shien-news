@@ -28,6 +28,25 @@ EXIT_SKIP = f'<a class="skip" id="quickExitTop" href="{EXIT_URL}" rel="noreferre
 EXIT_SCRIPT = f"""
   // ページ内のリンク（#…）は、履歴を増やさずに移る。増えると「すぐ閉じる」で置き換わるのは最後の1件だけになり、
   // 「戻る」でこのページに戻れてしまう（2026-12-06 内部レビュー C-01）。ほかの処理が止めたクリックと、新しいタブで開く操作には触れない。
+  // 畳んだ中（緊急の行 .urgent-fold など）が行き先のときは、開いてから移る。緊急の案内そのもの（#kinkyu）が行き先のときは、全部の行を開く。
+  var reveal = function (t) {{
+    for (var p = t; p; p = p.parentElement) {{ if (p.tagName === "DETAILS") p.open = true; }}
+    if (t.id === "kinkyu") {{ var f = t.querySelectorAll("details.urgent-fold"); for (var i = 0; i < f.length; i++) f[i].open = true; }}
+  }};
+  // ほかのページから #… 付きで来たとき（例：トップの「…の相談先」→ #kinkyu、「今夜寝る場所がないときの案内」→ #nerubasho）も同じ。
+  var fromHash = function () {{
+    var id = ""; try {{ id = decodeURIComponent(location.hash.slice(1)); }} catch (e) {{}}
+    var t = id ? document.getElementById(id) : null;
+    if (!t || !(t.id === "kinkyu" || (t.closest && t.closest("details.urgent-fold")))) return;
+    reveal(t);
+    t.scrollIntoView({{ block: "start" }});
+  }};
+  fromHash();
+  window.addEventListener("hashchange", fromHash);
+  // 印刷のときは、緊急の行を全部開く（紙では押せないため）。
+  window.addEventListener("beforeprint", function () {{
+    var f = document.querySelectorAll("details.urgent-fold"); for (var i = 0; i < f.length; i++) f[i].open = true;
+  }});
   document.addEventListener("click", function (ev) {{
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     var a = ev.target.closest && ev.target.closest('a[href^="#"]');
@@ -37,7 +56,7 @@ EXIT_SCRIPT = f"""
     if (!t) return;
     ev.preventDefault();
     history.replaceState(history.state, "", "#" + id);
-    for (var p = t; p; p = p.parentElement) {{ if (p.tagName === "DETAILS") p.open = true; }}
+    reveal(t);
     if (!t.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName)) t.setAttribute("tabindex", "-1");
     t.scrollIntoView({{ block: "start" }});
     try {{ t.focus({{ preventScroll: true }}); }} catch (e) {{}}

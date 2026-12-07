@@ -20,6 +20,7 @@ from __future__ import annotations
 import html
 from pathlib import Path
 from quick_exit import add_note, with_exit
+from urgent_fold import fold_urgent
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "pages" / "shitsugyo"
@@ -1059,7 +1060,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": with_exit(page)}
+    return {"index.html": with_exit(fold_urgent(page))}
 
 
 def main() -> None:

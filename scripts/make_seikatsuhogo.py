@@ -20,6 +20,7 @@ import html
 from pathlib import Path
 
 from quick_exit import add_note, with_exit
+from urgent_fold import fold_urgent
 from make_shitsugyo import LOGO, say
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -379,7 +380,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": with_exit(page)}
+    return {"index.html": with_exit(fold_urgent(page))}
 
 
 def main() -> None:

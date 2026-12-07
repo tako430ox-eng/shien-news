@@ -98,7 +98,9 @@ class TestByouki(unittest.TestCase):
     def test_emergency_first_119_then_7119(self):
         """急病の人が来うるページ：近道の1行目から緊急の案内へ。「命の危険があるとき」の最初が119番、次に ♯7119（全国一律でないと書く）。"""
         t = self.text
-        self.assertIn('<a class="urgent-jump" href="#kinkyu">急な病気・けが', t)
+        # 2026-12-07：近道の1行は、畳んだ行になった。「命の危険があるとき」の行が先頭で、2行目に救急車を最初に出す
+        self.assertIn('<span class="fold-h">命の危険があるとき</span><span class="fold-sub">救急車', t)
+        self.assertLess(t.index('<span class="fold-h">命の危険があるとき'), t.index('<span class="fold-h">今夜寝る場所がない'))
         notice = t[t.index('id="kinkyu"'):t.index("</div>", t.index('id="kinkyu"'))]
         items = re.findall(r"<li>(.*?)</li>", notice)
         self.assertIn('href="tel:119"', items[0])

@@ -55,11 +55,11 @@ class TestSeikatsuhogo(unittest.TestCase):
 
     def test_safety_first_and_calls_in_notice(self):
         t = self.text
-        start = t.index('<div class="notice" id="kinkyu">')
+        start = t.index('<div class="urgent-folds" id="kinkyu">')
         self.assertLess(start, t.index('<main id="main"'))
-        self.assertLess(t.index('<a class="urgent-jump" href="#kinkyu">'), start)
+        self.assertLess(start, t.index('<nav class="jumps-wrap"'))  # 2026-12-07：畳んだ行が近道より上
         notice = t[start:t.index("</div>", start)]
-        life = notice[notice.index('<p class="notice-h">命の危険があるとき'):]
+        life = notice[notice.index('<span class="fold-h">命の危険があるとき'):]
         self.assertTrue(life.split("<li>")[1].startswith('暴力などの危険が迫り、警察にすぐ来てほしいとき：<a href="tel:110">110番</a>'))
         self.assertIn('けがや急病で、救急車が必要なとき：<a href="tel:119">119番</a>', life)
         for tel in ('href="tel:110"', 'href="tel:119"'):
