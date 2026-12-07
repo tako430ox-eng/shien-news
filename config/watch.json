@@ -861,6 +861,74 @@
    "required_text": [
     "労働条件相談ほっとライン"
    ]
+  },
+  {
+   "url": "https://www.mhlw.go.jp/topics/2011/01/dl/tp0119-1_16.pdf",
+   "what": "全国厚生労働関係部局長会議資料 平成23年1月（/seikatsuhogo/#gaikoku：外国籍の方の不服申立ての取扱いを平成22年10月に見直した旨）"
+  },
+  {
+   "url": "https://www.pref.gunma.jp/page/186471.html",
+   "what": "群馬県 行政不服審査会 令和4年度答申第10号（/seikatsuhogo/#gaikoku：法による保護の申請の却下は審査請求でき、外国人であることを理由に棄却とする扱い）"
+  },
+  {
+   "url": "https://www.city.komae.tokyo.jp/index.cfm/44,0,342,3266,html",
+   "what": "狛江市：生活保護（/seikatsuhogo/#ikenai：状況により郵送や訪問の対応も検討、市の例）"
+  },
+  {
+   "url": "https://www.moj.go.jp/isa/support/portal/12_00227.html",
+   "what": "出入国在留管理庁：あなたの住んでいるところの相談窓口を探す（/gaikoku/#doko）"
+  },
+  {
+   "url": "https://www.moj.go.jp/isa/consultation/center/",
+   "what": "出入国在留管理庁：外国人在留総合インフォメーションセンター（/gaikoku/#doko：番号・時間・言葉）"
+  },
+  {
+   "url": "https://www.moj.go.jp/isa/applications/procedures/tokureikikan_00001.html",
+   "what": "出入国在留管理庁：特例期間とは？（/gaikoku/#doko：在留の期限が近いとき）"
+  },
+  {
+   "url": "https://www.moj.go.jp/isa/applications/online/online-QA.html",
+   "what": "出入国在留管理庁：オンライン申請のQ&A（/gaikoku/#doko：期限の日と期限後はオンライン申請できない）"
+  },
+  {
+   "url": "https://www.since2011.net/yorisoi/n2-sns/",
+   "what": "社会的包摂サポートセンター：外国語によるSNS相談（/gaikoku/#denwa：返事はだいたい48時間以内）"
+  },
+  {
+   "url": "https://www.cfa.go.jp/policies/kokoseido/jidouteate/annai",
+   "what": "こども家庭庁：児童手当制度のご案内（/kosodate/：現況届は原則不要、必要な人）"
+  },
+  {
+   "url": "https://www.city.osaka.lg.jp/kodomo/page/0000002395.html",
+   "what": "大阪市：児童扶養手当（/kosodate/：現況届は8月、出さないとき・遅れたとき、市の例）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=82092000&dataType=0&pageNo=1",
+   "what": "特別児童扶養手当等の支給に関する法律施行規則（/kosodate/：所得状況届は8月12日〜9月11日）"
+  },
+  {
+   "url": "https://www.pref.okinawa.lg.jp/kyoiku/edu/1008819/1008843/1008848.html",
+   "what": "沖縄県：奨学のための給付金（/kosodate/・/wakamono/：家計急変の月割りの数え方、県の例）"
+  },
+  {
+   "url": "https://www.town.tatsuno.lg.jp/gyosei/soshiki/kosodateoenka/kosodate_kyoiku/1/3133.html",
+   "what": "辰野町：ヤングケアラーの相談窓口（/wakamono/：0120-189-783 を24時間・年中無休と案内、自治体の例）"
+  },
+  {
+   "url": "https://www.city.tomakomai.hokkaido.jp/kenko/kosodate/jidofukushi/sodan/youngcarer/youngcarer.html",
+   "what": "苫小牧市：ヤングケアラーについて（/wakamono/：0120-189-783 を24時間・年中無休と案内、自治体の例）"
+  },
+  {
+   "url": "https://www.pref.hokkaido.lg.jp/hf/jsc/",
+   "what": "北海道立女性相談支援センター（/hanarete/#kazoku：親・親族との関係の相談も受ける、道の例）"
+  },
+  {
+   "url": "https://www.nenkin.go.jp/section/guidance/fax.html",
+   "what": "日本年金機構：ファクシミリによる年金相談（/shogai/#okane）"
+  },
+  {
+   "url": "https://www.nenkin.go.jp/tokusetsu/n_netsoudan.html",
+   "what": "日本年金機構：ねんきんネットのオンライン文書相談（/shogai/#okane：対象者・試行中・1〜2週間）"
   }
  ],
  "ignore": [
