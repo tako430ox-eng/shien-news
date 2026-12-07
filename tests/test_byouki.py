@@ -142,10 +142,17 @@ class TestByouki(unittest.TestCase):
             self.assertIn(f'href="{href}"', t, href)
 
     def test_other_pages_link_here(self):
-        for rel in ("pages/shitsugyo/index.html", "pages/seikatsuhi/index.html", "pages/shigoto/index.html", "pages/yachin/index.html", "pages/tatenaoshi/index.html"):
+        for rel in ("pages/shitsugyo/index.html", "pages/seikatsuhi/index.html", "pages/shigoto/index.html", "pages/tatenaoshi/index.html"):
             body = (ROOT / rel).read_text(encoding="utf-8")
             body = body[:body.index("<script")]  # スクリプトが動かなくても届く
             self.assertIn('href="../byouki/"', body, rel)
+        # 家賃編は 2026-12-07 のコタローさんの依頼で、ほかの困りごとの長いリンク列をトップページへのリンク1つにした。
+        # 病気のページへは、トップページとメニューから届く
+        y = (ROOT / "pages/yachin/index.html").read_text(encoding="utf-8")
+        other = y[y.index('id="otherPages"'):]
+        other = other[:other.index("</p>")]
+        self.assertEqual(other.count("<a "), 1)
+        self.assertIn('<a href="../">', other)
 
     def test_hidden_sections_only_by_script_and_nothing_sent_or_saved(self):
         self.assertNotRegex(self.text, r'<section class="situation[^"]*"[^>]*hidden')
