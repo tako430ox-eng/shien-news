@@ -852,7 +852,15 @@
   },
   {
    "url": "https://www.check-roudou.mhlw.go.jp/soudan/foreigner.html",
-   "what": "外国人労働者向け相談機関（労働条件相談ほっとライン 外国語）"
+   "what": "外国人労働者向け相談機関（/gaikoku/：昼の有料ダイヤル・夜休日の無料ほっとライン。番号・言語・曜日・料金・昼休み・年末年始・休止注記を含む全文を監視）"
+  },
+  {
+   "url": "https://www.check-roudou.mhlw.go.jp/lp/hotline/",
+   "what": "労働条件相談ほっとライン（/gaikoku/：相談内容・通話無料・匿名・会社への指導不可・言語別予定を含む全文を監視）",
+   "min_body_chars": 100,
+   "required_text": [
+    "労働条件相談ほっとライン"
+   ]
   }
  ],
  "ignore": [

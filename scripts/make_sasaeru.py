@@ -135,6 +135,11 @@ def page(path: str, title: str, h1: str, lead: str, desc: str, body: str, srcs: 
     safety = SAFETY.replace("{up}", up)
     if path == "sasaeru/seikatsuhogo/":
         safety = safety.replace(f'href="{up}sasaeru/seikatsuhogo/"', 'href="#kyou"').replace("生活保護の相談のしかた</a>", "このページの「支える人ができること」</a>")
+    if path == "sasaeru/oya-yachin/":
+        fallback = (f'<p><b>役所につながらない・今日は対応できないとき：</b>次の開庁を待たずに、'
+                    f'<a href="{up}seikatsuhi/#shokuhi">今日・明日の食べ物の相談先</a>または'
+                    f'<a href="{up}seikatsuhi/#nerubasho">今夜泊まる場所の相談先</a>を見てください。</p>')
+        safety = safety.replace(f'<p><a href="{up}sasaeru/seikatsuhogo/">', fallback + f'<p><a href="{up}sasaeru/seikatsuhogo/">', 1)
     if path == "sasaeru/":  # 入口では、緊急の案内の前に場面の一覧への近道を置く（スマホの最初の画面から場面に進めるように）
         jump = '<a class="btn primary" href="#basho">困っている場面を選ぶ（5つ）↓</a>'
     # 近道（2026-12-03 第3版のデザイン試作の形）：緊急の相談先への1行と、主な操作（塗り）・補助（枠）のボタン
@@ -256,13 +261,15 @@ SCENES.append(dict(
     card="親が「家賃が払えない」と言ってきた",
     title="親が「家賃が払えない」と言ってきたら｜家族が今日できること",
     h1="親が「家賃が払えない」と<br>言ってきたら",
-    lead="責めずに、まず状況を一緒に書き出します。そのうえで、市区町村の相談窓口に、本人と一緒に電話します。",
+    lead="責めずに、まず状況を一緒に書き出します。そのうえで、親が住む市区町村の相談窓口と受付時間を確かめます。",
     desc="年金暮らしの親や離れて住む親が「家賃が払えない」と言ってきたときに、子どもや家族が今日できること。聞いておくこと、相談先、電話でそのまま言える文、使えるかもしれない制度を、公式資料で確かめてまとめました。",
     srcs=["konkyu", "ichiran", "yokohama", "higashiosaka", "chuo", "houkatsu", "jukyo", "jukyoKisoku", "tenkyo", "tenkyoNational", "kumamoto", "hogoApply", "hogoSeido", "aichiShakyo"],
     body=f"""
 <p>話してくれたこと自体が、大事な一歩です。理由を責めるより先に、本人と一緒に、今日やることを進めてください。</p>
 
-<h2 id="kyou">今日やること：市区町村の生活の困りごとの相談窓口に電話する</h2>
+<h2 id="kyou">今日やること：親が住む市区町村の相談窓口を確かめる</h2>
+<p>受付時間内なら、市区町村の生活の困りごとの相談窓口に電話します。急ぎでなければ、担当の窓口が次に開く日時を公式ページで確かめ、受付時間内に連絡します。</p>
+<p>今日・明日の食べ物や今夜泊まる場所がないときは、窓口が開くまで待たず、<a href="#kinkyu">緊急の相談先</a>を見てください。</p>
 <p>暮らしのお金の相談は、市区町村の<b>自立相談支援機関</b>が受けています。</p>
 <ul>
 <li>家賃が払えない、仕事が見つからないといった困りごとを聞き、本人と一緒に支援の計画を作る窓口です。</li>

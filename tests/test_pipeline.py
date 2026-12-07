@@ -1740,6 +1740,20 @@ class TestSasaeru(unittest.TestCase):
             f = ROOT / "pages" / "sasaeru" / rel
             self.assertEqual(f.read_text(encoding="utf-8"), text, f"{rel} が古い：python scripts/make_sasaeru.py を実行")
 
+    def test_remote_parent_closed_office_routes(self):
+        html = self.pages["oya-yachin/index.html"]
+        urgent = html.split('id="kinkyu"', 1)[1].split("</div>", 1)[0]
+        first_call = html.split('id="kyou"', 1)[1].split("<h2>", 1)[0]
+        self.assertIn("担当の窓口が次に開く日時", first_call)
+        self.assertIn('href="#kinkyu"', first_call)
+        self.assertIn("次の開庁を待たずに", urgent)
+        for ident in ("shokuhi", "nerubasho"):
+            self.assertIn(f'href="../../seikatsuhi/#{ident}"', urgent)
+            target = ROOT / "pages" / "seikatsuhi" / "index.html"
+            self.assertIn(f'id="{ident}"', target.read_text(encoding="utf-8"))
+        self.assertIn('href="../../sasaeru/denwa/#fuzai"', first_call)
+        self.assertIn('id="fuzai"', self.pages["denwa/index.html"])
+
     def test_search_fields_sources_and_words(self):
         base = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["base_url"]
         for rel, text in self.pages.items():
