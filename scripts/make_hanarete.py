@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "pages" / "hanarete"
 BASE = "https://tako430ox-eng.github.io/shien-news/"
 PATH = "hanarete/"
-UPDATED = "2026年12月6日"
+UPDATED = "2026年12月7日"
 from quick_exit import EXIT_SCRIPT, EXIT_URL  # noqa: E402
 
 SRC = {
@@ -38,6 +38,8 @@ SRC = {
                "https://www.gender.go.jp/policy/no_violence/dv_navi/index.html", "2026-12-06"),
     "center": ("内閣府男女共同参画局：配偶者暴力相談支援センター（相談や相談機関の紹介、カウンセリング、緊急時の安全の確保と一時保護、自立して生活するための情報提供、保護命令制度の利用の情報提供など。一覧は令和8年10月20日現在）",
                "https://www.gender.go.jp/policy/no_violence/e-vaw/soudankikan/01.html", "2026-12-06"),
+    "joseiHokkaido": ("北海道：北海道立女性相談支援センター（困難な問題を抱える女性の様々な相談に応じる。配偶者暴力相談支援センターとして配偶者からの暴力の相談も受ける。相談の例に「家庭（家庭不和・嫁姑親族とのトラブル）の人間関係」「家庭や地域に居場所がない」「親との関係で困っている」。年齢にかかわらず相談できる）",
+                      "https://www.pref.hokkaido.lg.jp/hf/jsc/", "2026-12-07"),
     "centerList": ("内閣府男女共同参画局：配偶者暴力相談支援センターの一覧（PDF）",
                    "https://www.gender.go.jp/policy/no_violence/e-vaw/soudankikan/pdf/center.pdf", "2026-12-06"),
     "ouen": ("内閣府男女共同参画局 女性応援ポータルサイト：配偶者等からの暴力の被害者への支援（福祉事務所の女性相談支援員、都道府県の女性相談支援センター、必要に応じて子どもと一緒の一時保護）",
@@ -227,7 +229,7 @@ KAZOKU = f"""<section class="situation stack" id="kazoku" aria-labelledby="kazok
     ("18歳未満のとき", "<p>児童相談所の虐待対応ダイヤル <a href=\"tel:189\">189</a>（24時間。担当の児童相談所につながります。こども家庭庁）。今夜の泊まる場所のことは<a href=\"{{up}}wakamono/#kinkyu\">若い人が困ったとき</a>にあります。</p>"),
     ("高齢の人・障害のある人", "<p>家族からの暴力やお金の取り上げは、高齢の人は市区町村の担当か地域包括支援センター（<a href=\"{{up}}korei/#kinkyu\">年金だけでは暮らせないとき</a>）、障害のある人は市区町村の障害者虐待防止センター（<a href=\"{{up}}shogai/#kinkyu\">障害や難病があるとき</a>）に相談できます。</p>"),
 ])}
-<p class="small">配偶者暴力相談支援センターや DV相談＋ は、配偶者やパートナーからの暴力の窓口です。配偶者以外の家族からの暴力を受け付けるかは、このページで確かめた資料には書かれていません。</p>
+<p class="small">配偶者暴力相談支援センターや DV相談＋ は、配偶者やパートナーからの暴力の窓口です。配偶者以外の家族からの暴力を受け付けるかは、国の資料には書かれていません。ただ、都道府県の女性相談支援センターが配偶者暴力相談支援センターを兼ねていて（内閣府）、女性の「親との関係で困っている」「親族とのトラブル」「家庭に居場所がない」といった相談を受けている例があります（道の例：北海道立女性相談支援センター）。相談できる人や受付時間は地域で違うので、住んでいる都道府県の案内で確かめてください。</p>
 </section>"""
 
 COMMON = """<h2 id="denwa">話すのがつらいとき・電話が難しいとき</h2>
