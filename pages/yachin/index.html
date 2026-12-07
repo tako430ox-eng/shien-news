@@ -727,7 +727,8 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     chibaHogo: { t: "千葉県：生活保護制度（2025年9月11日更新）", u: "https://www.pref.chiba.lg.jp/kenshidou/seikatsuhogo/seikatsuhogoseido.html", c: CHECKED },
     bunkyoHogo: { t: "文京区：生活保護（2026年4月8日更新）", u: "https://www.city.bunkyo.lg.jp/b019/p003121.html", c: CHECKED },
     gaikoku: { t: "昭和29年5月8日 社発第382号「生活に困窮する外国人に対する生活保護の措置について」（鳥取県の掲載資料）", u: "https://www.pref.tottori.lg.jp/secure/1073822/konkyo_1_1.pdf", c: CHECKED3 },
-    kyujitsu: { t: "厚生労働省 事務連絡（2020年11月24日）：年末年始における生活困窮者支援等に関する協力依頼等について", u: "https://www.mhlw.go.jp/content/000697946.pdf", c: CHECKED3 },
+    kyujitsu: { t: "厚生労働省 事務連絡（2020年11月24日）：年末年始における生活困窮者支援等に関する協力依頼等について（自治体に、窓口の臨時的な開所、連絡体制の確保、ホームページ等での周知を依頼）", u: "https://www.mhlw.go.jp/content/000697946.pdf", c: "2026-12-07" },
+    nenmatsuRei: { t: "名古屋市：住まいのない方の年末臨時相談窓口（2026年11月30日更新。年末に臨時の相談窓口を開く自治体の例。開くかどうかと日時は自治体ごとに違います）", u: "https://www.city.nagoya.jp/kenkofukushi/fukushi/1016735/1055199.html", c: "2026-12-07" },
     nagoya: { t: "名古屋市：住居のない方の生活相談（閉庁中の電話相談、2025年10月17日更新）", u: "https://www.city.nagoya.jp/kenkofukushi/fukushi/1016735/1016740.html", c: "2026-12-07" },
     mhlwTel: { t: "厚生労働省「まもろうよ こころ」電話相談（よりそいホットライン。福島県から・IP電話からの番号、いのちの電話）", u: "https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel", c: "2026-11-21" },
     houterasu: { t: "法テラス：サポートダイヤル（受付時間・通話料・案内の範囲）", u: "https://www.houterasu.or.jp/site/soudanmadoguchi-houseido/support-dial.html", c: "2026-11-17" },
@@ -1028,7 +1029,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     return '<div class="notice"><strong>いまは役所が閉まっている時間かもしれません</strong>' +
       '<span>多くの役所は平日の昼間だけ開いています（祝日は休み）。今夜できることは次のとおりです。</span>' +
       '<ol style="margin:0;padding-left:1.2em;display:grid;gap:6px">' +
-      '<li>住んでいる市区町村（または今いる場所の市区町村）の<strong>代表番号</strong>に電話して「' + esc(urgentNeed()) + '緊急の生活の相談をしたいです」と伝える。国は、役所が閉まる年末年始などに、当番の職員が連絡を受けられる体制をつくるよう自治体に依頼しています（厚生労働省）。夜間・土曜の専用の電話窓口がある自治体もあります（例：名古屋市）。<strong>すべての自治体・時間で対応しているわけではありません。</strong></li>' +
+      '<li>住んでいる市区町村（または今いる場所の市区町村）の<strong>代表番号</strong>に電話して「' + esc(urgentNeed()) + '緊急の生活の相談をしたいです」と伝える。国は、役所が閉まる年末年始などに、当番の職員が連絡を受けられる体制をつくるよう自治体に依頼しています（厚生労働省）。夜間・土曜の専用の電話窓口がある自治体もあります（例：名古屋市）。年末年始は、臨時の相談窓口を開く自治体があります。開いているか、日時と場所は、市区町村の公式ページか代表番号で確かめてください。<strong>すべての自治体・時間で対応しているわけではありません。</strong></li>' +
       '<li>つながらないとき、一人でいるのがつらいときは、電話相談で話を聞いてもらう。' + (yorisoiShown ? "上のよりそいホットラインを利用できます。" : yorisoiContact("")) + '</li>' +
       (lifeShown ? '' : '<li>危険が迫っているとき、けがや急病のときは：' + call110119() + '</li>') +
       '<li>' + esc(nextWeekdayLabel()) + 'いちばんに、福祉事務所へ行く（上の文を言う）。</li>' +

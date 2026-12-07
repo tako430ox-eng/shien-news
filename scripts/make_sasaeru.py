@@ -42,6 +42,10 @@ SRC = {
              "https://www.mhlw.go.jp/content/000746078.pdf", "2026-11-16"),
     "fuyoQA": ("厚生労働省 社会・援護局保護課長：事務連絡「『生活保護問答集について』の一部改正について」（令和3年2月26日、3月1日から適用）",
                "https://www.mhlw.go.jp/content/000746075.pdf", "2026-11-16"),
+    "nenmatsuKuni": ("厚生労働省 事務連絡（2020年11月24日）：年末年始における生活困窮者支援等に関する協力依頼等について（自治体に、窓口の臨時的な開所、連絡体制の確保、ホームページ等での周知を依頼）",
+                     "https://www.mhlw.go.jp/content/000697946.pdf", "2026-12-07"),
+    "nenmatsuRei": ("名古屋市：住まいのない方の年末臨時相談窓口（2026年11月30日更新。年末に臨時の相談窓口を開く自治体の例。開くかどうかと日時は自治体ごとに違います）",
+                    "https://www.city.nagoya.jp/kenkofukushi/fukushi/1016735/1055199.html", "2026-12-07"),
     "fukushiList": ("厚生労働省：福祉事務所一覧の掲載ページ",
                     "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/fukusijimusyo/index.html", "2026-11-28"),
     "jukyo": ("厚生労働省：住居確保給付金（家賃補助）の制度概要",
@@ -114,7 +118,7 @@ SAFETY = ('<div class="notice" id="kinkyu">'
           '<li>すること：相談の予約の日を待たずに、本人がいま居る場所の近くの<b>福祉事務所</b>（市区町村の生活保護の窓口）に、そのことを最初に伝える。住むところがなくても、生活保護は申請できます（厚生労働省）。</li>'
           '<li>探し方：「（市区町村名） 福祉事務所」で検索するか、<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/fukusijimusyo/index.html" rel="noopener">福祉事務所の一覧（厚生労働省。Excelの一覧があります）</a>を見る。電話番号は市区町村の公式ページで確かめる。</li>'
           '<li>見つからないとき：役所の代表番号に電話して「生活保護の相談をしたい」と伝える。</li>'
-          '<li>受付：夜間や休日に電話がつながる窓口は、地域によって違います。</li>'
+          '<li>受付：夜間や休日に電話がつながる窓口は、地域によって違います。年末年始は、臨時の相談窓口を開く自治体があります。開いているか、日時と場所は、お住まいの市区町村の公式ページか代表番号で確かめてください。</li>'
           '</ul>'
           '<p><a href="{up}sasaeru/seikatsuhogo/">生活保護の相談のしかた</a></p></div>')
 SAFETY = add_note(SAFETY)
@@ -126,6 +130,7 @@ def page(path: str, title: str, h1: str, lead: str, desc: str, body: str, srcs: 
     depth = path.count("/")  # "sasaeru/" → 1, "sasaeru/x/" → 2
     up = "../" * depth
     canon = BASE + path
+    srcs = srcs + [k for k in ("nenmatsuKuni", "nenmatsuRei") if k not in srcs]  # 緊急の案内にある「年末年始の臨時の相談窓口」の出典（2026-12-07）
     if "mhlwTel" not in srcs:  # 緊急の案内（どのページにもある）のよりそいホットラインの番号の出典
         srcs = srcs + ["mhlwTel"]
     src_items = "".join(
@@ -454,7 +459,7 @@ SCENES.append(dict(
 <p>市区町村の<b>福祉事務所</b>に相談してください。</p>
 <ul>
 <li>住むところがない人でも、生活保護を申請できます（厚生労働省）。</li>
-<li>夜間や休日に電話がつながる窓口がある地域もありますが、全国どこでもではありません。</li>
+<li>夜間や休日に電話がつながる窓口がある地域もありますが、全国どこでもではありません。年末年始は、臨時の相談窓口を開く自治体があります。開いているか、日時と場所は、お住まいの市区町村の公式ページか代表番号で確かめてください。</li>
 <li>夜間に危険があるときは110番へ。</li>
 </ul>
 <p>暴力から逃げるために家を出たいときは、<a href="tel:0120279889">DV相談＋（0120-279-889、電話は24時間）</a>や <a href="tel:%238008">#8008（DV相談ナビ。近くの相談窓口につながり、受付時間は窓口ごとに違います）</a>に相談できます。</p>
