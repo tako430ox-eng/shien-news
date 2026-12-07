@@ -46,35 +46,47 @@ html { scroll-padding-top: 76px; }
 
 .site-menu {
   background: var(--c-surface); color: var(--c-ink); border: 1px solid var(--c-line); border-radius: 12px;
-  padding: 8px 16px 16px; display: grid; gap: 16px; text-align: left;
+  padding: 4px 16px; display: grid; gap: 0; text-align: left;
   flex: 1 0 100%; margin: 8px 0 0;  /* 看板の行の下に、行の幅いっぱいで開く */
   max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain;  /* 上に出たままでも、一覧の下まで届くように */
 }
 .site-menu[hidden] { display: none; }
-.site-menu-h { margin: 8px 0 0; font-size: 0.875rem; font-weight: 700; line-height: 1.5; letter-spacing: 0.02em; color: var(--c-ink-soft); }
-.site-menu ul { list-style: none; margin: 0; padding: 0; }
+/* まとまりごとに、見出しを押すと開く行（2026-12-08、コタローさんの依頼「メニューもかなり増えてきたので畳んでください」）。
+   details と summary なので、スクリプトなしで開閉でき、Tab で見出しに移って Enter・スペースで開ける。
+   今いるページのまとまりは、scripts/build.py が open を付けて最初から開いておく。1つ開いても、ほかは閉じない。 */
+.site-menu-group { align-self: start; min-width: 0; }
+.site-menu-group + .site-menu-group { border-top: 1px solid var(--c-line); }
+.site-menu-group > summary {
+  list-style: none; cursor: pointer; position: relative; display: flex; align-items: center; min-height: 52px; padding: 8px 32px 8px 0;
+  font-size: 1.0625rem; font-weight: 700; line-height: 1.5; letter-spacing: 0.02em; color: var(--c-ink);
+  word-break: auto-phrase; overflow-wrap: anywhere;
+}
+.site-menu-group > summary::-webkit-details-marker { display: none; }
+.site-menu-group > summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 10px; height: 10px; margin-top: -8px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg); color: var(--c-ink-soft); }
+.site-menu-group[open] > summary::after { transform: rotate(225deg); margin-top: -3px; }
+.site-menu-group > summary:hover .site-menu-h { text-decoration: underline; text-underline-offset: 0.2em; }
+.site-menu-group > summary:focus-visible { outline: 3px solid var(--c-link); outline-offset: 2px; border-radius: 6px; }
+.site-menu ul { list-style: none; margin: 0 0 8px; padding: 0; border-top: 1px solid var(--c-line); }
 .site-menu li { margin: 0; padding: 0; background: none; }
 .site-menu li::before { content: none; }
 .site-menu li + li { border-top: 1px solid var(--c-line); }
 .site-menu a {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 0;
-  font-size: 1.0625rem; font-weight: 700; line-height: 1.5; letter-spacing: 0.02em;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 4px 8px 16px;
+  font-size: 1rem; font-weight: 400; line-height: 1.5; letter-spacing: 0.02em;
   color: var(--c-ink); text-decoration: none; word-break: auto-phrase; overflow-wrap: anywhere;
 }
 .site-menu a::after { content: "›"; flex: none; font-size: 1.375rem; line-height: 1; color: var(--c-ink-soft); }
 .site-menu a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-.site-menu a[aria-current] { color: var(--c-primary); box-shadow: inset 4px 0 0 var(--c-primary); padding-left: 12px; }
-/* 広い画面では、まとまりを列に並べる（2026-12-06、まとまりを4つにしたため。列の途中に空きができないよう置き場所を決める）。
-   並びは HTML の順（困っているとき → こんな事情 → 仕事・これからの暮らし → 新着）のままで、読み上げの順は変わらない。
-   幅 41rem〜：2列。左に「困っているとき」「仕事・これからの暮らし」「新着とこのサイト」を縦に、右に「こんな事情」。
+.site-menu a[aria-current] { color: var(--c-primary); font-weight: 700; box-shadow: inset 4px 0 0 var(--c-primary); }
+/* 広い画面では、まとまりを2列に並べる（2026-12-06）。並びは HTML の順のままで、読み上げの順は変わらない。
+   幅 41rem〜：左に「困っているとき」「仕事・これからの暮らし」「新着とこのサイト」を縦に、右に「こんな事情」。
    （3列は、本文の幅 1280px の画面でも名前が2行に折れるため使わない。2026-12-06 測定） */
-.site-menu > div { align-self: start; min-width: 0; }
 @media (min-width: 41rem) {
-  .site-menu { grid-template-columns: 1fr 1fr; column-gap: 32px; }
-  .site-menu > div:nth-child(1) { grid-column: 1; grid-row: 1; }
-  .site-menu > div:nth-child(2) { grid-column: 2; grid-row: 1 / span 3; }
-  .site-menu > div:nth-child(3) { grid-column: 1; grid-row: 2; }
-  .site-menu > div:nth-child(4) { grid-column: 1; grid-row: 3; }
+  .site-menu { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; column-gap: 32px; }  /* 右の列が開いて高くなっても、左の列の行の間は空けない（余りは3段目へ） */
+  .site-menu-group:nth-child(1) { grid-column: 1; grid-row: 1; }
+  .site-menu-group:nth-child(2) { grid-column: 2; grid-row: 1 / span 3; border-top: 0; }
+  .site-menu-group:nth-child(3) { grid-column: 1; grid-row: 2; }
+  .site-menu-group:nth-child(4) { grid-column: 1; grid-row: 3; }
 }
 @media print { .menu-btn, .site-menu { display: none !important; } .topbar { position: static; margin: 0; padding: 0; background: none; box-shadow: none; clip-path: none; } .topbar + .hero { margin-top: 0; padding-top: 0; } }
 @media (forced-colors: active) { .menu-btn { border: 1px solid ButtonText; } .site-menu a[aria-current] { border-left: 4px solid; } }
