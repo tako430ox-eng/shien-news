@@ -323,3 +323,9 @@ test('retirement step says to choose one of three health insurances and splits p
     assert.deepEqual(Object.keys(a.HOLIDAYS), ['2026', '2027']);
   });
 }
+test('every source in the list has a check date, so the page never shows 確認：undefined (2026-12-07)',()=>{
+  const {prerender}=require('../scripts/prerender_yachin.cjs');
+  const out=prerender(html);
+  assert.doesNotMatch(out,/確認：(undefined|null|）)/);
+  assert.match(out,/確認：\d{4}-\d{2}/);
+});
