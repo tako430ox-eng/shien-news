@@ -101,6 +101,9 @@ class TestSlimPages(unittest.TestCase):
                     body = page[row.end():page.index("</details>", row.end())]
                     self.assertNotIn("<details", body, (name, hid))  # 行の中に畳んだ欄を入れない（C6）
                     self.assertEqual(page.count(f'id="{hid}"'), 1, (name, hid))
+                    # 緊急の案内は、ここで畳んだ行の中に入れない（C6。大見出しの下の緊急の行 C15 は別）
+                    for urgent in ("今夜寝る場所がない", "今日・明日の食べ物", "今日の食べ物", "tel:110", "tel:119"):
+                        self.assertNotIn(urgent, body, (name, hid, urgent))
                     if hid in m.ROW_KEYS:
                         self.assertIn(f'<span class="more-key">{m.ROW_KEYS[hid]}</span>', page, (name, hid))
                 # #… で来たとき・印刷の前に開く（quick_exit.py の EXIT_SCRIPT）
