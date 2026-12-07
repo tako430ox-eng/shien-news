@@ -50,7 +50,7 @@ class TestQuickExitAll(unittest.TestCase):
     def test_shigoto_says_saved_memo_stays(self):
         """仕事を探すページの「すぐ閉じる」は保存した相談メモを消さない。そのことを説明に書く。"""
         note = re.search(r'id="konseki">(.*?)</p>', read("shigoto"), re.S).group(1)
-        self.assertIn("保存した相談メモも消えません", note)
+        self.assertIn("このページで保存した相談メモも消えません", note)
         self.assertIn("「保存した内容を消す」", note)
 
     def test_other_pages_no_longer_say_missing(self):

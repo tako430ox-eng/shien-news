@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>家族や友人が生活に困っているとき、支える人ができること｜くらしの助け舟</title>
 <meta name="description" content="家族や友人が「お金がない」「家賃が払えない」「部屋を出ていくように言われた」と打ち明けてきたときに、支える人ができること。場面ごとに、相談先と電話でそのまま言える文を、公式資料で確かめてまとめました。無料・登録なし。">
@@ -18,6 +19,7 @@
 <link rel="stylesheet" href="../assets/menu.css">
 </head>
 <body class="has-exit-dock">
+<a class="skip" id="quickExitTop" href="https://tenki.jp/" rel="noreferrer" aria-describedby="konseki">すぐ閉じる（天気予報のページへ移る）</a>
 <a class="skip" href="#main">本文へ</a>
 <div class="page">
 <div class="brandrow topbar"><svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 3.5 V20" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linecap="round"/><path d="M17 5 L25 18.5 H17 Z" fill="var(--c-sign-ink)"/><path d="M13 9 L7 18.5 H13 Z" fill="var(--c-sign-accent)"/><path d="M3.5 21 H26.5 L22.5 27 H7.5 Z" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linejoin="round"/></svg><span class="brandname"><a class="brand" href="../">くらしの助け舟</a><span class="tag">支える人へ</span></span><!--site-menu--></div>
@@ -28,7 +30,7 @@
 </header>
 <nav class="jumps-wrap" aria-label="このページの近道"><a class="urgent-jump" href="#kinkyu">寝場所・食べ物・命・暴力の相談先 ↓</a><div class="btn-row jumps"><a class="btn primary" href="#basho">困っている場面を選ぶ（5つ）↓</a></div></nav>
 <div class="notice" id="kinkyu"><p class="notice-h">命の危険があるとき、暴力を受けているとき</p><ul><li>暴力などの危険が迫り、警察にすぐ来てほしいとき：<a href="tel:110">110番</a></li><li>けがや急病で、救急車が必要なとき：<a href="tel:119">119番</a></li><li>「死にたい」と言われた：今にも命に関わりそうなときは、ためらわず119番か110番へ。気持ちの相談は、<b>よりそいホットライン</b> <a href="tel:0120279338">0120-279-338</a>（24時間。福島県からは <a href="tel:0120279226">0120-279-226</a>、050で始まるIP電話からは <a href="tel:05036550279">050-3655-0279</a>）。本人と一緒にかけるか、離れているときは番号を本人に伝えてください。ほかの<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>と、声を出しにくいときの<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/sns/" rel="noopener">SNS・チャットの相談窓口</a>もあります（どちらも、まもろうよ こころ・厚生労働省）</li></ul><p class="notice-h">今日食べるものがない、今夜泊まる場所がないとき</p><ul><li>すること：相談の予約の日を待たずに、本人がいま居る場所の近くの<b>福祉事務所</b>（市区町村の生活保護の窓口）に、そのことを最初に伝える。住むところがなくても、生活保護は申請できます（厚生労働省）。</li><li>探し方：「（市区町村名） 福祉事務所」で検索するか、<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/fukusijimusyo/index.html" rel="noopener">福祉事務所の一覧（厚生労働省。Excelの一覧があります）</a>を見る。電話番号は市区町村の公式ページで確かめる。</li><li>見つからないとき：役所の代表番号に電話して「生活保護の相談をしたい」と伝える。</li><li>受付：夜間や休日に電話がつながる窓口は、地域によって違います。</li></ul><p><a href="../sasaeru/seikatsuhogo/">生活保護の相談のしかた</a></p><p class="notice-h">人に見られたくないとき</p>
-<p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）は消えません。</p>
+<p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）と、このサイトで保存した内容は消えません。「戻る」を押すと、前に見たページが開くことがあります。</p>
 </div>
 <main id="main" class="prose">
 
@@ -88,10 +90,15 @@
   });
   // すぐ閉じる：今のページの履歴を置き換えて天気予報のページへ移る（戻るボタンでこのページに戻りにくくする）。
   // 閲覧履歴そのものは消せないので、説明（#konseki）では消えると言わない。失敗しても、リンクとして必ず移る。
-  var qe = document.getElementById("quickExit");
-  if (qe) qe.addEventListener("click", function (ev) {
-    try { ev.preventDefault(); document.body.innerHTML = ""; window.location.replace("https://tenki.jp/"); }
+  // 押した直後に画面を空にし、タブの題名も替える（移る先の応答が遅いあいだ、見出しや題名が残らないように）。
+  var leave = function (ev) {
+    try { ev.preventDefault(); document.body.innerHTML = ""; try { document.title = "天気予報"; } catch (e) {} window.location.replace("https://tenki.jp/"); }
     catch (err) { window.location.href = "https://tenki.jp/"; }
+  };
+  // 画面の下の帯（#quickExit）と、キーボードで最初に届くリンク（#quickExitTop）の両方で同じ動き。
+  ["quickExit", "quickExitTop"].forEach(function (id) {
+    var qe = document.getElementById(id);
+    if (qe) qe.addEventListener("click", leave);
   });
 })();
 </script>

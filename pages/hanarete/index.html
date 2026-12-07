@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="../assets/menu.css">
 </head>
 <body class="has-exit-dock">
+<a class="skip" id="quickExitTop" href="https://tenki.jp/" rel="noreferrer" aria-describedby="konseki">すぐ閉じる（天気予報のページへ移る）</a>
 <a class="skip" href="#main">本文へ</a>
 <div class="page">
 <div class="brandrow topbar"><svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 3.5 V20" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linecap="round"/><path d="M17 5 L25 18.5 H17 Z" fill="var(--c-sign-ink)"/><path d="M13 9 L7 18.5 H13 Z" fill="var(--c-sign-accent)"/><path d="M3.5 21 H26.5 L22.5 27 H7.5 Z" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linejoin="round"/></svg><span class="brandname"><a class="brand" href="../">くらしの助け舟</a><span class="tag">暴力から離れたあと</span></span><!--site-menu--></div>
@@ -46,7 +47,7 @@
 <div class="notice" id="konseki">
 <p class="notice-h">このページを見ていることを知られたくないとき</p>
 <ul>
-<li>画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）は消えません。</li>
+<li>画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）と、このサイトで保存した内容は消えません。「戻る」を押すと、前に見たページが開くことがあります。</li>
 <li>このページは、選んだことや入力したことを端末に保存しません。入力する欄もありません。</li>
 <li>ただし、このページを開いたことは、ブラウザの閲覧履歴に残ります。場面を選ぶと、ページのアドレスの末尾（「#jusho」など）が変わり、その形でも履歴に残ることがあります。相手が見るかもしれない端末では、履歴を残さない機能（プライベートブラウズなど）を使うか、履歴からこのページを消してください（方法はブラウザによって違います）。</li>
 <li>このページの電話番号を押してかけると、スマホの発信履歴に残ります。家族で同じ契約のときは、通話の明細に番号が載ることもあります。相手が見るかもしれないときは、かけたあとで発信履歴を消すか、ほかの電話を使うことも考えてください（当サイトの判断です）。</li>
@@ -212,10 +213,15 @@
   });
   // すぐ閉じる：今のページの履歴を置き換えて天気予報のページへ移る（戻るボタンでこのページに戻りにくくする）。
   // 閲覧履歴そのものは消せないので、説明（#konseki）では消えると言わない。失敗しても、リンクとして必ず移る。
-  var qe = document.getElementById("quickExit");
-  if (qe) qe.addEventListener("click", function (ev) {
-    try { ev.preventDefault(); document.body.innerHTML = ""; window.location.replace("https://tenki.jp/"); }
+  // 押した直後に画面を空にし、タブの題名も替える（移る先の応答が遅いあいだ、見出しや題名が残らないように）。
+  var leave = function (ev) {
+    try { ev.preventDefault(); document.body.innerHTML = ""; try { document.title = "天気予報"; } catch (e) {} window.location.replace("https://tenki.jp/"); }
     catch (err) { window.location.href = "https://tenki.jp/"; }
+  };
+  // 画面の下の帯（#quickExit）と、キーボードで最初に届くリンク（#quickExitTop）の両方で同じ動き。
+  ["quickExit", "quickExitTop"].forEach(function (id) {
+    var qe = document.getElementById(id);
+    if (qe) qe.addEventListener("click", leave);
   });
 })();
 </script>

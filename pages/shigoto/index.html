@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>仕事を探す・学び直すとき、次の一歩と相談先｜くらしの助け舟</title>
 <meta name="description" content="再就職したい、学び直したい、どんな働き方なら続けられるか迷っている人へ。したいことを選ぶと、今日できる一歩と、ハローワークなどでそのまま言える文が出ます。職業訓練（受講料は原則無料、テキスト代は自己負担）、求職者支援制度、教育訓練給付金の条件と手続きの期限、job tag・ジョブ・カード・無料キャリアコンサルティングの使い方。相談に持っていくメモも作れます（送りません。端末に残すのは保存を押したときだけ）。厚生労働省などの資料で確かめました。">
@@ -18,6 +19,7 @@
 <link rel="stylesheet" href="../assets/menu.css">
 </head>
 <body class="has-exit-dock">
+<a class="skip" id="quickExitTop" href="https://tenki.jp/" rel="noreferrer" aria-describedby="konseki">すぐ閉じる（天気予報のページへ移る）</a>
 <a class="skip" href="#main">本文へ</a>
 <div class="page">
 <div class="brandrow topbar"><svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 3.5 V20" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linecap="round"/><path d="M17 5 L25 18.5 H17 Z" fill="var(--c-sign-ink)"/><path d="M13 9 L7 18.5 H13 Z" fill="var(--c-sign-accent)"/><path d="M3.5 21 H26.5 L22.5 27 H7.5 Z" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linejoin="round"/></svg><span class="brandname"><a class="brand" href="../">くらしの助け舟</a><span class="tag">仕事を探す・学び直す</span></span><!--site-menu--></div>
@@ -44,7 +46,7 @@
 <li>死にたいほどつらいとき・話を聞いてほしいとき：よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間）。ほかの<a href="https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel" rel="noopener">電話の相談窓口</a>もあります（まもろうよ こころ・厚生労働省）。</li>
 </ul>
 <p class="notice-h">人に見られたくないとき</p>
-<p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）は消えません。保存した相談メモも消えません。消すときは、相談メモの「保存した内容を消す」を押してください。</p>
+<p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）と、このサイトで保存した内容は消えません。「戻る」を押すと、前に見たページが開くことがあります。このページで保存した相談メモも消えません。消すときは、相談メモの「保存した内容を消す」を押してください。</p>
 </div>
 <main id="main" class="prose">
 <p>仕事を探す、学びながら探す、職業訓練を考える、働き方から考える。どれから始めても、途中で変えてもかまいません。生活の相談と同時に進められます。</p>
@@ -575,10 +577,15 @@
   });
   // すぐ閉じる：今のページの履歴を置き換えて天気予報のページへ移る（戻るボタンでこのページに戻りにくくする）。
   // 閲覧履歴そのものは消せないので、説明（#konseki）では消えると言わない。失敗しても、リンクとして必ず移る。
-  var qe = document.getElementById("quickExit");
-  if (qe) qe.addEventListener("click", function (ev) {
-    try { ev.preventDefault(); document.body.innerHTML = ""; window.location.replace("https://tenki.jp/"); }
+  // 押した直後に画面を空にし、タブの題名も替える（移る先の応答が遅いあいだ、見出しや題名が残らないように）。
+  var leave = function (ev) {
+    try { ev.preventDefault(); document.body.innerHTML = ""; try { document.title = "天気予報"; } catch (e) {} window.location.replace("https://tenki.jp/"); }
     catch (err) { window.location.href = "https://tenki.jp/"; }
+  };
+  // 画面の下の帯（#quickExit）と、キーボードで最初に届くリンク（#quickExitTop）の両方で同じ動き。
+  ["quickExit", "quickExitTop"].forEach(function (id) {
+    var qe = document.getElementById(id);
+    if (qe) qe.addEventListener("click", leave);
   });
 })();
 </script>

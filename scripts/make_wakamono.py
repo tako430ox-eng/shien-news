@@ -20,7 +20,7 @@ from pathlib import Path
 
 from make_shitsugyo import LOGO, say
 from make_seikatsuhi import SCRIPT as _SCRIPT, a, e, nexts, today
-from quick_exit import EXIT_SCRIPT, EXIT_URL
+from quick_exit import EXIT_SCRIPT, EXIT_SKIP, EXIT_URL
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "pages" / "wakamono"
@@ -90,7 +90,7 @@ SAFETY = f"""<div class="notice" id="kinkyu">
 <li>家族などからの暴力・虐待を受けているとき：18歳未満は <a href="tel:189">189</a>（24時間。児童相談所 虐待対応ダイヤル）。18歳以上は<a href="{{up}}hanarete/#kazoku">親・きょうだいなど家族からの暴力のとき</a>を見てください。</li>
 </ul>
 <p class="notice-h">家族に見られるかもしれないスマホで読んでいるとき</p>
-<p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）は消えません。</p>
+<p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）と、このサイトで保存した内容は消えません。「戻る」を押すと、前に見たページが開くことがあります。</p>
 <p>このページを開いたことはブラウザの閲覧履歴に、電話をかけたことは発信履歴に残ります。「この文をコピー」でコピーした文も、次に別のものをコピーするまで端末に残ることがあります。心配なときは、履歴を残さない機能（プライベートブラウズなど）を使うか、使ったあとで履歴を消してください（当サイトの判断です）。</p>
 </div>"""
 
@@ -221,6 +221,7 @@ def render() -> dict[str, str]:
 <link rel="stylesheet" href="{up}assets/menu.css">
 </head>
 <body class="has-exit-dock">
+{EXIT_SKIP}
 <a class="skip" href="#main">本文へ</a>
 <div class="page">
 <div class="brandrow topbar">{LOGO}<span class="brandname"><a class="brand" href="{up}">くらしの助け舟</a><span class="tag">若い人へ</span></span><!--site-menu--></div>

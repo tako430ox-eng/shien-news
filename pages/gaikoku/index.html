@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>外国籍・日本語が苦手な人が困ったとき、外国語で話せる相談先｜くらしの助け舟</title>
 <meta name="description" content="日本で暮らす外国籍の人や、日本語が苦手な人が、生活やお金、仕事、法律、つらい気持ちのことで困ったときに、外国語で相談できる国の窓口を、やさしい日本語で案内します。外国人在留支援センター（FRESC）、外国語での労働条件の相談、法テラスの多言語情報提供サービス、よりそいホットラインの外国語相談、外国人生活支援ポータルサイト。厚生労働省・出入国在留管理庁などの資料で確かめました。">
@@ -18,6 +19,7 @@
 <link rel="stylesheet" href="../assets/menu.css">
 </head>
 <body class="has-exit-dock">
+<a class="skip" id="quickExitTop" href="https://tenki.jp/" rel="noreferrer" aria-describedby="konseki">すぐ閉じる（天気予報のページへ移る）</a>
 <a class="skip" href="#main">本文へ</a>
 <div class="page">
 <div class="brandrow topbar"><svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 3.5 V20" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linecap="round"/><path d="M17 5 L25 18.5 H17 Z" fill="var(--c-sign-ink)"/><path d="M13 9 L7 18.5 H13 Z" fill="var(--c-sign-accent)"/><path d="M3.5 21 H26.5 L22.5 27 H7.5 Z" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linejoin="round"/></svg><span class="brandname"><a class="brand" href="../">くらしの助け舟</a><span class="tag">外国籍の人へ</span></span><!--site-menu--></div>
@@ -39,7 +41,7 @@
 <li>夫・妻・パートナーの暴力から逃げたいとき：DV相談＋ <a href="tel:0120279889">0120-279-889</a>（24時間。内閣府）。<b>電話は日本語だけ</b>です。外国語で相談したいときは、<a href="https://soudanplus.jp/en/" rel="noopener">DV相談＋のチャット</a>（12時〜22時、10の言葉）を使えます（DV相談＋）。内閣府のページには「外国語の相談は、チャットで24時間受け付けています」とも書かれていて、時間の案内が合っていません（内閣府）。夜中は、チャットが開いているかを先に見てください。開いていないときは、12時になってから送ってください。危ないときは 110番 です。</li>
 </ul>
 <p class="notice-h">人に見られたくないとき</p>
-<p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）は消えません。</p>
+<p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）と、このサイトで保存した内容は消えません。「戻る」を押すと、前に見たページが開くことがあります。</p>
 </div>
 <main id="main" class="prose">
 <p>日本で暮らしていて困ったとき、外国語で相談できる国の窓口があります。困っていることを一つ選んでください。</p>
@@ -223,10 +225,15 @@
   });
   // すぐ閉じる：今のページの履歴を置き換えて天気予報のページへ移る（戻るボタンでこのページに戻りにくくする）。
   // 閲覧履歴そのものは消せないので、説明（#konseki）では消えると言わない。失敗しても、リンクとして必ず移る。
-  var qe = document.getElementById("quickExit");
-  if (qe) qe.addEventListener("click", function (ev) {
-    try { ev.preventDefault(); document.body.innerHTML = ""; window.location.replace("https://tenki.jp/"); }
+  // 押した直後に画面を空にし、タブの題名も替える（移る先の応答が遅いあいだ、見出しや題名が残らないように）。
+  var leave = function (ev) {
+    try { ev.preventDefault(); document.body.innerHTML = ""; try { document.title = "天気予報"; } catch (e) {} window.location.replace("https://tenki.jp/"); }
     catch (err) { window.location.href = "https://tenki.jp/"; }
+  };
+  // 画面の下の帯（#quickExit）と、キーボードで最初に届くリンク（#quickExitTop）の両方で同じ動き。
+  ["quickExit", "quickExitTop"].forEach(function (id) {
+    var qe = document.getElementById(id);
+    if (qe) qe.addEventListener("click", leave);
   });
 })();
 </script>
