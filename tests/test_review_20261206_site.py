@@ -35,8 +35,8 @@ class TestSeidoR1toR4(unittest.TestCase):
 
     def test_r3_foreign_not_shinsaseikyu_but_options(self):
         t = html("seikatsuhogo")
-        g = t[t.index('<li id="gaikoku">'):]
-        g = g[:g.index("</li>")]
+        g = t[t.index('<details class="more" id="gaikoku">'):]
+        g = g[:g.index("</details>")]
         self.assertIn("審査請求の対象にならない扱い", g)
         for must in ("理由を福祉事務所に聞いて", "法テラス", 'href="../gaikoku/"'):
             self.assertIn(must, g)

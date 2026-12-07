@@ -1858,14 +1858,19 @@ class TestShitsugyo(unittest.TestCase):
         self.assertIn("資格喪失記録が届いてから処理", insurance)
 
     def test_folding_keeps_deadlines_and_emergency_visible(self):
-        """畳むのは一部の人向けの補足だけ（docs/design-standard.md の C6）。緊急の案内・期限・条件・してはいけないことは畳まない。"""
+        """畳むのは一部の人向けの補足だけ（docs/design-standard.md の C6）。緊急の案内・期限・条件・してはいけないことは畳まない。
+        2026-12-07 本人の指示で、1. 健康保険の分かれ道の説明を押すと開く行に畳んだ。期限の要点は、押せる行の文（畳んでも見える）に出す。"""
         import re
         text = self.pages["index.html"]
         main = text[text.index('<main id="main"'):text.index("</main>")]
-        folded = "".join(re.findall(r'<details class="more"[^>]*>.*?</details>', main, re.S))
-        outside = re.sub(r'<details class="more"[^>]*>.*?</details>', "", main, flags=re.S)
+        more = r'(<details class="more"[^>]*>\s*<summary>.*?</summary>)(.*?)</details>'
+        folded = "".join(body for _, body in re.findall(more, main, re.S))
+        # 畳んでも見える所：畳んだ欄の外と、押せる行の文（summary）
+        outside = re.sub(more, r"\1", main, flags=re.S)
+        self.assertIn("住所地を担当する支部に届く必要があります", folded)
+        self.assertRegex(outside, r'<details class="more" id="kenpo-company"><summary><h3>[^<]+</h3><span class="more-key">期限：国民健康保険の届出は原則14日以内。任意継続の申し出は退職日の翌日から20日以内（郵送は必着）です。</span></summary>')
         self.assertNotIn("<details", "".join(re.findall(r'<details class="more"[^>]*>(.*?)</details>', main, re.S)), "畳んだ中に畳んだ欄")
-        for must in ("退職日の翌日から20日以内", "住所地を担当する支部に届く必要があります", "退職日の翌日から14日以内", "その場で署名しないでください",
+        for must in ("退職日の翌日から20日以内", "郵送は必着", "退職日の翌日から14日以内", "その場で署名しないでください",
                      "離職した日の翌日から1年", "不正受給", "払うのが難しいときは、早めに免除を申請できます"):
             self.assertIn(must, outside, f"「{must}」を畳んだ中に入れない")
         self.assertNotIn("今夜寝る場所がない", folded)
@@ -1880,7 +1885,7 @@ class TestShitsugyo(unittest.TestCase):
         import re
         text = self.pages["index.html"]
         kenpo = text.split('<h2 id="kenpo">', 1)[1].split('<h2 id="nenkin">', 1)[0]
-        for h in ("会社の健康保険に入っていた人", "もともと市区町村の国民健康保険の人・家族の扶養に入っている人",
+        for h in ("会社の健康保険（協会けんぽ・健康保険組合）だった人：3つから加入先を選ぶ", "もともと市区町村の国民健康保険の人・家族の扶養に入っている人",
                   "どの保険だったか分からない人", "家族の扶養に入っている人・これから入る人が、失業給付を受けるとき"):
             self.assertRegex(kenpo, r"<h3[^>]*>" + re.escape(h) + "</h3>")
         options = re.findall(r'<section class="option"[^>]*>(.*?)</section>', kenpo, re.S)
@@ -1909,15 +1914,15 @@ class TestShitsugyo(unittest.TestCase):
     def test_kenpo_section_starts_with_routes(self):
         """2026-12-02 公開後レビュー5：健康保険の節の先頭に、辞める前の保険ごとの行き先。扶養と失業給付の注意は扶養の人の説明の隣。"""
         text = self.pages["index.html"]
-        start = text.index('<h2 id="kenpo">')
-        first_h3 = text.index("<h3", start)
-        routes = text[start:first_h3]
-        for anchor in ("#kenpo-company", "#kenpo-kokuho-fuyo", "#kenpo-kumiai", "#kenpo-unknown"):
-            self.assertIn(f'href="{anchor}"', routes)
-            self.assertIn(f'id="{anchor[1:]}"', text)
-        fuyo = text.index('id="kenpo-kokuho-fuyo"')
-        nxt = re.search(r"<h3", text[fuyo + 10:]).start() + fuyo + 10
-        self.assertEqual(text.index('<h3 id="fuyo-kyufu"'), nxt)
+        # 2026-12-07 本人の指示：行き先へ飛ぶリンクの一覧をやめ、押すとその場で説明が開く行にした。id は行そのものに付ける（外からの #… でその行が開く）。
+        kenpo = text[text.index('<h2 id="kenpo">'):text.index('<h2 id="nenkin">')]
+        rows = re.findall(r'<details class="more" id="([\w-]+)"><summary><h3>', kenpo)
+        self.assertEqual(rows, ["kenpo-company", "kenpo-kokuho-fuyo", "fuyo-kyufu", "kenpo-kumiai", "kenpo-unknown"])  # 扶養と失業給付の注意は、扶養の人の行のすぐ次
+        self.assertNotIn('<ul class="links">', kenpo)
+        self.assertNotIn(" open", "".join(re.findall(r"<details[^>]*>", kenpo)))  # 最初は全部閉じる
+        self.assertEqual(kenpo.count("<details"), 5, "畳んだ中に畳んだ欄を入れない")
+        self.assertIn('<h4 id="keigen">', kenpo)  # 保険料の軽減は、会社の健康保険だった人の行の中に開いたまま置く
+        self.assertIn('href="#fuyo-kyufu">失業給付を受けるときの注意</a>', kenpo)
 
     def test_appeal_deadlines_have_exceptions_per_system(self):
         """2026-12-02 公開後レビュー4：雇用保険・健康保険の給付の審査請求に、正当な理由による例外。
