@@ -44,7 +44,7 @@ class TestGaikoku(unittest.TestCase):
         t = self.text
         tool = t[t.index('id="tool"'):t.index("</section>", t.index('id="tool"'))]
         picks = re.findall(r'<a href="#(\w+)" data-pick="(\w+)">', tool)
-        self.assertEqual([p for p, _ in picks], ["doko", "houritsu", "seikatsu", "kokoro"])
+        self.assertEqual([p for p, _ in picks], ["doko", "roudou", "houritsu", "seikatsu", "kokoro"])
         for href, key in picks:
             self.assertEqual(href, key)
             sec = self.section(key)
@@ -71,7 +71,7 @@ class TestGaikoku(unittest.TestCase):
 
     def test_plain_japanese(self):
         """やさしい日本語：伝える文は短い文に分ける（一文 40字以内を目安）。"""
-        for sid in ("doko", "houritsu", "seikatsu", "kokoro"):
+        for sid in ("doko", "roudou", "houritsu", "seikatsu", "kokoro"):
             say = re.search(rf'<p id="say_{sid}">(.*?)</p>', self.text).group(1)
             for sentence in filter(None, say.split("。")):
                 self.assertLessEqual(len(sentence), 40, sentence)
@@ -90,7 +90,7 @@ class TestGaikoku(unittest.TestCase):
         watch = json.loads((ROOT / "config" / "watch.json").read_text(encoding="utf-8"))
         urls = {p["url"] for p in watch["pages"]}
         self.assertIn("pages/gaikoku/", watch["used_by"])
-        for key in ("fresc", "frescTop", "houterasuFn", "portal"):
+        for key in ("fresc", "frescTop", "houterasuFn", "portal", "hotline", "hotlineAbout"):
             self.assertIn(self.m.SRC[key][1], urls, key)
         self.assertIn("gaikoku/", [path for _, items in build.SITE_MENU for path, _ in items])  # 2026-12-06 メニューはトップと同じまとまりに分けた
         tools = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["tools"]
