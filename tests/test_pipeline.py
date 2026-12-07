@@ -1487,7 +1487,7 @@ class TestSearch(unittest.TestCase):
         src = (ROOT / "pages" / "yachin" / "index.html").read_text(encoding="utf-8")
         self.assertIn('<div id="firstOut" class="stack" aria-live="polite"></div>', src)  # 正本は書き換えない
         # 今日やること：やること（#firstOut）→ 市区町村の欄 → 電話で言う文（#firstSay）の順（2026-11-28 外部レビュー 2）
-        first = y[y.index('id="firstOut"'):y.index('id="situation"')]
+        first = y[y.index('id="firstOut"'):y.index('id="plan"')]
         self.assertIn("自立相談支援機関", first)
         self.assertIn("家賃のことで相談したくて電話しました", first)
         self.assertLess(y.index('id="city"'), y.index("家賃のことで相談したくて電話しました"))

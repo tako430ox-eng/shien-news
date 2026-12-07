@@ -487,12 +487,50 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     </noscript>
     <!-- 2026-12-03 第3版のデザイン試作から：緊急の4つのすぐ下に、退去を迫られている本人と、電話も外出も難しい人の入口を置く -->
     <div class="side-links">
+      <a href="#first">質問に答えずに進む → 今日やること</a>
       <a href="#evict">退去を迫られている → 自分の相談先と言える文</a>
       <a href="#noCallEntry">電話も外出も難しく、頼める人もいない → メール相談</a>
       <p class="small exit-help" id="exitHelp">画面の下の「すぐ閉じる」は、人に見られそうなときに押します。天気予報のページに移り、このページで選んだ内容と、このページがこの端末に保存した内容を消します。ただし、ブラウザの設定などによっては残ることがあります。次に開いたときに残っていたら、下の「全部消す」を押してください。ほかのページで保存した内容（仕事のページの相談メモ、お酒・ギャンブルのページの記録）は消えません。「戻る」を押すと、前に見たページが開くことがあります。このページを開いたことはブラウザの閲覧履歴に残るので、必要なら履歴からこのページだけを消してください（方法はブラウザによって違います）。</p>
     </div>
   </section>
 
+  <!-- 2026-12-03 第3版のデザイン試作から：「出ていくよう言われた」本人が、質問に答えなくても退去の相談先と言える文にたどり着けるように。
+       中身は「今の状況」で「出ていくよう言われた」を選んだときの「今日やること」と同じ（スクリプトの LAW_NOTE・EVICT_SCRIPT・LAW_CLOSED から作る） -->
+  <section id="evict" class="stack" aria-labelledby="evict-h" tabindex="-1">
+    <h2 id="evict-h">退去を迫られているあなたへ</h2>
+    <div id="evictOut" class="stack">
+      <p class="lead2">法テラスに電話して、退去の問題を相談できる法律相談窓口を聞く</p>
+      <p><a href="tel:0570078374">0570-078374</a></p>
+      <p class="small muted">制度や法律相談窓口の案内です。この電話で個別の法律判断は行いません。平日9時〜21時、土曜9時〜17時（日本時間、祝日・年末年始を除く）。通話料がかかります。IP電話などは03-6745-5600へ（2026年11月17日確認）。大家さんなどから書類を出されても、その場ではサインしないでください。</p>
+      <p>言うこと：大家さん（管理会社・保証会社）から出ていくように言われています。無料で相談できる方法があれば教えてください。</p>
+    </div>
+  </section>
+
+  <section id="situation" class="stack-lg" aria-labelledby="situation-h">
+    <div class="section-head">
+      <h2 id="situation-h"><span class="stepno">1</span>今の状況を選ぶ</h2>
+      <p>わからないところは飛ばしてかまいません。選ぶたびに、下の「今日やること」と手順が変わります。選ばなくても、下へ進めば「今日やること」を見られます。</p>
+      <p class="small">すでに家賃の補助（住居確保給付金）などを受けていて、延長・収入が増えたとき・終わりが心配なときは、<a href="#after">4 相談のあとで</a>で「支援を受けている・受けていた」を選んでください。</p>
+    </div>
+    <label class="opt supporter"><input type="checkbox" id="supporter"><span><strong>支える人と一緒に使っている</strong>（家族・友人・支援者が隣にいる、または代わりに操作している）</span></label>
+    <div class="q-list" id="questions"></div>
+    <p><a class="more" href="#first">「今日やること」へ進む ↓</a></p>
+    <div class="field">
+      <label for="payday">次の家賃の支払日（わかれば）</label>
+      <input type="date" id="payday">
+    </div>
+    <details>
+      <summary>電話で言うことに、名前や部屋番号を入れる（入れなくても使えます）</summary>
+      <div class="two" style="margin-top:10px">
+        <div class="field"><label for="pname">名前</label><input type="text" id="pname" autocomplete="off" placeholder="例：山田"></div>
+        <div class="field"><label for="room">部屋番号</label><input type="text" id="room" autocomplete="off" placeholder="例：203"></div>
+        <div class="field" id="relField" hidden><label for="rel">支える人と本人の関係</label><input type="text" id="rel" autocomplete="off" placeholder="例：娘、友人、支援団体の者"></div>
+      </div>
+      <p class="small muted">この端末の中だけで使います。共用の端末では、使い終わったら「全部消す」を押してください。</p>
+    </details>
+  </section>
+
+  <!-- 2026-12-07 コタローさんの依頼：「今日やること」を「1 今の状況を選ぶ」の下に置く。選んだ結果が、選んだ所のすぐ下に出る -->
   <section id="first" class="first" aria-labelledby="first-h">
     <h2 id="first-h">今日やること</h2>
     <div id="firstOut" class="stack" aria-live="polite"></div>
@@ -514,43 +552,8 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     </div>
     <div class="first-step">
       <h3 id="prep-h">相談前に準備する</h3>
-      <p><a class="more" href="#situation">状況に合わせて、手順・持ち物・窓口で聞くことを出す ↓</a></p>
+      <p><a class="more" href="#plan">手順・持ち物・窓口で聞くことを見る ↓</a></p>
     </div>
-  </section>
-
-  <!-- 2026-12-03 第3版のデザイン試作から：「出ていくよう言われた」本人が、質問に答えなくても退去の相談先と言える文にたどり着けるように。
-       中身は「今の状況」で「出ていくよう言われた」を選んだときの「今日やること」と同じ（スクリプトの LAW_NOTE・EVICT_SCRIPT・LAW_CLOSED から作る） -->
-  <section id="evict" class="stack" aria-labelledby="evict-h" tabindex="-1">
-    <h2 id="evict-h">退去を迫られているあなたへ</h2>
-    <div id="evictOut" class="stack">
-      <p class="lead2">法テラスに電話して、退去の問題を相談できる法律相談窓口を聞く</p>
-      <p><a href="tel:0570078374">0570-078374</a></p>
-      <p class="small muted">制度や法律相談窓口の案内です。この電話で個別の法律判断は行いません。平日9時〜21時、土曜9時〜17時（日本時間、祝日・年末年始を除く）。通話料がかかります。IP電話などは03-6745-5600へ（2026年11月17日確認）。大家さんなどから書類を出されても、その場ではサインしないでください。</p>
-      <p>言うこと：大家さん（管理会社・保証会社）から出ていくように言われています。無料で相談できる方法があれば教えてください。</p>
-    </div>
-  </section>
-
-  <section id="situation" class="stack-lg" aria-labelledby="situation-h">
-    <div class="section-head">
-      <h2 id="situation-h"><span class="stepno">1</span>今の状況を選ぶ</h2>
-      <p>わからないところは飛ばしてかまいません。選ぶたびに、上の「今日やること」と下の手順が変わります。</p>
-      <p class="small">すでに家賃の補助（住居確保給付金）などを受けていて、延長・収入が増えたとき・終わりが心配なときは、<a href="#after">4 相談のあとで</a>で「支援を受けている・受けていた」を選んでください。</p>
-    </div>
-    <label class="opt supporter"><input type="checkbox" id="supporter"><span><strong>支える人と一緒に使っている</strong>（家族・友人・支援者が隣にいる、または代わりに操作している）</span></label>
-    <div class="q-list" id="questions"></div>
-    <div class="field">
-      <label for="payday">次の家賃の支払日（わかれば）</label>
-      <input type="date" id="payday">
-    </div>
-    <details>
-      <summary>電話で言うことに、名前や部屋番号を入れる（入れなくても使えます）</summary>
-      <div class="two" style="margin-top:10px">
-        <div class="field"><label for="pname">名前</label><input type="text" id="pname" autocomplete="off" placeholder="例：山田"></div>
-        <div class="field"><label for="room">部屋番号</label><input type="text" id="room" autocomplete="off" placeholder="例：203"></div>
-        <div class="field" id="relField" hidden><label for="rel">支える人と本人の関係</label><input type="text" id="rel" autocomplete="off" placeholder="例：娘、友人、支援団体の者"></div>
-      </div>
-      <p class="small muted">この端末の中だけで使います。共用の端末では、使い終わったら「全部消す」を押してください。</p>
-    </details>
   </section>
 
   <section id="plan" class="stack-lg" aria-labelledby="plan-h">
@@ -571,7 +574,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     <div class="cands" id="candOut" aria-live="polite"></div>
     <div id="exclOut"></div>
     <p class="small" id="moreSearch">もっと広く探すとき：<a href="https://sumakoma.mhlw.go.jp/wiki/" target="_blank" rel="noopener">すまこま。（厚生労働省）</a>、<a href="https://top.com-pass.site/" target="_blank" rel="noopener">COMPASS 支援検索ナビ（もやい）</a>、<a href="https://www.notalone-cao.go.jp/" target="_blank" rel="noopener">あなたはひとりじゃない（内閣府）</a></p>
-    <p class="small" id="otherPages">家賃のほかの困りごと：<a href="../shitsugyo/">仕事を失った・辞めたとき（健康保険・年金・失業給付の手続きと期限）</a>、<a href="../seikatsuhi/">生活費が足りないとき（食べ物、電気・ガス・水道、税や保険料、借金）</a>、<a href="../seikatsuhogo/">生活保護を申請したいとき（窓口で言う文、申請のあと）</a>、<a href="../byouki/">病気やけがで働けないとき（休んでいる間の収入、医療費、障害年金）</a>、<a href="../korei/">年金だけでは暮らせないとき（年金生活者支援給付金、介護の相談）</a>、<a href="../kosodate/">子育て中・ひとり親のとき（児童扶養手当、学校のお金）</a>。仕事やこれからの暮らし：<a href="../shigoto/">仕事を探す・学び直す</a>、<a href="../tatenaoshi/">暮らしを立て直す（家計の見直し、住まい、人とのつながり）</a></p>
+    <p class="small" id="otherPages">家賃のほかの困りごと：<a href="../">トップページから、ほかの相談を探す</a></p>
   </section>
 
   <section id="after" class="stack-lg" aria-labelledby="after-h">
@@ -629,7 +632,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   <!--survey:yachin-->
 
   <footer>
-    <p>このページは「くらしの助け舟」の試作版です（第6.6版、2026年12月5日更新。第6.5版と第6.4版は2026年12月2日、第6.3版は2026年11月26日、第6.2版は2026年11月21日、第6.1版は2026年11月14日）。制度の内容は、下の出典で確認したものです。確認した日は制度ごとに違い、出典ごとに書いています。制度は変わることがあり、地域によって違います。申し込む前に、必ず窓口で確かめてください。</p>
+    <p>このページは「くらしの助け舟」の試作版です（第6.7版、2026年12月7日更新。第6.6版は2026年12月5日、第6.5版と第6.4版は2026年12月2日、第6.3版は2026年11月26日、第6.2版は2026年11月21日、第6.1版は2026年11月14日）。制度の内容は、下の出典で確認したものです。確認した日は制度ごとに違い、出典ごとに書いています。制度は変わることがあり、地域によって違います。申し込む前に、必ず窓口で確かめてください。</p>
     <p>このページは無償で提供しています。利用する人からお金を受け取ることはなく、書類を代わりに作ることもしません。ご本人が自分で書類をそろえ、窓口で話すための手伝いです。</p>
     <p>入力した内容を運営者へ送信する機能はありません。検索ボタンを押すと市区町村名などの検索語、カレンダーのリンクを押すと予定名と日付が Google に送られます。外部リンクと電話は押したときに開きます。</p>
     <p><strong>お金を求める人に注意してください。</strong>このサイトから紹介する公的な相談・申請の案内に、当サイトの手数料はかかりません。電話の通話料や、専門家への個別相談・依頼には費用がかかる場合があります。手数料や成功報酬を求める業者、決まった住まいや病院を使うことを条件にする人には注意してください。困ったときは、消費者ホットライン <a href="tel:188">188</a> に相談できます。</p>
@@ -1174,9 +1177,9 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   function renderEvict() {
     var out = $("evictOut");
     if (!out) return;
-    // 2026-12-06 内部レビュー B1-14：「出ていくよう言われた」を選び、すぐ上の「今日やること」に同じ案内が出ているときは、2回目を短くする。
+    // 2026-12-06 内部レビュー B1-14：「出ていくよう言われた」を選び、下の「今日やること」に同じ案内が出ているときは、2回目を短くする。
     if (has("rent", "evict") && !state.safety.life && !needDv() && !(state.safety.night || state.safety.food)) {
-      out.innerHTML = '<p>相談先と言える文は、すぐ上の<a href="#first">「今日やること」</a>に出ています。</p>';
+      out.innerHTML = '<p>相談先と言える文は、下の<a href="#first">「今日やること」</a>に出ています。</p>';
       return;
     }
     out.innerHTML = '<p class="lead2">法テラスに電話して、退去の問題を相談できる法律相談窓口を聞く</p>' +
@@ -1257,13 +1260,13 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     if (state.safety.life) steps.push({ id: "safety", when: "今すぐ", title: "命と体の安全を確保する", body: '<p><a href="#safety">上の「今すぐの相談先」</a>を確認してください。このあとの家賃の手続きは、安全が確保できてからで大丈夫です。</p>' });
     if (state.supporter) {
       steps.push({ id: "sup", when: "はじめに（支える人）", title: "支える人の役割を、本人と決める", body:
-        '<p>決めるのは本人です。支える人の役目は、本人の手間を減らし、本人を一人にしないことです。電話は、本人の了解を得て支える人がかけてもかまいません。' + (firstIsCall ? 'そのときに言うことは、いちばん上の「今日やること」に、支える人用の文で出ています。' : '本人に共有してよい内容を確かめ、窓口に「本人の相談を手伝っている」と伝えてください。') + '</p>' +
+        '<p>決めるのは本人です。支える人の役目は、本人の手間を減らし、本人を一人にしないことです。電話は、本人の了解を得て支える人がかけてもかまいません。' + (firstIsCall ? 'そのときに言うことは、上の「今日やること」に、支える人用の文で出ています。' : '本人に共有してよい内容を確かめ、窓口に「本人の相談を手伝っている」と伝えてください。') + '</p>' +
         checkList("sup", ["本人に、どこまで手伝ってほしいかを聞いた", "電話のときに隣にいる（または本人の了解を得て代わりにかける）", "相談の日に付き添えるか決めた", "書類を一緒にそろえる日を決めた", "お金を個人的に貸さないことを決めた", "自分が無理なく関われる範囲を決めた"]) });
     }
 
     if (needDv()) {
       // 命の危険を選んだときは、DV の番号は「今日やること」ではなく「今すぐの相談先」に出している
-      var dvWhere = state.safety.life ? '<a href="#safety">上の「今すぐの相談先」</a>' : '<a href="#first">いちばん上の「今日やること」</a>';
+      var dvWhere = state.safety.life ? '<a href="#safety">上の「今すぐの相談先」</a>' : '<a href="#first">上の「今日やること」</a>';
       steps.push({ id: "dv", when: "まず", title: "DVの相談窓口に電話する", body: '<p>家を出ること、逃げた先の住まいやお金のことを相談できます。番号は' + dvWhere + 'にあります。家賃の給付金や生活保護は、逃げた先の市区町村でも相談できます。</p>' });
     }
     if (urgent) {
@@ -1274,7 +1277,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
 
     if (has("welfare", "yes")) steps.push({ id: "case", when: "早めに", title: "担当のケースワーカーに相談する", body: '<p>家賃の不足、滞納、転居の必要があることを担当者へ伝えてください。急に食べ物や寝る場所がなくなったときは、そのことも先に伝えてください。</p>' });
     else steps.push({ id: "call", when: urgent ? "福祉事務所のあと" : (evict ? "生活の困りごとの相談窓口の受付時間内に早めに" : (officeOpen() ? "今日か明日（平日の昼間）" : nextWeekdayLabel())), title: "生活の困りごとの相談窓口（自立相談支援機関）に電話して、相談の予約をする", body:
-      '<p>家賃の給付金も、生活保護以外の多くの制度も、ここが入口です。' + (firstIsCall ? '言うことと、番号の探し方は、<a href="#first">いちばん上の「今日やること」</a>にあります。' : '番号の探し方は、<a href="#first">いちばん上の「今日やること」</a>にあります。') + '電話がこわいときは、支える人に隣にいてもらうか、直接窓口に行ってもかまいません。電話も外出もむずかしいときは、<a href="#after">「相談のあとで」</a>の「まだ行けていない・電話できていない」に、メールで相談を始める方法があります。</p>' + (firstIsCall ? '' : sayBox("call", callScript(), null, true)) +
+      '<p>家賃の給付金も、生活保護以外の多くの制度も、ここが入口です。' + (firstIsCall ? '言うことと、番号の探し方は、<a href="#first">上の「今日やること」</a>にあります。' : '番号の探し方は、<a href="#first">上の「今日やること」</a>にあります。') + '電話がこわいときは、支える人に隣にいてもらうか、直接窓口に行ってもかまいません。電話も外出もむずかしいときは、<a href="#after">「相談のあとで」</a>の「まだ行けていない・電話できていない」に、メールで相談を始める方法があります。</p>' + (firstIsCall ? '' : sayBox("call", callScript(), null, true)) +
       checkList("call", ["相談の日時をメモした", "担当の人の名前をメモした", "持っていくものを聞いた"]) });
 
     // 2026-12-05 生活再建の流れ（docs/flow-20261205.md）：仕事を失った人には、家賃の相談の結果を待たずに進める期限つきの手続きを、
