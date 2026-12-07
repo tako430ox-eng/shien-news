@@ -228,7 +228,7 @@ test('after-application branches separate a spoken refusal from a formal notice 
 
 // 2026-12-02 見つけやすさの改修：今日やることの枠を「相談先を探す → 相談で伝える → 相談前に準備する」に分ける
 test('今日やることの枠は行動ごとの小見出しで分け、入力例は欄の近く、Googleに送ることは検索ボタンの近く', () => {
-  const first = html.slice(html.indexOf('<section id="first"'), html.indexOf('<section id="situation"'));
+  const first = html.slice(html.indexOf('<section id="first"'), html.indexOf('<section id="plan"'));
   const f = first.indexOf('id="find-h"'), c = first.indexOf('id="city"'), s = first.indexOf('id="say-h"'), say = first.indexOf('id="firstSay"'), p = first.indexOf('id="prep-h"');
   assert.ok(f > 0 && f < c && c < s && s < say && say < p, '探す→欄→伝える→言う文→準備');
   assert.match(first, /<label for="city">市区町村名<\/label>/);
@@ -328,4 +328,19 @@ test('every source in the list has a check date, so the page never shows 確認�
   const out=prerender(html);
   assert.doesNotMatch(out,/確認：(undefined|null|）)/);
   assert.match(out,/確認：\d{4}-\d{2}/);
+});
+
+// 2026-12-07 コタローさんの依頼：「今日やること」は「1 今の状況を選ぶ」の下、「2 やること」の上に置く
+test('今日やることは状況選びのすぐ下にあり、場所を指す言葉が並びと合っている', () => {
+  const at = (id) => { const i = html.indexOf('<section id="' + id + '"'); assert.ok(i > 0, id); return i; };
+  assert.ok(at('safety') < at('evict') && at('evict') < at('situation') && at('situation') < at('first') && at('first') < at('plan'), '緊急 → 退去 → 状況を選ぶ → 今日やること → 手順');
+  const situation = html.slice(at('situation'), at('first'));
+  assert.match(situation, /下の「今日やること」と手順が変わります/);
+  assert.match(situation, /id="questions"><\/div>\s*<p><a class="more" href="#first">/, '質問のすぐ下に、今日やることへ進むリンク');
+  assert.doesNotMatch(html, /上の「今日やること」と下の手順/);
+  assert.doesNotMatch(html, /いちばん上の「今日やること」/);
+  assert.doesNotMatch(html, /すぐ上の<a href="#first">/);
+  const first = html.slice(at('first'), at('plan'));
+  assert.match(first, /<a class="more" href="#plan">/, '準備の段は、すぐ下の手順へ送る');
+  assert.doesNotMatch(first, /href="#situation"/);
 });
