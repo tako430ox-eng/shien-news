@@ -118,6 +118,7 @@
     if (ids.indexOf(id) < 0) return false;
     sections.forEach(function (s) { s.hidden = s.id !== id; });
     $("showAllRow").hidden = false;
+    allBtn.textContent = allLabel;
     var sec = $(id);
     if (focus) {
       sec.focus({ preventScroll: true });
@@ -125,6 +126,14 @@
     }
     status.textContent = "「" + sec.querySelector("h2").textContent + "」の案内を出しました。ほかの困りごとは、選び直すか「ほかの困りごとも見る」で出せます。";
     return true;
+  }
+  // 最初は全部の段を畳んでおく（2026-12-07 本人の指示「全て記載されていてページが長くなりすぎ」「押したら畳んでいた文が開く仕様に」）。
+  // 選ぶとその段だけが開く。全部を読みたい人は、下のボタンで全部開ける。スクリプトが動かないときは、全部の段が出たまま。
+  var allBtn = $("showAll"), allLabel = allBtn.textContent;
+  function foldAll() {
+    sections.forEach(function (s) { s.hidden = true; });
+    $("showAllRow").hidden = false;
+    allBtn.textContent = "すべての案内を開く";
   }
   function showAll() {
     sections.forEach(function (s) { s.hidden = false; });
@@ -180,7 +189,21 @@
 
   // 困りごとのアドレス（#shokuhi など）で開いたときは、その段だけを出す
   var first = location.hash ? location.hash.slice(1) : "";
+  try { first = decodeURIComponent(first); } catch (err) {}
   if (ids.indexOf(first) >= 0) showOnly(first, false);
+  else {
+    // 段の中の場所（#… ）へ来たときは、その段を開いてから、その場所へ移る。それ以外は、全部畳んで始める
+    var sid0 = sectionOf(location.hash);
+    if (sid0) { showOnly(sid0, false); var t0 = document.getElementById(first); if (t0) t0.scrollIntoView({ block: "start" }); }
+    else foldAll();
+  }
+  // 印刷するときは、全部の段を出し、終わったら元に戻す（紙では選べないため）
+  window.addEventListener("beforeprint", function () {
+    sections.forEach(function (s) { s.setAttribute("data-was", s.hidden ? "1" : ""); s.hidden = false; });
+  });
+  window.addEventListener("afterprint", function () {
+    sections.forEach(function (s) { if (s.hasAttribute("data-was")) { s.hidden = s.getAttribute("data-was") === "1"; s.removeAttribute("data-was"); } });
+  });
 
   // ページ内のリンク（#…）は、履歴を増やさずに移る。増えると「すぐ閉じる」で置き換わるのは最後の1件だけになり、
   // 「戻る」でこのページに戻れてしまう（2026-12-06 内部レビュー C-01）。ほかの処理が止めたクリックと、新しいタブで開く操作には触れない。
