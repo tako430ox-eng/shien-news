@@ -290,7 +290,13 @@ details.more > summary .more-key { display: inline-block; width: 100%; margin-to
 .prose .more-body ul { margin: 0; }
 details.more + details.more { margin-top: calc(-1 * var(--s-2)); }
 /* 分かれ道の行（2026-12-07）：押せる見出しの中に h3 を置く。見た目は行の文のまま（大きさ・色・下線を受け継ぐ）で、見出しの一覧には出る */
-details.more > summary > h3 { display: inline; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; }
+details.more > summary > :is(h2, h3, h4) { display: inline; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; }
+/* 節ごと畳んだ行（2026-12-08 無駄取り。scripts/slim.py の fold_rows）：行のまとまりの上は「別の行動のまとまり」の余白 */
+.prose > :not(details.more) + details.more-sec { margin-top: calc(var(--sp-group) - var(--sp-para)); }
+/* ページの下の押すと開く行（無償の説明・出典）：押しやすい高さにする */
+.foot > details > summary { cursor: pointer; padding: 10px 0; }
+.foot > details.foot-more > p { margin-top: var(--s-2); }
+@media print { footer details.foot-more { display: block !important; } }
 @media print { .choose details.q, .choose fieldset, .choose .field, .btn-row, .copy-row, .survey, footer details { display: none !important; } .choose { border: 0; padding: 0; } }
 @media print { details.more > summary { color: var(--c-ink); text-decoration: none; padding-left: 0; } details.more > summary::before { display: none; } .more-body { border-left: 0; padding-left: 0; margin-left: 0; } }
 

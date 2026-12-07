@@ -21,6 +21,7 @@ from pathlib import Path
 from make_shitsugyo import LOGO, say
 from make_seikatsuhi import SCRIPT as _SCRIPT, a, e, nexts, today
 from quick_exit import EXIT_SCRIPT, EXIT_SKIP, EXIT_URL
+from slim import fold_foot, fold_rows  # noqa: E402
 from urgent_fold import fold_urgent
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -188,12 +189,16 @@ COMMON = """<h2 id="denwa">電話が苦手なとき</h2>
 """
 
 BODY = "\n".join([
-    "<p>家族を頼れない、学校や仕事が続けられない。若い人が自分で相談できる先をまとめました。一つ選んでください。</p>",
     TOOL, IE, GAKUHI, HATARAKU, HIKIKOMORI, COMMON,
 ])
 
 # 親と端末を共有する10代を考えて、暴力から離れたあと（make_hanarete.py）と同じ「すぐ閉じる」を置く（2026-12-06 本人の決定、内部レビュー C-06）。
 SCRIPT = _SCRIPT.replace("__SEIKATSUHI_TEST__", "__WAKAMONO_TEST__").replace("})();\n</script>", EXIT_SCRIPT + "})();\n</script>")
+
+
+# 押すと開く行にする節（2026-12-08 無駄取り。scripts/slim.py）。(id, 見出しの始まり) と、行の2行目に出す要点
+ROWS = [('denwa', '電話が苦手')]
+ROW_KEYS = {'denwa': 'SNS・チャットでも相談できます。'}
 
 
 def render() -> dict[str, str]:
@@ -250,7 +255,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": fold_urgent(page)}
+    return {"index.html": fold_urgent(fold_foot(fold_rows(page, ROWS, ROW_KEYS)))}
 
 
 def main() -> None:

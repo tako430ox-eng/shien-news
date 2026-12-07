@@ -1,0 +1,132 @@
+"""無駄取り（2026-12-08、コタローさん「削れるものは削ったり、省略出来るところは省略したり、畳めるところは畳んだりして
+スッキリさせてください」）。scripts/slim.py の、押すと開く行（fold_rows）とページの下の行（fold_foot）。
+
+確かめること：畳んでも文・連絡先が減っていない、id は行に付いている、行の中に畳んだ欄がない、
+#… で来たとき・印刷の前に開く仕組み（EXIT_SCRIPT）がそのページにある、ページの下の無償の説明が行の中に残っている。
+"""
+import importlib
+import re
+import sys
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import slim  # noqa: E402
+
+MODULES = [p.stem for p in sorted((ROOT / "scripts").glob("make_*.py")) if "ROWS = " in p.read_text(encoding="utf-8")]
+
+
+class _Text(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.out, self.skip = [], 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style"):
+            self.skip += 1
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style"):
+            self.skip -= 1
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.out.append(data)
+
+
+def text_of(html: str) -> str:
+    p = _Text()
+    p.feed(html)
+    return re.sub(r"\s+", "", "".join(p.out))
+
+
+SAMPLE = """<main id="main" class="prose">
+<h2 id="a">一つ目</h2>
+<p>中身A <a href="tel:188">188</a></p>
+<h3>小見出し</h3>
+<p>中身A2</p>
+<h2>二つ目の見出し</h2>
+<p>中身B</p>
+<!--row-end-->
+<p>行に入れない文</p>
+<p class="small">このページは、専門家の監修を受けたものではありません。</p>
+</main>
+<footer class="foot">
+ <p>このページは無償で提供しています。手数料を求める業者には注意してください。<a href="tel:188">188</a></p>
+</footer>"""
+
+
+class TestSlimUnit(unittest.TestCase):
+    def test_fold_rows_keeps_text_and_moves_id(self):
+        out = slim.fold_rows(SAMPLE, [("a", "一つ目"), ("b", "二つ目")], {"a": "要点"})
+        self.assertIn('<details class="more more-sec" id="a"><summary><h2>一つ目</h2><span class="more-key">要点</span></summary>', out)
+        self.assertIn('<details class="more more-sec" id="b"><summary><h2>二つ目の見出し</h2></summary>', out)
+        self.assertNotIn("row-end", out)
+        self.assertEqual(text_of(out).replace("要点", ""), text_of(SAMPLE))
+        a = out[out.index('id="a"'):out.index('id="b"')]
+        self.assertIn("小見出し", a)  # 下の段の見出しは行の中に残る
+        self.assertNotIn("行に入れない文", out[out.index('id="b"'):out.index("</details>", out.index('id="b"'))])
+
+    def test_fold_rows_stops_on_missing_or_nested(self):
+        with self.assertRaises(AssertionError):
+            slim.fold_rows(SAMPLE, [("zz", "ない見出し")])
+        nested = SAMPLE.replace("<p>中身B</p>", "<details><summary>x</summary>y</details>")
+        with self.assertRaises(AssertionError):
+            slim.fold_rows(nested, [("b", "二つ目")])
+        with self.assertRaises(AssertionError):
+            slim.fold_rows(SAMPLE, [("a", "一つ目")], {"b": "行のない要点"})
+
+    def test_fold_foot(self):
+        out = slim.fold_foot(SAMPLE)
+        self.assertIn('<details class="foot-more"><summary>無償です。手数料を求める業者に注意</summary><p>このページは無償で提供しています。', out)
+        self.assertEqual(text_of(out).replace("無償です。手数料を求める業者に注意", ""), text_of(SAMPLE))
+
+
+class TestSlimPages(unittest.TestCase):
+    def test_modules_found(self):
+        self.assertGreaterEqual(len(MODULES), 9, MODULES)
+
+    def test_rows_on_every_page(self):
+        for name in MODULES:
+            m = importlib.import_module(name)
+            for rel, page in m.render().items():
+                for hid, text in m.ROWS:
+                    if f'id="{hid}"' not in page:
+                        continue
+                    row = re.search(rf'<details class="more(?: more-sec)?" id="{hid}"><summary><(h[234])>([^<]*)', page)
+                    self.assertTrue(row, (name, rel, hid))
+                    self.assertIn(text, row.group(2), (name, hid))
+                    body = page[row.end():page.index("</details>", row.end())]
+                    self.assertNotIn("<details", body, (name, hid))  # 行の中に畳んだ欄を入れない（C6）
+                    self.assertEqual(page.count(f'id="{hid}"'), 1, (name, hid))
+                    # 緊急の案内は、ここで畳んだ行の中に入れない（C6。大見出しの下の緊急の行 C15 は別）
+                    for urgent in ("今夜寝る場所がない", "今日・明日の食べ物", "今日の食べ物", "tel:110", "tel:119"):
+                        self.assertNotIn(urgent, body, (name, hid, urgent))
+                    if hid in m.ROW_KEYS:
+                        self.assertIn(f'<span class="more-key">{m.ROW_KEYS[hid]}</span>', page, (name, hid))
+                # #… で来たとき・印刷の前に開く（quick_exit.py の EXIT_SCRIPT）
+                self.assertIn("main details.more", page, (name, rel))
+                self.assertNotIn("row-end", page, (name, rel))
+
+    def test_foot_keeps_free_note(self):
+        for name in MODULES:
+            m = importlib.import_module(name)
+            for rel, page in m.render().items():
+                foot = page[page.index("<footer"):page.index("</footer>")]
+                self.assertEqual(foot.count('<details class="foot-more">'), 1, (name, rel))
+                more = foot[foot.index('<details class="foot-more">'):]
+                more = more[:more.index("</details>")]
+                self.assertIn("このページは無償で提供しています。", more, (name, rel))
+                self.assertIn("出典と確認日", foot, (name, rel))
+
+    def test_pages_on_disk_match(self):
+        for name in MODULES:
+            m = importlib.import_module(name)
+            for rel, page in m.render().items():
+                self.assertEqual((m.OUT / rel).read_text(encoding="utf-8"), page, (name, rel))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from quick_exit import add_note, with_exit
+from slim import fold_foot, fold_rows  # noqa: E402
 from urgent_fold import fold_urgent
 
 from make_shitsugyo import LOGO, say
@@ -134,7 +135,7 @@ CHOICES = [
 TOOL = (
     '<section id="tool" class="stack" aria-labelledby="tool-h">\n'
     '<h2 id="tool-h">いちばん近い場面を選ぶ</h2>\n'
-    '<p class="small">一つ選ぶと、今日できる一歩と、窓口でそのまま言える文に進みます。選んだ内容はどこにも送らず、保存もしません。</p>\n'
+    '<p class="small">選んだ内容はどこにも送らず、保存もしません。</p>\n'
     '<ul class="links choices">'
     + "".join(f'<li class="tool"><a href="#{k}" data-pick="{k}">{t}</a><span class="small">{d}</span></li>' for k, t, d in CHOICES)
     + '</ul>\n'
@@ -248,7 +249,7 @@ COMMON = f"""<h2 id="denwa">電話や外出が難しいとき</h2>
 """
 
 BODY = "\n".join([
-    "<p>子どもを育てながらの生活の苦しさは、相談してよいことです。場面によって相談先が違うので、いちばん近いものを一つ選んでください。</p>",
+    "<p>子どもを育てながらの生活の苦しさは、相談してよいことです。</p>",
     TOOL, HITORIOYA, GAKKO, YOUIKUHI, HATARAKU, SEIKATSU, COMMON,
 ])
 
@@ -256,6 +257,11 @@ SCRIPT = (_SCRIPT.replace("__SEIKATSUHI_TEST__", "__KOSODATE_TEST__")
           .replace("の案内を出しました。ほかの困りごとは", "の案内を出しました。ほかの場面は")
           .replace("「ほかの困りごとも見る」", "「ほかの場面も見る」")
           .replace("すべての困りごとの案内", "すべての場面の案内"))
+
+
+# 押すと開く行にする節（2026-12-08 無駄取り。scripts/slim.py）。(id, 見出しの始まり) と、行の2行目に出す要点
+ROWS = [('denwa', '電話や外出')]
+ROW_KEYS = {'denwa': '子どもを連れて行けないときの聞き方、メールで相談できる窓口。'}
 
 
 def render() -> dict[str, str]:
@@ -309,7 +315,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": with_exit(fold_urgent(page))}
+    return {"index.html": with_exit(fold_urgent(fold_foot(fold_rows(page, ROWS, ROW_KEYS))))}
 
 
 def main() -> None:
