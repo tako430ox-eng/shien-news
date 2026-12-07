@@ -181,7 +181,7 @@ test('指摘8：別のタブが古い内容で書き戻して、この画面で�
 test('「記録を消して閉じる」は、保存していない別のタブの画面も消す', async () => {
   const [ctx, A, B] = await twoTabs();
   await start(A); await addReflection(A, 'tired');
-  await start(B); await B.click('.js-quick-exit');
+  await start(B); await B.click('#quick-exit');  // 画面の下の帯（2026-12-07 から、先頭にもキーボード用の同じリンクがある）
   await settle(A);
   assert.doesNotMatch(await A.textContent('main'), /疲れている/);
   assert.ok(await A.$('#setup-form'), '最初の画面に戻る');
