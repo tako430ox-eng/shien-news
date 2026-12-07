@@ -92,8 +92,22 @@ class TestTatenaoshi(unittest.TestCase):
         watch = json.loads((ROOT / "config" / "watch.json").read_text(encoding="utf-8"))
         urls = {p["url"] for p in watch["pages"]}
         self.assertIn("pages/tatenaoshi/", watch["used_by"])
-        for key in ("konkyu", "chirashi", "jisseki", "mlitKyoju", "mlitHojin", "notalone", "kokoroMadoguchi"):
+        for key in ("konkyu", "chirashi", "jisseki", "mlitKyoju", "mlitHojin", "notalone", "kokoroMadoguchi",
+                    "kokoroDial", "mhCenter", "hokenjo"):
             self.assertIn(self.m.SRC[key][1], urls, key)
+
+    def test_kokoro_has_contacts(self):
+        """こころの不調の欄に、電話と探し方のリンクがある（2026-12-08 本人の指摘）。"""
+        html = (ROOT / "pages" / "tatenaoshi" / "index.html").read_text(encoding="utf-8")
+        i = html.index("こころの不調が続くとき")
+        part = html[i:html.index("病気やけがで働けないとき</h4>", i)]
+        self.assertIn('href="tel:0570064556"', part)
+        self.assertIn("地域ごとに違います", part)
+        for key in ("kokoroDial", "mhCenter", "hokenjo"):
+            self.assertIn(self.m.SRC[key][1], part, key)
+        self.assertIn('href="#kinkyu"', part)
+        # 命の危険の電話番号は緊急の欄だけに置く（2026-12-05 本人の指示）
+        self.assertNotIn("0120279338", part)
 
 
 if __name__ == "__main__":
