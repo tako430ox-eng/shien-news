@@ -20,6 +20,7 @@ from __future__ import annotations
 import html
 from pathlib import Path
 from quick_exit import add_note, with_exit
+from slim import fold_foot, fold_rows  # noqa: E402
 from urgent_fold import fold_urgent
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -437,6 +438,7 @@ BODY = f"""
 <li>医療費が払えないとき、長く働けず障害年金を考えるときは、<a href="../byouki/">病気やけがで働けないとき</a>で、今日することと言う文を出せます。</li>
 </ul>
 
+<!--row-end-->
 <details class="more" id="kyushoku"><summary>雇用保険に入っていなかった人・受け取りが終わった人：求職者支援制度（受講料が無料の職業訓練）<span class="more-key">テキスト代は自己負担。月10万円の給付金には、収入・資産・出席などの条件があります。給付金の条件に当たらなくても、無料の訓練は受けられます。</span></summary><div class="more-body">
 <p>雇用保険の失業給付を受けられない人は、<b>受講料が無料の職業訓練</b>（求職者支援訓練）を受けられる場合があります。<b>テキスト代は自己負担</b>です（厚生労働省）。</p>
 <ul>
@@ -532,6 +534,7 @@ BODY = f"""
 </ul>
 <h3>決まるまでの食べ物や寝る場所がない</h3>
 <p>市区町村の福祉事務所に、いま困っていることを具体的に、はっきり伝えてください。たとえば「今日・明日の食べ物がない」「今夜寝る場所がない」のうち、当てはまることだけを伝えます。生活保護は、必要な書類がそろっていなくても申請できます（厚生労働省）。<a href="#kinkyu">このページの上の緊急の案内</a>に、今すぐの相談先があります。</p>
+<!--row-end-->
 <p class="small">生活保護の申請のあとで連絡がない・断られたときは、<a href="../seikatsuhogo/#tomatta">生活保護を申請したいときの「連絡がない・断られたとき」</a>に次の一歩があります。住居確保給付金の申請のあとで止まったときは、<a href="../yachin/#after">家賃が払えないときの「相談のあとで、どうなりましたか」</a>で場面を選んでください。</p>
 
 <h2 id="say">窓口でそのまま言える文</h2>
@@ -1014,6 +1017,11 @@ SCRIPT = r"""<script>
 </script>"""
 
 
+# 押すと開く行にする節（2026-12-08 無駄取り。scripts/slim.py）。(id, 見出しの始まり) と、行の2行目に出す要点
+ROWS = [('hatarakenai', '病気・けが・出産'), ('tomatta-renraku', '振り込みや結果の連絡が来ない'), ('tomatta-kettei', '「支給しない」などの決定の通知が届いた'), ('tomatta-shorui', '書類がそろわない'), ('tomatta-denwa', 'まだ相談できていない'), ('tomatta-betsu', '別の窓口を案内された'), ('kazoku', '家族や友人が仕事を失ったとき')]
+ROW_KEYS = {'hatarakenai': '働けない状態が30日以上続いたら、受け取れる期間を延ばす手続きをします。', 'tomatta-kettei': '不服の申し立て（審査請求）は、決定を知った日の翌日から原則3か月以内です。'}
+
+
 def render() -> dict[str, str]:
     up = "../"
     canon = BASE + PATH
@@ -1065,7 +1073,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": with_exit(fold_urgent(page))}
+    return {"index.html": with_exit(fold_urgent(fold_foot(fold_rows(page, ROWS, ROW_KEYS))))}
 
 
 def main() -> None:

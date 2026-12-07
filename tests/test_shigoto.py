@@ -99,7 +99,7 @@ class TestShigoto(unittest.TestCase):
             self.assertIn(f'<section class="situation stack" id="{key}"', t)
         self.assertIn('href="#denwa">電話や外出が難しいとき', tool)
         self.assertIn('href="#memo">', tool)
-        self.assertIn('<h2 id="denwa">', t)
+        self.assertIn('id="denwa"><summary><h2>', t)
         self.assertIn('<h2 id="ato">', t)
 
     def test_each_situation_has_today_and_say(self):

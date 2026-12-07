@@ -18,6 +18,7 @@ from __future__ import annotations
 import html
 from pathlib import Path
 from quick_exit import add_note, with_exit
+from slim import fold_foot, fold_rows  # noqa: E402
 from urgent_fold import fold_urgent
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -127,6 +128,24 @@ SAFETY = add_note(SAFETY)
 YACHIN = '<a class="cta" href="{up}yachin/">家賃が払えないときの道具を、本人と一緒に開く</a>'
 
 
+# 押すと開く行にする節（2026-12-08 無駄取り。scripts/slim.py）。ページごとに (id, 見出しの始まり) と、行の2行目に出す要点
+PAGE_ROWS = {
+    "sasaeru/": [("konkyo", "このすすめの根拠について")],
+    "sasaeru/oya-yachin/": [("seido-jukyo", "住居確保給付金（家賃の補助）"), ("seido-tenkyo", "家計を良くするための引っ越し費用の補助"),
+                            ("seido-hogo", "生活保護"), ("seido-kogata", "緊急小口資金")],
+    "sasaeru/seikatsuhogo/": [("ato", "申請したあとで止まったとき")],
+}
+PAGE_ROW_KEYS = {
+    "sasaeru/oya-yachin/": {
+        "seido-jukyo": "主に、仕事を失った人・働く機会が減った人が対象。収入・預貯金・求職活動の条件があります。",
+        "seido-tenkyo": "収入が大きく減った月から2年以内、などの条件があります。",
+        "seido-hogo": "持ち家がある人、書類がそろっていない人でも申請できます。",
+        "seido-kogata": "借金なので返す必要があります。審査があり、申し込んでから日数がかかります。",
+    },
+    "sasaeru/seikatsuhogo/": {"ato": "結果は原則14日以内。却下への不服の申し立て（審査請求）は、原則3か月以内です。"},
+}
+
+
 def page(path: str, title: str, h1: str, lead: str, desc: str, body: str, srcs: list[str]) -> str:
     depth = path.count("/")  # "sasaeru/" → 1, "sasaeru/x/" → 2
     up = "../" * depth
@@ -159,7 +178,7 @@ def page(path: str, title: str, h1: str, lead: str, desc: str, body: str, srcs: 
         crumbs = (f'<a href="{up}">トップ</a><span aria-hidden="true">/</span><a href="{up}sasaeru/">支える人へ</a>'
                   f'<span aria-hidden="true">/</span><span aria-current="page">{e(CRUMB[slug])}</span>')
         end = f'<div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="{up}sasaeru/#basho">支えたい場面の一覧へ</a></div>'
-    return with_exit(fold_urgent(f"""<!doctype html>
+    html = f"""<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -204,7 +223,8 @@ def page(path: str, title: str, h1: str, lead: str, desc: str, body: str, srcs: 
 {COPY_JS if 'class="copy"' in body else ""}
 </body>
 </html>
-"""))
+"""
+    return with_exit(fold_urgent(fold_foot(fold_rows(html, PAGE_ROWS.get(path, []), PAGE_ROW_KEYS.get(path, {})))))
 
 
 _SAY_N = [0]
@@ -592,6 +612,7 @@ SCENES.append(dict(
 <li>申し立てるかどうかは、本人が決めます。支える人は、期限を過ぎないよう、一緒に法テラスや支援団体に相談するのを手伝えます。</li>
 <li>ほかの場面（書類がそろわない、決まるまでの食べ物や寝る場所がない、窓口で申請させてもらえなかった）の次の一歩は、<a href="{{up}}seikatsuhogo/#tomatta">生活保護を申請したいときの「連絡がない・断られたとき」</a>にあります。</li>
 </ul>
+<!--row-end-->
 <p>家賃のことも重なっているときは、家賃の道具も役に立ちます。</p>
 <p>お酒・ギャンブル、高齢の親、暴力、病気、生活費など、ほかの困りごとを支えるときは、<a href="{{up}}sasaeru/#hoka">支える人へ の「ほかの困りごとを支えるとき」</a>から選べます。</p>
 {YACHIN}

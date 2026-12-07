@@ -84,17 +84,25 @@ class TestSlimUnit(unittest.TestCase):
         self.assertEqual(text_of(out).replace("無償です。手数料を求める業者に注意", ""), text_of(SAMPLE))
 
 
+def rows_of(m, rel):
+    """そのページの (行の一覧, 要点)。支える人へ（make_sasaeru）はページごとに持つ。"""
+    if hasattr(m, "PAGE_ROWS"):
+        path = "sasaeru/" + rel[:-len("index.html")]
+        return m.PAGE_ROWS.get(path, []), m.PAGE_ROW_KEYS.get(path, {})
+    return m.ROWS, m.ROW_KEYS
+
+
 class TestSlimPages(unittest.TestCase):
     def test_modules_found(self):
         self.assertGreaterEqual(len(MODULES), 9, MODULES)
+        self.assertIn("make_sasaeru", MODULES)
 
     def test_rows_on_every_page(self):
         for name in MODULES:
             m = importlib.import_module(name)
             for rel, page in m.render().items():
-                for hid, text in m.ROWS:
-                    if f'id="{hid}"' not in page:
-                        continue
+                rows, keys = rows_of(m, rel)
+                for hid, text in rows:
                     row = re.search(rf'<details class="more(?: more-sec)?" id="{hid}"><summary><(h[234])>([^<]*)', page)
                     self.assertTrue(row, (name, rel, hid))
                     self.assertIn(text, row.group(2), (name, hid))
@@ -104,8 +112,8 @@ class TestSlimPages(unittest.TestCase):
                     # 緊急の案内は、ここで畳んだ行の中に入れない（C6。大見出しの下の緊急の行 C15 は別）
                     for urgent in ("今夜寝る場所がない", "今日・明日の食べ物", "今日の食べ物", "tel:110", "tel:119"):
                         self.assertNotIn(urgent, body, (name, hid, urgent))
-                    if hid in m.ROW_KEYS:
-                        self.assertIn(f'<span class="more-key">{m.ROW_KEYS[hid]}</span>', page, (name, hid))
+                    if hid in keys:
+                        self.assertIn(f'<span class="more-key">{keys[hid]}</span>', page, (name, hid))
                 # #… で来たとき・印刷の前に開く（quick_exit.py の EXIT_SCRIPT）
                 self.assertIn("main details.more", page, (name, rel))
                 self.assertNotIn("row-end", page, (name, rel))
