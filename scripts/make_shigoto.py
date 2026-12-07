@@ -134,7 +134,7 @@ CHOICES = [
 TOOL = (
     '<section id="tool" class="stack" aria-labelledby="tool-h">\n'
     '<h2 id="tool-h">今、考えていることを選ぶ</h2>\n'
-    '<p class="small">一つ選ぶと、今日できる一歩と、相談先でそのまま言える文に進みます。あとで選び直せます。選んだ内容はどこにも送りません。</p>\n'
+    '<p class="small">あとで選び直せます。選んだ内容はどこにも送りません。</p>\n'
     '<ul class="links choices">'
     + "".join(f'<li class="tool"><a href="#{k}" data-pick="{k}">{t}</a><span class="small">{d}</span></li>' for k, t, d, _ in CHOICES)
     + '</ul>\n'

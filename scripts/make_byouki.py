@@ -23,6 +23,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from quick_exit import add_note, with_exit
+from slim import fold_foot, fold_rows  # noqa: E402
 from urgent_fold import fold_urgent
 from make_seikatsuhi import SCRIPT as SEI_SCRIPT, SRC as SEI_SRC, a, e, facts, nexts, today  # noqa: F401
 from make_shitsugyo import LOGO, say
@@ -154,7 +155,7 @@ CHOICES = [
 TOOL = (
     '<section id="tool" class="stack" aria-labelledby="tool-h">\n'
     '<h2 id="tool-h">いちばん困っていることを選ぶ</h2>\n'
-    '<p class="small">一つ選ぶと、その困りごとの「今日やること」と、相談先でそのまま言える文に進みます。病名や症状を入力する必要はありません。選んだ内容はどこにも送らず、保存もしません。</p>\n'
+    '<p class="small">病名や症状を入力する必要はありません。選んだ内容はどこにも送らず、保存もしません。</p>\n'
     '<ul class="links choices">'
     + "".join(f'<li class="tool"><a href="#{k}" data-pick="{k}">{t}</a><span class="small">{d}</span></li>' for k, t, d in CHOICES)
     + '</ul>\n'
@@ -293,22 +294,27 @@ COMMON = f"""<h2 id="denwa">体調が悪くて電話や外出が難しいとき<
 <li>住居確保給付金などの申請のあとで止まったときは、<a href="../yachin/#after">家賃が払えないときの「相談のあとで、どうなりましたか」</a>で場面を選ぶと、次の一歩が出ます。</li>
 </ul>
 
-<p>仕事やこれからの暮らし：<a href="../shigoto/">仕事を探す・学び直す</a>、<a href="../tatenaoshi/">暮らしを立て直す（家計の見直し、住まい、人とのつながり）</a></p>
-
 <h2>家族や友人が病気やけがで働けないとき</h2>
 <p>このページを一緒に開いて、本人と困りごとを選んでください。調べるのと電話の準備はあなたが手伝い、本人が話せるときは本人から話します。<a href="../sasaeru/">支える人へ</a>に、場面ごとの手伝い方をまとめています。</p>
+<!--row-end-->
+<p>仕事やこれからの暮らし：<a href="../shigoto/">仕事を探す・学び直す</a>、<a href="../tatenaoshi/">暮らしを立て直す（家計の見直し、住まい、人とのつながり）</a></p>
 
 <p class="small">このページは、医療・福祉・年金の専門家の監修を受けたものではありません。協会けんぽ・日本年金機構・厚生労働省などの資料を読んで、運営者がまとめたものです。病気の診断や治療の助言はしません。受けられるかどうかを決めるのは、それぞれの窓口です。</p>
 """
 
 BODY = "\n".join([
-    "<p>病気やけがで働けないときは、困りごとによって使える制度と相談先が違います。いちばん困っていることを一つ選んでください。全部を一度にやらなくて大丈夫です。</p>",
+    "<p>病気やけがで働けないときは、困りごとによって使える制度と相談先が違います。全部を一度にやらなくて大丈夫です。</p>",
     TOOL, KYUGYO, IRYOUHI, NAGAKU, SHUNYU, WAKARANAI, COMMON,
 ])
 
 # 画面の中だけで動く部分（送らない・保存しない）。生活費のページと同じ動き：困りごとを選ぶとその段だけを出す。
 SCRIPT = SEI_SCRIPT.replace("__SEIKATSUHI_TEST__", "__BYOUKI_TEST__")
 assert SCRIPT != SEI_SCRIPT
+
+
+# 押すと開く行にする節（2026-12-08 無駄取り。scripts/slim.py）。(id, 見出しの始まり) と、行の2行目に出す要点
+ROWS = [('denwa', '体調が悪くて'), ('tomatta', '相談のあとで'), ('kazoku', '家族や友人が')]
+ROW_KEYS = {'denwa': '文字（メール・チャット）で相談を始める方法、入院中・通院中の相談先。', 'tomatta': '決定の通知は捨てずに取っておきます。不服の申し立てには期限があります。'}
 
 
 def render() -> dict[str, str]:
@@ -362,7 +368,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": with_exit(fold_urgent(page))}
+    return {"index.html": with_exit(fold_urgent(fold_foot(fold_rows(page, ROWS, ROW_KEYS))))}
 
 
 def main() -> None:

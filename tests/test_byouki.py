@@ -77,7 +77,7 @@ class TestByouki(unittest.TestCase):
             self.assertIn(f'<section class="situation stack" id="{key}"', t)
         self.assertIn('data-pick="wakaranai">分からない・いくつも当てはまる', tool)
         self.assertIn('href="#denwa">', tool)
-        self.assertIn('<h2 id="denwa">', t)
+        self.assertIn('id="denwa"><summary><h2>', t)
 
     def test_each_situation_has_today_and_say(self):
         for sid in SITUATIONS:

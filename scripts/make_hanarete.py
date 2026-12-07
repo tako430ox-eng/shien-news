@@ -30,6 +30,7 @@ BASE = "https://tako430ox-eng.github.io/shien-news/"
 PATH = "hanarete/"
 UPDATED = "2026年12月7日"
 from quick_exit import EXIT_SCRIPT, EXIT_SKIP, EXIT_URL  # noqa: E402
+from slim import fold_foot, fold_rows  # noqa: E402
 from urgent_fold import fold_urgent  # noqa: E402
 
 SRC = {
@@ -244,11 +245,16 @@ COMMON = """<h2 id="denwa">話すのがつらいとき・電話が難しいと�
 """
 
 BODY = "\n".join([
-    "<p>暴力から離れたあとの暮らしを立て直すための、相談先と手続きの名前をまとめました。あなたは悪くありません。一つずつで大丈夫です。</p>",
+    "<p>あなたは悪くありません。一つずつで大丈夫です。</p>",
     KONSEKI, TOOL, SODAN, JUSHO, OKANE, HOURITSU, KODOMO, KAZOKU, COMMON,
 ])
 
 SCRIPT = _SCRIPT.replace("__SEIKATSUHI_TEST__", "__HANARETE_TEST__").replace("})();\n</script>", EXIT_SCRIPT + "})();\n</script>")
+
+
+# 押すと開く行にする節（2026-12-08 無駄取り。scripts/slim.py）。(id, 見出しの始まり) と、行の2行目に出す要点
+ROWS = [('denwa', '話すのが')]
+ROW_KEYS = {'denwa': 'チャットや文字でも相談できます。'}
 
 
 def render() -> dict[str, str]:
@@ -304,7 +310,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": fold_urgent(page)}
+    return {"index.html": fold_urgent(fold_foot(fold_rows(page, ROWS, ROW_KEYS)))}
 
 
 def main() -> None:

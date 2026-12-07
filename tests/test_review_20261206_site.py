@@ -55,17 +55,17 @@ class TestKeiroF1toF3(unittest.TestCase):
     def test_f1_text_route_in_denwa(self):
         for p in ("korei", "shogai", "gaikoku"):
             t = html(p)
-            d = t[t.index('<h2 id="denwa">'):]
+            d = t[t.index('id="denwa"><summary><h2>'):]
             d = d[:d.index("</ul>")]
             self.assertIn("頼める人もいないとき", d, p)
             self.assertIn("https://comarigoto.jp/", d, p)
         for p in ("korei", "shogai"):
             d = html(p)
-            d = d[d.index('<h2 id="denwa">'):]
+            d = d[d.index('id="denwa"><summary><h2>'):]
             self.assertIn("0120-773-776", d[:d.index("</ul>")], p)
             self.assertIn("sumakoma.mhlw.go.jp", d[:d.index("</ul>")], p)
         g = html("gaikoku")
-        g = g[g.index('<h2 id="denwa">'):]
+        g = g[g.index('id="denwa"><summary><h2>'):]
         self.assertIn("comarigoto.jp/language.html", g[:g.index("</ul>")])
         self.assertIn("受付時間は、案内に書かれていません", g[:g.index("</ul>")])
 

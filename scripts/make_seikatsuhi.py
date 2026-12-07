@@ -22,6 +22,7 @@ import html
 from pathlib import Path
 
 from quick_exit import add_note, with_exit
+from slim import fold_foot, fold_rows  # noqa: E402
 from urgent_fold import fold_urgent
 from make_shitsugyo import LOGO, more, say
 
@@ -164,7 +165,7 @@ CHOICES = [
 TOOL = (
     '<section id="tool" class="stack" aria-labelledby="tool-h">\n'
     '<h2 id="tool-h">いちばん困っていることを選ぶ</h2>\n'
-    '<p class="small">一つ選ぶと、その困りごとの「今日やること」と、相談先でそのまま言える文に進みます。選んだ内容はどこにも送らず、保存もしません。</p>\n'
+    '<p class="small">選んだ内容はどこにも送らず、保存もしません。</p>\n'
     '<ul class="links choices">'
     + "".join(f'<li class="tool"><a href="#{k}" data-pick="{k}">{t}</a><span class="small">{d}</span></li>' for k, t, d in CHOICES)
     + '</ul>\n'
@@ -305,16 +306,16 @@ COMMON = f"""<h2 id="denwa">電話や外出が難しいとき</h2>
 <h3>別の窓口を案内されたが、つながらなかった</h3>
 <p>最初に相談した窓口にもう一度連絡して、「案内された〇〇に連絡しましたが、つながりませんでした」と伝えてください（当サイトの判断です）。自立相談支援機関に相談してもうまくいかなかったときは、{a(SUMAKOMA, "すまこま。")}に、窓口へのつなぎ直しを相談できます（厚生労働省）。</p>
 
-<p>仕事やこれからの暮らし：<a href="{{up}}shigoto/">仕事を探す・学び直す</a>、<a href="{{up}}tatenaoshi/">暮らしを立て直す（家計の見直し、住まい、人とのつながり）</a></p>
-
 <h2>家族や友人の生活費が足りないとき</h2>
 <p>このページを一緒に開いて、本人と困りごとを選んでください。調べるのと電話の準備はあなたが手伝い、本人が話せるときは本人から話します。{'<a href="{up}sasaeru/">支える人へ</a>'}に、場面ごとの手伝い方をまとめています。</p>
+<!--row-end-->
+<p>仕事やこれからの暮らし：<a href="{{up}}shigoto/">仕事を探す・学び直す</a>、<a href="{{up}}tatenaoshi/">暮らしを立て直す（家計の見直し、住まい、人とのつながり）</a></p>
 
 <p class="small">このページは、福祉や法律の専門家の監修を受けたものではありません。厚生労働省・日本年金機構・国税庁・金融庁・消費者庁などの資料を読んで、運営者がまとめたものです。受けられるかどうかを決めるのは、それぞれの窓口です。</p>
 """
 
 BODY = "\n".join([
-    "<p>生活費が足りないときは、困りごとによって相談先が違います。いちばん困っていることを一つ選んでください。全部を一度にやらなくて大丈夫です。</p>",
+    "<p>生活費が足りないときは、困りごとによって相談先が違います。全部を一度にやらなくて大丈夫です。</p>",
     TOOL, SHOKUHI, KOUNETSU, TARINAI, SHAKKIN, WAKARANAI, COMMON,
 ])
 
@@ -422,6 +423,11 @@ SCRIPT = r"""<script>
 </script>"""
 
 
+# 押すと開く行にする節（2026-12-08 無駄取り。scripts/slim.py）。(id, 見出しの始まり) と、行の2行目に出す要点
+ROWS = [('denwa', '電話や外出'), ('tomatta', '相談のあとで'), ('kazoku', '家族や友人の')]
+ROW_KEYS = {'denwa': '文字（メール・チャット）で相談を始める方法、郵便を見られたくないとき。', 'tomatta': '決定の通知は捨てずに取っておきます。不服の申し立てには期限があります。'}
+
+
 def render() -> dict[str, str]:
     up = "../"
     canon = BASE + PATH
@@ -473,7 +479,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": with_exit(fold_urgent(page))}
+    return {"index.html": with_exit(fold_urgent(fold_foot(fold_rows(page, ROWS, ROW_KEYS))))}
 
 
 def main() -> None:

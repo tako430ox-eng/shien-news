@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from quick_exit import add_note, with_exit
+from slim import fold_foot, fold_rows  # noqa: E402
 from urgent_fold import fold_urgent
 
 from make_shitsugyo import LOGO, say
@@ -275,18 +276,23 @@ COMMON = f"""<h2 id="denwa">電話や外出が難しいとき</h2>
 <li>日本語ができる友人や同僚に、隣で一緒に電話してもらってください。<a href="{{up}}sasaeru/denwa/">代わりに電話するときの手順（支える人へ）</a>があります。</li>
 <li>このページの「そのまま言う文」を、窓口で画面を見せてもかまいません。</li>
 <li><b>電話も外出もむずかしく、頼める人もいないとき</b><br>よりそいホットラインの<a href="https://comarigoto.jp/language.html" rel="noopener">チャット相談</a>には、10の言葉の入口があります（よりそいホットライン）。英語、中国語、韓国朝鮮語、タガログ語、タイ語、スペイン語、ポルトガル語、ネパール語、ベトナム語、インドネシア語です。外国語のチャットの受付時間は、案内に書かれていません（日本語のチャットは毎日16時〜22時）。すぐに返事が来るとは限りません。運営する団体のページには、メッセージを送ると、だいたい48時間以内に返事をする、言葉によってはもっと時間がかかる、と書かれています（2022年1月に更新されたページ。社会的包摂サポートセンター）。急ぐときは、電話を使ってください。夫・妻・パートナーからの暴力のことなら、上にある DV相談＋ のチャット（10の言葉、12時〜22時）も使えます。</li>
-<li>「ビザが必ず取れる」「すぐお金を借りられる」と言って、お金を先に払わせる人に注意してください。</li>
 </ul>
+<!--row-end-->
+<p>「ビザが必ず取れる」「すぐお金を借りられる」と言って、お金を先に払わせる人に注意してください。</p>
 
 <p class="small">このページは、専門家の監修を受けたものではありません。出入国在留管理庁・法テラスなどの資料を読んで、運営者がまとめたものです。受けられるかどうかは、それぞれの窓口が決めます。</p>
 """
 
 BODY = "\n".join([
-    "<p>日本で暮らしていて困ったとき、外国語で相談できる国の窓口があります。困っていることを一つ選んでください。</p>",
     TOOL, DOKO, ROUDOU, HOURITSU, SEIKATSU, KOKORO, COMMON,
 ])
 
 SCRIPT = _SCRIPT.replace("__SEIKATSUHI_TEST__", "__GAIKOKU_TEST__")
+
+
+# 押すと開く行にする節（2026-12-08 無駄取り。scripts/slim.py）。(id, 見出しの始まり) と、行の2行目に出す要点
+ROWS = [('denwa', '電話や外出')]
+ROW_KEYS = {'denwa': '友人に隣で電話してもらう方法、外国語のチャット相談。'}
 
 
 def render() -> dict[str, str]:
@@ -340,7 +346,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": with_exit(fold_urgent(page))}
+    return {"index.html": with_exit(fold_urgent(fold_foot(fold_rows(page, ROWS, ROW_KEYS))))}
 
 
 def main() -> None:

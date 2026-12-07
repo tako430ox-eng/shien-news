@@ -1997,7 +1997,7 @@ class TestSeikatsuhi(unittest.TestCase):
         # 選択肢の近くに「分からない」「電話や外出が難しい」を常に出す
         self.assertIn('data-pick="wakaranai">分からない・いくつも当てはまる', tool)
         self.assertIn('href="#denwa">電話や外出が難しいとき', tool)
-        self.assertIn('<h2 id="denwa">', t)
+        self.assertIn('id="denwa"><summary><h2>', t)
 
     def test_each_situation_has_today_and_say(self):
         for sid in ("shokuhi", "kounetsu", "tarinai", "shakkin", "wakaranai"):

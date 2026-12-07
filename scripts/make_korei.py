@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from quick_exit import add_note, with_exit
+from slim import fold_foot, fold_rows  # noqa: E402
 from urgent_fold import fold_urgent
 
 from make_shitsugyo import LOGO, say
@@ -100,7 +101,7 @@ CHOICES = [
 TOOL = (
     '<section id="tool" class="stack" aria-labelledby="tool-h">\n'
     '<h2 id="tool-h">いちばん近い場面を選ぶ</h2>\n'
-    '<p class="small">一つ選ぶと、今日できる一歩と、窓口でそのまま言える文に進みます。選んだ内容はどこにも送らず、保存もしません。</p>\n'
+    '<p class="small">選んだ内容はどこにも送らず、保存もしません。</p>\n'
     '<ul class="links choices">'
     + "".join(f'<li class="tool"><a href="#{k}" data-pick="{k}">{t}</a><span class="small">{d}</span></li>' for k, t, d in CHOICES)
     + '</ul>\n'
@@ -176,14 +177,15 @@ COMMON = f"""<h2 id="denwa">電話や外出が難しいとき</h2>
 <li>このページの「そのまま言う文」を、電話で読み上げるか、窓口で画面を見せてください。</li>
 <li>耳が聞こえにくい・話しにくいときは、家族や知り合いに電話を頼んでかまいません。<a href="{{up}}sasaeru/denwa/">代わりに電話するときの手順（支える人へ）</a>を一緒に見てください。</li>
 <li><b>電話も外出もむずかしく、頼める人もいないとき</b><br>文字で相談を始める方法があります。よりそいホットラインの<a href="https://comarigoto.jp/" rel="noopener">チャット相談</a>（毎日16時〜22時）では、暮らしの困りごとを文字で相談できます。始めるときに電話番号を入れる欄はありません（よりそいホットライン）。ファクス 0120-773-776（福島県からは 0120-375-727）でも相談を受け付けています。返事の方法と時間は、案内に書かれていません（よりそいホットライン）。厚生労働省の「すまこま。」には、24時間送れるメールのフォームがあります。返事がいつ来るかは案内に書かれていません。フォームには電話番号の欄があります。{a(SRC["sumakoma"][1], "すまこま。「初めての方へ」")}</li>
-<li>「年金が増える」「給付金の手続きを代わりにする」などと言って、お金や口座の番号を求める電話や訪問には注意してください。困ったときは消費者ホットライン <a href="tel:188">188</a> に相談できます（消費者庁）。</li>
 </ul>
+<!--row-end-->
+<p>「年金が増える」「給付金の手続きを代わりにする」などと言って、お金や口座の番号を求める電話や訪問には注意してください。困ったときは消費者ホットライン <a href="tel:188">188</a> に相談できます（消費者庁）。</p>
 
 <p class="small">このページは、福祉や年金の専門家の監修を受けたものではありません。厚生労働省・日本年金機構・国土交通省などの資料を読んで、運営者がまとめたものです。受けられるかどうかと額は、それぞれの窓口が決めます。</p>
 """
 
 BODY = "\n".join([
-    "<p>年金だけでは暮らしが苦しいときに使える給付金や、相談できる窓口があります。いちばん近い場面を一つ選んでください。</p>",
+    "<p>年金だけでは暮らしが苦しいときに使える給付金や、相談できる窓口があります。</p>",
     TOOL, KYUFUKIN, KAIGO, SUMAI, WAKARANAI, COMMON,
 ])
 
@@ -191,6 +193,11 @@ SCRIPT = (_SCRIPT.replace("__SEIKATSUHI_TEST__", "__KOREI_TEST__")
           .replace("の案内を出しました。ほかの困りごとは", "の案内を出しました。ほかの場面は")
           .replace("「ほかの困りごとも見る」", "「ほかの場面も見る」")
           .replace("すべての困りごとの案内", "すべての場面の案内"))
+
+
+# 押すと開く行にする節（2026-12-08 無駄取り。scripts/slim.py）。(id, 見出しの始まり) と、行の2行目に出す要点
+ROWS = [('denwa', '電話や外出')]
+ROW_KEYS = {'denwa': '電話を頼む方法、文字（チャット・ファクス・メール）で相談を始める方法。'}
 
 
 def render() -> dict[str, str]:
@@ -244,7 +251,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": with_exit(fold_urgent(page))}
+    return {"index.html": with_exit(fold_urgent(fold_foot(fold_rows(page, ROWS, ROW_KEYS))))}
 
 
 def main() -> None:

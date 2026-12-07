@@ -433,7 +433,8 @@ class Site:
         kind = self.survey_prefill(page)
         told = (f'開くと、このページの種類（「{e(kind)}」）がアドレスの一部として{svc}に伝わります。' if kind else "")
         return (f'押すと、{svc}が別の画面で開きます。{told}このページで選んだ内容やメモは送られません。'
-                'アンケートの答えは、送信を押したときだけ運営者に届きます。名前や連絡先は聞きません。'
+                # 2026-12-08 無駄取り：「答えは送信を押したときだけ運営者に届く」は、リンク先（運営者ページ #kansou）に書いてある
+                '名前や連絡先は聞きません。'
                 f'返事はできないので、困っていることは相談先に連絡してください。<a href="{up}unei.html#kansou">アンケートについて</a>')
 
     def survey_block(self, page: str, depth: int) -> str:
@@ -443,8 +444,7 @@ class Site:
         up = "../" * depth
         return f"""<section class="survey stack small" aria-labelledby="survey-h">
     <strong id="survey-h">使ってみて、どうでしたか</strong>
-    <p>ページを直すために、1分ほどのアンケートに答えてもらえると助かります。答えなくても、このページはそのまま使えます。</p>
-    <p><a class="survey-link" href="{e(self.survey_url(page))}" target="_blank" rel="noopener">感想のアンケートに答える（任意）</a></p>
+    <p><a class="survey-link" href="{e(self.survey_url(page))}" target="_blank" rel="noopener">感想のアンケートに答える（任意・1分）</a></p>
     <p class="muted">{self.survey_note(up, page)}</p>
   </section>"""
 

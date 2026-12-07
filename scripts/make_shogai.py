@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from quick_exit import add_note, with_exit
+from slim import fold_foot, fold_rows  # noqa: E402
 from urgent_fold import fold_urgent
 
 from make_shitsugyo import LOGO, say
@@ -221,11 +222,15 @@ COMMON = f"""<h2 id="denwa">電話や外出が難しいとき</h2>
 """
 
 BODY = "\n".join([
-    "<p>障害や難病があって、仕事や暮らしに困ったときに使える支援と、相談する先をまとめました。障害者手帳がない人も読んでください。</p>",
     TOOL, MADOGUCHI, TECHOU, HATARAKU, KURASHI, OKANE, COMMON,
 ])
 
 SCRIPT = _SCRIPT.replace("__SEIKATSUHI_TEST__", "__SHOGAI_TEST__")
+
+
+# 押すと開く行にする節（2026-12-08 無駄取り。scripts/slim.py）。(id, 見出しの始まり) と、行の2行目に出す要点
+ROWS = [('denwa', '電話や外出')]
+ROW_KEYS = {'denwa': '文字（チャット・ファクス・メール）で相談を始める方法、家に来てもらえるかの聞き方。'}
 
 
 def render() -> dict[str, str]:
@@ -279,7 +284,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": with_exit(fold_urgent(page))}
+    return {"index.html": with_exit(fold_urgent(fold_foot(fold_rows(page, ROWS, ROW_KEYS))))}
 
 
 def main() -> None:
