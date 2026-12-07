@@ -27,10 +27,6 @@
    "what": "厚生労働省の資料（PDF）"
   },
   {
-   "url": "https://sumakoma.mhlw.go.jp/wiki/",
-   "what": "すまこま。"
-  },
-  {
    "url": "https://sumakoma.mhlw.go.jp/first-time_users/",
    "what": "すまこま。初めての方へ（相談の方法と役割）"
   },
@@ -132,11 +128,19 @@
       {
        "href": "https://www.city.ota.tokyo.jp/seikatsu/fukushi/kourei/kaigo-syuusyoku-setumeikai.html",
        "text_pattern": "「第[0-9]+回おおた介護のお仕事相談・面接会」の実施について"
+      },
+      {
+       "href": "https://www.city.ota.tokyo.jp/seikatsu/fukushi/kourei/sumahokatsuyoshien.html",
+       "text_pattern": "大田区高齢者のデジタルデバイド解消に向けたスマートフォン活用支援事業"
+      },
+      {
+       "href": "https://www.city.ota.tokyo.jp/oshirase/mokutekibetsu/fukushi/iten_houkatsukamatahigashi.html",
+       "text_pattern": "地域包括支援センター蒲田東を移転します。"
       }
      ]
     }
    ],
-   "_監視範囲の根拠": "2026-11-25取得HTMLで各IDの一意性、本文の条件・金額・連絡先を確認。関連欄の上記3リンクのみ、URLと見出し全文が一致する場合に通知を抑える。未知のリンク、本文に移ったリンク、見出し変更や構造異常は通知する。"
+   "_監視範囲の根拠": "2026-11-25取得HTMLで各IDの一意性、本文の条件・金額・連絡先を確認。関連欄の上記3リンクのみ、URLと見出し全文が一致する場合に通知を抑える。未知のリンク、本文に移ったリンク、見出し変更や構造異常は通知する。 2026-12-07 に関連欄の2リンク（スマートフォン活用支援事業、地域包括支援センター蒲田東の移転）を同じ条件で追加。"
   },
   {
    "url": "https://www.city.setagaya.lg.jp/02409/1025.html",
@@ -265,10 +269,6 @@
   {
    "url": "https://www.mhlw.go.jp/web/t_doc?dataId=82048000&dataType=0",
    "what": "生活保護法（厚生労働省 法令等データベース、第24・25・29・64条）"
-  },
-  {
-   "url": "https://www.japaneselawtranslation.go.jp/ja/laws/view/24/ja",
-   "what": "生活保護法の日本語本文（日本法令外国語訳データベース、第24・25・29・64条）"
   },
   {
    "url": "https://www.soumu.go.jp/main_sosiki/gyoukan/kanri/fufuku/gaiyou02.html",
