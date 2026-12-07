@@ -60,6 +60,7 @@ config/rules.json の topics（分野）と kinds（種類）の keywords に言
 
 - 手元：`npm ci --ignore-scripts`（初回だけ。テスト用の部品 linkedom を package-lock.json の版のまま入れる）→ `node --test tests/*.cjs` と `python -m unittest discover -s tests`。
 - `tests/multitab.browser.cjs`（お酒・ギャンブルと家賃編の、2つのタブでの保存・削除・「すぐ閉じる」）は本物のブラウザを使う。playwright-core（package.json で版を固定）と同じ版の Chromium があればそれを、なければ Google Chrome（GitHub Actions の ubuntu に入っている）を起動する。どちらもないと全件失敗するが、ページの不具合ではない。`MULTITAB_ROOT=<フォルダ>` で、作ったサイトのページを確かめられる（公開前の office-search-test の仕事では公開用の包みのページで走る）。
+- `tests/quick_exit.browser.cjs`（公開する全部のページの「すぐ閉じる」）も本物のブラウザを使う。`MULTITAB_ROOT` がなければ、その場で `python3 scripts/build.py` を走らせて作ったサイトで確かめる（2026-12-07、docs/review-20261207-quick-exit.md）。
 - `tests/office_search.dom.cjs`（失業編の窓口検索）は linkedom がないと8件とも失敗する。そのときの失敗はページの不具合ではない（2026-12-05 に、12/2 以降の失業編のどの版でも、部品を入れれば8件通ることを確かめた）。
 - CI：PR では test.yml が tests/*.cjs を全部走らせる。公開（update.yml）では、サイトを作ったあと、公開用の包みそのものの失業編のページを、サイトを作ったコミットのテストで確かめ（書き込み権限のない別の仕事）、通らなければ公開しない。テストと公開で別々に main を取り直すと、その間に main が進んだときにテストしていない版を公開しうるため（2026-12-05 に作りを変えた）。node のテストを足したら、`tests/test_ci_coverage.py` がどちらかの workflow で走っていないことを知らせる。
 

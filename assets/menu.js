@@ -22,7 +22,8 @@
     var vh = window.innerHeight;
     root.classList.toggle("topbar-free", h > Math.min(112, vh * 0.2) || h + low > vh * 0.25);
   }
-  var exitBar = document.querySelector(".exit-bar");
+  // 2026-12-07：ほかのページの「すぐ閉じる」の帯（.exit-dock）も同じように数える（全部のページに置いたため）
+  var exitBar = document.querySelector(".exit-bar, .exit-dock");
   update();
   window.addEventListener("resize", update);
   if (window.ResizeObserver) { var ro = new ResizeObserver(update); ro.observe(bar); if (exitBar) ro.observe(exitBar); }

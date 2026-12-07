@@ -78,7 +78,11 @@ class TestSakeGamblePage(unittest.TestCase):
 
     def test_quick_exit_always_navigates(self):
         handler = between(SCRIPT, "const quickExit=", "\n")
-        self.assertTrue(handler.startswith("const quickExit=e=>{e.preventDefault();try{"))
+        # 2026-12-07：はじめに画面全体（見出し・削除の確認の窓も）を隠してから、記録を消す
+        self.assertTrue(handler.startswith("const quickExit=e=>{e.preventDefault();hideAll();try{"))
+        hide = between(SCRIPT, "const hideAll=", "\n")
+        self.assertIn("document.body.style.display='none'", hide)
+        self.assertIn("d.close()", hide)
         self.assertIn("localStorage.removeItem(KEY)", handler)
         self.assertIn("finally{try{window.location.replace('https://tenki.jp/');}", handler)
         self.assertIn("window.location.href='https://tenki.jp/'", handler)

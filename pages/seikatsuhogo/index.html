@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>生活保護を申請したいとき、窓口で言うことと申請のあと｜くらしの助け舟</title>
 <meta name="description" content="生活保護を申請したいときに、福祉事務所でそのまま言える文、申請書類がそろっていなくても申請できること、働いている・持ち家や車がある・住むところがない・家族に知られたくないときのこと、申請のあとの調査と14日・30日、連絡がない・断られたときの次の一歩をまとめました。厚生労働省の資料で確かめています。">
@@ -18,6 +19,7 @@
 <link rel="stylesheet" href="../assets/menu.css">
 </head>
 <body class="has-exit-dock">
+<a class="skip" id="quickExitTop" href="https://tenki.jp/" rel="noreferrer" aria-describedby="konseki">すぐ閉じる（天気予報のページへ移る）</a>
 <a class="skip" href="#main">本文へ</a>
 <div class="page">
 <div class="brandrow topbar"><svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 3.5 V20" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linecap="round"/><path d="M17 5 L25 18.5 H17 Z" fill="var(--c-sign-ink)"/><path d="M13 9 L7 18.5 H13 Z" fill="var(--c-sign-accent)"/><path d="M3.5 21 H26.5 L22.5 27 H7.5 Z" fill="var(--c-sign-accent)" stroke="var(--c-sign-ink)" stroke-width="2" stroke-linejoin="round"/></svg><span class="brandname"><a class="brand" href="../">くらしの助け舟</a><span class="tag">生活保護を申請したいとき</span></span><!--site-menu--></div>
@@ -39,7 +41,7 @@
 <li>暴力から逃げたいとき：DV相談＋ <a href="tel:0120279889">0120-279-889</a>（電話は24時間受付。<a href="https://soudanplus.jp/" rel="noopener">チャット</a>は12時〜22時）。近くの相談窓口につながる DV相談ナビは <a href="tel:%238008">#8008</a>（受付時間は窓口ごとに違います）。どちらも内閣府です。逃げた先でも、生活保護の相談はできます。居場所を知られたくない事情は、福祉事務所に伝えてください。</li>
 </ul>
 <p class="notice-h">人に見られたくないとき</p>
-<p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）は消えません。</p>
+<p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）と、このサイトで保存した内容は消えません。「戻る」を押すと、前に見たページが開くことがあります。</p>
 </div>
 <main id="main" class="prose">
 <p>生活保護は、収入や資産が国の決める最低限の生活費に足りないときに、足りない分が支給される制度です（厚生労働省）。生活に困っている人の最低限度の生活を保障し、自立を手伝うための制度です（厚生労働省）。ためらわずに相談してください。</p>
@@ -185,10 +187,15 @@
   });
   // すぐ閉じる：今のページの履歴を置き換えて天気予報のページへ移る（戻るボタンでこのページに戻りにくくする）。
   // 閲覧履歴そのものは消せないので、説明（#konseki）では消えると言わない。失敗しても、リンクとして必ず移る。
-  var qe = document.getElementById("quickExit");
-  if (qe) qe.addEventListener("click", function (ev) {
-    try { ev.preventDefault(); document.body.innerHTML = ""; window.location.replace("https://tenki.jp/"); }
+  // 押した直後に画面を空にし、タブの題名も替える（移る先の応答が遅いあいだ、見出しや題名が残らないように）。
+  var leave = function (ev) {
+    try { ev.preventDefault(); document.body.innerHTML = ""; try { document.title = "天気予報"; } catch (e) {} window.location.replace("https://tenki.jp/"); }
     catch (err) { window.location.href = "https://tenki.jp/"; }
+  };
+  // 画面の下の帯（#quickExit）と、キーボードで最初に届くリンク（#quickExitTop）の両方で同じ動き。
+  ["quickExit", "quickExitTop"].forEach(function (id) {
+    var qe = document.getElementById(id);
+    if (qe) qe.addEventListener("click", leave);
   });
 })();
 </script>

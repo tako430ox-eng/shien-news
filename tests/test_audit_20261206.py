@@ -55,7 +55,7 @@ class TestAudit20261206Urgent(unittest.TestCase):
         self.assertIn("つながった窓口の受付時間内", k)
         self.assertIn("DV相談＋のチャット", k)
         c = t[t.index('id="konseki"'):t.index("</div>", t.index('id="konseki"'))]
-        self.assertIn("閲覧履歴）は消えません", c)
+        self.assertIn("閲覧履歴）と、このサイトで保存した内容は消えません", c)  # 2026-12-07 保存と「戻る」のことを足した
         self.assertIn("アドレスの末尾", c)
         self.assertIn("そのセンターの受付時間内", section(t, "sodan"))
 

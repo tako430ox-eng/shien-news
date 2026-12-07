@@ -123,6 +123,11 @@ jobs:
         env:
           MULTITAB_ROOT: built-site
         run: node --test tests/multitab.browser.cjs
+      # 「すぐ閉じる」を、公開する全部のページで確かめる（押した直後に画面が隠れる、戻る、保存、キーボード、送り元。2026-12-07）
+      - name: 公開する全部のページで、「すぐ閉じる」のテスト
+        env:
+          MULTITAB_ROOT: built-site
+        run: node --test tests/quick_exit.browser.cjs
 
   deploy:
     needs: [update, office-search-test]

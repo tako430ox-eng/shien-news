@@ -29,7 +29,7 @@ OUT = ROOT / "pages" / "hanarete"
 BASE = "https://tako430ox-eng.github.io/shien-news/"
 PATH = "hanarete/"
 UPDATED = "2026年12月7日"
-from quick_exit import EXIT_SCRIPT, EXIT_URL  # noqa: E402
+from quick_exit import EXIT_SCRIPT, EXIT_SKIP, EXIT_URL  # noqa: E402
 
 SRC = {
     "dvPlus": ("内閣府：DV相談＋（電話 0120-279-889 は24時間受付、チャットは12時〜22時、チャットは10か国語。プラス相談箱は24時間受付。男性の相談にも対応し、毎週日曜15時〜21時は専用回線）",
@@ -103,7 +103,7 @@ SAFETY = f"""<div class="notice" id="kinkyu">
 KONSEKI = """<div class="notice" id="konseki">
 <p class="notice-h">このページを見ていることを知られたくないとき</p>
 <ul>
-<li>画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）は消えません。</li>
+<li>画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）と、このサイトで保存した内容は消えません。「戻る」を押すと、前に見たページが開くことがあります。</li>
 <li>このページは、選んだことや入力したことを端末に保存しません。入力する欄もありません。</li>
 <li>ただし、このページを開いたことは、ブラウザの閲覧履歴に残ります。場面を選ぶと、ページのアドレスの末尾（「#jusho」など）が変わり、その形でも履歴に残ることがあります。相手が見るかもしれない端末では、履歴を残さない機能（プライベートブラウズなど）を使うか、履歴からこのページを消してください（方法はブラウザによって違います）。</li>
 <li>このページの電話番号を押してかけると、スマホの発信履歴に残ります。家族で同じ契約のときは、通話の明細に番号が載ることもあります。相手が見るかもしれないときは、かけたあとで発信履歴を消すか、ほかの電話を使うことも考えてください（当サイトの判断です）。</li>
@@ -276,6 +276,7 @@ def render() -> dict[str, str]:
 <link rel="stylesheet" href="{up}assets/menu.css">
 </head>
 <body class="has-exit-dock">
+{EXIT_SKIP}
 <a class="skip" href="#main">本文へ</a>
 <div class="page">
 <div class="brandrow topbar">{LOGO}<span class="brandname"><a class="brand" href="{up}">くらしの助け舟</a><span class="tag">暴力から離れたあと</span></span><!--site-menu--></div>

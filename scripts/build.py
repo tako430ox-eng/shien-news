@@ -20,6 +20,7 @@ from urllib.parse import quote, urljoin, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib import JST, ROOT, load_json, notice_url, now_jst, save_json  # noqa: E402
+from quick_exit import EXIT_DOCK, EXIT_SKIP, EXIT_TAG, FOOT_NOTE, REFERRER_META, with_exit  # noqa: E402
 
 WD = "月火水木金土日"
 PLACEHOLDER = "【未記入"
@@ -72,6 +73,14 @@ def add_csp(text: str) -> str:
         return text
     meta = f'<meta http-equiv="Content-Security-Policy" content="{csp(script_hashes(text))}">'
     return text.replace(CHARSET_META, CHARSET_META + "\n" + meta, 1)
+
+
+def check_exit(path: str, text: str) -> None:
+    """公開する HTML の全部に「すぐ閉じる」が1つずつあり、送り元を渡さない指定があることを確かめる（なければ公開を止める）。
+    新しいページを足して置き忘れたときに、ここで気づく。家賃編とお酒・ギャンブルは、保存も消す別の形（.exit-bar）。"""
+    docks = text.count('<div class="exit-dock">') + text.count('<div class="exit-bar">')
+    if docks != 1 or REFERRER_META not in text or "https://tenki.jp/" not in text:
+        raise ValueError(f"{path}：「すぐ閉じる」（{docks} 個）か、送り元を渡さない指定が足りません（scripts/quick_exit.py の with_exit を呼んでください）")
 
 
 # サイトのアイコン（ブラウザのタブ・ブックマーク・ホーム画面・検索結果）。画像は assets/icons/（作り方は scripts/make_icons.cjs）。
@@ -322,6 +331,7 @@ class Site:
 <head>
 <meta charset="utf-8">
 {CSP_META}
+{REFERRER_META}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -339,7 +349,8 @@ class Site:
 <link rel="stylesheet" href="{up}assets/site.css">
 <link rel="stylesheet" href="{up}assets/menu.css">
 </head>
-<body data-generated="{e(self.fresh)}" data-stale-hours="{e(self.cfg.get('stale_hours', 72))}">
+<body class="has-exit-dock" data-generated="{e(self.fresh)}" data-stale-hours="{e(self.cfg.get('stale_hours', 72))}">
+{EXIT_SKIP}
 <a class="skip" href="#main">本文へ</a>
 """
 
@@ -369,9 +380,12 @@ class Site:
   <p>このページは、国の機関の公式ページに出た新着情報を、プログラムで毎日自動で集めて並べたものです。国が作ったページではありません。見出しは公式ページのままで、内容の要約や判断はしていません。申請できるか、いつまでかなどは、必ずリンク先の公式ページか窓口で確かめてください。</p>
   <p><a href="{up}about.html">新着のしくみと出典（情報源の状態）</a> ・ <a href="{up}feed.xml">新着をRSSで受け取る</a></p>
 {self.survey_foot(up)}  <p>情報源から最後に取得できた時刻：{e(self.updated_text())}</p>
+  {FOOT_NOTE}
 </footer>
 </div>
+{EXIT_DOCK}
 <script src="{up}assets/site.js" defer></script>
+{EXIT_TAG}
 </body>
 </html>
 """
@@ -892,6 +906,9 @@ class Site:
                     text = prerender_yachin(text)
                 if rel.as_posix() in {"yachin/index.html", "shitsugyo/index.html", "seikatsuhi/index.html", "sasaeru/index.html", "sake-gamble/index.html", "shigoto/index.html", "tatenaoshi/index.html", "seikatsuhogo/index.html", "kosodate/index.html", "korei/index.html", "byouki/index.html", "gaikoku/index.html", "shogai/index.html", "hanarete/index.html", "wakamono/index.html"}:
                     text = text.replace("</head>", self.share_meta() + "</head>", 1)
+                # 「すぐ閉じる」は公開する HTML の全部に置く（2026-12-07）。相談のページは作るときに置いてあるので、ここでは残りの2つ。
+                if rel.as_posix() in {"hajimete.html", "unei.html"}:
+                    text = with_exit(text)
                 text = add_csp(text)
                 dst.write_text(text, encoding="utf-8")
             else:
@@ -942,7 +959,12 @@ class Site:
             (out / vfile).write_text(f"google-site-verification: {vfile}", encoding="utf-8")
         for f in out.rglob("*.html"):
             rel = f.relative_to(out)
-            f.write_text(add_icons(f.read_text(encoding="utf-8"), len(rel.parts) - 1), encoding="utf-8")
+            text = add_icons(f.read_text(encoding="utf-8"), len(rel.parts) - 1)
+            if rel.as_posix() != vfile:
+                # ここで作ったページの中のスクリプト（すぐ閉じる）を、ハッシュで許す（pages/ から写したページは add_csp で済んでいる）
+                text = text.replace(CSP_META, f'<meta http-equiv="Content-Security-Policy" content="{csp(script_hashes(text))}">', 1)
+                check_exit(rel.as_posix(), text)
+            f.write_text(text, encoding="utf-8")
         (out / ".nojekyll").write_text("", encoding="utf-8")
         save_json(out / "items.json", {"updated": self.store.get("updated"), "license_note": "見出しとリンクは各機関のホームページから（公共データ利用規約 第1.0版）", "items": self.items})
 
