@@ -20,6 +20,7 @@ import html
 from pathlib import Path
 
 from quick_exit import add_note, with_exit
+from slim import fold_foot, fold_rows  # noqa: E402
 from urgent_fold import fold_urgent
 from make_shitsugyo import LOGO, say
 
@@ -295,6 +296,7 @@ TOMATTA = f"""<section id="tomatta" class="stack" aria-labelledby="tomatta-h">
 </ul>
 <h3 id="matsu">結果を待つ間に、今日の食べ物や寝る場所がない</h3>
 <p>福祉事務所に、いま困っていることを具体的に、はっきり伝え直してください。たとえば「今日・明日の食べ物がない」「今夜寝る場所がない」のうち、当てはまることだけを伝えます。</p>
+<!--row-end-->
 <p class="small">家賃のことも重なっているときは、<a href="{{up}}yachin/#after">家賃が払えないときの「相談のあとで、どうなりましたか」</a>で場面を選ぶと、次の一歩が出ます。</p>
 </section>"""
 
@@ -339,6 +341,11 @@ SCRIPT = r"""<script>
   Array.prototype.forEach.call(document.querySelectorAll(".copy-row"), function (el) { el.hidden = false; });
 })();
 </script>"""
+
+
+# 押すと開く行にする節（2026-12-08 無駄取り。scripts/slim.py）。(id, 見出しの始まり) と、行の2行目に出す要点
+ROWS = [('tomatta-renraku', '連絡がないとき'), ('tomatta-kyakka', '「却下」などの通知が届いたとき')]
+ROW_KEYS = {'tomatta-renraku': '14日を過ぎたら福祉事務所に聞きます。30日たっても通知がないときは、不服を申し立てられます。', 'tomatta-kyakka': '審査請求は、原則、決定を知った日の翌日から3か月以内です。'}
 
 
 def render() -> dict[str, str]:
@@ -392,7 +399,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": with_exit(fold_urgent(page))}
+    return {"index.html": with_exit(fold_urgent(fold_foot(fold_rows(page, ROWS, ROW_KEYS))))}
 
 
 def main() -> None:

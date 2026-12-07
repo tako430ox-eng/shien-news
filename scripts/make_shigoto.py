@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from quick_exit import add_note, with_exit
+from slim import fold_foot, fold_rows  # noqa: E402
 from urgent_fold import fold_urgent
 
 from make_seikatsuhi import SRC as SEI_SRC, a, e, facts, nexts, today
@@ -811,6 +812,11 @@ def script() -> str:
             .replace("__AFTER__", js_obj([[f[0], f[1]] for f in AFTER_FIELDS])).replace("__HINT__", js_obj(STATUS_HINT)))
 
 
+# 押すと開く行にする節（2026-12-08 無駄取り。scripts/slim.py）。(id, 見出しの始まり) と、行の2行目に出す要点
+ROWS = [('denwa', '電話や外出'), ('ato-susume', '訓練や講座'), ('ato-matsu', '返事を待って'), ('ato-shorui', '書類がそろわない'), ('ato-betsu', '別の窓口'), ('ato-fusaiyo', '不採用'), ('ato-kettei', '給付金や失業給付の決定'), ('ato-kawatta', '希望や生活'), ('kazoku', '家族や友人と一緒に使うとき')]
+ROW_KEYS = {'denwa': 'オンラインでの求職の申込み、文字（メール・チャット）で相談を始める方法。', 'ato-kettei': '雇用保険の決定への不服の申し立てには期限があります。'}
+
+
 def render() -> dict[str, str]:
     up = "../"
     canon = BASE + PATH
@@ -862,7 +868,7 @@ def render() -> dict[str, str]:
 </body>
 </html>
 """
-    return {"index.html": with_exit(fold_urgent(page))}
+    return {"index.html": with_exit(fold_urgent(fold_foot(fold_rows(page, ROWS, ROW_KEYS))))}
 
 
 def main() -> None:
