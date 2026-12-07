@@ -219,6 +219,8 @@ summary { cursor: pointer; font-weight: 700; color: var(--c-ink); min-height: va
 details[open] > summary { margin-bottom: 4px; }
 details > :last-child:not(summary) { margin-bottom: 12px; }
 footer { display: grid; gap: var(--s-3); border-top: 1px solid var(--c-line); padding-top: var(--s-5); font-size: var(--fs-small); color: var(--c-ink-soft); }
+footer > details > summary { cursor: pointer; padding: 10px 0; }
+footer > details.foot-more > p + p { margin-top: var(--s-2); }
 .srcs { margin: 10px 0 0; padding-left: 1.2em; display: grid; gap: 6px; overflow-wrap: anywhere; }
 
 /* ---- すぐ閉じる ---- */
@@ -235,7 +237,7 @@ footer { display: grid; gap: var(--s-3); border-top: 1px solid var(--c-line); pa
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
-  .btn-row, .copy, .promise, #safety, #situation, .donebox, .tip, .survey, footer details, #afterOpts, .field, .exit-bar, .hero-art { display: none !important; }
+  .btn-row, .copy, .promise, #safety, #situation, .donebox, .tip, .survey, footer details:not(.foot-more), #afterOpts, .field, .exit-bar, .hero-art { display: none !important; }
   body { background: #fff; color: #000; font-size: 11pt; }
   .page { gap: 18px; }
   details { border: 0; } details > *:not(summary) { display: block; } details.cand > summary::after { display: none; }
@@ -652,10 +654,12 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   <!--survey:yachin-->
 
   <footer>
-    <p>このページは「くらしの助け舟」の試作版です（第6.7版、2026年12月7日更新。第6.6版は2026年12月5日、第6.5版と第6.4版は2026年12月2日、第6.3版は2026年11月26日、第6.2版は2026年11月21日、第6.1版は2026年11月14日）。制度の内容は、下の出典で確認したものです。確認した日は制度ごとに違い、出典ごとに書いています。制度は変わることがあり、地域によって違います。申し込む前に、必ず窓口で確かめてください。</p>
-    <p>このページは無償で提供しています。利用する人からお金を受け取ることはなく、書類を代わりに作ることもしません。ご本人が自分で書類をそろえ、窓口で話すための手伝いです。</p>
+    <p>このページは「くらしの助け舟」の試作版です（第6.8版、2026年12月8日更新）。制度の内容は、下の出典で確認したものです。確認した日は制度ごとに違い、出典ごとに書いています。制度は変わることがあり、地域によって違います。申し込む前に、必ず窓口で確かめてください。</p>
     <p>入力した内容を運営者へ送信する機能はありません。検索ボタンを押すと市区町村名などの検索語、カレンダーのリンクを押すと予定名と日付が Google に送られます。外部リンクと電話は押したときに開きます。</p>
-    <p><strong>お金を求める人に注意してください。</strong>このサイトから紹介する公的な相談・申請の案内に、当サイトの手数料はかかりません。電話の通話料や、専門家への個別相談・依頼には費用がかかる場合があります。手数料や成功報酬を求める業者、決まった住まいや病院を使うことを条件にする人には注意してください。困ったときは、消費者ホットライン <a href="tel:188">188</a> に相談できます。</p>
+    <details class="foot-more"><summary>無償です。お金を求める人に注意</summary>
+      <p>このページは無償で提供しています。利用する人からお金を受け取ることはなく、書類を代わりに作ることもしません。ご本人が自分で書類をそろえ、窓口で話すための手伝いです。</p>
+      <p><strong>お金を求める人に注意してください。</strong>このサイトから紹介する公的な相談・申請の案内に、当サイトの手数料はかかりません。電話の通話料や、専門家への個別相談・依頼には費用がかかる場合があります。手数料や成功報酬を求める業者、決まった住まいや病院を使うことを条件にする人には注意してください。困ったときは、消費者ホットライン <a href="tel:188">188</a> に相談できます。</p>
+    </details>
     <p><a href="../unei.html">運営者と連絡先</a> ・ <a href="../shitsugyo/">仕事を失ったとき</a> ・ <a href="../seikatsuhi/">生活費が足りないとき</a> ・ <a href="../">トップ（くらしの助け舟）</a> ・ <a href="../news.html">支援の新着の一覧</a></p>
     <details>
       <summary>出典と確認日</summary>
@@ -1888,7 +1892,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   document.addEventListener("focusout", function () { setTimeout(refreshIfTimeChanged, 0); });
   setInterval(refreshIfTimeChanged, 60000);
   // 印刷では、たたんだ中身もすべて出す
-  window.addEventListener("beforeprint", function () { Array.prototype.forEach.call(document.querySelectorAll("details.step, details.cand, details.fold"), function (d) { d.setAttribute("data-was", d.open ? "1" : ""); d.open = true; }); });
+  window.addEventListener("beforeprint", function () { Array.prototype.forEach.call(document.querySelectorAll("details.step, details.cand, details.fold, details.foot-more"), function (d) { d.setAttribute("data-was", d.open ? "1" : ""); d.open = true; }); });
   window.addEventListener("afterprint", function () { Array.prototype.forEach.call(document.querySelectorAll("details[data-was]"), function (d) { d.open = d.getAttribute("data-was") === "1"; d.removeAttribute("data-was"); }); });
 })();
 </script>

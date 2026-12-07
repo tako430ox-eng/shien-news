@@ -621,7 +621,7 @@
   window.addEventListener("hashchange", fromHash);
   // 印刷のときは、緊急の行と、本文の押すと開く行を全部開く（紙では押せないため）。
   window.addEventListener("beforeprint", function () {
-    var f = document.querySelectorAll("details.urgent-fold, main details.more"); for (var i = 0; i < f.length; i++) f[i].open = true;
+    var f = document.querySelectorAll("details.urgent-fold, main details.more, details.foot-more"); for (var i = 0; i < f.length; i++) f[i].open = true;
   });
   document.addEventListener("click", function (ev) {
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;

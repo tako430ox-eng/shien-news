@@ -572,6 +572,23 @@ class Site:
         out.append("</ol>")
         return "\n".join(out)
 
+    LIST_OPEN = 30  # 話し合い・そのほかの一覧で、最初から開いておく件数の目安（同じ日の分は切らずに最後まで出す）
+
+    def list_folded(self, items: list[dict], depth: int, limit: int = 150) -> str:
+        """新しいほうから LIST_OPEN 件ほどを出し、それより前は押すと開く行にまとめる（2026-12-08 無駄取り。
+        話し合いの一覧は 390px 幅で 5万px を超えていた）。件数も中身も減らさない。印刷の前には開く（quick_exit.py）。"""
+        items = items[:limit]
+        cut = min(self.LIST_OPEN, len(items))
+        day = lambda it: it.get("published") or ("取得" + it["first_seen"][:10])  # noqa: E731
+        while 0 < cut < len(items) and day(items[cut]) == day(items[cut - 1]):
+            cut += 1
+        out = self.list_by_day(items[:cut], depth)
+        rest = items[cut:]
+        if rest:
+            out += (f'\n<details class="more more-sec" id="older"><summary>もっと前のお知らせ（{len(rest)}件）を見る</summary>'
+                    f'<div class="stack">{self.list_by_day(rest, depth)}</div></details>')
+        return out
+
     def deadlines_html(self) -> str:
         today = self.built.date().isoformat()
         live = sorted([d for d in self.deadlines if d.get("deadline", "") >= today], key=lambda d: d["deadline"])
@@ -587,6 +604,10 @@ class Site:
         # トップでは、上の「困りごとを選ぶ」に同じ3つの入口があるので繰り返さない（2026-12-02）
         tools = [t for t in self.cfg.get("tools", []) if with_tools and (topic is None or topic in t.get("topics", []))]
         tool_html = "".join(f'<li class="tool"><a href="{e(t["url"])}" rel="noopener">{e(t["label"])}</a></li>' for t in tools)
+        # 2026-12-08 無駄取り：分野を絞っていないページ（新着の一覧・しくみ・話し合い・そのほか）では、相談の全ページ（15本）を
+        # 並べず、トップの「困っていることを選ぶ」への入口1つにする（同じ一覧がトップと上のメニューにあるため）
+        if topic is None and len(tools) > 3:
+            tool_html = f'<li class="tool"><a href="{e(self.url("index.html"))}">困りごとから、相談先と次の一歩を探す（くらしの助け舟のトップ）</a></li>'
         links = "".join(f'<li><a href="{e(l["url"])}" rel="noopener">{e(l["label"])}</a><span class="small">（{e(l["by"])}）</span></li>' for l in self.cfg.get("help_links", []))
         return f"""<section class="box help" id="help">
  <h2>困ったときの相談先</h2>
@@ -687,12 +708,16 @@ class Site:
     # ------------------------------------------------------------ ページ
     HOME_NEWS = 5  # トップに出す新着の件数（2026-12-02 コタローさんの初期案「直近3〜5件」。表示を見て調整する）
 
-    def news_about(self) -> str:
+    def news_about(self, brief: bool = False) -> str:
         """新着の説明（1か所にまとめる。2026-12-02 見つけやすさの改修）。"""
         sep = ("行事や広報、すでに終わった行事の報告は「そのほかのお知らせ」、会議の開催や意見募集は「国で話し合っていること」に分けています。"
                if self.other else "会議の開催や意見募集は「国で話し合っていること」に分けています。")
-        return ('<p class="small">国の機関の公式ページから1日2回、暮らしに関わる新着（制度の変更、申請や募集、相談窓口、注意の呼びかけなど）を自動で集めています。'
-                f'見出しは公式のままです。日付は各機関のページに載った掲載日です。種類と分野はプログラムが見出しの言葉で付けたもので、間違うことがあります。{sep}</p>')
+        # 2026-12-08 無駄取り：トップでは短く（集め方・見出し・日付・分類の注意だけ）。分け方の説明は新着の一覧と「しくみと出典」に
+        short = ('国の機関の公式ページから1日2回、自動で集めています。見出しは公式のまま、日付は各機関の掲載日です。'
+                 '種類と分野はプログラムが付けたもので、間違うことがあります。')
+        if brief:
+            return f'<p class="small">{short}</p>'
+        return f'<p class="small">{short}{sep}</p>'
 
     def page_index(self) -> str:
         desc = "くらしの助け舟は、生活に困ったときの相談先と次の一歩を案内する無料のサイトです。家賃が払えない、仕事を失った、生活費が足りない、病気やけがで働けない、生活保護を申請したい、子育てや年金、障害、家族や友人を支えたいときなどに、今日やることと相談先、窓口で言える文を示します。あわせて、生活・住まい・仕事・障害・子ども・高齢・外国籍の人に関わる国のお知らせの新着を、公式ページから毎日自動で集めて並べています。"
@@ -707,7 +732,7 @@ class Site:
         # 2026-11-21 コタローさんの判断：トップの主役は3つの入口。新着はその下に続ける
         # 2026-12-02：トップには直近の数件だけを出し、すべては新着の一覧（news.html）へ
         body.append('<section class="news-top stack" aria-labelledby="news">')
-        body.append('<h2 class="sec" id="news">国の支援の新着</h2>' + self.news_about())
+        body.append('<h2 class="sec" id="news">国の支援の新着</h2>' + self.news_about(brief=True))
         body.append(self.deadlines_html())
         body.append(self.list_by_day(self.useful, 0, limit=self.HOME_NEWS))
         body.append(f'<p><a class="btn" href="news.html">新着をすべて見る（暮らしに役立つお知らせ {len(self.useful)}件・分野で絞れます）</a></p>')
@@ -798,7 +823,7 @@ class Site:
         body.append('<main id="main" class="stack">')
         body.append(self.source_warnings())
         body.append(f'<h1 class="h1">国で話し合っていること</h1><p class="lead">{e(desc)}</p>')
-        body.append(self.list_by_day(self.talk, 0, limit=150))
+        body.append(self.list_folded(self.talk, 0))
         body.append(self.help_html(0))
         body.append("</main>")
         body.append(self.footer(0))
@@ -810,7 +835,7 @@ class Site:
         body.append('<main id="main" class="stack">')
         body.append(self.source_warnings())
         body.append(f'<h1 class="h1">そのほかのお知らせ</h1><p class="lead">{e(desc)}</p><p class="small">見出しの言葉だけで分けているので、役立つお知らせがここにまぎれていることもあります。</p>')
-        body.append(self.list_by_day(self.other, 0, limit=150))
+        body.append(self.list_folded(self.other, 0))
         body.append(self.help_html(0))
         body.append("</main>")
         body.append(self.footer(0))

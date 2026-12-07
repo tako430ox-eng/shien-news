@@ -136,5 +136,83 @@ class TestSlimPages(unittest.TestCase):
                 self.assertEqual((m.OUT / rel).read_text(encoding="utf-8"), page, (name, rel))
 
 
+class TestSlimBuiltSite(unittest.TestCase):
+    """3本目：トップ・新着の一覧・家賃編。作ったサイトで確かめる。"""
+
+    @classmethod
+    def setUpClass(cls):
+        import subprocess
+        import tempfile
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name) / "site"
+        subprocess.run([sys.executable, str(ROOT / "scripts/build.py"), "--out", str(cls.out)], check=True, capture_output=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def page(self, rel):
+        return (self.out / rel).read_text(encoding="utf-8")
+
+    def test_long_lists_fold_older_items_without_dropping(self):
+        import json
+        sys.path.insert(0, str(ROOT / "scripts"))
+        for rel in ("talk.html", "other.html"):
+            t = self.page(rel)
+            cards = t.count('<li class="card')
+            if 'id="older"' not in t:
+                self.assertLessEqual(cards, 60, rel)  # 少ないときは畳まない
+                continue
+            m = re.search(r'<details class="more more-sec" id="older"><summary>もっと前のお知らせ（(\d+)件）を見る</summary>', t)
+            self.assertTrue(m, rel)
+            older = t[m.end():t.index("</details>", m.end())]
+            self.assertEqual(older.count('<li class="card'), int(m.group(1)), rel)
+            shown = t[:m.start()].count('<li class="card')
+            self.assertGreaterEqual(shown, 30, rel)
+            self.assertEqual(shown + int(m.group(1)), cards, rel)
+            # 同じ日の分は、開いている側と畳んだ側に分けない
+            last_open = re.findall(r'<h2 class="day">([^<]+)</h2>', t[:m.start()])[-1]
+            self.assertNotIn(f'<h2 class="day">{last_open}</h2>', older, rel)
+            self.assertIn("main details.more", t, rel)  # 印刷の前に開く
+
+    def test_help_list_points_to_top_once(self):
+        for rel in ("news.html", "talk.html", "other.html", "about.html"):
+            t = self.page(rel)
+            sec = t[t.index('<section class="box help" id="help">'):]
+            sec = sec[:sec.index("</section>")]
+            self.assertEqual(sec.count('<li class="tool">'), 1, rel)
+            self.assertIn("困りごとから、相談先と次の一歩を探す（くらしの助け舟のトップ）", sec, rel)
+            self.assertIn("110番・119番", sec, rel)
+        # 分野のページは、その分野の相談ページを出す（今までどおり）
+        self.assertIn('<li class="tool">', self.page("t/housing.html"))
+
+    def test_top_news_intro_is_brief_but_keeps_caveats(self):
+        t = self.page("index.html")
+        news = t[t.index('id="news"'):]
+        intro = news[:news.index("</p>")]
+        for must in ("国の機関の公式ページから1日2回", "見出しは公式のまま", "各機関の掲載日", "間違うことがあります"):
+            self.assertIn(must, intro)
+        self.assertNotIn("分けています", intro)
+        self.assertIn("分けています", self.page("news.html"))  # 分け方の説明は一覧に残す
+
+    def test_survey_block_keeps_promises(self):
+        t = self.page("kosodate/index.html")
+        sv = t[t.index('<section class="survey'):]
+        sv = sv[:sv.index("</section>")]
+        for must in ("感想のアンケートに答える（任意・1分）", "このページで選んだ内容やメモは送られません", "名前や連絡先は聞きません", "unei.html#kansou"):
+            self.assertIn(must, sv)
+        self.assertIn("運営者に届くのは、送信したアンケートの答えだけです", self.page("unei.html"))
+
+    def test_yachin_foot(self):
+        t = self.page("yachin/index.html")
+        foot = t[t.rindex("<footer"):]
+        self.assertIn("入力した内容を運営者へ送信する機能はありません。", foot[:foot.index("<details")])  # 約束は開いたまま
+        more = foot[foot.index('<details class="foot-more">'):]
+        more = more[:more.index("</details>")]
+        for must in ("このページは無償で提供しています。", "お金を求める人に注意してください。", 'href="tel:188"'):
+            self.assertIn(must, more)
+        self.assertIn("details.fold, details.foot-more", t)  # 印刷の前に開く
+
+
 if __name__ == "__main__":
     unittest.main()
