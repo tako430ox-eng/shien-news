@@ -473,6 +473,35 @@ for (const [page, link] of [['hanarete/', '#konseki'], ['hanarete/', '#tool-h'],
     await ctx.close();
   });
 }
+// ---- 生活費編：届いた通知の番号ではなく、契約先の窓口を別に確認 ----
+test('公共料金：公式窓口の確認が先にあり、停止前・停止後の文をコピーできる', async () => {
+  const ctx = await browser.newContext({
+    viewport: {width: 390, height: 844}, permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  try {
+    const p = await ctx.newPage();
+    await p.goto(base + '/seikatsuhi/#kounetsu');
+    const sec = p.locator('#kounetsu');
+    const lead = await sec.locator('.today').innerText();
+    assert.match(lead, /紙の請求書や「供給停止」などの通知/);
+    assert.match(lead, /リンクや、そこに書かれた電話番号は使わず/);
+    assert.match(lead, /公式サイトを自分で開くか、いつものアプリや紙の請求書/);
+    assert.match(lead, /払う期限と止まる予定の日/);
+    assert.match(lead, /支払いとは別に再開の申込みや再契約が必要か、いつ再開できるか/);
+    for (const suffix of ['kounetsu', 'kounetsu_tomatta']) {
+      const id = 'say_' + suffix;
+      const expected = await sec.locator('#' + id).textContent();
+      await sec.locator('[data-copy="' + id + '"]').click();
+      await p.waitForFunction(async text => await navigator.clipboard.readText() === text, expected);
+    }
+    assert.match(await sec.locator('#say_kounetsu_tomatta').textContent(), /いつ再開できるか/);
+    const food = sec.getByRole('link', {name: '今日・明日の食べ物やお金がない'});
+    await food.click();
+    assert.ok(await p.locator('#shokuhi .today').isVisible());
+  } finally {
+    await ctx.close();
+  }
+});
 // ---- 緊急の行（2026-12-07 本人の指示：緊急の案内を、押すと開く行に畳む。scripts/urgent_fold.py） ----
 for (const page of ['kosodate/', 'seikatsuhi/', 'hanarete/', 'sasaeru/denwa/', 'shitsugyo/']) {
   test(`緊急の行：${page} は最初は閉じていて、1回押すと110番が見える。#kinkyu で来ると全部開く。履歴は増えない`, async () => {
@@ -507,6 +536,82 @@ test('緊急の行：ほかのページから seikatsuhi/#nerubasho で来ると
   await q.locator('#nerubasho > summary').click();
   assert.equal(await q.locator('#nerubasho a').first().isVisible(), true);
   await plain.close();
+});
+// ---- 病気・けが編：薬が切れそうなときから無料低額診療の費用・実施先へ ----
+test('無料低額診療：服薬の案内から該当項目に移り、検索語と院外薬局の注意が読める', async () => {
+  const ctx = await browser.newContext({viewport: {width: 390, height: 844}});
+  try {
+    const p = await ctx.newPage();
+    await p.goto(base + '/byouki/#shunyu');
+    assert.equal(await p.locator('#iryouhi').isVisible(), false);
+    assert.match(await p.locator('#shunyu').innerText(), /かかっている病院や薬局に早めに伝え/);
+    const handoff = p.locator('#shunyu a[href="#mutei"]');
+    assert.equal(await handoff.count(), 1, '薬の案内から無料低額診療の項目に直接届く');
+    await handoff.click();
+    assert.equal(new URL(p.url()).hash, '#mutei');
+    const row = p.locator('#iryouhi li:has(#mutei)');
+    assert.equal(await row.isVisible(), true);
+    assert.match(await row.innerText(), /市区町村名 無料低額診療事業/);
+    assert.match(await row.innerText(), /都道府県名 無料低額診療事業/);
+    assert.match(await row.innerText(), /病院の外の薬局で払う薬代は、ふつう減免されません/);
+    await p.reload();
+    assert.equal(await row.isVisible(), true, 'URLから開いても項目が隠れない');
+  } finally {
+    await ctx.close();
+  }
+  const plain = await browser.newContext({viewport: {width: 390, height: 844}, javaScriptEnabled: false});
+  try {
+    const p = await plain.newPage();
+    await p.goto(base + '/byouki/#mutei');
+    assert.equal(await p.locator('#mutei').isVisible(), true);
+    assert.match(await p.locator('#iryouhi li:has(#mutei)').innerText(), /病院の外の薬局で払う薬代は、ふつう減免されません/);
+  } finally {
+    await plain.close();
+  }
+});
+// ---- 生活保護費の追加給付：緊急と新規申請には手を加えず、別の折りたたみにする ----
+test('追加給付：折りたたみと厚労省リンクは、スマホ幅でスクリプトなしでも使える', async () => {
+  for (const javaScriptEnabled of [true, false]) {
+    const ctx = await browser.newContext({viewport: {width: 390, height: 844}, javaScriptEnabled});
+    try {
+      const p = await ctx.newPage();
+      await p.goto(base + '/seikatsuhogo/');
+      const row = p.locator('details#tsuika');
+      assert.equal(await row.count(), 1, '追加給付は新規申請とは別の行');
+      assert.equal(await row.locator('.more-body').isVisible(), false);
+      assert.ok(await p.locator('#kyou').isVisible());
+      assert.ok(await p.locator('#kinkyu').isVisible());
+      await row.locator('summary').click();
+      assert.ok(await row.locator('.more-body').isVisible());
+      assert.equal(await row.locator('a[href="https://www.mhlw.go.jp/stf/newpage_75020.html"]').count(), 1);
+      assert.equal(await row.locator('a[href="tel:0120179445"]').isVisible(), true);
+      if (javaScriptEnabled) {
+        await p.goto(base + '/seikatsuhogo/#tsuika');
+        await p.reload();
+        await p.waitForFunction(() => document.getElementById('tsuika').open);
+      }
+    } finally {
+      await ctx.close();
+    }
+  }
+});
+// ---- 食料支援：一覧への導線と、表計算を開けない人向けの案内 ----
+test('食料支援：スマホ幅で公式一覧へのリンクと検索語が見え、今日の相談先が先にある', async () => {
+  const ctx = await browser.newContext({viewport: {width: 390, height: 844}});
+  try {
+    const p = await ctx.newPage();
+    await p.goto(base + '/seikatsuhi/#shokuhi');
+    const row = p.locator('#shokuhi .next-list > li').filter({hasText: '食べ物の支援（フードバンクなど）'});
+    const link = row.getByRole('link', {name: /フードバンクの一覧/});
+    assert.equal(await link.count(), 1, '出典欄ではなく食べ物の支援の行で一覧を開ける');
+    assert.ok(await p.locator('#shokuhi .today').isVisible());
+    assert.ok(await link.isVisible());
+    assert.match(await row.innerText(), /市区町村名 食料支援.*市区町村名 フードパントリー/);
+    assert.match(await row.innerText(), /行けば今日もらえるとは限りません/);
+    assert.equal(await link.getAttribute('href'), 'https://www.maff.go.jp/j/syouan/access/index.html');
+  } finally {
+    await ctx.close();
+  }
 });
 // ---- 削除の世代を書き込めないとき（2026-12-06 公開版レビュー 中3） ----
 // 容量の模型：保存場所の全部のキーと値の文字数の合計が上限を超える書き込みは、QuotaExceededError で失敗する（特定のキーだけ失敗させるのではない）。

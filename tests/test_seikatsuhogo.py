@@ -103,6 +103,20 @@ class TestSeikatsuhogo(unittest.TestCase):
         self.assertIn('id="say_madoguchi"', mado)
         self.assertIn("当サイトの判断です", mado)
 
+    def test_additional_payment_is_separate_from_new_application(self):
+        t = self.text
+        start = t.index('<details class="more more-sec" id="tsuika">')
+        self.assertLess(t.index('id="tomatta"'), start)
+        self.assertLess(start, t.index('id="hoka"'))
+        self.assertNotIn("追加給付", self.sec("kyou"))
+        row = t[start:t.index("</details>", start)]
+        self.assertIn("今は生活保護を受けていない人は、申出が要ります", row[:row.index("</summary>")])
+        for required in ("2013年8月から2026年3月まで", "今は生活保護を受けていない世帯は、申出が要ります",
+                         "2026年8月1日から2027年7月31日（土）", "当時生活保護を受けていた自治体", "当時の世帯主",
+                         "それぞれの自治体", "必着", "消印有効", "取り寄せる前", 'href="tel:0120179445"', "詐欺を疑い",
+                         'href="https://www.mhlw.go.jp/stf/newpage_75020.html"'):
+            self.assertIn(required, row)
+
     def test_jumps_and_end(self):
         t = self.text
         nav = t[t.index('<nav class="jumps-wrap"'):t.index("</nav>", t.index('<nav class="jumps-wrap"'))]

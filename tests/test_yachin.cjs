@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const html = fs.readFileSync(path.join(__dirname, '../pages/yachin/index.html'), 'utf8');
 const inline = html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
-const hooks = `globalThis.app={niniDeadline,niniText,HOLIDAYS,timeState,refreshIfTimeChanged,renderAll,freshState,decide,renderFirst,renderUrgent,renderCandidates,renderFind,renderPlan,renderAfter,memoText,callScript,landlordScript,checkList,officeOpen,nextWeekdayLabel,daysLeft,calLink,load,save,clearAll,copyText,setMemo,getState:()=>state,setState:s=>{state=Object.assign(freshState(),s)}};`;
+const hooks = `globalThis.app={niniDeadline,niniText,HOLIDAYS,timeState,refreshIfTimeChanged,renderAll,freshState,decide,renderFirst,renderUrgent,renderCandidates,renderFind,renderPlan,renderAfter,memoText,callScript,landlordScript,checkList,officeOpen,nextWeekdayLabel,yearEndNow,daysLeft,calLink,load,save,clearAll,copyText,setMemo,getState:()=>state,setState:s=>{state=Object.assign(freshState(),s)}};`;
 const source = inline.slice(0, inline.lastIndexOf('  renderQuestions();')) + hooks + '\n})();';
 function appAt(when='2026-11-16T01:00:00Z', saved=null) {
   const elements = new Map(); const handlers = {};
@@ -31,6 +31,37 @@ test('welfare recipient first action is existing caseworker',()=>{const {a,el}=a
 test('holiday is closed and next day skips it',()=>{const {a}=appAt('2026-11-23T01:00:00Z');assert.equal(a.officeOpen(),false);assert.match(a.nextWeekdayLabel(),/11月24日/);});
 test('substitute holiday and consecutive holidays skipped',()=>{const {a}=appAt('2026-05-01T10:00:00Z');assert.match(a.nextWeekdayLabel(),/5月7日/);});
 test('year end skips through next year opening day',()=>{const {a}=appAt('2026-12-28T10:00:00Z');assert.match(a.nextWeekdayLabel(),/1月4日/);});
+test('urgent year-end guidance puts local holiday help before the ordinary reopening estimate',()=>{
+  for(const clock of ['2026-12-29T01:00:00Z','2026-12-31T01:00:00Z','2027-01-02T01:00:00Z']) {
+    for(const key of ['food','night']) {
+      const {a,el}=appAt(clock);
+      a.setState({safety:{[key]:true}}); a.renderUrgent();
+      const out=el('urgentOut').innerHTML;
+      assert.equal(a.officeOpen(),false);
+      assert.match(out,/1月4日（月）の朝/);
+      assert.match(out,/年末年始 生活相談.*今年の日付・時間と連絡先/);
+      assert.ok(out.indexOf('代表番号')<out.indexOf('年末年始 生活相談'));
+      assert.ok(out.indexOf('年末年始 生活相談')<out.indexOf('1月4日（月）の朝'));
+      assert.match(out,/この日まで待たず/);
+      assert.match(out,/tel:0120279338/);
+      assert.match(out,/tel:119/);
+      assert.match(out,key==='food'?/seikatsuhi\/#shokuhi/:/今夜寝る場所/);
+    }
+  }
+});
+
+test('year-end line is shown only around the year end; the do-not-wait line is always there',()=>{
+  // 2026-11-21 は土曜（閉庁）。年末年始の行は出さない
+  const {a,el}=appAt('2026-11-21T10:00:00Z');
+  a.setState({safety:{food:true}}); a.renderUrgent();
+  const out=el('urgentOut').innerHTML;
+  assert.equal(a.officeOpen(),false);
+  assert.doesNotMatch(out,/年末年始 生活相談/);
+  assert.match(out,/この日まで待たず/);
+  for(const [clock,want] of [['2026-12-19T03:00:00Z',false],['2026-12-20T03:00:00Z',true],['2027-01-03T03:00:00Z',true],['2027-01-04T12:00:00Z',false]]) {
+    assert.equal(appAt(clock).a.yearEndNow(),want,clock);
+  }
+});
 test('unknown holiday year does not assert precise next opening date',()=>{const {a}=appAt('2028-01-04T01:00:00Z');assert.equal(a.officeOpen(),false);assert.match(a.nextWeekdayLabel(),/開く|確認/);});
 test('Japanese opening hours independent of host timezone',()=>{const {a}=appAt('2026-11-16T00:00:00Z');assert.equal(a.officeOpen(),true);});
 test('memo includes urgent living needs and existing welfare status',()=>{const {a}=appAt();a.setState({a:{welfare:'yes'},safety:{night:true,food:true}});const s=a.memoText(a.decide());assert.match(s,/今夜.*寝る/);assert.match(s,/食べ物/);assert.match(s,/生活保護を受け/);});
@@ -343,4 +374,36 @@ test('今日やることは状況選びのすぐ下にあり、場所を指す�
   const first = html.slice(at('first'), at('plan'));
   assert.match(first, /<a class="more" href="#plan">/, '準備の段は、すぐ下の手順へ送る');
   assert.doesNotMatch(first, /href="#situation"/);
+});
+
+// 2026-12-08 外部パッチ（家賃と在留の点検）の照合：受けている・受けていた人のメモと次の一歩（docs/review-20261207-rent-followup.md）
+test('rent support follow-up memo does not assert which benefit is currently paid', () => {
+  const {a,el}=appAt();
+  // 受け終わった人も、別の家賃の支援を受けている人も、同じ選択肢を選ぶ
+  for (const note of ['6か月前に家賃の補助が終わった','別の家賃支援を受けている','']) {
+    a.setState({after:'during',afterNote:note});
+    a.setMemo();
+    const memo=el('memoOut').value;
+    assert.match(memo,/【お願い】\n家賃の支援について相談したいです/);
+    assert.doesNotMatch(memo,/住居確保給付金を受けています/);
+    if (note) assert.ok(memo.includes(note));
+  }
+});
+
+test('rent grant follow-up separates interruption, welfare application, and emergency support', () => {
+  const {a,el}=appAt();
+  a.setState({after:'during'});
+  a.renderAfter();
+  const out=el('afterOut').innerHTML;
+  assert.match(out,/病気やけがで仕事を探せなくなった/);
+  assert.match(out,/中断.*再開/);
+  assert.match(out,/メールなどで連絡できるか/);
+  assert.match(out,/終わるのを待たず、福祉事務所に生活保護を申請できます/);
+  assert.match(out,/どの月の家賃に支給されたか/);
+  assert.match(out,/href="\.\.\/seikatsuhogo\/"/);
+  assert.match(out,/href="\.\.\/byouki\/"/);
+  assert.match(out,/href="#safety"/);
+  assert.ok(out.indexOf('href="#safety"')<out.indexOf('<ul>'));
+  assert.match(out,/001472178\.pdf#page=24/);
+  assert.match(out,/001506373\.pdf#page=76/);
 });

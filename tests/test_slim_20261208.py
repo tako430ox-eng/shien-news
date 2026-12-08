@@ -235,7 +235,7 @@ class TestSlimBody(unittest.TestCase):
             ("nenkin-tsugi", "間が空くとき", "国民年金の手続きが要ります"),
             ("nenkin-haigusha", "配偶者も", "国民年金（第1号）の手続きが必要です"),
             ("hw-65", "受け取り方と条件が違います", "30日分か50日分"),
-            ("seigen", "3か月", "訓練をする学校などが出す証明書"),
+            ("seigen", "3か月", "申し出には期限があります"),
             ("notyet-kaiko", "30日前に予告", "30日分以上の平均賃金"),
             ("notyet-soudan", "予約は不要", "総合労働相談コーナーの一覧"),
         ):
@@ -247,9 +247,24 @@ class TestSlimBody(unittest.TestCase):
     def test_shitsugyo_keeps_must_read_lines_open(self):
         main = self.s[self.s.index('<main id="main"'):self.s.index("</main>")]
         outside = re.sub(r'<div class="more-body">.*?</div></details>', "", main, flags=re.S)
-        for must in ("その場で署名しないでください", "原則1か月", "申込みのあと7日間（待期）は支給されません",
+        for must in ("その場で署名しないでください", "原則1か月", "失業している日が通算7日になるまで",
                      "払うのが難しいときは、早めに免除を申請できます", "不正受給", "離職した日の翌日から1年"):
             self.assertIn(must, outside, must)
+
+    def test_shitsugyo_training_deadline_visible_and_source_in_row(self):
+        summary, body = self.row(self.s, "seigen")
+        self.assertIn("5年間に2回以上の人などは3か月", summary)
+        self.assertIn("申し出に期限があります", summary)
+        self.assertIn('href="https://www.mhlw.go.jp/content/001441564.pdf#page=2"', body)
+        for w in ("2025年4月1日以降に始めた", "辞める前の1年以内", "途中でやめた訓練は除く", "重責解雇）は対象外",
+                  "最初の認定日まで", "始めた日のすぐあとの認定日まで", "受け取れないことがあります", "領収書"):
+            self.assertIn(w, body)
+        self.assertNotIn("受け取れなくなります", body)
+
+    def test_shitsugyo_insured_period_is_not_employment_tenure(self):
+        section = self.s.split('id="hellowork"', 1)[1].split('id="hw-65"', 1)[0]
+        for term in ("（被保険者期間）が通算12か月", "契約の更新を望んだのに更新されなかった人", "通算6か月", "11日以上", "80時間以上", "勤めた月数と同じにならない"):
+            self.assertIn(term, section)
 
     def test_yachin_rows(self):
         summary, body = self.row(self.y, "noCallEntryRow")

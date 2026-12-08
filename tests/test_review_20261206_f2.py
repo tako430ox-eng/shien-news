@@ -31,7 +31,7 @@ class TestReviewFull20261206F2(unittest.TestCase):
         k = page("kosodate")
         self.assertIn('href="tel:189"', kinkyu(k))                   # C-05
         self.assertIn("親子のための相談LINE", kinkyu(k))
-        self.assertIn("転入した日の翌日から15日以内", k)             # A6-02
+        self.assertIn("前の市区町村に届けた転出予定日の翌日から15日以内", k)             # A6-02
         self.assertIn("児童手当を私が受け取る手続き", k)
         self.assertIn("生計を同じくしていない子ども", k)             # A6-07
         self.assertNotIn("生計が別になった", k)
