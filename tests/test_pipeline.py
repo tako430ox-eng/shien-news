@@ -1845,11 +1845,16 @@ class TestShitsugyo(unittest.TestCase):
     def test_yearend_filing_and_pension_exemption_are_separate(self):
         text = self.pages["index.html"]
         pension = text.split('<h2 id="nenkin">', 1)[1].split('<h2 id="hellowork">', 1)[0]
-        exemptions, visible = pension.split("</div></details>", 1)
+        # 2026-12-08：過去の分の期限の説明は免除の行の中へ。期限そのものは行の2行目（開かなくても見える所）に出す
+        menjo = pension.split('<details class="more" id="menjo">', 1)[1]
+        summary, rest = menjo.split("</summary>", 1)
+        exemptions, visible = rest.split("</div></details>", 1)
+        self.assertIn("過去の分は、原則、納付期限から2年以内", summary)
         self.assertIn("翌年度の7月以降に改めて申請", exemptions)
         self.assertIn("一部免除は無効となり、未納扱い", exemptions)
-        self.assertIn("その月の保険料の納付期限から2年以内", visible)
-        self.assertIn('href="https://www.nenkin.go.jp/service/kokunen/menjo/20150402-01.html"', visible)
+        self.assertIn("その月の保険料の納付期限から2年以内", exemptions)
+        self.assertIn('href="https://www.nenkin.go.jp/service/kokunen/menjo/20150402-01.html"', exemptions)
+        self.assertIn("払うのが難しいときは、早めに免除を申請できます", visible)
         self.assertNotIn("2年1か月", pension)
         # 任意継続の説明（2026-12-02 から、選択肢ごとの h4 と「使える人・期限・出し方…」の dl）
         insurance = text.split('<h4 id="opt-nini">任意継続', 1)[1].split("</dl>", 1)[0]

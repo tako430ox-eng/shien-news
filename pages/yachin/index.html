@@ -566,7 +566,9 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
       </div>
       <div id="findOut"></div>
       <!-- 2026-12-02 外部レビュー：電話も外出もできない人の入口が「4 相談のあとで」の奥だけにあったので、ここにも出す（文はそこと同じ、すまこま。の公式案内で確かめた範囲） -->
-      <p class="small" id="noCallEntry"><strong>電話も外出もむずかしく、頼める人もいないとき</strong>　厚生労働省の「すまこま。」に、メールのフォームで相談を始める方法もあります。メールは24時間送れます。返事がいつ来るかは、案内に書かれていません。<a href="https://sumakoma.mhlw.go.jp/first-time_users/" target="_blank" rel="noopener">すまこま。「初めての方へ」</a>　<a href="https://sumakoma.mhlw.go.jp/contact/" target="_blank" rel="noopener">相談のフォーム</a>　すまこま。のフォームには電話番号の欄があり、窓口へつなぐときは名前や電話番号を聞かれます。<b>電話番号を持っていない・使えない</b>ときは、よりそいホットラインの<a href="https://comarigoto.jp/" target="_blank" rel="noopener">チャット相談</a>（毎日16時〜22時）で、暮らしの困りごとを文字で相談できます（社会的包摂サポートセンター）。</p>
+      <details class="fold" id="noCallEntryRow"><summary><span class="q-label">電話も外出もむずかしく、頼める人もいないとき</span><span class="q-ans">メールや文字で相談を始める方法があります</span></summary>
+      <div class="fold-body"><p class="small" id="noCallEntry"><strong>電話も外出もむずかしく、頼める人もいないとき</strong>　厚生労働省の「すまこま。」に、メールのフォームで相談を始める方法もあります。メールは24時間送れます。返事がいつ来るかは、案内に書かれていません。<a href="https://sumakoma.mhlw.go.jp/first-time_users/" target="_blank" rel="noopener">すまこま。「初めての方へ」</a>　<a href="https://sumakoma.mhlw.go.jp/contact/" target="_blank" rel="noopener">相談のフォーム</a>　すまこま。のフォームには電話番号の欄があり、窓口へつなぐときは名前や電話番号を聞かれます。<b>電話番号を持っていない・使えない</b>ときは、よりそいホットラインの<a href="https://comarigoto.jp/" target="_blank" rel="noopener">チャット相談</a>（毎日16時〜22時）で、暮らしの困りごとを文字で相談できます（社会的包摂サポートセンター）。</p></div>
+      </details>
     </div>
     <div class="first-step first-say">
       <h3 id="say-h">相談で伝える</h3>
@@ -645,16 +647,20 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     <p class="small muted">保存しないと、このページを閉じたときに内容は消えます。相談のあとでまた使うなら、保存するか、スクリーンショットを撮っておいてください。<strong>暴力をふるう相手などにこの端末を見られるおそれがあるときは、保存しないでください。</strong>人と共用の端末では、使い終わったら「全部消す」を押してください。</p>
   </section>
 
-  <section class="tip stack small" aria-label="支える人へ">
-    <strong>隣で支える人へ</strong>
+  <!-- 2026-12-08 無駄取り：当てはまる人だけが読む欄なので、押すと開く行に（文は同じ） -->
+  <section class="stack small" aria-label="支える人へ">
+    <details class="fold" id="supporterTip"><summary><span class="q-label">隣で支える人へ</span><span class="q-ans">付き添うときに勧めていることと、支える人向けの案内</span></summary>
+    <div class="fold-body stack">
     <p>当サイトでは、本人の了解を得たうえで、電話をかけるときに隣にいること、持ち物を一緒にそろえること、窓口に付き添うことを勧めています（当サイトの判断です）。お金を援助するときも、あなた自身の生活を損なわない範囲にして、窓口への相談を並行して進めてください。支える人の大きな役目は、専門の窓口につなぐことです。</p>
       <p><a href="../sasaeru/">家族や友人が生活に困っているときの、場面ごとの案内（支える人へ）</a></p>
+    </div>
+    </details>
   </section>
 
   <!--survey:yachin-->
 
   <footer>
-    <p>このページは「くらしの助け舟」の試作版です（第6.8版、2026年12月8日更新）。制度の内容は、下の出典で確認したものです。確認した日は制度ごとに違い、出典ごとに書いています。制度は変わることがあり、地域によって違います。申し込む前に、必ず窓口で確かめてください。</p>
+    <p>このページは「くらしの助け舟」の試作版です（第6.9版、2026年12月8日更新）。制度の内容は、下の出典で確認したものです。確認した日は制度ごとに違い、出典ごとに書いています。制度は変わることがあり、地域によって違います。申し込む前に、必ず窓口で確かめてください。</p>
     <p>入力した内容を運営者へ送信する機能はありません。検索ボタンを押すと市区町村名などの検索語、カレンダーのリンクを押すと予定名と日付が Google に送られます。外部リンクと電話は押したときに開きます。</p>
     <details class="foot-more"><summary>無償です。お金を求める人に注意</summary>
       <p>このページは無償で提供しています。利用する人からお金を受け取ることはなく、書類を代わりに作ることもしません。ご本人が自分で書類をそろえ、窓口で話すための手伝いです。</p>
