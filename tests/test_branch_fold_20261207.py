@@ -39,7 +39,8 @@ class TestYachinFold(unittest.TestCase):
 
     def test_rows_start_closed_and_exit_help_keeps_its_words(self):
         rows = re.findall(r'<details class="fold"[^>]*>', self.t)
-        self.assertEqual(len(rows), 3)
+        # 2026-12-08：「今日やること」の中のメール相談の文（#noCallEntryRow）と「隣で支える人へ」（#supporterTip）も行にした
+        self.assertEqual(len(rows), 5)
         self.assertFalse([r for r in rows if " open" in r])
         row = self.t[self.t.index('id="exitHelpRow"'):]
         row = row[:row.index("</details>")]

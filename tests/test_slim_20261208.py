@@ -214,5 +214,51 @@ class TestSlimBuiltSite(unittest.TestCase):
         self.assertIn("details.fold, details.foot-more", t)  # 印刷の前に開く
 
 
+
+class TestSlimBody(unittest.TestCase):
+    """2026-12-08（4本目）：失業編の年金・給付制限・解雇の説明と、家賃編の2つの欄を行に。期限は行の見出しに出す。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.s = (ROOT / "pages" / "shitsugyo" / "index.html").read_text(encoding="utf-8")
+        cls.y = (ROOT / "pages" / "yachin" / "index.html").read_text(encoding="utf-8")
+
+    def row(self, text, id_):
+        m = re.search(r'<details class="[^"]*" id="%s">(.*?)</summary>(.*?)</details>' % id_, text, re.S)
+        self.assertTrue(m, id_)
+        return m.group(1), m.group(2)
+
+    def test_shitsugyo_rows_show_deadlines_in_summary(self):
+        for id_, key, inside in (
+            ("nenkin-1go", "退職日の翌日から14日以内", "マイナポータルからの電子申請"),
+            ("nenkin-3go", "扶養に入った日から14日以内", "第3号被保険者の届出"),
+            ("nenkin-tsugi", "間が空くとき", "国民年金の手続きが要ります"),
+            ("nenkin-haigusha", "配偶者も", "国民年金（第1号）の手続きが必要です"),
+            ("hw-65", "受け取り方と条件が違います", "30日分か50日分"),
+            ("seigen", "3か月", "訓練をする学校などが出す証明書"),
+            ("notyet-kaiko", "30日前に予告", "30日分以上の平均賃金"),
+            ("notyet-soudan", "予約は不要", "総合労働相談コーナーの一覧"),
+        ):
+            summary, body = self.row(self.s, id_)
+            self.assertIn(key, summary, id_)
+            self.assertIn(inside, body, id_)
+            self.assertNotIn("<details", body, "行の中に畳んだ欄を入れない")
+
+    def test_shitsugyo_keeps_must_read_lines_open(self):
+        main = self.s[self.s.index('<main id="main"'):self.s.index("</main>")]
+        outside = re.sub(r'<div class="more-body">.*?</div></details>', "", main, flags=re.S)
+        for must in ("その場で署名しないでください", "原則1か月", "申込みのあと7日間（待期）は支給されません",
+                     "払うのが難しいときは、早めに免除を申請できます", "不正受給", "離職した日の翌日から1年"):
+            self.assertIn(must, outside, must)
+
+    def test_yachin_rows(self):
+        summary, body = self.row(self.y, "noCallEntryRow")
+        self.assertIn("電話も外出もむずかしく、頼める人もいないとき", summary)
+        self.assertIn('id="noCallEntry"', body)
+        summary, body = self.row(self.y, "supporterTip")
+        self.assertIn("隣で支える人へ", summary)
+        self.assertIn('href="../sasaeru/"', body)
+        self.assertIn("details.fold", self.y[self.y.index('"beforeprint"'):][:300], "印刷の前に行を開く")
+
 if __name__ == "__main__":
     unittest.main()
