@@ -86,12 +86,32 @@ class TestKosodate(unittest.TestCase):
             if frag:
                 self.assertIn(f'id="{frag[1:]}"', f.read_text(encoding="utf-8"), path + frag)
 
+    def test_child_allowance_move_and_separation(self):
+        n = self.text.split("<h4>児童手当の受け取り</h4>", 1)[1].split("</li>", 1)[0]
+        self.assertIn("前の市区町村に届けた転出予定日の翌日から15日以内", n)
+        self.assertNotIn("転入した日の翌日から15日以内", self.text)
+        self.assertRegex(n, r"離婚の話し合いなどで父母が別居|父母が離婚の話し合いなどで別居")
+        self.assertIn("単身赴任などで一時的に別居", n)
+        self.assertIn("主に子どもの生活費を支えている人", n)
+        self.assertIn("住民票を移せないとき", n)
+
+    def test_ongoing_allowance_route_from_safety_guide(self):
+        other = (ROOT / "pages" / "hanarete" / "index.html").read_text(encoding="utf-8")
+        okane = other.split('id="okane"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('href="../kosodate/#hitorioya"', okane)
+        self.assertIn('href="../kosodate/#teate-koshin"', okane)
+        self.assertIn("案内の郵便が安全に受け取れない", okane)
+        renewal = self.text.split('id="teate-koshin"', 1)[1].split("</section>", 1)[0]
+        self.assertIn("住民票と違う市区町村で受けている人", renewal)
+        self.assertIn("案内の受け取り方", renewal)
+        self.assertIn("役所から届く案内の封筒を、開けて確かめてください", renewal)
+
     def test_watched_and_listed(self):
         import build
         watch = json.loads((ROOT / "config" / "watch.json").read_text(encoding="utf-8"))
         urls = {p["url"] for p in watch["pages"]}
         self.assertIn("pages/kosodate/", watch["used_by"])
-        for key in ("fuyou", "fuyouGaiyo", "center", "centerList", "kunren", "youikuhi", "youikuhiCfa", "shugaku", "portal"):
+        for key in ("fuyou", "fuyouGaiyo", "center", "centerList", "kunren", "youikuhi", "youikuhiCfa", "shugaku", "portal", "jidouteMove", "jidouteSeparate"):
             self.assertIn(self.m.SRC[key][1], urls, key)
         self.assertIn("kosodate/", [path for _, items in build.SITE_MENU for path, _ in items])  # 2026-12-06 メニューはトップと同じまとまりに分けた
         tools = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["tools"]

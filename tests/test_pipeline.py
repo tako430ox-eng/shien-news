@@ -2011,6 +2011,28 @@ class TestSeikatsuhi(unittest.TestCase):
             self.assertIn(f'id="say_{sid}"', sec)
             self.assertLessEqual(sec.count("btn primary"), 1, sid)
 
+    def test_food_support_lookup_is_in_the_food_section_not_just_sources(self):
+        food = self.section("shokuhi")
+        row = re.search(r"<li><h4>食べ物の支援（フードバンクなど）</h4>(.*?)</li>", food)[1]
+        for text in ("食べ物の支援につないでもらえますか", "行けば今日もらえるとは限りません",
+                     "市区町村名 食料支援", "市区町村名 フードパントリー",
+                     "個人で申し込めるか", "紹介や予約", "いつ受け取れるか",
+                     "載せることを希望した団体の一覧", 'href="https://www.maff.go.jp/j/syouan/access/index.html"'):
+            self.assertIn(text, row)
+        self.assertLess(food.index('class="today"'), food.index("食べ物の支援（フードバンクなど）"))
+
+    def test_utility_notice_uses_independent_contact_and_preserves_fallback(self):
+        utility = self.section("kounetsu")
+        today = utility[utility.index('<div class="today">'):utility.index('<div class="say">')]
+        for w in ("紙の請求書や「供給停止」などの通知", "無視はしないでください", "リンクや、そこに書かれた電話番号は使わず", "公式サイトを自分で開く",
+                  "いつものアプリ", "当サイトの案内です", "払う期限と止まる予定の日",
+                  "支払いとは別に再開の申込みや再契約", "いつ再開できるか", "今日のうちに連絡"):
+            self.assertIn(w, today)
+        self.assertIn('data-copy="say_kounetsu"', utility)
+        self.assertIn('data-copy="say_kounetsu_tomatta"', utility)
+        self.assertIn("福祉事務所に", utility)
+        self.assertIn('href="#shokuhi"', utility)
+
     def test_say_text_has_only_the_chosen_situation(self):
         say = lambda sid: re.search(rf'<p id="say_{sid}">(.*?)</p>', self.text).group(1)
         self.assertNotIn("借金", say("shokuhi"))

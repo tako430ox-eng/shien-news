@@ -45,7 +45,7 @@ class TestOfficialSources20261207(unittest.TestCase):
         self.assertIn("2か月", t)
         self.assertIn('href="tel:0570013904"', t)
         self.assertIn("オンラインでは申請できません", t)
-        self.assertNotIn("3か月前", t)   # 申請期間のページは確かめられていない
+        self.assertIn("期限のおよそ3か月前から", t)   # 2026-12-08 入管庁の審査Q&A Q22 で確かめた（それまでは未確認で書いていなかった）
 
     def test_3_chat_hours_keep_both_and_do_not_promise(self):
         t = html("gaikoku")

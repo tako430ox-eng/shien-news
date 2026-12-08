@@ -53,6 +53,31 @@ class TestGaikoku(unittest.TestCase):
             self.assertLessEqual(sec.count("btn primary"), 1, key)
         self.assertIn('href="#denwa">電話や外出が難しいとき', tool)
 
+    def test_residence_initial_filing_and_closed_office(self):
+        d = self.section("doko")
+        self.assertIn("相談しただけでは、申請したことになりません", d)
+        self.assertIn("在留カードに書いてある期限の日", d)
+        self.assertIn("オンラインでは申請できません", d)
+        self.assertIn("12月29日から1月3日", d)
+        self.assertIn("早めに確認して、申請してください", d)
+        self.assertIn('href="https://www.moj.go.jp/isa/about/region/index.html?language=jpn"', d)
+        self.assertIn('href="https://www.moj.go.jp/isa/support/portal/12_00227.html"', d)
+
+    def test_pending_residence_card_and_later_documents(self):
+        d = self.section("doko")
+        self.assertIn("特例期間", d)
+        self.assertIn("期限までに市区町村の窓口", d)
+        self.assertIn("特定在留カードのマイナンバーカード機能", d)
+        self.assertIn('href="https://www.moj.go.jp/isa/10_00270.html"', d)
+        self.assertIn("自分でオンライン申請をした人へ", d)
+        self.assertIn("電子証明書の期限が切れて、追加の書類をオンラインで出せない", d)
+        self.assertIn("申請を受け付けた入管の窓口か、郵送で出します", d)
+        self.assertIn("提出先と提出期限は、入管からの連絡で確認してください", d)
+        self.assertIn('href="https://www.moj.go.jp/isa/applications/online/online-QA.html"', d)
+        self.assertNotIn("あとから書類を足せるかは", d)
+        self.assertIn("期限のおよそ3か月前から", d)
+        self.assertIn("口座も、在留期間の期限の日までに届け出ないと", d)
+
     def test_contacts_as_checked(self):
         """電話番号・時間・言葉は、公式のページで確かめた形のまま。"""
         d = self.section("doko")

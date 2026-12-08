@@ -3,6 +3,14 @@
  "used_by": "pages/yachin/index.html, pages/sasaeru/（scripts/make_sasaeru.py）, pages/shitsugyo/（scripts/make_shitsugyo.py）, pages/seikatsuhi/（scripts/make_seikatsuhi.py）, pages/sake-gamble/index.html, pages/shigoto/（scripts/make_shigoto.py）, pages/tatenaoshi/（scripts/make_tatenaoshi.py）, pages/seikatsuhogo/（scripts/make_seikatsuhogo.py）, pages/kosodate/（scripts/make_kosodate.py）, pages/korei/（scripts/make_korei.py）, pages/byouki/（scripts/make_byouki.py）, pages/gaikoku/（scripts/make_gaikoku.py）, pages/shogai/（scripts/make_shogai.py）, pages/hanarete/（scripts/make_hanarete.py）, pages/wakamono/（scripts/make_wakamono.py）",
  "pages": [
   {
+   "url": "https://www.mhlw.go.jp/content/001472178.pdf",
+   "what": "厚労省：住居確保給付金の事務の手引き（/yachin/#after：家賃補助の中断・再開、必要書類と報告）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/content/001506373.pdf",
+   "what": "厚労省：生活困窮者自立支援制度の自治体事務マニュアル（/yachin/#after：生活保護への引き継ぎ）"
+  },
+  {
    "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000059425.html",
    "what": "生活困窮者自立支援制度（厚生労働省）"
   },
@@ -263,6 +271,14 @@
    "what": "国民年金保険料の免除等の申請が可能な期間（日本年金機構）"
   },
   {
+   "url": "https://www.mhlw.go.jp/stf/newpage_75020.html",
+   "what": "厚生労働省：生活保護費の追加給付の申出手続（/seikatsuhogo/#tsuika：受付期間、申出先、自治体別の受付方法と書類）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/stf/newpage_74654.html",
+   "what": "厚生労働省：生活保護費の追加給付のお知らせ（/seikatsuhogo/#tsuika：対象の期間、今は受けていない世帯の申出、相談センターの番号と時間）"
+  },
+  {
    "url": "https://www.mhlw.go.jp/content/001768162.pdf",
    "what": "生活保護制度に関するQ&A（厚生労働省、決定までの日数・書類・つなぎ資金）"
   },
@@ -355,8 +371,24 @@
    "what": "全国銀行個人信用情報センター：貸付自粛制度のご案内"
   },
   {
-   "url": "https://www.maff.go.jp/kanto/syo_an/access.html",
-   "what": "農林水産省 関東農政局：円滑な食品アクセスの確保"
+   "url": "https://www.maff.go.jp/j/syouan/access/index.html",
+   "what": "農林水産省：フードバンクオープンリスト（全国）"
+  },
+  {
+   "url": "https://www.tepco.co.jp/attention/",
+   "what": "東京電力：未払いを装う連絡等の注意"
+  },
+  {
+   "url": "https://support.tokyo-gas.co.jp/faq/show/11976?site_domain=open",
+   "what": "東京ガス：正規の未払い通知と支払い状況の確認"
+  },
+  {
+   "url": "https://support.tokyo-gas.co.jp/faq/show/1898?site_domain=open",
+   "what": "東京ガス：停止後の供給再開に必要な手続き"
+  },
+  {
+   "url": "https://www.tepco.co.jp/ep/support/saikai/index-j.html",
+   "what": "東京電力エナジーパートナー：電気・ガスの再契約・供給再開"
   },
   {
    "url": "https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/treatment-alcohol-problems-finding-and-getting-help",
@@ -625,6 +657,18 @@
   {
    "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tb0072&dataType=1&pageNo=1",
    "what": "厚生労働省：無料低額診療事業の基準（社援発第1276号）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tc3134&dataType=1&pageNo=1",
+   "what": "厚生労働省：無料低額診療の一覧の周知・院内での投薬費用"
+  },
+  {
+   "url": "https://www.pref.osaka.lg.jp/o090030/houjin/muryoteigaku/index.html",
+   "what": "大阪府：府と市の無料低額診療事業の実施施設一覧"
+  },
+  {
+   "url": "https://www.city.kyoto.lg.jp/hokenfukushi/cmsfiles/contents/0000220/220511/muryouteigaku0607.pdf#page=4",
+   "what": "京都市：無料低額診療の院外薬局の費用と院内処方の案内（Q2）"
   },
   {
    "url": "https://www.mhlw.go.jp/bunya/shougaihoken/jiritsushienhou04/",
@@ -908,11 +952,27 @@
   },
   {
    "url": "https://www.moj.go.jp/isa/applications/online/online-QA.html",
-   "what": "出入国在留管理庁：オンライン申請のQ&A（/gaikoku/#doko：期限の日と期限後はオンライン申請できない）"
+   "what": "出入国在留管理庁：オンライン申請のQ&A（/gaikoku/#doko：Q4-10・11 当日と期限後の申請、Q4-42 電子証明書の期限後の追加資料）"
+  },
+  {
+   "url": "https://www.moj.go.jp/isa/10_00270.html",
+   "what": "出入国在留管理庁：在留の手続き中のマイナンバーカード機能の延長（/gaikoku/#doko）"
+  },
+  {
+   "url": "https://www.moj.go.jp/isa/immigration/faq/kanri_qa.html",
+   "what": "出入国在留管理庁：出入国審査・在留審査Q&A（/gaikoku/#doko：Q20 閉庁日・Q22 更新申請時期）"
   },
   {
    "url": "https://www.since2011.net/yorisoi/n2-sns/",
    "what": "社会的包摂サポートセンター：外国語によるSNS相談（/gaikoku/#denwa：返事はだいたい48時間以内）"
+  },
+  {
+   "url": "https://www.cfa.go.jp/policies/kokoseido/jidouteate/faq/ippan/",
+   "what": "こども家庭庁：児童手当の転居時の起算日と期限"
+  },
+  {
+   "url": "https://www.cfa.go.jp/policies/kokoseido/jidouteate/faq/ippan2/",
+   "what": "こども家庭庁：児童手当の別居時の受取人"
   },
   {
    "url": "https://www.cfa.go.jp/policies/kokoseido/jidouteate/annai",
