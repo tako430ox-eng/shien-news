@@ -283,6 +283,7 @@ details.q > fieldset, details.q > .opts { padding: 0 14px 14px; }
 details.q[open] { border-color: var(--c-primary); }
 /* 押すとその場で説明が開く行（2026-12-07）。見た目は質問（details.q）と同じ */
 .fold-rows { display: grid; gap: var(--s-2); }
+details.q[hidden] { display: none; }
 details.fold { background: var(--c-surface); border: 1.5px solid var(--c-line-strong); border-radius: var(--r-md); padding: 0; }
 details.fold > summary { list-style: none; display: grid; gap: 2px; padding: 10px 44px 10px 14px; position: relative; min-height: 56px; align-content: center; font-weight: 400; }
 details.fold > summary::-webkit-details-marker { display: none; }
@@ -660,7 +661,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   <!--survey:yachin-->
 
   <footer>
-    <p>このページは「くらしの助け舟」の試作版です（第6.9版、2026年12月8日更新）。制度の内容は、下の出典で確認したものです。確認した日は制度ごとに違い、出典ごとに書いています。制度は変わることがあり、地域によって違います。申し込む前に、必ず窓口で確かめてください。</p>
+    <p>このページは「くらしの助け舟」の試作版です（第6.10版、2026年12月8日更新）。制度の内容は、下の出典で確認したものです。確認した日は制度ごとに違い、出典ごとに書いています。制度は変わることがあり、地域によって違います。申し込む前に、必ず窓口で確かめてください。</p>
     <p>入力した内容を運営者へ送信する機能はありません。検索ボタンを押すと市区町村名などの検索語、カレンダーのリンクを押すと予定名と日付が Google に送られます。外部リンクと電話は押したときに開きます。</p>
     <details class="foot-more"><summary>無償です。お金を求める人に注意</summary>
       <p>このページは無償で提供しています。利用する人からお金を受け取ることはなく、書類を代わりに作ることもしません。ご本人が自分で書類をそろえ、窓口で話すための手伝いです。</p>
@@ -697,7 +698,9 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
       ["pension", "年金だけでは足りない（仕事を失ったわけではない）"],
       ["other", "そのほか・わからない"]
     ]},
-    { id: "when", q: "仕事を失った・収入が減ったのはいつごろですか", opts: [
+    // 2026-12-08 コタローさん了承：この質問は、上で「仕事を辞めた・失った・店を閉めた」を選んだ人にだけ出す
+    // （答えを使うのはその組み合わせだけ：2年より前なら家賃補助に注意書き、14日の手続きの手順を出さない）
+    { id: "when", onlyIf: ["reason", "jobloss"], q: "仕事を失ったのはいつごろですか", opts: [
       ["within2", "2年以内"],
       ["over2", "2年より前"],
       ["unknown", "わからない"]
@@ -966,8 +969,11 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     $("questions").innerHTML = html;
   }
   function optLabel(q, v) { var o = q.opts.filter(function (x) { return x[0] === v; })[0]; return o ? o[1] : ""; }
+  function qShown(q) { return !q.onlyIf || has(q.onlyIf[0], q.onlyIf[1]); }
   function updateQSummaries() {
     QUESTIONS.forEach(function (q) {
+      var d = $("qd_" + q.id);
+      if (d && q.onlyIf) { d.hidden = !qShown(q); if (d.hidden) d.open = false; }
       var el = $("qa_" + q.id); if (!el) return;
       var v = state.a[q.id];
       el.textContent = v ? optLabel(q, v) : "まだ選んでいません";
@@ -981,7 +987,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
       var q = QUESTIONS[i];
       if (!started) { if (q.id === after) started = true; continue; }
       var d = $("qd_" + q.id);
-      if (d && !state.a[q.id]) { d.open = true; return; }
+      if (d && !d.hidden && !state.a[q.id]) { d.open = true; return; }
     }
   }
 
@@ -1121,7 +1127,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
       var why = "収入が減って家賃が払えない人のための制度です。";
       if (has("reason", "sick")) why += "病気で仕事を辞めた場合も対象になることがありますが、受けている間は求職活動が必要です。";
       if (retired) why += "受けている間は求職活動が必要なため、仕事を考えていない場合は、窓口でほかの制度も聞いてください。";
-      if (unset("reason") || unset("when")) why += "（まだ選んでいない質問があるため、広めに出しています）";
+      if (unset("reason") || (has("reason", "jobloss") && unset("when"))) why += "（まだ選んでいない質問があるため、広めに出しています）";
       c.push({ id: "jukyo", why: why });
 
     }

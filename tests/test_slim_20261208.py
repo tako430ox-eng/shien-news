@@ -260,5 +260,18 @@ class TestSlimBody(unittest.TestCase):
         self.assertIn('href="../sasaeru/"', body)
         self.assertIn("details.fold", self.y[self.y.index('"beforeprint"'):][:300], "印刷の前に行を開く")
 
+    def test_yachin_when_question_only_for_jobloss(self):
+        """2026-12-08 コタローさん了承：「いつごろ」の質問は「仕事を辞めた・失った」を選んだ人にだけ出す。ほかの質問は減らさない。"""
+        self.assertIn('{ id: "when", onlyIf: ["reason", "jobloss"], q: "仕事を失ったのはいつごろですか"', self.y)
+        self.assertEqual(self.y.count("onlyIf: ["), 1)
+        self.assertIn("if (d && q.onlyIf) { d.hidden = !qShown(q);", self.y)
+        self.assertIn("if (d && !d.hidden && !state.a[q.id]) { d.open = true; return; }", self.y)
+        self.assertIn("details.q[hidden] { display: none; }", self.y)
+        self.assertIn('(has("reason", "jobloss") && unset("when"))', self.y)
+        block = self.y[self.y.index("var QUESTIONS = ["):self.y.index("function has(")]
+        self.assertEqual(len(re.findall(r'\{ id: "\w+",', block)), 10)
+        self.assertIn('{ id: "outlook", q: "これから収入が戻る見込みはありますか"', block)
+
+
 if __name__ == "__main__":
     unittest.main()
