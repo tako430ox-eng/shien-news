@@ -1,7 +1,7 @@
 /* 支援情報サイトの見た目。色・文字・余白は tokens.css（共通デザインの決まり「ひだまり」）の変数だけを使う。
    tokens.css は /mnt/project-files/design-system/tokens.css の写し。値を変えるときは元を直して写し直す。 */
 * { box-sizing: border-box; }
-[hidden] { display: none !important; }
+[hidden]:not([hidden="until-found"]) { display: none !important; } /* until-found（ページ内検索で開く畳み方）は content-visibility で隠す */
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--c-bg); color: var(--c-ink); font-family: var(--f-body); font-size: var(--fs-body); line-height: var(--lh-body); letter-spacing: var(--ls-body); line-break: strict; }
 /* 見出しは本文と同じ書体の太字（デジタル庁 Std-xxB-150）。丸ゴシックは看板の名前と大見出し（h1）だけに使う */
@@ -289,10 +289,25 @@ details.more > summary .more-key { display: inline-block; width: 100%; margin-to
 .more-body { border-left: 4px solid var(--c-line-strong); padding: 0 0 var(--s-2) var(--s-4); margin-left: 6px; display: grid; gap: var(--s-3); }
 .prose .more-body ul { margin: 0; }
 details.more + details.more { margin-top: calc(-1 * var(--s-2)); }
-/* 分かれ道の行（2026-12-07）：押せる見出しの中に h3 を置く。見た目は行の文のまま（大きさ・色・下線を受け継ぐ）で、見出しの一覧には出る */
-details.more > summary > :is(h2, h3, h4) { display: inline; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; }
+/* 見出しを持つ本文の行：summary の子の見出しは支援技術によって消えるため、
+   heading > button を使う。JS が動かないときは通常の見出しと全文を出す。 */
+.more[data-disclosure] > .disclosure-heading { margin: 0; font-size: 1em; line-height: 1.5; letter-spacing: inherit; }
+.disclosure-toggle { display: block; position: relative; width: 100%; min-height: var(--tap); padding: 10px 0 10px 28px; border: 0; border-radius: 0; background: none; color: var(--c-link); font: inherit; font-weight: 700; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+.disclosure-toggle::before { content: ""; position: absolute; left: 4px; top: 17px; width: 10px; height: 10px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(-45deg); }
+.disclosure-toggle[aria-expanded="true"]::before { transform: rotate(45deg); top: 15px; }
+.disclosure-toggle:hover { text-decoration-thickness: 3px; }
+.more[data-disclosure] > .more-key { margin: 0 0 10px; color: var(--c-ink); font-weight: 400; line-height: 1.5; }
+.more.disclosure-ready > .more-key { margin: 2px 0 10px 28px; cursor: pointer; word-break: auto-phrase; }
+/* 要点が続く行は、ボタンの下の余白を要点の側に持たせる（フォーカスの枠が要点の文に重ならない。押せる広さは要点も含めて今までと同じ） */
+.more.disclosure-ready > .disclosure-heading:has(+ .more-key) > .disclosure-toggle { padding-bottom: 3px; min-height: 0; }
+.more.disclosure-ready > .disclosure-heading + .more-key { margin-top: 0; }
+.disclosure-toggle { text-wrap: wrap; }
+/* 閉じた本文（until-found）は箱が残るので、左の線と余白を消して高さを 0 にする */
+.more[data-disclosure] > .more-body[hidden="until-found"] { padding: 0; border: 0; }
+.more + .more { margin-top: calc(-1 * var(--s-2)); }
+@media print { .disclosure-toggle { color: var(--c-ink); text-decoration: none; padding-left: 0; } .disclosure-toggle::before { display: none; } .more.disclosure-ready > .more-key { margin-left: 0; } .more[data-disclosure] > .more-body[hidden] { display: grid !important; content-visibility: visible !important; padding: 0 0 var(--s-2) var(--s-4) !important; border-left: 4px solid var(--c-line-strong) !important; } }
 /* 節ごと畳んだ行（2026-12-08 無駄取り。scripts/slim.py の fold_rows）：行のまとまりの上は「別の行動のまとまり」の余白 */
-.prose > :not(details.more-sec) + details.more-sec { margin-top: calc(var(--sp-group) - var(--sp-para)); }
+.prose > :not(.more-sec) + .more-sec { margin-top: calc(var(--sp-group) - var(--sp-para)); }
 /* ページの下の押すと開く行（無償の説明・出典）：押しやすい高さにする */
 .foot > details > summary { cursor: pointer; padding: 10px 0; }
 .foot > details.foot-more > p { margin-top: var(--s-2); }
@@ -418,7 +433,7 @@ body.has-exit-dock :target, body.has-exit-dock :focus { scroll-margin-bottom: ma
    家賃編の「いま、こんなことはありますか」の行と同じ見た目（2px の赤い枠・角 8px・太字・影なし）。行の文は「どんなときか」。
    開くと、同じ枠の中に相談先が出る。右の山形は details.q と同じ。スクリプトがなくても開ける（scripts/urgent_fold.py） */
 .urgent-folds { display: grid; gap: var(--s-2); }
-.urgent-hint { color: var(--c-ink-soft); }
+.urgent-hint { margin: 0; color: var(--c-ink-soft); font-size: var(--fs-small); font-weight: 400; line-height: var(--lh-small); letter-spacing: inherit; }
 details.urgent-fold { background: var(--c-surface); border: 2px solid var(--c-warn); border-radius: var(--r-sm); }
 details.urgent-fold > summary { list-style: none; cursor: pointer; position: relative; display: grid; gap: 2px; align-content: center; min-height: 48px; padding: 8px 44px 8px 12px; line-height: 1.5; }
 details.urgent-fold > summary::-webkit-details-marker { display: none; }

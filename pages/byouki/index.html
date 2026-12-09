@@ -29,7 +29,7 @@
  <p class="lead">給料が出ない、医療費が払えない、長く働けない。いちばん困っていることを選ぶと、今日やることと、相談先でそのまま言える文が出ます。</p>
 </header>
 <div class="urgent-folds" id="kinkyu">
-<p class="small urgent-hint">緊急のとき（押すと相談先が出ます）</p>
+<h2 class="small urgent-hint">緊急のとき（押すと相談先が出ます）</h2>
 <details class="urgent-fold"><summary><span class="fold-h">命の危険があるとき</span><span class="fold-sub">救急車、警察、死にたいほどつらいとき、暴力から逃げたいとき</span></summary>
 <ul>
 <li>けがや急病で、救急車が必要なとき：<a href="tel:119">119番</a></li>
@@ -90,8 +90,8 @@
 <div class="say"><p class="say-h">相談窓口でそのまま言う文</p><p id="say_wakaranai">病気（けが）で働けず、お金や暮らしのことで困っています。何から相談すればよいか、一緒に考えてほしいです。</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_wakaranai">この文をコピー</button><span class="copy-msg" role="status"></span></p></div>
 <p>いくつも当てはまるときは、急ぐものから見てください：<a href="#kinkyu">今夜の寝場所・今日の食べ物</a> → <a href="#iryouhi">払えない医療費</a> → <a href="#kyugyo">傷病手当金の申請（2年の時効）</a>・<a href="../shitsugyo/#hatarakenai">退職後の期限</a> → <a href="#nagaku">障害年金の相談</a>。（順番は当サイトの判断です）</p>
 </section>
-<details class="more more-sec" id="denwa"><summary><h2>体調が悪くて電話や外出が難しいとき</h2><span class="more-key">文字（メール・チャット）で相談を始める方法、入院中・通院中の相談先。</span></summary>
-<div class="more-body">
+<div class="more more-sec" id="denwa" data-disclosure><h2 class="disclosure-heading">体調が悪くて電話や外出が難しいとき</h2><p class="more-key" id="denwa-key">文字（メール・チャット）で相談を始める方法、入院中・通院中の相談先。</p>
+<div class="more-body" id="denwa-panel">
 <ul>
 <li>全部を一度にやらなくて大丈夫です。体調のよい日に、一つずつ進めてください。</li>
 <li>このページの「そのまま言う文」を、電話で読み上げるか、窓口で画面を見せてください。</li>
@@ -103,20 +103,20 @@
 <li>通院している人は、受診の日に、病院の相談窓口（医療相談室など）で生活や医療費のことを相談できるか聞いてください（当サイトの判断です）。</li>
 <li>家族や友人に電話を頼めるときは、<a href="../sasaeru/denwa/">代わりに電話するときの手順（支える人へ）</a>を一緒に見てください。</li>
 </ul>
-</div></details>
-<details class="more more-sec" id="tomatta"><summary><h2>相談のあとで止まったとき</h2><span class="more-key">決定の通知は捨てずに取っておきます。不服の申し立てには期限があります。</span></summary>
-<div class="more-body">
+</div></div>
+<div class="more more-sec" id="tomatta" data-disclosure><h2 class="disclosure-heading">相談のあとで止まったとき</h2><p class="more-key" id="tomatta-key">決定の通知は捨てずに取っておきます。不服の申し立てには期限があります。</p>
+<div class="more-body" id="tomatta-panel">
 <ul>
 <li>申請したのに連絡がないときは、窓口に「〇月〇日に〇〇を申請しました。結果はいつごろ出ますか」と聞きます。答えと担当の人の名前をメモします。協会けんぽの傷病手当金は、受け付けから10営業日以内に支払うとしています（協会けんぽ）。</li>
 <li>「支給しない」などの決定の通知が届いたら、捨てずにしまい、届いた日をメモします。通知の終わりのほうに、不服があるときの申し立て先と期限が書かれていないか見てください。</li>
 <li>生活保護の申請のあとで連絡がない・断られたときは、<a href="../seikatsuhogo/#tomatta">生活保護を申請したいときの「連絡がない・断られた」</a>に次の一歩があります。</li>
 <li>住居確保給付金などの申請のあとで止まったときは、<a href="../yachin/#after">家賃が払えないときの「相談のあとで、どうなりましたか」</a>で場面を選ぶと、次の一歩が出ます。</li>
 </ul>
-</div></details>
-<details class="more more-sec" id="kazoku"><summary><h2>家族や友人が病気やけがで働けないとき</h2></summary>
-<div class="more-body">
+</div></div>
+<div class="more more-sec" id="kazoku" data-disclosure><h2 class="disclosure-heading">家族や友人が病気やけがで働けないとき</h2>
+<div class="more-body" id="kazoku-panel">
 <p>このページを一緒に開いて、本人と困りごとを選んでください。調べるのと電話の準備はあなたが手伝い、本人が話せるときは本人から話します。<a href="../sasaeru/">支える人へ</a>に、場面ごとの手伝い方をまとめています。</p>
-</div></details>
+</div></div>
 <p>仕事やこれからの暮らし：<a href="../shigoto/">仕事を探す・学び直す</a>、<a href="../tatenaoshi/">暮らしを立て直す（家計の見直し、住まい、人とのつながり）</a></p>
 
 <p class="small">このページは、医療・福祉・年金の専門家の監修を受けたものではありません。協会けんぽ・日本年金機構・厚生労働省などの資料を読んで、運営者がまとめたものです。病気の診断や治療の助言はしません。受けられるかどうかを決めるのは、それぞれの窓口です。</p>
@@ -166,7 +166,8 @@
     status.textContent = "すべての困りごとの案内を出しました。";
   }
   function sectionOf(hash) {
-    var t = hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    var id = ""; try { id = hash && hash.length > 1 ? decodeURIComponent(hash.slice(1)) : ""; } catch (e) { return ""; }
+    var t = id ? document.getElementById(id) : null;
     var s = t && t.closest ? t.closest(".situation") : null;
     return s ? s.id : "";
   }
@@ -235,41 +236,105 @@
 <script>
 (function () {
   "use strict";
+  var disclosureRows = [];
+  // ページ内検索で畳んだ中の語が見つかるよう、対応するブラウザでは hidden="until-found" で閉じる
+  // （native details は検索で開く。その動きを保つ）。対応しないブラウザでは普通の hidden。
+  var untilFound = "onbeforematch" in document.documentElement;
+  var isOpen = function (row) { return row.button.getAttribute("aria-expanded") === "true"; };
+  var setDisclosure = function (row, open) {
+    if (!open && row.panel.contains(document.activeElement)) row.button.focus();
+    row.button.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) row.panel.removeAttribute("hidden");
+    else row.panel.setAttribute("hidden", untilFound ? "until-found" : "");
+  };
+  document.querySelectorAll("[data-disclosure]").forEach(function (box) {
+    var heading = box.querySelector(".disclosure-heading");
+    var panel = document.getElementById(box.id + "-panel");
+    if (!heading || !panel) return; // 初期化できない行は、本文を出したままにする。
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "disclosure-toggle";
+    button.id = box.id + "-toggle";
+    button.setAttribute("aria-controls", panel.id);
+    var key = document.getElementById(box.id + "-key");
+    if (key) button.setAttribute("aria-describedby", key.id);
+    while (heading.firstChild) button.appendChild(heading.firstChild);
+    heading.appendChild(button);
+    var row = {box: box, panel: panel, button: button};
+    button.addEventListener("click", function () { setDisclosure(row, !isOpen(row)); });
+    // 2行目の要点を押しても開閉する（これまでの行と同じ押せる広さ）。名前と状態を持つのはボタンだけ。
+    if (key) key.addEventListener("click", function () { if (!String(window.getSelection && window.getSelection())) setDisclosure(row, !isOpen(row)); });
+    // ページ内検索が畳んだ中の語を見つけたとき：ブラウザが開く前に、ボタンの状態をそろえる。
+    panel.addEventListener("beforematch", function () { setDisclosure(row, true); });
+    // 回答に応じて関連する説明を開くページも、同じ状態更新を使う。
+    box.addEventListener("disclosure-open", function () { setDisclosure(row, true); });
+    disclosureRows.push(row);
+    box.classList.add("disclosure-ready");
+    setDisclosure(row, false);
+  });
+
   // ページ内のリンク（#…）は、履歴を増やさずに移る。増えると「すぐ閉じる」で置き換わるのは最後の1件だけになり、
   // 「戻る」でこのページに戻れてしまう（2026-12-06 内部レビュー C-01）。ほかの処理が止めたクリックと、新しいタブで開く操作には触れない。
   // 畳んだ中（緊急の行 .urgent-fold など）が行き先のときは、開いてから移る。緊急の案内そのもの（#kinkyu）が行き先のときは、全部の行を開く。
   var reveal = function (t) {
     for (var p = t; p; p = p.parentElement) { if (p.tagName === "DETAILS") p.open = true; }
+    disclosureRows.forEach(function (row) { if (row.box === t || row.box.contains(t)) setDisclosure(row, true); });
     if (t.id === "kinkyu") { var f = t.querySelectorAll("details.urgent-fold"); for (var i = 0; i < f.length; i++) f[i].open = true; }
+  };
+  // 行全体の囲みではなく、名前と状態を持つ操作部品に着地する。
+  var goTo = function (t) {
+    reveal(t);
+    var focus = t;
+    if (t.id === "kinkyu") focus = t.querySelector(".urgent-hint") || t;
+    else if (t.tagName === "DETAILS") focus = t.querySelector("summary") || t;
+    else if (t.hasAttribute("data-disclosure")) focus = t.querySelector(".disclosure-toggle") || t.querySelector(".disclosure-heading") || t;
+    if (!focus.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(focus.tagName)) focus.setAttribute("tabindex", "-1");
+    focus.scrollIntoView({ block: "start" });
+    try { focus.focus({ preventScroll: true }); } catch (e) { focus.focus(); }
   };
   // ほかのページから #… 付きで来たとき（例：トップの「…の相談先」→ #kinkyu、「今夜寝る場所がないときの案内」→ #nerubasho）も同じ。
   var fromHash = function () {
     var id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     var t = id ? document.getElementById(id) : null;
-    // 本文の押すと開く行（details.more。2026-12-07：分かれ道の説明を畳んだ）が行き先のときも、その行を開く。
-    if (!t || !(t.id === "kinkyu" || (t.closest && t.closest("details")))) return;
-    reveal(t);
-    t.scrollIntoView({ block: "start" });
+    if (!t || !(t.id === "kinkyu" || (t.closest && t.closest("details, [data-disclosure]")))) return;
+    goTo(t);
   };
-  fromHash();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fromHash);
+  else fromHash();
+  // 初期フラグメントのブラウザ標準処理が、DOMContentLoaded 後に囲みへ
+  // 移動してフォーカスを body に戻す場合がある。利用者が既に別の部品に
+  // 移っていなければ、読み込み完了時に操作部品へ着地をそろえる。
+  window.addEventListener("load", function () { if (document.activeElement === document.body) fromHash(); });
   window.addEventListener("hashchange", fromHash);
   // 印刷のときは、緊急の行と、本文の押すと開く行を全部開く（紙では押せないため）。
+  var printState = null;
   window.addEventListener("beforeprint", function () {
-    var f = document.querySelectorAll("details.urgent-fold, main details.more, details.foot-more"); for (var i = 0; i < f.length; i++) f[i].open = true;
+    if (printState) return;
+    var f = Array.from(document.querySelectorAll("details.urgent-fold, main details.more, details.foot-more"));
+    printState = {native: f.map(function (el) { return {el: el, open: el.open}; }),
+      rows: disclosureRows.map(function (row) { return {row: row, open: isOpen(row)}; })};
+    f.forEach(function (el) { el.open = true; });
+    disclosureRows.forEach(function (row) { setDisclosure(row, true); });
+  });
+  window.addEventListener("afterprint", function () {
+    if (!printState) return;
+    printState.native.forEach(function (item) {
+      if (!item.open && item.el.contains(document.activeElement)) item.el.querySelector("summary").focus();
+      item.el.open = item.open;
+    });
+    printState.rows.forEach(function (item) { setDisclosure(item.row, item.open); });
+    printState = null;
   });
   document.addEventListener("click", function (ev) {
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     var a = ev.target.closest && ev.target.closest('a[href^="#"]');
     if (!a || !history.replaceState) return;
-    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    var id; try { id = decodeURIComponent(a.getAttribute("href").slice(1)); } catch (e) { return; }
     var t = id ? document.getElementById(id) : null;
     if (!t) return;
     ev.preventDefault();
-    history.replaceState(history.state, "", "#" + id);
-    reveal(t);
-    if (!t.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName)) t.setAttribute("tabindex", "-1");
-    t.scrollIntoView({ block: "start" });
-    try { t.focus({ preventScroll: true }); } catch (e) {}
+    history.replaceState(history.state, "", a.getAttribute("href"));
+    goTo(t);
   });
   // すぐ閉じる：今のページの履歴を置き換えて天気予報のページへ移る（戻るボタンでこのページに戻りにくくする）。
   // 閲覧履歴そのものは消せないので、説明（#konseki）では消えると言わない。失敗しても、リンクとして必ず移る。

@@ -41,7 +41,7 @@ before(async () => {
     execFileSync('python3', [path.join(__dirname, '../scripts/build.py'), '--out', ROOT], {stdio: ['ignore', 'ignore', 'inherit']});
   }
   PAGES = listPages(ROOT);
-  try { browser = await chromium.launch(); } catch (first) {
+  try { browser = await chromium.launch(process.env.CHROMIUM_EXECUTABLE_PATH ? {executablePath: process.env.CHROMIUM_EXECUTABLE_PATH} : {}); } catch (first) {
     try { browser = await chromium.launch({channel: 'chrome'}); } catch (second) {
       throw new Error('ブラウザを起動できませんでした（Chromium も Google Chrome も見つからない）。ページの不具合ではありません。\n' + first.message.split('\n')[0] + '\n' + second.message.split('\n')[0]);
     }

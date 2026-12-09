@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import re
+from disclosure import DISCLOSURE_SCRIPT, heading_disclosures
 
 EXIT_URL = "https://tenki.jp/"
 EXIT_TITLE = "天気予報"
@@ -25,42 +26,69 @@ CHARSET_META = '<meta charset="utf-8">'
 # キーボードで最初に届く場所に置く「すぐ閉じる」。ふだんは画面の外にあり、Tab で来たときだけ出る（.skip）。
 EXIT_SKIP = f'<a class="skip" id="quickExitTop" href="{EXIT_URL}" rel="noreferrer" aria-describedby="konseki">すぐ閉じる（天気予報のページへ移る）</a>'
 
-EXIT_SCRIPT = f"""
+EXIT_SCRIPT = DISCLOSURE_SCRIPT + f"""
   // ページ内のリンク（#…）は、履歴を増やさずに移る。増えると「すぐ閉じる」で置き換わるのは最後の1件だけになり、
   // 「戻る」でこのページに戻れてしまう（2026-12-06 内部レビュー C-01）。ほかの処理が止めたクリックと、新しいタブで開く操作には触れない。
   // 畳んだ中（緊急の行 .urgent-fold など）が行き先のときは、開いてから移る。緊急の案内そのもの（#kinkyu）が行き先のときは、全部の行を開く。
   var reveal = function (t) {{
     for (var p = t; p; p = p.parentElement) {{ if (p.tagName === "DETAILS") p.open = true; }}
+    disclosureRows.forEach(function (row) {{ if (row.box === t || row.box.contains(t)) setDisclosure(row, true); }});
     if (t.id === "kinkyu") {{ var f = t.querySelectorAll("details.urgent-fold"); for (var i = 0; i < f.length; i++) f[i].open = true; }}
+  }};
+  // 行全体の囲みではなく、名前と状態を持つ操作部品に着地する。
+  var goTo = function (t) {{
+    reveal(t);
+    var focus = t;
+    if (t.id === "kinkyu") focus = t.querySelector(".urgent-hint") || t;
+    else if (t.tagName === "DETAILS") focus = t.querySelector("summary") || t;
+    else if (t.hasAttribute("data-disclosure")) focus = t.querySelector(".disclosure-toggle") || t.querySelector(".disclosure-heading") || t;
+    if (!focus.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(focus.tagName)) focus.setAttribute("tabindex", "-1");
+    focus.scrollIntoView({{ block: "start" }});
+    try {{ focus.focus({{ preventScroll: true }}); }} catch (e) {{ focus.focus(); }}
   }};
   // ほかのページから #… 付きで来たとき（例：トップの「…の相談先」→ #kinkyu、「今夜寝る場所がないときの案内」→ #nerubasho）も同じ。
   var fromHash = function () {{
     var id = ""; try {{ id = decodeURIComponent(location.hash.slice(1)); }} catch (e) {{}}
     var t = id ? document.getElementById(id) : null;
-    // 本文の押すと開く行（details.more。2026-12-07：分かれ道の説明を畳んだ）が行き先のときも、その行を開く。
-    if (!t || !(t.id === "kinkyu" || (t.closest && t.closest("details")))) return;
-    reveal(t);
-    t.scrollIntoView({{ block: "start" }});
+    if (!t || !(t.id === "kinkyu" || (t.closest && t.closest("details, [data-disclosure]")))) return;
+    goTo(t);
   }};
-  fromHash();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fromHash);
+  else fromHash();
+  // 初期フラグメントのブラウザ標準処理が、DOMContentLoaded 後に囲みへ
+  // 移動してフォーカスを body に戻す場合がある。利用者が既に別の部品に
+  // 移っていなければ、読み込み完了時に操作部品へ着地をそろえる。
+  window.addEventListener("load", function () {{ if (document.activeElement === document.body) fromHash(); }});
   window.addEventListener("hashchange", fromHash);
   // 印刷のときは、緊急の行と、本文の押すと開く行を全部開く（紙では押せないため）。
+  var printState = null;
   window.addEventListener("beforeprint", function () {{
-    var f = document.querySelectorAll("details.urgent-fold, main details.more, details.foot-more"); for (var i = 0; i < f.length; i++) f[i].open = true;
+    if (printState) return;
+    var f = Array.from(document.querySelectorAll("details.urgent-fold, main details.more, details.foot-more"));
+    printState = {{native: f.map(function (el) {{ return {{el: el, open: el.open}}; }}),
+      rows: disclosureRows.map(function (row) {{ return {{row: row, open: isOpen(row)}}; }})}};
+    f.forEach(function (el) {{ el.open = true; }});
+    disclosureRows.forEach(function (row) {{ setDisclosure(row, true); }});
+  }});
+  window.addEventListener("afterprint", function () {{
+    if (!printState) return;
+    printState.native.forEach(function (item) {{
+      if (!item.open && item.el.contains(document.activeElement)) item.el.querySelector("summary").focus();
+      item.el.open = item.open;
+    }});
+    printState.rows.forEach(function (item) {{ setDisclosure(item.row, item.open); }});
+    printState = null;
   }});
   document.addEventListener("click", function (ev) {{
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     var a = ev.target.closest && ev.target.closest('a[href^="#"]');
     if (!a || !history.replaceState) return;
-    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    var id; try {{ id = decodeURIComponent(a.getAttribute("href").slice(1)); }} catch (e) {{ return; }}
     var t = id ? document.getElementById(id) : null;
     if (!t) return;
     ev.preventDefault();
-    history.replaceState(history.state, "", "#" + id);
-    reveal(t);
-    if (!t.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName)) t.setAttribute("tabindex", "-1");
-    t.scrollIntoView({{ block: "start" }});
-    try {{ t.focus({{ preventScroll: true }}); }} catch (e) {{}}
+    history.replaceState(history.state, "", a.getAttribute("href"));
+    goTo(t);
   }});
   // すぐ閉じる：今のページの履歴を置き換えて天気予報のページへ移る（戻るボタンでこのページに戻りにくくする）。
   // 閲覧履歴そのものは消せないので、説明（#konseki）では消えると言わない。失敗しても、リンクとして必ず移る。
@@ -120,5 +148,5 @@ def with_exit(page: str) -> str:
     m = re.search(r"<body([^>]*)>", page)
     assert "class=" not in m.group(1), "すぐ閉じる：body に class がある"
     page = page[:m.start()] + f'<body class="has-exit-dock"{m.group(1)}>' + page[m.end():]
-    page = with_skip(with_referrer(page))
+    page = heading_disclosures(with_skip(with_referrer(page)))
     return page.replace("</body>", EXIT_DOCK + "\n" + EXIT_TAG + "\n</body>")

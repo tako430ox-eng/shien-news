@@ -3,6 +3,8 @@ import re
 import unittest
 from pathlib import Path
 
+from html_helpers import element
+
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ROOT / "pages"
 
@@ -35,8 +37,7 @@ class TestSeidoR1toR4(unittest.TestCase):
 
     def test_r3_foreign_not_shinsaseikyu_but_options(self):
         t = html("seikatsuhogo")
-        g = t[t.index('<details class="more" id="gaikoku">'):]
-        g = g[:g.index("</details>")]
+        g = element(t, "gaikoku").html
         self.assertIn("審査請求の対象にならない扱い", g)
         for must in ("理由を福祉事務所に聞いて", "法テラス", 'href="../gaikoku/"'):
             self.assertIn(must, g)
@@ -55,17 +56,15 @@ class TestKeiroF1toF3(unittest.TestCase):
     def test_f1_text_route_in_denwa(self):
         for p in ("korei", "shogai", "gaikoku"):
             t = html(p)
-            d = t[t.index('id="denwa"><summary><h2>'):]
+            d = element(t, "denwa").html
             d = d[:d.index("</ul>")]
             self.assertIn("頼める人もいないとき", d, p)
             self.assertIn("https://comarigoto.jp/", d, p)
         for p in ("korei", "shogai"):
-            d = html(p)
-            d = d[d.index('id="denwa"><summary><h2>'):]
+            d = element(html(p), "denwa").html
             self.assertIn("0120-773-776", d[:d.index("</ul>")], p)
             self.assertIn("sumakoma.mhlw.go.jp", d[:d.index("</ul>")], p)
-        g = html("gaikoku")
-        g = g[g.index('id="denwa"><summary><h2>'):]
+        g = element(html("gaikoku"), "denwa").html
         self.assertIn("comarigoto.jp/language.html", g[:g.index("</ul>")])
         self.assertIn("受付時間は、案内に書かれていません", g[:g.index("</ul>")])
 

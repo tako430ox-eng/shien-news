@@ -11,6 +11,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from html_helpers import Document, disclosure_parts, element
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import build  # noqa: E402
@@ -78,12 +80,23 @@ class TestSeikatsuhogo(unittest.TestCase):
     def test_worries_link_to_items(self):
         s = self.sec("shinpai")
         # 2026-12-07 本人の指示：選ぶと下の説明へ飛ぶ形をやめ、押すとその場で説明が開く行にした。id は行そのもの。行の2行目に要点。
-        links = re.findall(r'<details class="more" id="(\w+)"><summary><h3>[^<]+</h3><span class="more-key">[^<]+</span></summary><div class="more-body">', s)
+        rows = [n for n in Document(s).nodes if "data-disclosure" in n.attrs]
+        links = [n.attrs.get("id") for n in rows]
         self.assertEqual(links, ["hataraite", "mochiie", "kuruma", "sumai", "ikenai", "mibun", "shinzoku", "gaikoku"])  # 12/6 進めない理由：窓口に行けない・身分証や口座がない
-        self.assertEqual(s.count("<details"), 8)  # 畳んだ中に畳んだ欄を入れない
+        for row in rows:
+            ident = row.attrs["id"]
+            self.assertEqual(row.children[0].tag, "h3", ident)
+            self.assertTrue(row.children[0].has_class("disclosure-heading"), ident)
+            visible, body = disclosure_parts(s, ident)
+            key = element(s, ident + "-key")
+            self.assertTrue(key.has_class("more-key"), ident)
+            self.assertIn(key.html, visible, ident)
+            self.assertNotIn("<details", body, ident)
+            self.assertFalse(any("data-disclosure" in n.attrs for n in Document(body).nodes), ident)
+            # JSなしでの本文は見える。閉じた初期状態はブラウザ回帰テストで確かめる。
+            self.assertNotIn("hidden", row.attrs, ident)
         self.assertNotIn('class="links choices"', s)
-        self.assertNotIn(" open", "".join(re.findall(r"<details[^>]*>", s)))
-        self.assertIn("必要な書類がそろっていなくても、申請できます。</span>", s)
+        self.assertIn("必要な書類がそろっていなくても、申請できます。", disclosure_parts(s, "mibun")[0])
         # 扶養照会：照会しない例と、最後は福祉事務所が判断すること
         self.assertIn("10年程度", s)
         self.assertIn("最後に判断するのは福祉事務所", s)
@@ -105,12 +118,14 @@ class TestSeikatsuhogo(unittest.TestCase):
 
     def test_additional_payment_is_separate_from_new_application(self):
         t = self.text
-        start = t.index('<details class="more more-sec" id="tsuika">')
+        row_node = element(t, "tsuika")
+        self.assertIn("data-disclosure", row_node.attrs)
+        start = row_node.start
         self.assertLess(t.index('id="tomatta"'), start)
         self.assertLess(start, t.index('id="hoka"'))
         self.assertNotIn("追加給付", self.sec("kyou"))
-        row = t[start:t.index("</details>", start)]
-        self.assertIn("今は生活保護を受けていない人は、申出が要ります", row[:row.index("</summary>")])
+        row = row_node.html
+        self.assertIn("今は生活保護を受けていない人は、申出が要ります", disclosure_parts(t, "tsuika")[0])
         for required in ("2013年8月から2026年3月まで", "今は生活保護を受けていない世帯は、申出が要ります",
                          "2026年8月1日から2027年7月31日（土）", "当時生活保護を受けていた自治体", "当時の世帯主",
                          "それぞれの自治体", "必着", "消印有効", "取り寄せる前", 'href="tel:0120179445"', "詐欺を疑い",

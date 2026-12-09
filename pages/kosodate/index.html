@@ -29,7 +29,7 @@
  <p class="lead">ひとり親の手当、学校のお金の援助、養育費、働き方。いちばん近い場面を選ぶと、今日できる一歩と、窓口でそのまま言える文が出ます。</p>
 </header>
 <div class="urgent-folds" id="kinkyu">
-<p class="small urgent-hint">緊急のとき（押すと相談先が出ます）</p>
+<h2 class="small urgent-hint">緊急のとき（押すと相談先が出ます）</h2>
 <details class="urgent-fold" id="nerubasho"><summary><span class="fold-h">今夜寝る場所がない、今日の食べ物やお金がないとき</span></summary>
 <p>このページより先に、お住まいの地域の<b>福祉事務所</b>（生活保護の相談窓口）に電話して、「子どもと一緒に、今夜泊まる場所がありません」「子どもと一緒に、今日・明日の食べ物やお金がありません」のうち、当てはまることを伝えてください。<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/fukusijimusyo/index.html" rel="noopener">福祉事務所の一覧（厚生労働省）</a>　伝える文と、役所が閉まっている時間の相談先は、<a href="../seikatsuhi/#nerubasho">今夜寝る場所がないときの案内</a>と<a href="../seikatsuhi/#shokuhi">今日・明日の食べ物やお金がないときの案内</a>にあります。</p>
 </details>
@@ -90,15 +90,15 @@
 <div class="say"><p class="say-h">自立相談支援機関でそのまま言う文</p><p id="say_seikatsu">子どもを育てていて、毎月の生活費が足りません。子育て世帯が使える制度と、家計の相談をしたいです。</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_seikatsu">この文をコピー</button><span class="copy-msg" role="status"></span></p></div>
 <h3>続けて確かめること</h3><ul class="next-list"><li><h4>支払い・借金・食べ物</h4><p>税金や保険料、借金、今日の食べ物の相談先は<a href="../seikatsuhi/">生活費が足りないとき</a>にまとめています。</p></li><li><h4>学校のお金</h4><p>小学校・中学校の費用は<a href="#gakko">就学援助</a>を聞いてください。</p></li><li><h4>家計を立て直したいとき</h4><p><a href="../tatenaoshi/#kakei">家計を立て直したい（家計改善支援）</a>を見てください。</p></li></ul>
 </section>
-<details class="more more-sec" id="denwa"><summary><h2>電話や外出が難しいとき</h2><span class="more-key">子どもを連れて行けないときの聞き方、メールで相談できる窓口。</span></summary>
-<div class="more-body">
+<div class="more more-sec" id="denwa" data-disclosure><h2 class="disclosure-heading">電話や外出が難しいとき</h2><p class="more-key" id="denwa-key">子どもを連れて行けないときの聞き方、メールで相談できる窓口。</p>
+<div class="more-body" id="denwa-panel">
 <ul>
 <li>このページの「そのまま言う文」を、電話で読み上げるか、窓口で画面を見せてください。</li>
 <li>子どもを連れて窓口に行けないときは、電話で「子どもを連れて行くのが難しいです。電話か、ほかの方法で相談できますか」と聞いてかまいません（当サイトの判断です）。</li>
 <li>養育費・親子交流相談支援センターは、<a href="https://www.youikuhi-soudan.jp/" rel="noopener">メールでも相談</a>を受けています。1週間たっても返事がないときは、電話で問い合わせるよう案内されています（養育費・親子交流相談支援センター）。</li>
 <li>家族や友人に電話を頼めるときは、<a href="../sasaeru/denwa/">代わりに電話するときの手順（支える人へ）</a>を一緒に見てください。</li>
 </ul>
-</div></details>
+</div></div>
 <p class="small">このページは、福祉や法律の専門家の監修を受けたものではありません。こども家庭庁・文部科学省・厚生労働省などの資料を読んで、運営者がまとめたものです。受けられるかどうかと額は、それぞれの窓口が決めます。</p>
 
 <div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="#tool-h">場面を選び直す</a></div>
@@ -146,7 +146,8 @@
     status.textContent = "すべての場面の案内を出しました。";
   }
   function sectionOf(hash) {
-    var t = hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    var id = ""; try { id = hash && hash.length > 1 ? decodeURIComponent(hash.slice(1)) : ""; } catch (e) { return ""; }
+    var t = id ? document.getElementById(id) : null;
     var s = t && t.closest ? t.closest(".situation") : null;
     return s ? s.id : "";
   }
@@ -215,41 +216,105 @@
 <script>
 (function () {
   "use strict";
+  var disclosureRows = [];
+  // ページ内検索で畳んだ中の語が見つかるよう、対応するブラウザでは hidden="until-found" で閉じる
+  // （native details は検索で開く。その動きを保つ）。対応しないブラウザでは普通の hidden。
+  var untilFound = "onbeforematch" in document.documentElement;
+  var isOpen = function (row) { return row.button.getAttribute("aria-expanded") === "true"; };
+  var setDisclosure = function (row, open) {
+    if (!open && row.panel.contains(document.activeElement)) row.button.focus();
+    row.button.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) row.panel.removeAttribute("hidden");
+    else row.panel.setAttribute("hidden", untilFound ? "until-found" : "");
+  };
+  document.querySelectorAll("[data-disclosure]").forEach(function (box) {
+    var heading = box.querySelector(".disclosure-heading");
+    var panel = document.getElementById(box.id + "-panel");
+    if (!heading || !panel) return; // 初期化できない行は、本文を出したままにする。
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "disclosure-toggle";
+    button.id = box.id + "-toggle";
+    button.setAttribute("aria-controls", panel.id);
+    var key = document.getElementById(box.id + "-key");
+    if (key) button.setAttribute("aria-describedby", key.id);
+    while (heading.firstChild) button.appendChild(heading.firstChild);
+    heading.appendChild(button);
+    var row = {box: box, panel: panel, button: button};
+    button.addEventListener("click", function () { setDisclosure(row, !isOpen(row)); });
+    // 2行目の要点を押しても開閉する（これまでの行と同じ押せる広さ）。名前と状態を持つのはボタンだけ。
+    if (key) key.addEventListener("click", function () { if (!String(window.getSelection && window.getSelection())) setDisclosure(row, !isOpen(row)); });
+    // ページ内検索が畳んだ中の語を見つけたとき：ブラウザが開く前に、ボタンの状態をそろえる。
+    panel.addEventListener("beforematch", function () { setDisclosure(row, true); });
+    // 回答に応じて関連する説明を開くページも、同じ状態更新を使う。
+    box.addEventListener("disclosure-open", function () { setDisclosure(row, true); });
+    disclosureRows.push(row);
+    box.classList.add("disclosure-ready");
+    setDisclosure(row, false);
+  });
+
   // ページ内のリンク（#…）は、履歴を増やさずに移る。増えると「すぐ閉じる」で置き換わるのは最後の1件だけになり、
   // 「戻る」でこのページに戻れてしまう（2026-12-06 内部レビュー C-01）。ほかの処理が止めたクリックと、新しいタブで開く操作には触れない。
   // 畳んだ中（緊急の行 .urgent-fold など）が行き先のときは、開いてから移る。緊急の案内そのもの（#kinkyu）が行き先のときは、全部の行を開く。
   var reveal = function (t) {
     for (var p = t; p; p = p.parentElement) { if (p.tagName === "DETAILS") p.open = true; }
+    disclosureRows.forEach(function (row) { if (row.box === t || row.box.contains(t)) setDisclosure(row, true); });
     if (t.id === "kinkyu") { var f = t.querySelectorAll("details.urgent-fold"); for (var i = 0; i < f.length; i++) f[i].open = true; }
+  };
+  // 行全体の囲みではなく、名前と状態を持つ操作部品に着地する。
+  var goTo = function (t) {
+    reveal(t);
+    var focus = t;
+    if (t.id === "kinkyu") focus = t.querySelector(".urgent-hint") || t;
+    else if (t.tagName === "DETAILS") focus = t.querySelector("summary") || t;
+    else if (t.hasAttribute("data-disclosure")) focus = t.querySelector(".disclosure-toggle") || t.querySelector(".disclosure-heading") || t;
+    if (!focus.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(focus.tagName)) focus.setAttribute("tabindex", "-1");
+    focus.scrollIntoView({ block: "start" });
+    try { focus.focus({ preventScroll: true }); } catch (e) { focus.focus(); }
   };
   // ほかのページから #… 付きで来たとき（例：トップの「…の相談先」→ #kinkyu、「今夜寝る場所がないときの案内」→ #nerubasho）も同じ。
   var fromHash = function () {
     var id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     var t = id ? document.getElementById(id) : null;
-    // 本文の押すと開く行（details.more。2026-12-07：分かれ道の説明を畳んだ）が行き先のときも、その行を開く。
-    if (!t || !(t.id === "kinkyu" || (t.closest && t.closest("details")))) return;
-    reveal(t);
-    t.scrollIntoView({ block: "start" });
+    if (!t || !(t.id === "kinkyu" || (t.closest && t.closest("details, [data-disclosure]")))) return;
+    goTo(t);
   };
-  fromHash();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fromHash);
+  else fromHash();
+  // 初期フラグメントのブラウザ標準処理が、DOMContentLoaded 後に囲みへ
+  // 移動してフォーカスを body に戻す場合がある。利用者が既に別の部品に
+  // 移っていなければ、読み込み完了時に操作部品へ着地をそろえる。
+  window.addEventListener("load", function () { if (document.activeElement === document.body) fromHash(); });
   window.addEventListener("hashchange", fromHash);
   // 印刷のときは、緊急の行と、本文の押すと開く行を全部開く（紙では押せないため）。
+  var printState = null;
   window.addEventListener("beforeprint", function () {
-    var f = document.querySelectorAll("details.urgent-fold, main details.more, details.foot-more"); for (var i = 0; i < f.length; i++) f[i].open = true;
+    if (printState) return;
+    var f = Array.from(document.querySelectorAll("details.urgent-fold, main details.more, details.foot-more"));
+    printState = {native: f.map(function (el) { return {el: el, open: el.open}; }),
+      rows: disclosureRows.map(function (row) { return {row: row, open: isOpen(row)}; })};
+    f.forEach(function (el) { el.open = true; });
+    disclosureRows.forEach(function (row) { setDisclosure(row, true); });
+  });
+  window.addEventListener("afterprint", function () {
+    if (!printState) return;
+    printState.native.forEach(function (item) {
+      if (!item.open && item.el.contains(document.activeElement)) item.el.querySelector("summary").focus();
+      item.el.open = item.open;
+    });
+    printState.rows.forEach(function (item) { setDisclosure(item.row, item.open); });
+    printState = null;
   });
   document.addEventListener("click", function (ev) {
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     var a = ev.target.closest && ev.target.closest('a[href^="#"]');
     if (!a || !history.replaceState) return;
-    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    var id; try { id = decodeURIComponent(a.getAttribute("href").slice(1)); } catch (e) { return; }
     var t = id ? document.getElementById(id) : null;
     if (!t) return;
     ev.preventDefault();
-    history.replaceState(history.state, "", "#" + id);
-    reveal(t);
-    if (!t.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName)) t.setAttribute("tabindex", "-1");
-    t.scrollIntoView({ block: "start" });
-    try { t.focus({ preventScroll: true }); } catch (e) {}
+    history.replaceState(history.state, "", a.getAttribute("href"));
+    goTo(t);
   });
   // すぐ閉じる：今のページの履歴を置き換えて天気予報のページへ移る（戻るボタンでこのページに戻りにくくする）。
   // 閲覧履歴そのものは消せないので、説明（#konseki）では消えると言わない。失敗しても、リンクとして必ず移る。

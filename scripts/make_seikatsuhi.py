@@ -368,7 +368,8 @@ SCRIPT = r"""<script>
     status.textContent = "すべての困りごとの案内を出しました。";
   }
   function sectionOf(hash) {
-    var t = hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    var id = ""; try { id = hash && hash.length > 1 ? decodeURIComponent(hash.slice(1)) : ""; } catch (e) { return ""; }
+    var t = id ? document.getElementById(id) : null;
     var s = t && t.closest ? t.closest(".situation") : null;
     return s ? s.id : "";
   }

@@ -128,6 +128,11 @@ jobs:
         env:
           MULTITAB_ROOT: built-site
         run: node --test tests/quick_exit.browser.cjs
+      # 見出し・開閉状態は HTML の文字列だけでなく、公開するページの AX tree とキー操作で検査する。
+      - name: 公開するページで、折りたたみのアクセシビリティのテスト
+        env:
+          MULTITAB_ROOT: built-site
+        run: node --test tests/fold_accessibility.browser.cjs
 
   deploy:
     needs: [update, office-search-test]

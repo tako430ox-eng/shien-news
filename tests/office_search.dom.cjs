@@ -30,7 +30,7 @@ function page(clock = null) {
   const window = {addEventListener(type, fn) { (winHandlers[type] = winHandlers[type] || []).push(fn); }};
   // clock を渡すと、その時刻（関数で返す）をページの「今」にする。テストの途中で時計を進められる
   const D = clock ? class extends Date { constructor(...a) { super(...(a.length ? a : [clock()])); } static now() { return new Date(clock()).getTime(); } } : Date;
-  vm.runInNewContext(script.textContent, {window, document, location:{hash:''}, URLSearchParams, Date: D, Math, Array, String, console, setTimeout: fn => fn(), setInterval() {}});
+  vm.runInNewContext(script.textContent, {window, document, Event, location:{hash:''}, URLSearchParams, Date: D, Math, Array, String, console, setTimeout: fn => fn(), setInterval() {}});
   const id = k => document.getElementById(k);
   function fill(value) {
     id('city').value = value;

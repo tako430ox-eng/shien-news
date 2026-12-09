@@ -55,7 +55,11 @@
     if (t.scrollIntoView) t.scrollIntoView({ block: "nearest" });
   });
   // 同じページの中へ移るリンク（相談先の一覧など）を押したら閉じる
-  nav.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("a")) set(false); });
+  nav.addEventListener("click", function (ev) {
+    // 別タブで開く操作では、元のタブのメニューとフォーカスを保つ。
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    if (ev.target.closest && ev.target.closest("a")) set(false);
+  });
   // 「戻る」でこのページに戻ったとき、開いたままにしない
   window.addEventListener("pageshow", function () { set(false); });
 })();

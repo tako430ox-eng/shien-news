@@ -19,6 +19,8 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
+from html_helpers import Document, disclosure_parts, element, more_bodies, without_more_bodies
+
 ROOT = Path(__file__).resolve().parent.parent
 FX = ROOT / "tests" / "fixtures"
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -1868,13 +1870,18 @@ class TestShitsugyo(unittest.TestCase):
         import re
         text = self.pages["index.html"]
         main = text[text.index('<main id="main"'):text.index("</main>")]
-        more = r'(<details class="more"[^>]*>\s*<summary>.*?</summary>)(.*?)</details>'
-        folded = "".join(body for _, body in re.findall(more, main, re.S))
-        # 畳んでも見える所：畳んだ欄の外と、押せる行の文（summary）
-        outside = re.sub(more, r"\1", main, flags=re.S)
+        bodies = more_bodies(main)
+        folded = "".join(body.inner for body in bodies)
+        # 畳んでも見える所：畳んだ欄の外と、見出し・要点（native summaryも残す）
+        outside = without_more_bodies(main)
         self.assertIn("住所地を担当する支部に届く必要があります", folded)
-        self.assertRegex(outside, r'<details class="more" id="kenpo-company"><summary><h3>[^<]+</h3><span class="more-key">期限：国民健康保険の届出は原則14日以内。任意継続の申し出は退職日の翌日から20日以内（郵送は必着）です。</span></summary>')
-        self.assertNotIn("<details", "".join(re.findall(r'<details class="more"[^>]*>(.*?)</details>', main, re.S)), "畳んだ中に畳んだ欄")
+        company = element(main, "kenpo-company")
+        self.assertIn("data-disclosure", company.attrs)
+        self.assertEqual(company.children[0].tag, "h3")
+        self.assertIn("期限：国民健康保険の届出は原則14日以内。任意継続の申し出は退職日の翌日から20日以内（郵送は必着）です。", disclosure_parts(main, "kenpo-company")[0])
+        for body in bodies:
+            self.assertNotIn("<details", body.inner, "畳んだ中に畳んだ欄")
+            self.assertFalse(any("data-disclosure" in n.attrs for n in body.descendants()), "畳んだ中に畳んだ欄")
         for must in ("退職日の翌日から20日以内", "郵送は必着", "退職日の翌日から14日以内", "その場で署名しないでください",
                      "離職した日の翌日から1年", "不正受給", "払うのが難しいときは、早めに免除を申請できます"):
             self.assertIn(must, outside, f"「{must}」を畳んだ中に入れない")
@@ -1921,11 +1928,17 @@ class TestShitsugyo(unittest.TestCase):
         text = self.pages["index.html"]
         # 2026-12-07 本人の指示：行き先へ飛ぶリンクの一覧をやめ、押すとその場で説明が開く行にした。id は行そのものに付ける（外からの #… でその行が開く）。
         kenpo = text[text.index('<h2 id="kenpo">'):text.index('<h2 id="nenkin">')]
-        rows = re.findall(r'<details class="more" id="([\w-]+)"><summary><h3>', kenpo)
+        row_nodes = [n for n in Document(kenpo).nodes if "data-disclosure" in n.attrs]
+        rows = [n.attrs.get("id") for n in row_nodes]
         self.assertEqual(rows, ["kenpo-company", "kenpo-kokuho-fuyo", "fuyo-kyufu", "kenpo-kumiai", "kenpo-unknown"])  # 扶養と失業給付の注意は、扶養の人の行のすぐ次
         self.assertNotIn('<ul class="links">', kenpo)
-        self.assertNotIn(" open", "".join(re.findall(r"<details[^>]*>", kenpo)))  # 最初は全部閉じる
-        self.assertEqual(kenpo.count("<details"), 5, "畳んだ中に畳んだ欄を入れない")
+        for row in row_nodes:
+            self.assertEqual(row.children[0].tag, "h3", row.attrs.get("id"))
+            _, body = disclosure_parts(kenpo, row.attrs["id"])
+            self.assertNotIn("<details", body, "畳んだ中に畳んだ欄を入れない")
+            self.assertFalse(any("data-disclosure" in n.attrs for n in Document(body).nodes), "畳んだ中に畳んだ欄を入れない")
+        # JSなしでは本文が見える。JSで閉じる初期状態はブラウザ回帰テストで確かめる。
+        self.assertNotIn("<details", kenpo)
         self.assertIn('<h4 id="keigen">', kenpo)  # 保険料の軽減は、会社の健康保険だった人の行の中に開いたまま置く
         self.assertIn('href="#fuyo-kyufu">失業給付を受けるときの注意</a>', kenpo)
 
@@ -2002,7 +2015,9 @@ class TestSeikatsuhi(unittest.TestCase):
         # 選択肢の近くに「分からない」「電話や外出が難しい」を常に出す
         self.assertIn('data-pick="wakaranai">分からない・いくつも当てはまる', tool)
         self.assertIn('href="#denwa">電話や外出が難しいとき', tool)
-        self.assertIn('id="denwa"><summary><h2>', t)
+        denwa = element(t, "denwa")
+        self.assertIn("data-disclosure", denwa.attrs)
+        self.assertEqual(denwa.children[0].tag, "h2")
 
     def test_each_situation_has_today_and_say(self):
         for sid in ("shokuhi", "kounetsu", "tarinai", "shakkin", "wakaranai"):
