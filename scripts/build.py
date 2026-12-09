@@ -29,6 +29,7 @@ VERIFY_TOKEN = re.compile(r"[A-Za-z0-9_-]{10,100}")
 VERIFY_FILE = re.compile(r"google[0-9a-f]{8,32}\.html")
 # 感想のアンケート。pages/ のHTMLに置いた目印を、設定があれば案内に、なければ空に置き換える
 SURVEY_MARK = re.compile(r"<!--survey:([a-z]+)-->")
+COUNT_MARK = re.compile(r"<!--count:([a-z]+)-->")
 SURVEY_URL = re.compile(r"https://[A-Za-z0-9.-]+/[^\s\"'<>]*")
 SURVEY_ENTRY = re.compile(r"entry\.[0-9]{3,20}")
 # 家賃編の「最初に出る画面」を公開する HTML に書き込むスクリプト（node で動かす）。理由はスクリプトの先頭に書いた
@@ -73,6 +74,53 @@ def add_csp(text: str) -> str:
         return text
     meta = f'<meta http-equiv="Content-Security-Policy" content="{csp(script_hashes(text))}">'
     return text.replace(CHARSET_META, CHARSET_META + "\n" + meta, 1)
+
+
+# ---------------------------------------------------------------- 開かれた回数を数える（2026-12-09 本人の判断で入れられるようにした）
+# config/site.json の analytics.goatcounter_code が空のあいだは、何も入れない（説明の文も「入れていません」のまま）。
+# 書いてあるときだけ、全部のページに assets/count.js を足し、CSP の connect-src をその送り先1つだけに開け、説明の文を入れ替える。
+# 送るのは、ページの場所（アドレスの「?」「#」より前）と、どのサイトから来たか（サイトの名前まで）だけ。Cookie や端末への保存は使わない。
+GC_CODE = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+COUNT_JS = """// ページが開かれた回数を数える（GoatCounter）。scripts/build.py が作る。
+// 送るもの：ページの場所（「?」「#」より前）と、どのサイトから来たか（サイトの名前まで）。Cookie や端末への保存は使わない。
+(function () {
+  "use strict";
+  try {
+    if (location.hostname !== "__HOST__") return;  // 手元での確認や、写されたページでは数えない
+    if (navigator.doNotTrack === "1" || navigator.globalPrivacyControl === true) return;  // 追跡を断る設定の人は数えない
+    if (document.visibilityState === "prerender" || window !== window.parent || navigator.webdriver) return;
+    if (!navigator.sendBeacon) return;
+    var ref = "";
+    try {
+      if (document.referrer) {
+        var u = new URL(document.referrer);
+        if (u.hostname !== location.hostname) ref = u.origin + "/";
+      }
+    } catch (e) {}
+    var path = location.pathname.replace(/index\\.html$/, "");
+    navigator.sendBeacon("__ENDPOINT__?p=" + encodeURIComponent(path) + (ref ? "&r=" + encodeURIComponent(ref) : "") +
+      "&rnd=" + Math.random().toString(36).slice(2, 7));
+  } catch (e) {}
+})();
+"""
+
+
+def count_endpoint(cfg: dict) -> str:
+    """数える送り先（空なら数えない）。形が違う値は公開を止める。"""
+    code = ((cfg.get("analytics") or {}).get("goatcounter_code") or "").strip()
+    if not code:
+        return ""
+    if not GC_CODE.fullmatch(code):
+        raise ValueError("config/site.json の analytics.goatcounter_code は、GoatCounter のコード（英小文字・数字・ハイフン）だけを書いてください")
+    return f"https://{code}.goatcounter.com/count"
+
+
+def add_count(text: str, depth: int, endpoint: str) -> str:
+    """できあがったページに、数えるスクリプトと、その送り先だけを許す CSP を入れる。"""
+    m = CSP_META_RE.search(text)
+    assert m and m.group(0).count("connect-src 'none'") == 1 and text.count("</body>") == 1, "数える仕組み：CSP か </body> が見つからない"
+    text = text[:m.start()] + m.group(0).replace("connect-src 'none'", f"connect-src {endpoint}") + text[m.end():]
+    return text.replace("</body>", f'<script src="{"../" * depth}assets/count.js" defer></script>\n</body>')
 
 
 def check_exit(path: str, text: str) -> None:
@@ -399,6 +447,42 @@ class Site:
 """
 
     # ------------------------------------------------------------ 感想のアンケート
+    def count_text(self, name: str) -> str:
+        """数える仕組みの説明（目印 <!--count:…--> の場所に入る）。入れていない間と、入れている間で文を替える。"""
+        on = bool(count_endpoint(self.cfg))
+        if name == "short":   # はじめての方へ
+            if not on:
+                return "無料です。登録はいりません。広告もアクセス解析も入れていません。"
+            return ('無料です。登録はいりません。広告は入れていません。どのページが何回開かれたかだけを、Cookie を使わない方法で数えています'
+                    '（<a href="unei.html#kazu">数え方</a>）。')
+        if name == "unei":    # 運営者と連絡先「入力した内容について」の1行目
+            if not on:
+                return "入力内容を運営者へ送る機能はありません。アクセス解析や広告のプログラムも入れていません。"
+            return ('入力内容を運営者へ送る機能はありません。広告のプログラムも入れていません。'
+                    'どのページが何回開かれたかは数えています（<a href="#kazu">下の「ページが開かれた回数の数え方」</a>）。')
+        if name == "detail":  # 運営者と連絡先：何を、どこへ、何のために送るか
+            if not on:
+                return ""
+            host = urlsplit(count_endpoint(self.cfg)).netloc
+            return f"""<h2 id="kazu">ページが開かれた回数の数え方</h2>
+<p>どのページが役に立っているかを知り、直す順番を決めるために、ページが開かれた回数を数えています（2026年12月から）。だれが見たかは調べていません。</p>
+<ul>
+<li><b>送るもの</b>：開いたページの場所（たとえば「/shien-news/yachin/」。アドレスの「?」や「#」より後ろは送りません）と、ほかのサイトから来たときはそのサイトの名前（たとえば「www.google.com」）。この2つだけです。</li>
+<li><b>送らないもの</b>：選んだ内容、入力した内容、メモ、検索した言葉。</li>
+<li><b>送り先</b>：GoatCounter（アクセスを数えるサービス。運営はアイルランド、サーバーはフィンランドとドイツにあると説明されています。送り先のアドレスは {e(host)}）。</li>
+<li><b>GoatCounter の側で分かること</b>：接続のときにどのサイトにも届く情報（IPアドレス、ブラウザの種類）から、ブラウザとOSの種類、おおよその国や地域を集計します。同じ人が続けて見たときに1回と数えるため、IPアドレスなどから作った符号を最長8時間、メモリの中だけに置きます。IPアドレスそのものは保存しない、と GoatCounter は説明しています（<a href="https://www.goatcounter.com/privacy" rel="noopener">GoatCounter の説明（英語）</a>）。</li>
+<li><b>使っていないもの</b>：Cookie、端末への保存、広告、ほかのサイトをまたいで人を追う仕組み。</li>
+<li><b>数えられたくないとき</b>：ブラウザの「追跡しないよう求める」設定（Do Not Track や Global Privacy Control）をオンにしていると、送りません。広告やトラッキングを止める機能でも止まります。止めても、ページはそのまま使えます。</li>
+</ul>"""
+        if name == "about":   # 新着のしくみと出典
+            if not on:
+                return ("このページは利用する人の情報を集めていません。アクセス解析や広告のプログラムも入れていません。"
+                        "見出しに使っている書体（Zen Maru Gothic）もこのサイトの中に置いているので、ページを開いてもほかの会社のサーバーには接続しません（公開に使っている GitHub を除く）。")
+            return ('広告のプログラムは入れていません。どのページが何回開かれたかだけを、Cookie を使わない方法で数えています'
+                    '（<a href="unei.html#kazu">数え方</a>）。見出しに使っている書体（Zen Maru Gothic）はこのサイトの中に置いています。'
+                    'ページを開いたときに接続するのは、公開に使っている GitHub と、回数を数える GoatCounter だけです。')
+        raise ValueError(f"数える仕組みの説明：知らない目印 {name}")
+
     def survey(self) -> dict:
         """config/site.json の survey。url が空なら {}（どこにもアンケートを出さない）。形が違えば止める。"""
         sv = self.cfg.get("survey") or {}
@@ -869,7 +953,7 @@ class Site:
 <li><b>分野と種類は、見出しの言葉から機械的に付けています</b>。たとえば見出しに「審議会」があれば「検討中」に分けます。分け方が外れることもあります。</li>
 <li>「やさしい説明」や「もうすぐ締め切り」は、<b>人が公式ページを読んで確かめたものだけ</b>を、確かめた日と一緒に載せています。</li>
 <li>職員の採用、入札、議事録、記者会見など、暮らしの支援と関わりが薄いお知らせは除いています。</li>
-<li>このページは利用する人の情報を集めていません。アクセス解析や広告のプログラムも入れていません。見出しに使っている書体（Zen Maru Gothic）もこのサイトの中に置いているので、ページを開いてもほかの会社のサーバーには接続しません（公開に使っている GitHub を除く）。</li>{survey_li}
+<li>{self.count_text("about")}</li>{survey_li}
 </ul>
 <h2 id="share">このサイトを紹介する方へ</h2>
 <p>家賃・失業・生活費・病気やけが・生活保護の申請など、生活の困りごとについて、今日やること、相談先、窓口でそのまま使える言葉をまとめた無料の案内サイトです。身近な人を支える人向けのページもあります。登録は不要です。行政機関のサイトや相談窓口ではありません。</p>
@@ -934,6 +1018,7 @@ class Site:
                 text = f.read_text(encoding="utf-8")
                 if MENU_MARK in text:
                     text = text.replace(MENU_MARK, menu_html(depth, rel.as_posix()), 1)
+                text = COUNT_MARK.sub(lambda m: self.count_text(m.group(1)), text)
                 text = SURVEY_MARK.sub(lambda m: self.survey_unei() if m.group(1) == "unei" else self.survey_block(m.group(1), depth), text)
                 if rel.as_posix() == "yachin/index.html":
                     text = prerender_yachin(text)
@@ -990,6 +1075,10 @@ class Site:
                 raise ValueError("config/site.json の google_site_verification_file は google…….html というファイル名だけを書いてください")
             # Google が配る確認用ファイルと同じ中身（サイトマップには載せない）
             (out / vfile).write_text(f"google-site-verification: {vfile}", encoding="utf-8")
+        endpoint = count_endpoint(self.cfg)
+        if endpoint:
+            (out / "assets" / "count.js").write_text(
+                COUNT_JS.replace("__HOST__", urlsplit(base).netloc).replace("__ENDPOINT__", endpoint), encoding="utf-8")
         for f in out.rglob("*.html"):
             rel = f.relative_to(out)
             text = add_icons(f.read_text(encoding="utf-8"), len(rel.parts) - 1)
@@ -997,6 +1086,8 @@ class Site:
                 # ここで作ったページの中のスクリプト（すぐ閉じる）を、ハッシュで許す（pages/ から写したページは add_csp で済んでいる）
                 text = text.replace(CSP_META, f'<meta http-equiv="Content-Security-Policy" content="{csp(script_hashes(text))}">', 1)
                 check_exit(rel.as_posix(), text)
+                if endpoint:
+                    text = add_count(text, len(rel.parts) - 1, endpoint)
             f.write_text(text, encoding="utf-8")
         (out / ".nojekyll").write_text("", encoding="utf-8")
         save_json(out / "items.json", {"updated": self.store.get("updated"), "license_note": "見出しとリンクは各機関のホームページから（公共データ利用規約 第1.0版）", "items": self.items})

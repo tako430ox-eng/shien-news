@@ -166,7 +166,7 @@ class TestRent(unittest.TestCase):
     def test_quick_exit_explained_outside_bar(self):
         self.assertIn('id="quickExit" href="https://tenki.jp/" rel="noreferrer" aria-describedby="exitHelp"', YACHIN)
         help_ = YACHIN[YACHIN.index('id="exitHelp"'):YACHIN.index("</p>", YACHIN.index('id="exitHelp"'))]
-        for must in ("人に見られそうなとき", "天気予報", "閲覧履歴に残る"):
+        for must in ("危ない相手がそばに来たとき", "天気予報", "閲覧履歴に残る"):
             self.assertIn(must, help_)
         bar = YACHIN[YACHIN.index('<div class="exit-bar">'):YACHIN.index("</div></div>", YACHIN.index('<div class="exit-bar">'))]
         self.assertNotIn("閲覧履歴", bar)  # 長い説明は帯に入れない
