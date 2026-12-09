@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 
-HINT = '<p class="small urgent-hint">緊急のとき（押すと相談先が出ます）</p>'
+HINT = '<h2 class="small urgent-hint">緊急のとき（押すと相談先が出ます）</h2>'
 
 # 命の危険の行の2行目に出す、中身の種類（中にその相談先があるときだけ）。番号そのものは行に書かない。
 SUB_RULES = [

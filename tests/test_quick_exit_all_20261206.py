@@ -37,7 +37,9 @@ class TestQuickExitAll(unittest.TestCase):
                 self.assertNotIn("履歴を消します", t)
                 # スクリプトが動くときは、今のページの履歴を置き換える。ページ内のリンクは履歴を増やさない
                 self.assertEqual(t.count('window.location.replace("https://tenki.jp/")'), 1)
-                self.assertEqual(t.count('history.replaceState(history.state, "", "#" + id)'), 1)
+                # URLに残すのはリンクのhref（エスケープ表現を保持）。要素検索だけdecodeする。
+                self.assertEqual(t.count('history.replaceState(history.state, "", a.getAttribute("href"))'), 1)
+                self.assertNotIn("history.pushState", t)
 
     def test_no_double_bar(self):
         """家賃編とお酒・ギャンブルには、すでにある形だけ（新しい帯を重ねない）。"""

@@ -10,6 +10,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from html_helpers import element
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -77,7 +79,9 @@ class TestByouki(unittest.TestCase):
             self.assertIn(f'<section class="situation stack" id="{key}"', t)
         self.assertIn('data-pick="wakaranai">分からない・いくつも当てはまる', tool)
         self.assertIn('href="#denwa">', tool)
-        self.assertIn('id="denwa"><summary><h2>', t)
+        denwa = element(t, "denwa")
+        self.assertIn("data-disclosure", denwa.attrs)
+        self.assertEqual(denwa.children[0].tag, "h2")
 
     def test_each_situation_has_today_and_say(self):
         for sid in SITUATIONS:

@@ -3,6 +3,8 @@
 
 確かめること：畳んでも文・連絡先が減っていない、id は行に付いている、行の中に畳んだ欄がない、
 #… で来たとき・印刷の前に開く仕組み（EXIT_SCRIPT）がそのページにある、ページの下の無償の説明が行の中に残っている。
+見出しのある本文行は summary の外に見出しを置き、JavaScript が動かないときは全文を出す。
+ブラウザの役割・開閉状態とフォーカスは、別のブラウザ回帰テストで検査する。
 """
 import importlib
 import re
@@ -11,9 +13,12 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
+from html_helpers import Document, disclosure_parts, element, without_more_bodies
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import slim  # noqa: E402
+from disclosure import heading_disclosures  # noqa: E402
 
 MODULES = [p.stem for p in sorted((ROOT / "scripts").glob("make_*.py")) if "ROWS = " in p.read_text(encoding="utf-8")]
 
@@ -61,13 +66,43 @@ SAMPLE = """<main id="main" class="prose">
 class TestSlimUnit(unittest.TestCase):
     def test_fold_rows_keeps_text_and_moves_id(self):
         out = slim.fold_rows(SAMPLE, [("a", "一つ目"), ("b", "二つ目")], {"a": "要点"})
-        self.assertIn('<details class="more more-sec" id="a"><summary><h2>一つ目</h2><span class="more-key">要点</span></summary>', out)
-        self.assertIn('<details class="more more-sec" id="b"><summary><h2>二つ目の見出し</h2></summary>', out)
+        for ident, title in (("a", "一つ目"), ("b", "二つ目の見出し")):
+            row = element(out, ident)
+            self.assertEqual(row.tag, "div")
+            self.assertIn("data-disclosure", row.attrs)
+            self.assertTrue(row.has_class("more-sec"))
+            self.assertEqual(row.children[0].tag, "h2")
+            self.assertEqual(row.children[0].inner, title)
+            self.assertTrue(row.children[0].has_class("disclosure-heading"))
+            self.assertNotIn("<summary", row.html)
+        key = element(out, "a-key")
+        self.assertEqual(key.tag, "p")
+        self.assertTrue(key.has_class("more-key"))
+        self.assertEqual(key.inner, "要点")
         self.assertNotIn("row-end", out)
         self.assertEqual(text_of(out).replace("要点", ""), text_of(SAMPLE))
-        a = out[out.index('id="a"'):out.index('id="b"')]
-        self.assertIn("小見出し", a)  # 下の段の見出しは行の中に残る
-        self.assertNotIn("行に入れない文", out[out.index('id="b"'):out.index("</details>", out.index('id="b"'))])
+        self.assertIn("小見出し", disclosure_parts(out, "a")[1])  # 下の段の見出しは行の中に残る
+        self.assertNotIn("行に入れない文", disclosure_parts(out, "b")[1])
+
+    def test_visible_text_helper_keeps_the_full_nested_panel_boundary(self):
+        page = '<h2>見出し</h2><div class="more-body"><div>内側</div><p>本文の後半</p></div><p>常時表示</p>'
+        outside = without_more_bodies(page)
+        self.assertEqual(outside, '<h2>見出し</h2><p>常時表示</p>')
+
+    def test_existing_headed_rows_keep_all_content_and_native_disclosures(self):
+        body = '<div><p>内部の箱</p></div><p><a href="tel:188">188</a> 後半の説明</p>'
+        native = '<details class="more" id="native"><summary>補足<span class="more-key">期限</span></summary><div class="more-body">本文</div></details>'
+        page = ('<details class="more" id="first"><summary><h3>条件を<b>確かめる</b></h3>'
+                '<span class="more-key">14日以内</span></summary><div class="more-body">' + body + '</div></details>'
+                '<details class="more more-sec" id="second"><summary><h2>次の見出し</h2></summary><div class="more-body">次の本文</div></details>'
+                + native)
+        out = heading_disclosures(page)
+        self.assertEqual(text_of(out), text_of(page))
+        self.assertEqual(disclosure_parts(out, "first")[1], body)
+        self.assertEqual(disclosure_parts(out, "second")[1], "次の本文")
+        self.assertIn("14日以内", disclosure_parts(out, "first")[0])
+        self.assertIn(native, out)
+        self.assertEqual(heading_disclosures(out), out)
 
     def test_fold_rows_stops_on_missing_or_nested(self):
         with self.assertRaises(AssertionError):
@@ -77,6 +112,14 @@ class TestSlimUnit(unittest.TestCase):
             slim.fold_rows(nested, [("b", "二つ目")])
         with self.assertRaises(AssertionError):
             slim.fold_rows(SAMPLE, [("a", "一つ目")], {"b": "行のない要点"})
+
+    def test_heading_conversion_does_not_silently_skip_formatted_or_unsupported_rows(self):
+        page = '<details class="more" id="a"><summary>\n<h2>見出し</h2></summary><div class="more-body">本文</div></details>'
+        self.assertEqual(disclosure_parts(heading_disclosures(page), "a")[1], "本文")
+        with self.assertRaises(AssertionError):
+            heading_disclosures(page.replace('<h2>', '<h2 class="future-shape">'))
+        with self.assertRaises(AssertionError):
+            heading_disclosures(page + '<p id="a-panel">既存の行き先</p>')
 
     def test_fold_foot(self):
         out = slim.fold_foot(SAMPLE)
@@ -103,19 +146,28 @@ class TestSlimPages(unittest.TestCase):
             for rel, page in m.render().items():
                 rows, keys = rows_of(m, rel)
                 for hid, text in rows:
-                    row = re.search(rf'<details class="more(?: more-sec)?" id="{hid}"><summary><(h[234])>([^<]*)', page)
-                    self.assertTrue(row, (name, rel, hid))
-                    self.assertIn(text, row.group(2), (name, hid))
-                    body = page[row.end():page.index("</details>", row.end())]
+                    row = element(page, hid)
+                    self.assertIn("data-disclosure", row.attrs, (name, rel, hid))
+                    self.assertTrue(row.has_class("more"), (name, rel, hid))
+                    self.assertIn(row.children[0].tag, ("h2", "h3", "h4"), (name, hid))
+                    self.assertTrue(row.children[0].has_class("disclosure-heading"), (name, hid))
+                    self.assertIn(text, row.children[0].inner, (name, hid))
+                    visible, body = disclosure_parts(page, hid)
                     self.assertNotIn("<details", body, (name, hid))  # 行の中に畳んだ欄を入れない（C6）
+                    self.assertFalse(any("data-disclosure" in n.attrs for n in Document(body).nodes), (name, hid))
                     self.assertEqual(page.count(f'id="{hid}"'), 1, (name, hid))
                     # 緊急の案内は、ここで畳んだ行の中に入れない（C6。大見出しの下の緊急の行 C15 は別）
                     for urgent in ("今夜寝る場所がない", "今日・明日の食べ物", "今日の食べ物", "tel:110", "tel:119"):
                         self.assertNotIn(urgent, body, (name, hid, urgent))
                     if hid in keys:
-                        self.assertIn(f'<span class="more-key">{keys[hid]}</span>', page, (name, hid))
+                        key = element(page, hid + "-key")
+                        self.assertEqual(key.tag, "p", (name, hid))
+                        self.assertTrue(key.has_class("more-key"), (name, hid))
+                        self.assertEqual(key.inner, keys[hid], (name, hid))
+                        self.assertIn(key.html, visible, (name, hid))
                 # #… で来たとき・印刷の前に開く（quick_exit.py の EXIT_SCRIPT）
                 self.assertIn("main details.more", page, (name, rel))
+                self.assertIn("[data-disclosure]", page, (name, rel))
                 self.assertNotIn("row-end", page, (name, rel))
 
     def test_foot_keeps_free_note(self):
@@ -224,11 +276,9 @@ class TestSlimBody(unittest.TestCase):
         cls.y = (ROOT / "pages" / "yachin" / "index.html").read_text(encoding="utf-8")
 
     def row(self, text, id_):
-        m = re.search(r'<details class="[^"]*" id="%s">(.*?)</summary>(.*?)</details>' % id_, text, re.S)
-        self.assertTrue(m, id_)
-        return m.group(1), m.group(2)
+        return disclosure_parts(text, id_)
 
-    def test_shitsugyo_rows_show_deadlines_in_summary(self):
+    def test_shitsugyo_rows_show_deadlines_outside_panel(self):
         for id_, key, inside in (
             ("nenkin-1go", "退職日の翌日から14日以内", "マイナポータルからの電子申請"),
             ("nenkin-3go", "扶養に入った日から14日以内", "第3号被保険者の届出"),
@@ -243,10 +293,11 @@ class TestSlimBody(unittest.TestCase):
             self.assertIn(key, summary, id_)
             self.assertIn(inside, body, id_)
             self.assertNotIn("<details", body, "行の中に畳んだ欄を入れない")
+            self.assertFalse(any("data-disclosure" in n.attrs for n in Document(body).nodes), id_)
 
     def test_shitsugyo_keeps_must_read_lines_open(self):
         main = self.s[self.s.index('<main id="main"'):self.s.index("</main>")]
-        outside = re.sub(r'<div class="more-body">.*?</div></details>', "", main, flags=re.S)
+        outside = without_more_bodies(main)
         for must in ("その場で署名しないでください", "原則1か月", "失業している日が通算7日になるまで",
                      "払うのが難しいときは、早めに免除を申請できます", "不正受給", "離職した日の翌日から1年"):
             self.assertIn(must, outside, must)

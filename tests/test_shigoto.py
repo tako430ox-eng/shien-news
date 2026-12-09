@@ -10,6 +10,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from html_helpers import element, without_more_bodies
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -81,6 +83,7 @@ class TestShigoto(unittest.TestCase):
         self.assertEqual(k.count("2年の時効"), 1)
         self.assertIn("一般教育訓練の給付金は、申請期限を過ぎても", k)
         self.assertNotRegex(k, r'<details[^>]*>(?:(?!</details>).)*2週間前', "期限を畳んだ中に置かない")
+        self.assertIn("受講を始める日の原則2週間前まで", without_more_bodies(k), "期限を畳んだ中に置かない")
 
     def test_rest_and_no_conditions(self):
         """段階6の注意：仕事や学び直しを支援の条件にしない。休むことも選べる。"""
@@ -99,7 +102,9 @@ class TestShigoto(unittest.TestCase):
             self.assertIn(f'<section class="situation stack" id="{key}"', t)
         self.assertIn('href="#denwa">電話や外出が難しいとき', tool)
         self.assertIn('href="#memo">', tool)
-        self.assertIn('id="denwa"><summary><h2>', t)
+        denwa = element(t, "denwa")
+        self.assertIn("data-disclosure", denwa.attrs)
+        self.assertEqual(denwa.children[0].tag, "h2")
         self.assertIn('<h2 id="ato">', t)
 
     def test_each_situation_has_today_and_say(self):

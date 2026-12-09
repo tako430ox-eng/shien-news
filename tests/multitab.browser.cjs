@@ -24,7 +24,7 @@ before(async () => {
     throw new Error('テスト用の部品 playwright-core が入っていません。リポジトリの直下で `npm ci --ignore-scripts` を実行してから、もう一度走らせてください。（ページの不具合ではありません）');
   }
   try {
-    browser = await chromium.launch();
+    browser = await chromium.launch(process.env.CHROMIUM_EXECUTABLE_PATH ? {executablePath: process.env.CHROMIUM_EXECUTABLE_PATH} : {});
   } catch (first) {
     try {
       browser = await chromium.launch({channel: 'chrome'});
@@ -570,25 +570,32 @@ test('無料低額診療：服薬の案内から該当項目に移り、検索�
   }
 });
 // ---- 生活保護費の追加給付：緊急と新規申請には手を加えず、別の折りたたみにする ----
-test('追加給付：折りたたみと厚労省リンクは、スマホ幅でスクリプトなしでも使える', async () => {
+test('追加給付：スマホ幅で開閉でき、スクリプトなしでは本文と厚労省リンクを読める', async () => {
   for (const javaScriptEnabled of [true, false]) {
     const ctx = await browser.newContext({viewport: {width: 390, height: 844}, javaScriptEnabled});
     try {
       const p = await ctx.newPage();
       await p.goto(base + '/seikatsuhogo/');
-      const row = p.locator('details#tsuika');
+      const row = p.locator('#tsuika[data-disclosure]');
       assert.equal(await row.count(), 1, '追加給付は新規申請とは別の行');
-      assert.equal(await row.locator('.more-body').isVisible(), false);
       assert.ok(await p.locator('#kyou').isVisible());
       assert.ok(await p.locator('#kinkyu').isVisible());
-      await row.locator('summary').click();
+      if (javaScriptEnabled) {
+        assert.equal(await row.locator('.more-body').isVisible(), false);
+        await row.getByRole('button').click();
+        assert.equal(await row.getByRole('button').getAttribute('aria-expanded'), 'true');
+      } else {
+        assert.equal(await row.getByRole('button').count(), 0, '動かないボタンを残さない');
+        assert.equal(await row.getByRole('heading', {level: 2}).count(), 1);
+      }
       assert.ok(await row.locator('.more-body').isVisible());
       assert.equal(await row.locator('a[href="https://www.mhlw.go.jp/stf/newpage_75020.html"]').count(), 1);
       assert.equal(await row.locator('a[href="tel:0120179445"]').isVisible(), true);
       if (javaScriptEnabled) {
         await p.goto(base + '/seikatsuhogo/#tsuika');
         await p.reload();
-        await p.waitForFunction(() => document.getElementById('tsuika').open);
+        await p.waitForFunction(() => document.getElementById('tsuika-toggle').getAttribute('aria-expanded') === 'true');
+        assert.ok(await row.getByRole('button').evaluate(el => document.activeElement === el));
       }
     } finally {
       await ctx.close();

@@ -942,7 +942,14 @@ SCRIPT = r"""<script>
     if (a.kenpo === "company") ids.push("kenpo-company");
     if (a.kenpo === "kokuho" || a.kenpo === "family") ids.push("kenpo-kokuho-fuyo");
     if (a.kenpo === "unknown") ids.push("kenpo-unknown");
-    ids.forEach(function (id) { var d = $(id); d = d && d.closest ? d.closest("details") : null; if (d) d.open = true; });
+    ids.forEach(function (id) {
+      var d = $(id);
+      d = d && d.closest ? d.closest("details, [data-disclosure]") : null;
+      if (!d) return;
+      if (d.tagName === "DETAILS") d.open = true;
+      // 見出し付きの行は共通部品に開くよう伝える。状態・フォーカスの管理をここで重ねない。
+      else d.dispatchEvent(new Event("disclosure-open"));
+    });
   }
 
   // 答えた直後に、その質問のすぐ下へ「今日やること」の名前と、結果へ移るリンクを出す（2026-12-03 第3版のデザイン試作から）。
@@ -994,13 +1001,8 @@ SCRIPT = r"""<script>
   });
   if (location.hash) openTarget();
 
-  // 印刷するときは、畳んだ欄を全部開いて出し、終わったら元に戻す
-  window.addEventListener("beforeprint", function () {
-    Array.prototype.forEach.call(document.querySelectorAll("main details.more"), function (d) { d.setAttribute("data-was", d.open ? "1" : ""); d.open = true; });
-  });
-  window.addEventListener("afterprint", function () {
-    Array.prototype.forEach.call(document.querySelectorAll("main details[data-was]"), function (d) { d.open = d.getAttribute("data-was") === "1"; d.removeAttribute("data-was"); });
-  });
+  // 本文の折りたたみの印刷・状態復元は quick_exit.py の共通部品に任せる。
+  // ここでも開くと、共通部品が「元から開いていた」と記録してしまう。
   $("leave").addEventListener("input", function (ev) { render(); showFeedback(ev); });
   $("city").addEventListener("input", function (ev) { render(); showFeedback(ev); });
   // ページを開いたまま日付が変わったら（夜をまたいだ、翌日に画面に戻った）、残りの日数と「今日やること」を出し直す。

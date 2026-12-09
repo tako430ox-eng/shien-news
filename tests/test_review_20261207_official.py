@@ -2,6 +2,8 @@
 import unittest
 from pathlib import Path
 
+from html_helpers import element
+
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ROOT / "pages"
 
@@ -18,8 +20,7 @@ def section(t, sid, end="</section>"):
 class TestOfficialSources20261207(unittest.TestCase):
     def test_4_foreign_appeal_is_split_by_kind_of_decision(self):
         t = html("seikatsuhogo")
-        g = t[t.index('<details class="more" id="gaikoku">'):]
-        g = g[:g.index("</details>")]
+        g = element(t, "gaikoku").html
         self.assertIn("決定の種類で分かれます", g)
         self.assertIn("審査請求の対象にならない扱い", g)       # 措置としての保護の決定
         self.assertIn("生活保護法による保護を申請して却下されたとき", g)

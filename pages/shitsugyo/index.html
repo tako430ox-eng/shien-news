@@ -29,7 +29,7 @@
  <p class="lead">健康保険と年金の手続きには、退職日の翌日から14日・20日という期限があります。質問に答えると、あなたの場合の手順と期限の日付が出ます。</p>
 </header>
 <div class="urgent-folds" id="kinkyu">
-<p class="small urgent-hint">緊急のとき（押すと相談先が出ます）</p>
+<h2 class="small urgent-hint">緊急のとき（押すと相談先が出ます）</h2>
 <details class="urgent-fold"><summary><span class="fold-h">今夜寝る場所がない、今日食べるものやお金がないとき</span></summary>
 <p>この先の手続きより先に、お住まいの地域の<b>福祉事務所</b>（生活保護の相談窓口）へ。住むところがない場合は、今いる場所の近くの福祉事務所に相談・申請できます（厚生労働省）。</p>
 <ul>
@@ -114,7 +114,8 @@
 
 <h2 id="kenpo">1. 健康保険の加入先を決める（期限：14日・20日）</h2>
 <p>会社の健康保険は、退職日の翌日に使えなくなります。辞める前の健康保険によって、することが変わります。当てはまるものを押すと、説明が開きます。</p>
-<details class="more" id="kenpo-company"><summary><h3>会社の健康保険（協会けんぽ・健康保険組合）だった人：3つから加入先を選ぶ</h3><span class="more-key">期限：国民健康保険の届出は原則14日以内。任意継続の申し出は退職日の翌日から20日以内（郵送は必着）です。</span></summary><div class="more-body">
+<div class="more" id="kenpo-company" data-disclosure><h3 class="disclosure-heading">会社の健康保険（協会けんぽ・健康保険組合）だった人：3つから加入先を選ぶ</h3><p class="more-key" id="kenpo-company-key">期限：国民健康保険の届出は原則14日以内。任意継続の申し出は退職日の翌日から20日以内（郵送は必着）です。</p>
+<div class="more-body" id="kenpo-company-panel">
 <p>次の会社の健康保険にすぐ入らないときは、次の3つから選んで入り直します。毎月の保険料や条件を比べて選んでください（協会けんぽ）。</p>
 <div class="options">
 <section class="option" aria-labelledby="opt-kokuho">
@@ -158,34 +159,42 @@
 <li>離職の時に65歳未満の人が対象で、申請が必要です。ハローワークで受け取る「雇用保険受給資格者証」か「雇用保険受給資格通知」の、離職理由のコードで判断されます（さいたま市の例）。</li>
 </ul>
 <p>このため、国民健康保険と任意継続のどちらが安いかは、この軽減を入れて比べないと分かりません。役所の国民健康保険の窓口で、<b>軽減を入れた保険料を聞いてから選ぶ</b>のがよいと考えます（当サイトの判断です）。</p>
-</div></details>
-<details class="more" id="kenpo-kokuho-fuyo"><summary><h3>もともと市区町村の国民健康保険の人・家族の扶養に入っている人</h3><span class="more-key">健康保険の切り替えは要りません。年金の手続きは、別に要る場合があります。</span></summary><div class="more-body">
+</div></div>
+<div class="more" id="kenpo-kokuho-fuyo" data-disclosure><h3 class="disclosure-heading">もともと市区町村の国民健康保険の人・家族の扶養に入っている人</h3><p class="more-key" id="kenpo-kokuho-fuyo-key">健康保険の切り替えは要りません。年金の手続きは、別に要る場合があります。</p>
+<div class="more-body" id="kenpo-kokuho-fuyo-panel">
 <p>健康保険の切り替えの手続きは要りません。ただし、<b>年金は健康保険とは別</b>です。辞める前に厚生年金に入っていた人（国民健康保険組合と厚生年金だった人など）は、<a href="#nenkin">年金の手続き</a>が要ります。扶養に入っている人が失業給付を受けるときは、すぐ下の<a href="#fuyo-kyufu">失業給付を受けるときの注意</a>を見てください。</p>
-</div></details>
-<details class="more" id="fuyo-kyufu"><summary><h3>家族の扶養に入っている人・これから入る人が、失業給付を受けるとき</h3><span class="more-key">失業給付の日額によっては、扶養から外れる届出が必要です。</span></summary><div class="more-body">
+</div></div>
+<div class="more" id="fuyo-kyufu" data-disclosure><h3 class="disclosure-heading">家族の扶養に入っている人・これから入る人が、失業給付を受けるとき</h3><p class="more-key" id="fuyo-kyufu-key">失業給付の日額によっては、扶養から外れる届出が必要です。</p>
+<div class="more-body" id="fuyo-kyufu-panel">
 <p>扶養に入れるかの収入には失業給付も含まれ、基本手当の日額によっては、受け取り始めるときに<b>扶養から外れる届出</b>が必要です（日本年金機構）。日額は、ハローワークで受け取る受給資格者証で分かります。分かったら、受け取り始める前に家族の勤め先（健康保険）に伝えて確かめてください。基準の額は年齢などで違います。</p>
-</div></details>
-<details class="more" id="kenpo-kumiai"><summary><h3>勤め先の国民健康保険組合（建設国保など）に入っていた人</h3></summary><div class="more-body">
+</div></div>
+<div class="more" id="kenpo-kumiai" data-disclosure><h3 class="disclosure-heading">勤め先の国民健康保険組合（建設国保など）に入っていた人</h3>
+<div class="more-body" id="kenpo-kumiai-panel">
 <p>退職したあとの扱いを組合に確かめてください。</p>
-</div></details>
-<details class="more" id="kenpo-unknown"><summary><h3>どの保険だったか分からない人</h3></summary><div class="more-body">
+</div></div>
+<div class="more" id="kenpo-unknown" data-disclosure><h3 class="disclosure-heading">どの保険だったか分からない人</h3>
+<div class="more-body" id="kenpo-unknown-panel">
 <p>保険証や資格確認書に書かれた保険の名前を見るか、会社に聞いてください。</p>
-</div></details>
+</div></div>
 
 <h2 id="nenkin">2. 年金の手続きと、保険料の免除（切り替えは14日以内）</h2>
 <p>年金は、健康保険とは別の手続きです。会社の厚生年金に入っていた20歳以上60歳未満の人は、辞めたあとの行き先で手続きが変わります（日本年金機構）。</p>
-<details class="more" id="nenkin-1go"><summary><h3>次の会社にすぐ入らない人：国民年金に切り替える</h3><span class="more-key">期限：退職日の翌日から14日以内に、住んでいる市区町村の役所へ。</span></summary><div class="more-body">
+<div class="more" id="nenkin-1go" data-disclosure><h3 class="disclosure-heading">次の会社にすぐ入らない人：国民年金に切り替える</h3><p class="more-key" id="nenkin-1go-key">期限：退職日の翌日から14日以内に、住んでいる市区町村の役所へ。</p>
+<div class="more-body" id="nenkin-1go-panel">
 <p>国民年金（第1号被保険者）に切り替えます。届け出る先は住んでいる市区町村の役所で、期限は<b>退職日の翌日から14日以内</b>です。離職票など、辞めた日が分かる書類が必要な場合があります。14日目が役所の休みと重なるときは、期限と届け出方法を市区町村に確かめてください。<a href="https://www.nenkin.go.jp/denshibenri_kojin/denshibenri_kojin/shinsei_kojin.html" rel="noopener">マイナポータルからの電子申請</a>もできます。</p>
-</div></details>
-<details class="more" id="nenkin-3go"><summary><h3>会社員や公務員の配偶者の扶養に入る人</h3><span class="more-key">期限：扶養に入った日から14日以内に、配偶者の勤め先へ。</span></summary><div class="more-body">
+</div></div>
+<div class="more" id="nenkin-3go" data-disclosure><h3 class="disclosure-heading">会社員や公務員の配偶者の扶養に入る人</h3><p class="more-key" id="nenkin-3go-key">期限：扶養に入った日から14日以内に、配偶者の勤め先へ。</p>
+<div class="more-body" id="nenkin-3go-panel">
 <p>第3号被保険者の届出を、配偶者の勤め先を通して出します。扶養に入った日から14日以内です（日本年金機構）。</p>
-</div></details>
-<details class="more" id="nenkin-tsugi"><summary><h3>次の会社の厚生年金に入る人</h3><span class="more-key">入るまでに間が空くときは、その間の手続きが要ります。</span></summary><div class="more-body">
+</div></div>
+<div class="more" id="nenkin-tsugi" data-disclosure><h3 class="disclosure-heading">次の会社の厚生年金に入る人</h3><p class="more-key" id="nenkin-tsugi-key">入るまでに間が空くときは、その間の手続きが要ります。</p>
+<div class="more-body" id="nenkin-tsugi-panel">
 <p>入るまでに間が空くときは、その間について国民年金の手続きが要ります（日本年金機構）。</p>
-</div></details>
-<details class="more" id="nenkin-haigusha"><summary><h3>あなたの扶養に入っていた配偶者がいる人</h3><span class="more-key">配偶者も、国民年金の手続きが必要です。</span></summary><div class="more-body">
+</div></div>
+<div class="more" id="nenkin-haigusha" data-disclosure><h3 class="disclosure-heading">あなたの扶養に入っていた配偶者がいる人</h3><p class="more-key" id="nenkin-haigusha-key">配偶者も、国民年金の手続きが必要です。</p>
+<div class="more-body" id="nenkin-haigusha-panel">
 <p>あなたの扶養に入っていた配偶者も、あなたが辞めると、国民年金（第1号）の手続きが必要です（日本年金機構）。</p>
-</div></details>
+</div></div>
 <details class="more" id="menjo"><summary>保険料が払えないときは、免除を申請する（期限は14日とは別）<span class="more-key">過去の分は、原則、納付期限から2年以内。世帯主と配偶者の所得も審査されます。納付猶予は50歳未満の人が対象。一部免除は、減額後の保険料を納めないと無効になります。</span></summary><div class="more-body">
 <ul>
 <li>失業・倒産などが確認できると、<b>失業した人の前年の所得を除いて</b>審査する特例があります（日本年金機構）。</li>
@@ -208,9 +217,10 @@
 <li>倒産・解雇などで辞めた人や、契約の更新を望んだのに更新されなかった人などは、辞める前の1年間に通算6か月以上あればよいこと。</li>
 <li>働く意思と能力があり、仕事を探していること。</li>
 </ul>
-<details class="more" id="hw-65"><summary><h3>65歳以上の人：高年齢求職者給付金</h3><span class="more-key">基本手当とは、受け取り方と条件が違います。</span></summary><div class="more-body">
+<div class="more" id="hw-65" data-disclosure><h3 class="disclosure-heading">65歳以上の人：高年齢求職者給付金</h3><p class="more-key" id="hw-65-key">基本手当とは、受け取り方と条件が違います。</p>
+<div class="more-body" id="hw-65-panel">
 <p>65歳以上で雇用保険に入っていた人（高年齢被保険者）は、基本手当ではなく<b>高年齢求職者給付金</b>の対象です。基本手当の30日分か50日分を受け取る仕組みで、条件も違います（離職前1年間に、入っていた期間が通算6か月以上など）。ハローワークで確かめてください（ハローワーク）。</p>
-</div></details>
+</div></div>
 <h3>手続きの順番</h3>
 <ol>
 <li>会社から「離職票」（-1と-2）が届きます。届かないとき、会社と連絡が取れないときは、会社に聞くだけで待たずに、住んでいる地域のハローワークに問い合わせてください（ハローワーク）。離職票がなくても先に進められる手続きがないかも、聞いてみてください。</li>
@@ -251,14 +261,14 @@
 <li>受け取っている間に、アルバイト・パート・試用期間などで働いたり、内職や手伝いをしたりしたときは、必ず失業認定申告書で申告してください。申告しないと不正受給になり、支給が止まり、厳しい処分があります（ハローワーク）。</li>
 </ul>
 
-<details class="more" id="hatarakenai"><summary><h3>病気・けが・出産・育児などで、すぐ働けないとき</h3><span class="more-key">働けない状態が30日以上続いたら、受け取れる期間を延ばす手続きをします。</span></summary>
-<div class="more-body">
+<div class="more" id="hatarakenai" data-disclosure><h3 class="disclosure-heading">病気・けが・出産・育児などで、すぐ働けないとき</h3><p class="more-key" id="hatarakenai-key">働けない状態が30日以上続いたら、受け取れる期間を延ばす手続きをします。</p>
+<div class="more-body" id="hatarakenai-panel">
 <ul>
 <li>失業給付は、働ける状態で仕事を探していることが条件です。すぐ働けないときは、受け取れる期間を延ばす手続き（受給期間の延長）をハローワークでします。働けない状態が30日以上続いたら、早めに申請します。郵送や代理（委任状が必要）でもできます（東京労働局）。</li>
 <li>病気やけがで辞めた人は、会社の健康保険から<b>傷病手当金</b>を、退職後も続けて受け取れる場合があります。条件は、退職日までに続けて1年以上入っていたことと、退職日に傷病手当金を受けているか、受けられる状態だったことです（協会けんぽ）。加入していた協会けんぽの支部か健康保険組合に確かめてください。</li>
 <li>医療費が払えないとき、長く働けず障害年金を考えるときは、<a href="../byouki/">病気やけがで働けないとき</a>で、今日することと言う文を出せます。</li>
 </ul>
-</div></details>
+</div></div>
 <details class="more" id="kyushoku"><summary>雇用保険に入っていなかった人・受け取りが終わった人：求職者支援制度（受講料が無料の職業訓練）<span class="more-key">テキスト代は自己負担。月10万円の給付金には、収入・資産・出席などの条件があります。給付金の条件に当たらなくても、無料の訓練は受けられます。</span></summary><div class="more-body">
 <p>雇用保険の失業給付を受けられない人は、<b>受講料が無料の職業訓練</b>（求職者支援訓練）を受けられる場合があります。<b>テキスト代は自己負担</b>です（厚生労働省）。</p>
 <ul>
@@ -287,12 +297,14 @@
 <ul>
 <li>会社から渡された退職届や合意書に、<b>その場で署名しないでください</b>。持ち帰って考えたいと伝えてかまいません。いつ・誰が・何と言ったかを、その日のうちにメモしておきます（当サイトの判断です）。</li>
 </ul>
-<details class="more" id="notyet-kaiko"><summary><h3>解雇すると言われたとき</h3><span class="more-key">会社は少なくとも30日前に予告するか、解雇予告手当を払う決まりです（例外あり）。</span></summary><div class="more-body">
+<div class="more" id="notyet-kaiko" data-disclosure><h3 class="disclosure-heading">解雇すると言われたとき</h3><p class="more-key" id="notyet-kaiko-key">会社は少なくとも30日前に予告するか、解雇予告手当を払う決まりです（例外あり）。</p>
+<div class="more-body" id="notyet-kaiko-panel">
 <p>解雇するとき、会社は少なくとも30日前に予告しなければなりません。予告がないときは、30日分以上の平均賃金（解雇予告手当）を受け取る権利があります。日数が足りない予告なら、足りない日数分です。例外もあります（厚生労働省）。</p>
-</div></details>
-<details class="more" id="notyet-soudan"><summary><h3>無料で相談できる所：総合労働相談コーナー</h3><span class="more-key">予約は不要。面談か電話で相談できます。</span></summary><div class="more-body">
+</div></div>
+<div class="more" id="notyet-soudan" data-disclosure><h3 class="disclosure-heading">無料で相談できる所：総合労働相談コーナー</h3><p class="more-key" id="notyet-soudan-key">予約は不要。面談か電話で相談できます。</p>
+<div class="more-body" id="notyet-soudan-panel">
 <p>都道府県の労働局などにある<b>総合労働相談コーナー</b>は、解雇・雇止め・いじめ・嫌がらせなど、働くことのあらゆる相談を受けています。予約は不要で、無料です。面談か電話で相談でき、必要なら労働基準監督署などにつないでくれます（厚生労働省）。近くのコーナーと電話番号は、<a href="https://www.mhlw.go.jp/general/seido/chihou/kaiketu/soudan.html" rel="noopener">総合労働相談コーナーの一覧（厚生労働省）</a>で探せます。</p>
-</div></details>
+</div></div>
 
 <h2 id="money">5. お金が足りないとき</h2>
 <p>困りごとに合わせて、次の4つがあります。どれに当たるか分からないときは、まず自立相談支援機関に相談してください。今日・明日の食べ物やお金もないときは、それより先に福祉事務所へ（<a href="../seikatsuhi/#shokuhi">今日・明日の食べ物やお金がないとき</a>）。</p>
@@ -328,15 +340,15 @@
 
 <h2 id="tomatta">6. 手続きのあとで止まったとき</h2>
 <p>手続きをしたあとや、相談を始める前に先に進めなくなったときの、次の一歩です。</p>
-<details class="more" id="tomatta-renraku"><summary><h3>振り込みや結果の連絡が来ない</h3></summary>
-<div class="more-body">
+<div class="more" id="tomatta-renraku" data-disclosure><h3 class="disclosure-heading">振り込みや結果の連絡が来ない</h3>
+<div class="more-body" id="tomatta-renraku-panel">
 <ul>
 <li>失業給付は、失業の認定の日から通常5営業日で振り込まれます（ハローワーク）。過ぎても入らないときは、ハローワークに問い合わせてください。</li>
 <li>ほかの手続きは、窓口に「〇月〇日に〇〇を申請しました。結果はいつごろ出ますか」と聞きます。答えと担当の人の名前をメモします。</li>
 </ul>
-</div></details>
-<details class="more" id="tomatta-kettei"><summary><h3>「支給しない」などの決定の通知が届いた</h3><span class="more-key">不服の申し立て（審査請求）は、決定を知った日の翌日から原則3か月以内です。</span></summary>
-<div class="more-body">
+</div></div>
+<div class="more" id="tomatta-kettei" data-disclosure><h3 class="disclosure-heading">「支給しない」などの決定の通知が届いた</h3><p class="more-key" id="tomatta-kettei-key">不服の申し立て（審査請求）は、決定を知った日の翌日から原則3か月以内です。</p>
+<div class="more-body" id="tomatta-kettei-panel">
 <ul>
 <li>通知は捨てずにしまっておき、届いた日をメモします。理由が分からないときは、決定した窓口に聞いてかまいません。</li>
 <li><b>雇用保険（失業給付など）の決定</b>に不服があるときは、都道府県労働局の雇用保険審査官に審査請求ができます。期限は、決定を知った日の翌日から<b>3か月以内</b>です。ハローワークを通じて申し出ることもできます（厚生労働省）。正当な理由で期限までに出せなかったことを示せたときは、過ぎても認められる例外があります（労働保険審査官及び労働保険審査会法第8条）。</li>
@@ -344,28 +356,28 @@
 <li>ほかの決定は、通知の終わりのほうに、不服があるときの申し立て先と期限が書かれていないか見てください。不服を申し立てられる決定のときは、それを知らせることになっています（総務省）。行政不服審査法による審査請求の期限は、原則、知った日の翌日から3か月で、決定の日の翌日から1年を過ぎるとできなくなります。正当な理由があるときは例外があります（総務省）。</li>
 <li>期限を過ぎてしまっても、自分で「もう無理」と決めずに、通知に書かれた申し立て先に事情を伝えて確かめてください。</li>
 </ul>
-</div></details>
-<details class="more" id="tomatta-shorui"><summary><h3>書類がそろわない</h3></summary>
-<div class="more-body">
+</div></div>
+<div class="more" id="tomatta-shorui" data-disclosure><h3 class="disclosure-heading">書類がそろわない</h3>
+<div class="more-body" id="tomatta-shorui-panel">
 <ul>
 <li>離職票が届かないときは、待たずにハローワークに問い合わせます（<a href="#hellowork">3. ハローワークで失業給付</a>）。</li>
 <li>ほかの書類も、窓口に「どの書類が、なぜそろえられないか」を伝えて、代わりになるものがないか聞きます。出す期限があるときは、期限の前に連絡して事情を伝えます。</li>
 </ul>
-</div></details>
-<details class="more" id="tomatta-denwa"><summary><h3>まだ相談できていない・電話や外出が難しい</h3></summary>
-<div class="more-body">
+</div></div>
+<div class="more" id="tomatta-denwa" data-disclosure><h3 class="disclosure-heading">まだ相談できていない・電話や外出が難しい</h3>
+<div class="more-body" id="tomatta-denwa-panel">
 <ul>
 <li>電話がこわいときは、下の<a href="#say">窓口でそのまま言える文</a>を読み上げるか、窓口で画面を見せてください。家族や友人に隣にいてもらう、了解のうえで代わりにかけてもらう方法もあります（<a href="../sasaeru/denwa/">代わりに電話するときの手順</a>）。</li>
 <li>電話も外出も難しく、頼める人もいないときは、厚生労働省の「すまこま。」に、メールのフォームで相談を始める方法もあります。困りごとの整理と、地域の相談窓口へのつなぎ・つなぎ直しをしています。メールは24時間送れますが、返事がいつ来るかは案内に書かれていません（<a href="https://sumakoma.mhlw.go.jp/first-time_users/" rel="noopener">すまこま。「初めての方へ」</a>）。すまこま。のフォームには電話番号の欄があり、窓口へつなぐときは名前や電話番号を聞かれます。<b>電話番号を持っていない・使えない</b>ときは、よりそいホットラインの<a href="https://comarigoto.jp/" rel="noopener">チャット相談</a>（毎日16時〜22時）で、暮らしの困りごとを文字で相談できます（社会的包摂サポートセンター）。</li>
 </ul>
-</div></details>
-<details class="more" id="tomatta-betsu"><summary><h3>別の窓口を案内された</h3></summary>
-<div class="more-body">
+</div></div>
+<div class="more" id="tomatta-betsu" data-disclosure><h3 class="disclosure-heading">別の窓口を案内された</h3>
+<div class="more-body" id="tomatta-betsu-panel">
 <ul>
 <li>案内された窓口の名前と電話番号をメモし、「〇〇（最初の窓口）から案内されて連絡しました」と伝えます。</li>
 <li>どこに何を頼めばよいか分からなくなったときは、最初の窓口に、もう一度確かめてかまいません。</li>
 </ul>
-</div></details>
+</div></div>
 <h3>決まるまでの食べ物や寝る場所がない</h3>
 <p>市区町村の福祉事務所に、いま困っていることを具体的に、はっきり伝えてください。たとえば「今日・明日の食べ物がない」「今夜寝る場所がない」のうち、当てはまることだけを伝えます。生活保護は、必要な書類がそろっていなくても申請できます（厚生労働省）。<a href="#kinkyu">このページの上の緊急の案内</a>に、今すぐの相談先があります。</p>
 <p class="small">生活保護の申請のあとで連絡がない・断られたときは、<a href="../seikatsuhogo/#tomatta">生活保護を申請したいときの「連絡がない・断られたとき」</a>に次の一歩があります。住居確保給付金の申請のあとで止まったときは、<a href="../yachin/#after">家賃が払えないときの「相談のあとで、どうなりましたか」</a>で場面を選んでください。</p>
@@ -377,10 +389,10 @@
 <details class="more" id="say_kaisha_d"><summary>会社に言う文（離職票が届かないとき）</summary><div class="more-body"><div class="say"><p class="say-h">会社に（離職票が届かないとき）</p><p id="say_kaisha">〇月〇日に退職した〇〇です。離職票がまだ届いていません。いつ、どこに送っていただけるか教えてください。</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_kaisha">この文をコピー</button><span class="copy-msg" role="status"></span></p></div></div></details>
 <details class="more" id="say_jiritsu_d"><summary>自立相談支援機関に電話で言う文</summary><div class="more-body"><div class="say"><p class="say-h">自立相談支援機関に電話で</p><p id="say_jiritsu">今月の家賃や生活費の支払いが難しく、相談したいです。使える制度と、相談の予約の取り方を教えてください。</p><p class="copy-row" hidden><button type="button" class="copy" data-copy="say_jiritsu">この文をコピー</button><span class="copy-msg" role="status"></span></p></div></div></details>
 
-<details class="more more-sec" id="kazoku"><summary><h2>家族や友人が仕事を失ったとき</h2></summary>
-<div class="more-body">
+<div class="more more-sec" id="kazoku" data-disclosure><h2 class="disclosure-heading">家族や友人が仕事を失ったとき</h2>
+<div class="more-body" id="kazoku-panel">
 <p>このページを一緒に開いて、上の「あなたの場合を選ぶ」を本人と選んでください。調べるのと電話の準備はあなたが手伝い、本人が話せるときは本人から話します。本人が話すのが難しいときは、了解を得て代わりに事情を伝え、どう確認すればよいかを窓口に聞きます。<a href="../sasaeru/shitsugyo-yachin/">家族や友人が仕事を失い、家賃が払えないとき</a>も参考にしてください。</p>
-</div></details>
+</div></div>
 <p class="small">このページは、福祉や法律の専門家の監修を受けたものではありません。厚生労働省・日本年金機構・協会けんぽ・自治体の資料を読んで、運営者がまとめたものです。受けられるかどうかを決めるのは、それぞれの窓口です。</p>
 
 <div class="guide-end"><p>必要なところから、一つずつ。</p><a class="btn" href="#tool-h">自分の手順を見直す</a></div>
@@ -758,7 +770,14 @@
     if (a.kenpo === "company") ids.push("kenpo-company");
     if (a.kenpo === "kokuho" || a.kenpo === "family") ids.push("kenpo-kokuho-fuyo");
     if (a.kenpo === "unknown") ids.push("kenpo-unknown");
-    ids.forEach(function (id) { var d = $(id); d = d && d.closest ? d.closest("details") : null; if (d) d.open = true; });
+    ids.forEach(function (id) {
+      var d = $(id);
+      d = d && d.closest ? d.closest("details, [data-disclosure]") : null;
+      if (!d) return;
+      if (d.tagName === "DETAILS") d.open = true;
+      // 見出し付きの行は共通部品に開くよう伝える。状態・フォーカスの管理をここで重ねない。
+      else d.dispatchEvent(new Event("disclosure-open"));
+    });
   }
 
   // 答えた直後に、その質問のすぐ下へ「今日やること」の名前と、結果へ移るリンクを出す（2026-12-03 第3版のデザイン試作から）。
@@ -810,13 +829,8 @@
   });
   if (location.hash) openTarget();
 
-  // 印刷するときは、畳んだ欄を全部開いて出し、終わったら元に戻す
-  window.addEventListener("beforeprint", function () {
-    Array.prototype.forEach.call(document.querySelectorAll("main details.more"), function (d) { d.setAttribute("data-was", d.open ? "1" : ""); d.open = true; });
-  });
-  window.addEventListener("afterprint", function () {
-    Array.prototype.forEach.call(document.querySelectorAll("main details[data-was]"), function (d) { d.open = d.getAttribute("data-was") === "1"; d.removeAttribute("data-was"); });
-  });
+  // 本文の折りたたみの印刷・状態復元は quick_exit.py の共通部品に任せる。
+  // ここでも開くと、共通部品が「元から開いていた」と記録してしまう。
   $("leave").addEventListener("input", function (ev) { render(); showFeedback(ev); });
   $("city").addEventListener("input", function (ev) { render(); showFeedback(ev); });
   // ページを開いたまま日付が変わったら（夜をまたいだ、翌日に画面に戻った）、残りの日数と「今日やること」を出し直す。
@@ -856,41 +870,105 @@
 <script>
 (function () {
   "use strict";
+  var disclosureRows = [];
+  // ページ内検索で畳んだ中の語が見つかるよう、対応するブラウザでは hidden="until-found" で閉じる
+  // （native details は検索で開く。その動きを保つ）。対応しないブラウザでは普通の hidden。
+  var untilFound = "onbeforematch" in document.documentElement;
+  var isOpen = function (row) { return row.button.getAttribute("aria-expanded") === "true"; };
+  var setDisclosure = function (row, open) {
+    if (!open && row.panel.contains(document.activeElement)) row.button.focus();
+    row.button.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) row.panel.removeAttribute("hidden");
+    else row.panel.setAttribute("hidden", untilFound ? "until-found" : "");
+  };
+  document.querySelectorAll("[data-disclosure]").forEach(function (box) {
+    var heading = box.querySelector(".disclosure-heading");
+    var panel = document.getElementById(box.id + "-panel");
+    if (!heading || !panel) return; // 初期化できない行は、本文を出したままにする。
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "disclosure-toggle";
+    button.id = box.id + "-toggle";
+    button.setAttribute("aria-controls", panel.id);
+    var key = document.getElementById(box.id + "-key");
+    if (key) button.setAttribute("aria-describedby", key.id);
+    while (heading.firstChild) button.appendChild(heading.firstChild);
+    heading.appendChild(button);
+    var row = {box: box, panel: panel, button: button};
+    button.addEventListener("click", function () { setDisclosure(row, !isOpen(row)); });
+    // 2行目の要点を押しても開閉する（これまでの行と同じ押せる広さ）。名前と状態を持つのはボタンだけ。
+    if (key) key.addEventListener("click", function () { if (!String(window.getSelection && window.getSelection())) setDisclosure(row, !isOpen(row)); });
+    // ページ内検索が畳んだ中の語を見つけたとき：ブラウザが開く前に、ボタンの状態をそろえる。
+    panel.addEventListener("beforematch", function () { setDisclosure(row, true); });
+    // 回答に応じて関連する説明を開くページも、同じ状態更新を使う。
+    box.addEventListener("disclosure-open", function () { setDisclosure(row, true); });
+    disclosureRows.push(row);
+    box.classList.add("disclosure-ready");
+    setDisclosure(row, false);
+  });
+
   // ページ内のリンク（#…）は、履歴を増やさずに移る。増えると「すぐ閉じる」で置き換わるのは最後の1件だけになり、
   // 「戻る」でこのページに戻れてしまう（2026-12-06 内部レビュー C-01）。ほかの処理が止めたクリックと、新しいタブで開く操作には触れない。
   // 畳んだ中（緊急の行 .urgent-fold など）が行き先のときは、開いてから移る。緊急の案内そのもの（#kinkyu）が行き先のときは、全部の行を開く。
   var reveal = function (t) {
     for (var p = t; p; p = p.parentElement) { if (p.tagName === "DETAILS") p.open = true; }
+    disclosureRows.forEach(function (row) { if (row.box === t || row.box.contains(t)) setDisclosure(row, true); });
     if (t.id === "kinkyu") { var f = t.querySelectorAll("details.urgent-fold"); for (var i = 0; i < f.length; i++) f[i].open = true; }
+  };
+  // 行全体の囲みではなく、名前と状態を持つ操作部品に着地する。
+  var goTo = function (t) {
+    reveal(t);
+    var focus = t;
+    if (t.id === "kinkyu") focus = t.querySelector(".urgent-hint") || t;
+    else if (t.tagName === "DETAILS") focus = t.querySelector("summary") || t;
+    else if (t.hasAttribute("data-disclosure")) focus = t.querySelector(".disclosure-toggle") || t.querySelector(".disclosure-heading") || t;
+    if (!focus.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(focus.tagName)) focus.setAttribute("tabindex", "-1");
+    focus.scrollIntoView({ block: "start" });
+    try { focus.focus({ preventScroll: true }); } catch (e) { focus.focus(); }
   };
   // ほかのページから #… 付きで来たとき（例：トップの「…の相談先」→ #kinkyu、「今夜寝る場所がないときの案内」→ #nerubasho）も同じ。
   var fromHash = function () {
     var id = ""; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     var t = id ? document.getElementById(id) : null;
-    // 本文の押すと開く行（details.more。2026-12-07：分かれ道の説明を畳んだ）が行き先のときも、その行を開く。
-    if (!t || !(t.id === "kinkyu" || (t.closest && t.closest("details")))) return;
-    reveal(t);
-    t.scrollIntoView({ block: "start" });
+    if (!t || !(t.id === "kinkyu" || (t.closest && t.closest("details, [data-disclosure]")))) return;
+    goTo(t);
   };
-  fromHash();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fromHash);
+  else fromHash();
+  // 初期フラグメントのブラウザ標準処理が、DOMContentLoaded 後に囲みへ
+  // 移動してフォーカスを body に戻す場合がある。利用者が既に別の部品に
+  // 移っていなければ、読み込み完了時に操作部品へ着地をそろえる。
+  window.addEventListener("load", function () { if (document.activeElement === document.body) fromHash(); });
   window.addEventListener("hashchange", fromHash);
   // 印刷のときは、緊急の行と、本文の押すと開く行を全部開く（紙では押せないため）。
+  var printState = null;
   window.addEventListener("beforeprint", function () {
-    var f = document.querySelectorAll("details.urgent-fold, main details.more, details.foot-more"); for (var i = 0; i < f.length; i++) f[i].open = true;
+    if (printState) return;
+    var f = Array.from(document.querySelectorAll("details.urgent-fold, main details.more, details.foot-more"));
+    printState = {native: f.map(function (el) { return {el: el, open: el.open}; }),
+      rows: disclosureRows.map(function (row) { return {row: row, open: isOpen(row)}; })};
+    f.forEach(function (el) { el.open = true; });
+    disclosureRows.forEach(function (row) { setDisclosure(row, true); });
+  });
+  window.addEventListener("afterprint", function () {
+    if (!printState) return;
+    printState.native.forEach(function (item) {
+      if (!item.open && item.el.contains(document.activeElement)) item.el.querySelector("summary").focus();
+      item.el.open = item.open;
+    });
+    printState.rows.forEach(function (item) { setDisclosure(item.row, item.open); });
+    printState = null;
   });
   document.addEventListener("click", function (ev) {
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     var a = ev.target.closest && ev.target.closest('a[href^="#"]');
     if (!a || !history.replaceState) return;
-    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    var id; try { id = decodeURIComponent(a.getAttribute("href").slice(1)); } catch (e) { return; }
     var t = id ? document.getElementById(id) : null;
     if (!t) return;
     ev.preventDefault();
-    history.replaceState(history.state, "", "#" + id);
-    reveal(t);
-    if (!t.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName)) t.setAttribute("tabindex", "-1");
-    t.scrollIntoView({ block: "start" });
-    try { t.focus({ preventScroll: true }); } catch (e) {}
+    history.replaceState(history.state, "", a.getAttribute("href"));
+    goTo(t);
   });
   // すぐ閉じる：今のページの履歴を置き換えて天気予報のページへ移る（戻るボタンでこのページに戻りにくくする）。
   // 閲覧履歴そのものは消せないので、説明（#konseki）では消えると言わない。失敗しても、リンクとして必ず移る。
