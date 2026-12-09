@@ -41,9 +41,10 @@ class TestHajimete(unittest.TestCase):
     def test_promises_match_unei(self):
         unei = (ROOT / "pages" / "unei.html").read_text(encoding="utf-8")
         # 運営者ページにある約束だけを書く（食い違わないように）
-        for phrase in ["アクセス解析", "広告", "入力内容を運営者へ送る機能はありません", "3つのページ", "閲覧履歴", "コタロー", "代わりに"]:
+        # 2026-12-09：解析と広告の文は、数える仕組みの有無で入れ替わる（目印 <!--count:…-->。tests/test_count_20261209.py が確かめる）
+        for phrase in ["<!--count:unei-->", "3つのページ", "閲覧履歴", "コタロー", "代わりに"]:
             self.assertIn(phrase, unei, phrase)
-        for phrase in ["アクセス解析", "広告", "運営者へ送る機能はありません", "3つのページ", "閲覧履歴", "コタロー", "代わりに", "110", "119"]:
+        for phrase in ["<!--count:short-->", "運営者へ送る機能はありません", "3つのページ", "閲覧履歴", "コタロー", "代わりに", "110", "119"]:
             self.assertIn(phrase, self.html, phrase)
         self.assertNotIn("非常口", self.html)
         self.assertIn("<!--site-menu-->", self.html)

@@ -377,7 +377,7 @@ a { text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 html { scroll-padding-bottom: calc(5.5rem + 16px); }
 .exit-bar > span { min-width: 0; word-break: auto-phrase; }
 .quick-exit { flex: none; white-space: nowrap; }
-/* 2026-11-28 外部レビュー（再確認）1：文字を大きくすると「人に見られそうなときは」が細かく折り返し、帯が 235px（幅320pxで343px）まで高くなっていた。
+/* 2026-11-28 外部レビュー（再確認）1：文字を大きくすると帯の用途の文（当時は「人に見られそうなときは」）が細かく折り返し、帯が 235px（幅320pxで343px）まで高くなっていた。
    帯の幅を文字の大きさ（em）で測り（コンテナクエリ。ブラウザの文字の拡大にも反応する）、入らないときは短い文に、それでも入らないときは文をボタンの上の1行に置く。
    文字は縮めない。ボタンは常に右下に同じ形で出す */
 .exit-bar { container: exitbar / inline-size; display: block; }
@@ -456,7 +456,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
-<div class="exit-bar"><div class="exit-in"><span class="small muted exit-note"><span class="exit-long">人に見られそうなときは</span><span class="exit-short">見られそうなとき</span></span><a class="quick-exit" id="quickExit" href="https://tenki.jp/" rel="noreferrer" aria-describedby="exitHelp">すぐ閉じる</a></div></div>
+<div class="exit-bar"><div class="exit-in"><span class="small muted exit-note"><span class="exit-long">急いで閉じたいときは</span><span class="exit-short">急ぐときは</span></span><a class="quick-exit" id="quickExit" href="https://tenki.jp/" rel="noreferrer" aria-describedby="exitHelp">すぐ閉じる</a></div></div>
 <div class="cover" id="cover" hidden><p>天気予報</p><p class="small">読み込んでいます…</p></div>
 <div class="page" id="pageMain" lang="ja">
 
@@ -525,7 +525,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     <div class="fold-body"><p class="small" id="noCallTop">厚生労働省の「すまこま。」に、メールのフォームで相談を始める方法もあります。メールは24時間送れます。返事がいつ来るかは、案内に書かれていません。<a href="https://sumakoma.mhlw.go.jp/first-time_users/" target="_blank" rel="noopener">すまこま。「初めての方へ」</a>　<a href="https://sumakoma.mhlw.go.jp/contact/" target="_blank" rel="noopener">相談のフォーム</a>　すまこま。のフォームには電話番号の欄があり、窓口へつなぐときは名前や電話番号を聞かれます。<b>電話番号を持っていない・使えない</b>ときは、よりそいホットラインの<a href="https://comarigoto.jp/" target="_blank" rel="noopener">チャット相談</a>（毎日16時〜22時）で、暮らしの困りごとを文字で相談できます（社会的包摂サポートセンター）。</p></div>
     </details>
     <details class="fold" id="exitHelpRow"><summary><span class="q-label">画面の下の「すぐ閉じる」について</span><span class="q-ans">天気予報のページに移ります。閲覧履歴は残ります</span></summary>
-    <div class="fold-body"><p class="small exit-help" id="exitHelp">画面の下の「すぐ閉じる」は、人に見られそうなときに押します。天気予報のページに移り、このページで選んだ内容と、このページがこの端末に保存した内容を消します。ただし、ブラウザの設定などによっては残ることがあります。次に開いたときに残っていたら、下の「全部消す」を押してください。ほかのページで保存した内容（仕事のページの相談メモ、お酒・ギャンブルのページの記録）は消えません。「戻る」を押すと、前に見たページが開くことがあります。このページを開いたことはブラウザの閲覧履歴に残るので、必要なら履歴からこのページだけを消してください（方法はブラウザによって違います）。</p></div>
+    <div class="fold-body"><p class="small exit-help" id="exitHelp">画面の下の「すぐ閉じる」は、暴力をふるう人など、画面を見られると危ない相手がそばに来たときのためのボタンです。押すと天気予報のページに移り、このページで選んだ内容と、このページがこの端末に保存した内容を消します。ただし、ブラウザの設定などによっては残ることがあります。次に開いたときに残っていたら、下の「全部消す」を押してください。ほかのページで保存した内容（仕事のページの相談メモ、お酒・ギャンブルのページの記録）は消えません。「戻る」を押すと、前に見たページが開くことがあります。このページを開いたことはブラウザの閲覧履歴に残るので、必要なら履歴からこのページだけを消してください（方法はブラウザによって違います）。</p></div>
     </details>
   </div>
 

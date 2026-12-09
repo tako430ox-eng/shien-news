@@ -21,6 +21,8 @@
    "byouki": "病気やけがで働けないとき"
   }
  },
+ "_数える仕組みの説明": "goatcounter_code に GoatCounter のコード（集計画面のアドレスの最初の部分）を書くと、開かれた回数を数え始める。空なら数えない。docs/operations.md",
+ "analytics": {"goatcounter_code": ""},
  "repo_url": "https://github.com/tako430ox-eng/shien-news",
  "stale_hours": 72,
  "help_links": [
