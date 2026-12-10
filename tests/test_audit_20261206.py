@@ -138,7 +138,9 @@ class TestAudit20261206Links(unittest.TestCase):
         u = (PAGES / "unei.html").read_text(encoding="utf-8")
         self.assertIn("<b>https://tako430ox-eng.github.io/</b>", u)
         h = (ROOT / "host-root" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('href="/shien-news/#guides-h"', h)
+        # 2026-12-10 host-root を作り直し、一覧へのリンク1行の代わりに、全部の入口をその場に並べた（tests/test_host_root_20261210.py）
+        for slug in ("byouki", "seikatsuhogo", "kosodate", "korei", "gaikoku"):
+            self.assertIn(f'href="/shien-news/{slug}/"', h)
 
     def test_about_share_links(self):
         b = (ROOT / "scripts" / "build.py").read_text(encoding="utf-8")

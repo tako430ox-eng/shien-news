@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-AJMwliukm+TnQvVdsuDtvv222btSS5XOQpdYJHZuAog='; style-src 'unsafe-inline'; img-src 'self'; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>くらしの助け舟</title>
 <meta name="description" content="くらしの助け舟は、生活に困ったときの相談先と次の一歩を案内する無料のサイトです。家賃が払えない、仕事を失った、生活費が足りない、家族や友人を支えたいときに。">
@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://tako430ox-eng.github.io/">
 <meta property="og:type" content="website">
 <meta name="google-site-verification" content="EjISdqvj7YWJeLN8qAVdxuy7Nn1ccS1G4GB2V6EGLdQ">
-<meta name="theme-color" content="#fffaf2">
+<meta name="theme-color" content="#0e6655">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,40 +20,338 @@
 {"@context":"https://schema.org","@type":"WebSite","name":"くらしの助け舟","url":"https://tako430ox-eng.github.io/"}
 </script>
 <style>
-:root { color-scheme: light dark; }
-body { margin: 0; background: #fffaf2; color: #1f2a28; font: 18px/1.7 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
-header { background: #0e6655; color: #fff; padding: 20px 16px 24px; }
-header p { margin: 0; color: #ffd54a; font-weight: 700; }
-h1 { margin: 4px 0 0; font-size: 1.6rem; line-height: 1.3; }
-main { max-width: 40rem; margin: 0 auto; padding: 24px 16px 48px; }
-.go { display: block; padding: 16px; border-radius: 12px; background: #0e6655; color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
-ul { list-style: none; padding: 0; margin: 32px 0 0; border-top: 1px solid #d9d2c3; }
-li a { display: block; padding: 14px 4px; border-bottom: 1px solid #d9d2c3; color: #0b5345; font-weight: 700; }
-a:focus-visible { outline: 3px solid #f5c518; outline-offset: 2px; }
-@media (prefers-color-scheme: dark) {
-  body { background: #15191c; color: #e9ecef; }
-  header { background: #123f36; }
-  .go { background: #1d6e5c; }
-  ul, li a { border-color: #3a4248; }
-  li a { color: #84d5a0; }
+/* 2026-12-10 作り直し（docs/host-root.md）。入口の並びと名前は本サイトのトップ（scripts/build.py の ROUTE_GROUPS、config/site.json の route_title）と同じ。
+   足したり変えたりしたら、ここも直す（tests/test_host_root_20261210.py が知らせる）。直したら tako430ox-eng.github.io リポジトリへ写す。
+   見出し用の書体は、使う文字だけを埋め込んでいる（看板の名前と大きな見出しの文を変えたら作り直す）。 */
+@font-face{font-family:"Zen Maru Gothic";font-style:normal;font-weight:900;font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAATMABAAAAAACMQAAARzAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYFSGyAcIAZgAFQRCAqFdIRoATYCJAMOCw4ABCAFhAQHIBckGA4bEwdRlC9OmuLjMN3ayTjLEsOJhRO1nIiF8s5bPLyOke+3PSAYoAJkyxAPKC+Ln1IT/tziEdzYXod/T3sdpGRy2klsU3p0Bx7BKTjrS383cTn9x9YC/P8wwC7EaA/6oe1ta4IEkgcajrHBorDzKArUMsjdC9GXsMy9lECzSxrpaNyzL78c+FxukwtB9HU5SwCib9DFPOBzmy6mA587dKUYRNMDSTHJg485jSAr2nWz0SvqPpFPotRRxSCdm5fZDFKt/GVCJ+QSkXhB0QGAA8k87WwJQHEXazU+Tk9Z6NMMFKgV6DW45Jd5UAPpWaoGHObdxjk24S5hJOipvYXs+OQVRchYltZRykzAgID4lC5jmvZIMPv6aQv+Cx07AO2aJWXFcaQEqULEyFit1L13kcWTiycWDy+uXewEIcFCjNAbMaIRoJYex08gtgIAyhh9yl0iLQq2d3Y3DrIW7b8bcJMgElcIsuzQKkkGHrrnf2CH32UMI9mHjyRcwfGEA9u7bnVwV+AiSVJOY+G7HzptvOV7jsyi9F0zHr8CwGz4IIf1l332arx6Max591OnrQRBkp6bFr33nHDAMBx333BdpCEousNQnafL0k5WbXrUyYaJsJZTvkzirERlLb+RhiAofSRqPI4ngqAXY4yTZBUWBm+/QddcHUG+ZsxcMdKkBa2/7bP3qPM2aYCgxHbk0WipyGjcSxCRe086N2MP8Bz7P1p//3BG73cD90phBcPioC/qz/5P25iWnpy6seJ9OdMs07usrCBnP6rR2FiVN1VyIIetIBVClysqE1DjyGb7YfRUqYHOR6ih0epjOEO/rAvWQNBGWLUSCE+6mRHvSqjb2U4nstduC8AtG7aY9Oms0d5gMv2gwfIL/kdklmW6FxwwXX9RpA2GwvunusatoIMQdBGyShlMi+DEuWe9HLhy2e+ySyqjqZsGuPpEY5fo712hU21HUwVfQTexPlj9R92XEtOQFNVaVZ60oJLvTEZrFmjChri+onXr7v84bBnTGHPETJVu0VAcIjQ09we7w6GLZmaHoGHKYF5aEBEbUO1aHIn/rsqtDYwSWvFsUFlX0T3iX9dJI1cWHFGiik3i545iG4OVbwq9SjyCLsY9etn3ME1GjT2svnxovWogEHbtmmN6NZnH/282zj/g1fMILgB83/4sR249kHfkOECjBIIyM/eO/MMhWbqNkOgD5vnpXuj3I64LRNUenT8Z1uwabVFa8IIaKCx3Gko6vYOyLX5Vl55Qg9HwgxotjtRn67QuuNJISLWR4+HgUoLRIGioYOW4WGC1WMRgBejkVGBZJJS4eFCwFKpQK+kDKvR+OExJyrBYoSnBwevXS4UhBEpC1KaVsHk4hFjYJMSUFEK1L8oLJqrmqNb8t9Q/lRAdSqAUC4eqdlk5qhAIBFWcWhkKuYtDKlWuEg4GK31yCrytVsOsdEj+SyEU0IvXS4+tD8FjQiEclH9lqCKZ8mkD9QEbSWx0o/yba/964q7lnu8hrFnaI7pCshkbAAAAAA==) format("woff2");unicode-range:U+304f,U+3051,U+3057,U+306e,U+3089}
+@font-face{font-family:"Zen Maru Gothic";font-style:normal;font-weight:900;font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAAN0ABAAAAAABsQAAAMcAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYFSGyAcIAZgADQRCAqCLIIdATYCJAMGCwYABCAFhAQHIBckGAYbmAUAjsK2nXOSpJwiYY2XHSFJJw+PY+39bXcHJLFKC2JNTEoTS00bLRFNIn0+fW75PgmsO5usmpbFJGhFTGHoqdOjXk3+71TNYTYFcGLA8oIYX1/07F5wTFqjFa5XdGBpTKEIFKiEjULnxghPBkR2gTFDcVUCtBkzgiYYqmnqQsz2JKMGeftGqRp5ByKdEjHHIp0IMScisw55BICEJhQhxmoIABnNlSdfM0HqASS3g9SFaP7oQ7FsTMbmPybswshpdfWsE6hAGgsPfAqsieEOoYRInW9zRAP1PwDneMnP81zwId3w+gCTul+swTdYGLFN1tJwC4uyqUMfoPT/F0K5IgwggHhJVwGDKJBA9b0oBPQ0BpQoganb/xWGxwUQAEj8EWdAAhRQwBE4BeRFUOYFtJN28XXh9hu5F46E77GTWYdzrFZr18H7CZvPxF4pPRt4R9bZ58Gb7+RSs+x2lyU2G3gDBy4FzVyHM/Ze58XXyawbLi4OXnIN4JCumVZr6NWS8cCFWOJMXPaVz9rvvHgtrG3sGy9mgK341yrmzxMlNaSRVQU205a+ot2/Qn7wl39i80eC5EGjAb252aOjRPByJLyhI6SpqT2EaahZwJzbqObxeN+FW8ENs3Vhwjq2ehq7Lky4jp3Gr+wOi+tC2whPSw8UCbozhroj8hwlP8SVI5NHGuW/YUI8hOH/QwAChIo/24/zox5FXx1dqA/A8/psBcBn6dt6ONa9+QRVD2jiAQLK1b/3kL84ys8nQAAARP4A2hCQqNCAYE61kaGQ4gR4As4ykeCszOPunUwp8mVM82S+4IiTBWKi4jXuckKBShy9SYyU5BTMGBnSZEjH6IoiKRkgpcMlzUSMLBi1OGYKSmKMchYAx0AmiFvEzEyv5QKpUskpWZ+yGJNCjKOVSo7DkdOQkuHomJmkmlxTSqYdy7FdfEeHK2iIiKl1kJKzxM41SpciTZp0hQZUa8EqzOigCnMy6gmMTJSdjhntnqN+JthEbO6gBzZJkR00/g9yjORStarRhAKoU/gy4egE+f/n+uLsxgrNT0HgrEcsAAA=) format("woff2");unicode-range:U+52a9}
+@font-face{font-family:"Zen Maru Gothic";font-style:normal;font-weight:900;font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAANoABAAAAAABrgAAAMRAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYFSGyAcIAZgADQRCAqCIIIMATYCJAMGCwYABCAFhAQHIBckGAYbhwUAjsK2tXNMSFMmSLiOdzx8raHv326AcXxUFJEwTJUgO1GZ+ApZ4apkFcL4Vt//b/d5385fwIMl/f5IMTtYFeQyJxW7bMrsnzpV85hNAZwYsFwQY2NbwHLR4NbsTuF6Aatz0KQCVqBUQqy5Syv3Uph1bpLHx0cJVDsxwqJyaaWpC2JOF2oC5F1q0zzkXY1LLMTcjkvjEHM3bkiQxwEUskG0GFugEiRZvWZ+VkCUJ0Vqh8oNsk6W69OZidJr/DFhEposSvmkE6Ag2IjzxIegXkZr9YuA8nybkwylDQBncU6v0xqooHiy6wM2bbo44BeUgayWt7PcQkHZQ2R9AaGUG8iPiAQC4ntxExhGoMB47QhBwGIYyPHgIdJmg2DpdwhwIn5LLShARsIl8ByUKyBtNXiIT7cj9jzIPbkTIRd4ddNl0+0+8+O7rlOfE84cTfzwpbf5K++4ujobfvlSu/Pg3sC9L6KvXw7atsvPdfOnT6C6t/YqAt7HEaJ9ZvX27efP++/e1+W6I2DHhQsBew4GHjsFr4eo9xWJYwy64fuA/0PuCI/YQf5pcGC3rzZVrK1AC+YGOo8WmY6Nz8Lmh01/HVWsCeuojZstvHLR/+L6n85TL2LWDpf0jtDRPS1iczgOC8PhzZ8Ha+uP2o3cx/1P6cEfPi/6WzLrvaTbh9+yZeG9hjffJQYAAmHhzdl/+0Y9i/47uRI/4P2ObCsAf0q/1gNdHk2PEgYqFSDIj3PfSH+NYtIjAQCI9AOjEAqXCBCwrNoFQmRn4C1Y02HWNbrQ6DOdzPvTm3l0hd6IoytNRsX1jebCqpJMsZCGhVkZSBnSZEhvTlcUTL9iwDQJqdk4jYlUS2awYk0ilTMjjswAuhunNpdBoSuQKhXGsl5lmpBikkyUCpPJMMG0GTKJQZdqUU4qmdiLMV78ieZXEIybxOswDTNjx2rSpUiTJl2hAdVaUAoVDRQhTgY9oUbHnrSXtOYa5XcyTzdJw1IYdCnqtuArBrSfTNWqRhMCKBfzM0SjGfo35/bi5NboS68QQVI4AwA=) format("woff2");unicode-range:U+821f}
+@font-face{font-family:"Zen Maru Gothic";font-style:normal;font-weight:700;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2");unicode-range:U+3001,U+3002,U+304b,U+3054,U+3059,U+3068,U+306e,U+3089,U+308a,U+3092,U+4e00}
+@font-face{font-family:"Zen Maru Gothic";font-style:normal;font-weight:700;font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAATMABAAAAAACPAAAARzAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYFSGyAcIAZgADwRCAqGOIU8ATYCJAMKCwgABCAFhBYHIBckGAgbVwdRVFA6KX4c5GasC6coUnNAICAVhM1iTfjlNR6e1mjv78yZeDOiaTKxKNYyoUEiEi9B4iJab4fe07+MbC5ppgxgO2edgHT0XzvIT9DArwepEFfn/3L6z5pbb4peamv73RVt7ayiNSnr5XmAYy2RokAXubSoN6JwqsHPvZcSqHZBAiGV23fuP0TnYuWDW+yuFl2+ye5a8p3rdG4m3zlP51byozvsiIBCNkiDji6VIMnqNWNoEGWR/CElWSeh6xevXEiKH/0yoRUP7t6+s6B+A4BzTTgucQDfM6pWv5sLWejXxGQoSwBAs3O6W5xWQfGxiALsy9uLMxihDomrPY4TOw6OAPLIh9SpxC2R3wcJCIgfxWkME0SBhHaCAu2ETAMqZaEIEyxLIAsutowkjTEIoffXks+kElXEPBAnIX42QpK7l+5qODjZKyTzVpEGEWxc00hK81c0oGhYjkpk9GOnFImGErylaNxVJ0nq+ItAtGGhVmLRPKrfiwo2BiBKSPGWl8HxjmtrSE9P+8DhyZOrTkDDMAk5vWw3c5Xog5MrK/m8k1LIr8HQ+NQC4BT5RMB+drQ7HHDjHL/TvXdo39R8fyA9M+0zJ0VNHZtCNngAsJ0/0jO4e7zn+DhoWC7n3UVg8Q2zdfz+rmHduY7duFQrxVvgZuxcjadgFHZq56Ozi90Tt5Nmjm531VtrmsOnJmb3dC8vFzuGFkEOSy07JDyUZHEcimAokAMHaWh4CMQ65ahh4ks00MmH2jPRdQaFe/AjUfhrCLfwqKPVyhA9gw2d2e3mx/qyRptRGl6BBAWoQIKVUEf//A8IIDQ5bgLW8o/XnWLjI3I28G0I3+D3PCODW9iaD61RGQ0qkAnqIjEZ4lRtcoQFW2H5YDbhEeTkQ+3t6hpmMEawU0aENIZJE0Y3sBEGYxgb2rvLxd9Bi8W/uLzG/p8Re/ASIaMipLyjB6eLLt1l7p5ZaT7xq6rcu1/4XMVxDn4GwrM4p575F2J/mfX6+FkIz+D6bcaRAWWlCjnPSN1vHi6uccKBd10ilV5BbFPJBRIY+jYxGdPgQzmmq4qoiitTnvkHg1JMJW/KPgwNo+y9CSOK+k8EzXcEHvny+xCac/pV8RWvryz3Vfe28PSRCAWvyCsABMLWE+t8icQm9v/qOsEXsN5nnQUAP53XvSmUC2kt+UJUKkCQ329+J21oJZ/WBMQUKRTC7KJQwclnkOsENK/aFYIiiwM+IUHDoMNoodo3NNliE82mg4FW6A02Wmk8Ip6t0XJUcUfjqlQkW6YsJUgWzFgwRwqTJR0pRroCJH/JipQieaKVyJItFclVae2gIVCxSy8cVYKbJTswZSpTNqxbqRQmUtHyddvSaJnypMtAK1CimKmqRZXG8oszq1r0t3SfG1qeNOZMmDFjjiWGhwDqWAEsVWrlNU5zOrINDCJMI5ONdrItm/NS6a+JKZb6FC7uRbhMglN5THKoqIupQBx+BCG0fImB5P3RDPm3KUXaMIFM1z+YPfSsxMWiDQAAAA==) format("woff2");unicode-range:U+56f0,U+63a2}
+@font-face{font-family:"Zen Maru Gothic";font-style:normal;font-weight:700;font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAAScABAAAAAACGQAAARDAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYFSGyAcIAZgADwRCAqFLIQjATYCJAMKCwgABCAFhBYHIBckGAgbvgZRlDBKKcCPw1Rky5XGeXqoejhVqMAJaufUHF9F2G3d9k880NtFvd/dCwiznqWyzQREoA5A5OjqZhAvSwcxN0vpbD+B48/9TYsbI8EHWFpAA9/jgZdYaVoF/vj/750+/WtVIBckwBTnsm3b1qI1QQJJOwH+r80pUpRAFLFlc81og3qwkQZw6Xx8+igB2U3gg0TWzl17DyYycdn8mdSmzp88g9q01Ow0kRmp2SkiM1MLZ1NDBiKJsgSIqJMVxBK55cciR8icEeI+sMxKiaJI0hOnTGi9C/8xYRrz58yajadbAnFgqtju9xHC0tycSuOD4XwbhQQy/wGIWZzEr6INWYhWR26AXjRfGIslVGCY7F7HyC59K4AzKsxIx3hmJcnKAAEBwrfRBsojRoQYhRELKIxEdUBWiSCqEs1kAIo2fNPQqhkIgjeSk3MVWZEdPwAhxyws/fSkQo3ChZsXfJaldg+MXG3TynVzGYatuE6suQqArjofy5iWA5Frt8sHH4Qez/n2eUm24Tk/0HPYJF6VXX5c91TS4GSc/AxDXf7hVamJGbNlJa7GdivrZZrDi2xrhzhSIOW5fT4nkqW/5M6eZR3sVVsOAo+2qOnL41jIvfr87T9D5OrMuE2suQkw0C4/BWgEz4nKnsBzQ1f8cldvK9f/rnsm8cFe9con8PR+CUFz9ar4qOLIQdTJVB/LVcYvX3b9N+hkRi5ckNeOFD+eJN2dq2UkdtrsNeDm5+Tk55bPqO/yWqfeu/SYtmJY3boy1VvEoyq1Uy3+zPXtdV9cJ7xW9K/8Se0vo/MgGXWQsyhdUtLZkoqdE6+agSS9pU/y3fjwbcL366rfGu9VdBzRyF2Ng+dyt2tW7pXfzkdTY/ItGVnOOlq7v+va3MbKbyxG4k9MoKqujEqRPs2tyMCVFFj0Axv7f7aUZQFyckGe5bh/uSEnJ+TW/s5+l2a7R3+3DS72nmZ7QAfnOz27Dvn9zwrL+CgH3Bkmp0gPHPcHE5AtGGbOqbj4v68CexcQT9s3l15oZ3Wo16FhxwYFCoVOZ1hggwrk8jYY3uvvy99La499zyGdBiAg6Hilo43NN5/WP9mp41/gsyblMICfdW+YA/7MUHw6toPJKgKBZOX/3xD/ohze+LnAhKJ4UESoPH4uiM1HIr+xWZbdFMRCkgMXGENQ1gJEsnsHsZZuQaJ6KAxZlAytIavKYei75dU0LGcIwaWKEy5UmASQAjkK5EFOwgSDPASLAVnzFycRZApJECZcIEhfothQBIrXEBNmJTacajXIkhUqXJUSBZARCIn27IsgoaIEC4HESBBPVhqmJC26N5THEf+i5wwgUYLIkyFHjjxNHozZINDMN3E9u6WPtmZsiUUuBg2FQzkW1LaRGq9SbbxAccLh6+CQqe2PIkOYuJ+UZcuEFWIgk46FKQz5YX//o9lpk/niZ/vLGry+GBc7AQAAAA==) format("woff2");unicode-range:U+6b21,U+6b69}
+/* 色・文字・余白は本サイトの assets/tokens.css（ひだまり v2.0）と同じ値 */
+:root {
+  --c-bg: #faf6ef; --c-surface: #ffffff; --c-sunken: #f1ebe0; --c-ink: #1e2433; --c-ink-soft: #545b6b;
+  --c-line: #e4dccd; --c-line-strong: #857c6c; --c-primary: #0e6655; --c-primary-ink: #ffffff; --c-primary-soft: #e3f1ec;
+  --c-link: #0b5f73; --c-path: #f2b705; --c-warn: #b42318; --c-sign: #0e6655; --c-sign-ink: #ffffff; --c-sign-accent: #ffd54a;
+  --mark: linear-gradient(transparent 75%, #f2b705 75%, #f2b705 92%, transparent 92%);
+  /* 絵の色（この入口のページだけ） */
+  --il-sky: #e3f1ec; --il-hill: #bfe0cf; --il-ground: #efe3c8; --il-water: #9fd3cf; --il-foam: #ffffff;
+  --il-wall1: #fff7e3; --il-wall2: #f6dcc6; --il-roof1: #c9694a; --il-roof2: #0e6655; --il-roof3: #e0a53a;
+  --il-win: #9fd3cf; --il-tree: #3d8f6b; --il-tree2: #7fb069; --il-trunk: #7a5a3c; --il-cloud: #ffffff;
+  --f-display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+  --f-body: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", "Meiryo", sans-serif;
+  --fs-tag: 0.875rem; --fs-small: 1rem; --fs-body: 1.0625rem; --fs-lead: 1.125rem; --fs-h3: 1.125rem; --fs-h2: 1.375rem; --fs-h1: 1.75rem;
+  --sp-section: 48px; --sp-card: 16px; --tap: 44px;
+  color-scheme: light;
 }
+@media (min-width: 40.0625rem) { :root { --fs-h1: 2.25rem; --fs-h2: 1.625rem; --fs-h3: 1.25rem; --sp-section: 64px; --sp-card: 24px; } }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-bg: #14171d; --c-surface: #1c2029; --c-sunken: #232834; --c-ink: #eceef2; --c-ink-soft: #b0b6c3;
+    --c-line: #303644; --c-line-strong: #7f8798; --c-primary: #5cc6a8; --c-primary-ink: #0b1a16; --c-primary-soft: #19352d;
+    --c-link: #79c9dc; --c-path: #f5c518; --c-warn: #ff8f84; --c-sign: #123f36;
+    --mark: linear-gradient(transparent 83%, #806400 83%, #806400 96%, transparent 96%);
+    --il-sky: #19352d; --il-hill: #24503f; --il-ground: #4a4536; --il-water: #2f6f72; --il-foam: #cfe8e6;
+    --il-wall1: #e6dcc0; --il-wall2: #d9bca4; --il-roof1: #b45d42; --il-roof2: #2f8f77; --il-roof3: #c9922f;
+    --il-win: #2f6f72; --il-tree: #3d8f6b; --il-tree2: #6a9a58; --il-trunk: #8a6a4c; --il-cloud: #3a5a50;
+    color-scheme: dark;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-bottom: calc(max(var(--tap) + 24px, 4rem) + env(safe-area-inset-bottom, 0px)); }
+body { margin: 0; background: var(--c-bg); color: var(--c-ink); font-family: var(--f-body); font-size: var(--fs-body); line-height: 1.7; letter-spacing: 0.02em; line-break: strict;
+  padding-bottom: calc(max(var(--tap) + 16px, 3rem) + env(safe-area-inset-bottom, 0px)); }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2, h3, summary, .headline, .route-title, .btn, .urgent-line a { word-break: auto-phrase; overflow-wrap: anywhere; }
+p { text-wrap: pretty; overflow-wrap: anywhere; }
+a { color: var(--c-link); text-underline-offset: 0.2em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--c-link); outline-offset: 2px; border-radius: 4px; }
+:target, :focus { scroll-margin-bottom: max(calc(var(--tap) + 24px), 3.5rem); }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 8px; top: 8px; background: var(--c-surface); color: var(--c-ink); padding: 8px; z-index: 30; }
+
+/* 看板：本サイトと同じ緑の行（端から端まで） */
+.topbar { background: var(--c-sign); color: var(--c-sign-ink); }
+.topbar-in { max-width: 44rem; margin: 0 auto; min-height: 60px; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 8px; }
+.logo { width: 30px; height: 30px; flex: none; }
+.brand { font-family: var(--f-display); font-weight: 900; font-size: var(--fs-body); line-height: 1.5; letter-spacing: 0.06em; }
+.tag { margin-left: auto; font-size: var(--fs-tag); font-weight: 700; border: 1px solid rgba(255,255,255,0.6); padding: 0 8px; border-radius: 4px; white-space: nowrap; }
+@media (max-width: 26.5rem) { .tag { display: none; } }
+
+.page { max-width: 44rem; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+
+/* 導入：見出しの横に小さな絵。入口を下へ押さない高さにする */
+.hero { display: flex; align-items: center; gap: 12px; }
+.hero-text { flex: 1; min-width: 0; }
+.headline { font-family: var(--f-display); font-weight: 700; font-size: var(--fs-h1); line-height: 1.5; }
+.headline em { font-style: normal; background: var(--mark); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hero-art { flex: none; width: 104px; height: auto; }
+@media (max-width: 22.5rem) { .hero-art { display: none; } }
+@media (min-width: 40.0625rem) { .hero-art { width: 200px; } .hero { gap: 24px; } }
+.lead { margin-top: 4px; font-size: var(--fs-small); color: var(--c-ink-soft); }
+
+.urgent-line { margin-top: 12px; border-left: 4px solid var(--c-warn); padding-left: 12px; font-size: var(--fs-small); line-height: 1.5; }
+.urgent-line a { display: block; min-height: var(--tap); padding-block: 8px; }
+
+/* 入口：3つのまとまり（本サイトのトップ・メニューと同じ分け方）。1つ目は開いたまま、2つ目・3つ目は押すと開く行。
+   行は名前だけの低い行（48px）にして、最初の画面に3つのまとまりの名前が入るようにする */
+.vh { font-size: var(--fs-lead); position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.routes-sec { margin-top: 8px; }
+.also { font-size: var(--fs-small); line-height: 1.7; color: var(--c-ink-soft); }
+.nw { display: inline-block; max-width: 100%; }
+.group { margin-top: 12px; }
+.group-h { display: block; font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; word-break: auto-phrase; }
+.rows { list-style: none; padding: 0; margin-top: 8px; background: var(--c-surface); border: 1px solid var(--c-line-strong); border-radius: 12px; overflow: hidden; }
+.rows li + li { border-top: 1px solid var(--c-line); }
+.row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; color: var(--c-ink); text-decoration: none; }
+.row:hover { background: var(--c-primary-soft); }
+.row:hover .row-title { text-decoration: underline; }
+.row:focus-visible { outline-offset: -3px; border-radius: 12px; }
+.row-ico { display: grid; place-items: center; width: 28px; height: 28px; flex: none; color: var(--c-primary); }
+.row-ico svg, .row-arrow { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.row-arrow { width: 16px; height: 16px; flex: none; color: var(--c-primary); }
+.row-title { flex: 1; min-width: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.5; word-break: auto-phrase; overflow-wrap: anywhere; }
+@media (max-width: 22.5rem) { .row-ico { display: none; } }
+@media (min-width: 40.0625rem) {
+  .rows { display: grid; grid-template-columns: 1fr 1fr; }
+  .rows li + li { border-top: 0; }
+  .rows li:nth-child(n+3) { border-top: 1px solid var(--c-line); }
+  .rows li:nth-child(odd) { border-right: 1px solid var(--c-line); }
+}
+.fold { margin-top: 8px; background: var(--c-surface); border: 1px solid var(--c-line-strong); border-radius: 12px; }
+.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: 12px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold-key { word-break: auto-phrase; overflow-wrap: anywhere; flex: 1; min-width: 0; font-size: var(--fs-small); line-height: 1.5; color: var(--c-ink-soft); }
+.fold-act { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-small); font-weight: 700; color: var(--c-primary); }
+.fold-act::after { content: ""; width: 9px; height: 9px; margin-right: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); }
+.fold[open] .fold-act::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.fold > summary:hover .fold-act { text-decoration: underline; }
+.fold .when-open, .fold[open] .when-closed { display: none; }
+.fold[open] .when-open { display: inline; }
+/* 開いているあいだ、中身の名前の並びは下の行と重なるので見た目だけ隠す（読み上げの名前には残す） */
+.fold[open] .fold-key { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fold .rows { margin: 0 8px 8px; border-color: var(--c-line); border-radius: 8px; }
+.fold .row:focus-visible { border-radius: 8px; }
+@media (forced-colors: active) { .rows, .fold { border-color: CanvasText; } }
+
+section.block { margin-top: var(--sp-section); }
+.block > h2 { font-size: var(--fs-h2); line-height: 1.5; }
+.block > h2 + * { margin-top: 12px; }
+.block p + p { margin-top: 16px; }
+.small { font-size: var(--fs-small); color: var(--c-ink-soft); }
+
+/* ボタン：主（塗り）と副（枠）。C4 */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 20px; border-radius: 8px; font-weight: 700; text-decoration: none; border: 2px solid var(--c-primary); color: var(--c-primary); background: var(--c-surface); }
+.btn.primary { background: var(--c-primary); color: var(--c-primary-ink); }
+.btn:hover { text-decoration: underline; }
+.actions { margin-top: 16px; }
+@media (max-width: 40rem) { .actions .btn { display: flex; } }
+
+/* 選べないとき：やさしい強調の面 */
+.unsure { background: var(--c-primary-soft); border-radius: 12px; padding: var(--sp-card); }
+.unsure > h2 { font-size: var(--fs-h2); line-height: 1.5; }
+.unsure > p { margin-top: 12px; }
+
+/* 使い方：番号つきの3つ */
+.steps { list-style: none; padding: 0; margin-top: 16px; display: grid; gap: 16px; counter-reset: step; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; column-gap: 12px; }
+.steps li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c-primary-soft); color: var(--c-primary); font-weight: 700; font-size: var(--fs-small); }
+.steps h3 { font-size: var(--fs-h3); line-height: 1.5; }
+.steps p { margin-top: 4px; font-size: var(--fs-small); color: var(--c-ink-soft); }
+
+/* 手紙：窓口でそのまま言う文を、便せんのように見せる（本サイトの .say と同じ黄色い線） */
+.letter { margin-top: 24px; position: relative; background: var(--c-surface); border: 1px solid var(--c-line-strong); border-left: 6px solid var(--c-path); border-radius: 8px; padding: var(--sp-card); padding-top: 24px; }
+.letter::before { content: ""; position: absolute; top: -10px; right: 28px; width: 72px; height: 20px; background: var(--c-path); opacity: 0.45; transform: rotate(-3deg); border-radius: 2px; }
+.letter-h { font-size: var(--fs-small); font-weight: 700; color: var(--c-ink-soft); line-height: 1.5; }
+.letter-text { word-break: auto-phrase; margin-top: 8px; font-size: var(--fs-lead); line-height: 2.25rem; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(2.25rem - 1px), var(--c-line) calc(2.25rem - 1px), var(--c-line) 2.25rem); }
+.letter-note { margin-top: 12px; font-size: var(--fs-small); color: var(--c-ink-soft); }
+
+/* このサイトについて */
+.about-art { display: block; width: min(100%, 320px); height: auto; margin: 0 auto 16px; }
+.facts-list { margin-top: 16px; padding-left: 1.2em; display: grid; gap: 8px; }
+.faq { margin-top: 24px; border-top: 1px solid var(--c-line-strong); }
+.faq details { border-bottom: 1px solid var(--c-line-strong); }
+.faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 4px; font-weight: 700; line-height: 1.5; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; flex: none; margin-left: auto; width: 10px; height: 10px; border-right: 2px solid var(--c-primary); border-bottom: 2px solid var(--c-primary); transform: rotate(45deg) translate(-2px, -2px); }
+.faq details[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.faq summary:hover { text-decoration: underline; }
+.faq .a { padding: 0 4px 16px; }
+.faq .a p + p { margin-top: 12px; }
+
+.closing { text-align: center; }
+.closing .wave { display: block; width: 120px; height: auto; margin: 0 auto 8px; }
+.closing p { font-family: var(--f-body); font-weight: 700; font-size: var(--fs-h2); line-height: 1.5; }
+
+footer { margin-top: var(--sp-section); padding-top: 24px; border-top: 1px solid var(--c-line); font-size: var(--fs-small); color: var(--c-ink-soft); }
+.foot-links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 24px; }
+.foot-links a { display: inline-block; min-height: var(--tap); padding-block: 8px; }
+footer p { margin-top: 12px; }
+
+/* すぐ閉じる：本サイトと同じ場所・同じ形（画面の下） */
+.exit-dock { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; justify-content: flex-end; align-items: center;
+  padding: 6px max(12px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: var(--c-bg); border-top: 1px solid var(--c-line); }
+.exit-btn { display: inline-flex; align-items: center; min-height: var(--tap); padding: 2px 16px; font-weight: 700; text-decoration: none; background: var(--c-surface); color: var(--c-ink); border: 2px solid var(--c-ink); border-radius: 8px; white-space: nowrap; }
+.exit-btn:hover { text-decoration: underline; }
+
+@media print { .exit-dock { display: none; } body { padding-bottom: 0; } .faq details > .a { display: block; } }
+@media (forced-colors: active) { .route, .btn, .exit-btn, .letter { border-color: CanvasText; } .headline em { background: none; text-decoration: underline; } }
 </style>
 </head>
 <body>
-<header>
-<p>生活に困ったときの、相談先と次の一歩。</p>
-<h1>くらしの助け舟</h1>
-</header>
-<main>
-<p>くらしの助け舟は、生活に困ったときの相談先と次の一歩を案内する無料のサイトです。サイトは次のページにあります。</p>
-<p><a class="go" href="/shien-news/">くらしの助け舟を開く</a></p>
-<ul>
-<li><a href="/shien-news/yachin/">家賃が払えない</a></li>
-<li><a href="/shien-news/shitsugyo/">仕事を失った・辞めた</a></li>
-<li><a href="/shien-news/seikatsuhi/">生活費が足りない</a></li>
-<li><a href="/shien-news/sasaeru/">家族・友人を支えたい</a></li>
-</ul>
-<p><a href="/shien-news/#guides-h">すべての相談のページ（病気やけが、生活保護の申請、子育て、年金、外国籍の人など）</a></p>
+<a class="skip" href="https://tenki.jp/" rel="noreferrer" aria-describedby="konseki">すぐ閉じる（天気予報のページへ移る）</a>
+<a class="skip" href="#main">本文へ</a>
+
+<!-- 絵は1つだけ書いて、2か所で使う（外の画像は読み込まない） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+ <defs>
+  <clipPath id="blob"><path d="M14 96C14 40 66 8 124 8c62 0 104 40 104 92 0 50-46 74-108 74S14 150 14 96Z"/></clipPath>
+  <symbol id="town" viewBox="0 0 240 180">
+   <g clip-path="url(#blob)">
+    <rect width="240" height="180" fill="var(--il-sky)"/>
+    <circle cx="186" cy="50" r="18" fill="var(--c-path)"/>
+    <g fill="var(--il-cloud)"><ellipse cx="62" cy="46" rx="17" ry="7"/><ellipse cx="72" cy="40" rx="10" ry="7"/><ellipse cx="140" cy="34" rx="12" ry="5"/></g>
+    <path d="M0 122c46-30 88-26 128-12 40-18 82-14 112-2v72H0Z" fill="var(--il-hill)"/>
+    <rect x="34" y="112" width="5" height="26" rx="2" fill="var(--il-trunk)"/><circle cx="36.500" cy="102" r="15" fill="var(--il-tree)"/>
+    <rect x="196" y="116" width="5" height="22" rx="2" fill="var(--il-trunk)"/><ellipse cx="198.500" cy="104" rx="11" ry="16" fill="var(--il-tree2)"/>
+    <rect x="56" y="98" width="44" height="40" fill="var(--il-wall1)"/><path d="M50 100 78 76l28 24Z" fill="var(--il-roof1)"/>
+    <path d="M73 138v-14a5 5 0 0 1 10 0v14Z" fill="var(--c-sign)"/><rect x="60" y="106" width="9" height="9" rx="1" fill="var(--il-win)"/><rect x="87" y="106" width="9" height="9" rx="1" fill="var(--il-win)"/>
+    <rect x="106" y="84" width="38" height="54" fill="var(--il-wall2)"/><path d="M100 86 125 62l25 24Z" fill="var(--il-roof2)"/>
+    <rect x="112" y="94" width="9" height="11" rx="1" fill="var(--il-win)"/><rect x="129" y="94" width="9" height="11" rx="1" fill="var(--il-win)"/><rect x="112" y="113" width="9" height="11" rx="1" fill="var(--il-win)"/><path d="M129 138v-16a4.500 4.500 0 0 1 9 0v16Z" fill="var(--il-roof1)"/>
+    <rect x="150" y="108" width="32" height="30" fill="var(--il-wall1)"/><path d="M145 110 166 93l21 17Z" fill="var(--il-roof3)"/><rect x="160" y="117" width="12" height="9" rx="1" fill="var(--il-win)"/>
+    <path d="M0 136h240v44H0Z" fill="var(--il-ground)"/>
+    <path d="M0 152c40-9 80-5 120-1s80 2 120-6v35H0Z" fill="var(--il-water)"/>
+    <g fill="none" stroke="var(--il-foam)" stroke-width="1.600" stroke-linecap="round" opacity="0.8"><path d="M52 164q5-4 10 0t10 0"/><path d="M150 166q5-4 10 0t10 0"/></g>
+    <g transform="translate(96 124) scale(1.150)"><path d="M15 3.500V20" stroke="var(--il-trunk)" stroke-width="2" stroke-linecap="round"/><path d="M17 5 25 18.500H17Z" fill="#ffffff"/><path d="M13 9 7 18.500h6Z" fill="var(--c-sign-accent)"/><path d="M3.500 21h23l-4 6h-15Z" fill="var(--il-roof1)"/></g>
+   </g>
+  </symbol>
+ </defs>
+</svg>
+
+<div class="topbar"><div class="topbar-in">
+ <svg class="logo" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 3.5 V20" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M17 5 L25 18.5 H17 Z" fill="#fff"/><path d="M13 9 L7 18.5 H13 Z" fill="#ffd54a"/><path d="M3.5 21 H26.5 L22.5 27 H7.5 Z" fill="#ffd54a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+ <h1 class="brand">くらしの助け舟</h1>
+ <span class="tag">困ったときの入口</span>
+</div></div>
+
+<div class="page">
+<main id="main">
+ <div class="hero">
+  <div class="hero-text">
+   <p class="headline">困りごとから、<br><em>次の一歩</em>を探す。</p>
+  </div>
+  <svg class="hero-art" viewBox="0 0 240 180" aria-hidden="true" focusable="false"><use href="#town"/></svg>
+ </div>
+ <p class="lead">無料。<a href="/shien-news/sasaeru/">家族や友人を支えたい方</a>も使えます。</p>
+
+ <p class="urgent-line"><a href="/shien-news/seikatsuhi/#kinkyu">今夜の寝場所・食べ物がない、命の危険・暴力があるときの相談先</a></p>
+
+ <section class="routes-sec" aria-labelledby="routes-h">
+  <h2 id="routes-h" class="vh">困っていることを選ぶ</h2>
+  <p class="also">ほかに <span class="nw"><a href="#jijou">こんな事情・立場のとき</a>、</span><span class="nw"><a href="#korekara">仕事・これからの暮らし</a></span> <span class="nw">もあります。</span></p>
+  <div class="group">
+   <h3 class="group-h">困っているとき</h3>
+   <ul class="rows">
+    <li><a class="row" href="/shien-news/yachin/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/></svg></span><span class="row-title">家賃が払えない</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+    <li><a class="row" href="/shien-news/shitsugyo/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 12a20 20 0 0 0 18 0M12 11v4"/></svg></span><span class="row-title">仕事を失った・辞めた</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+    <li><a class="row" href="/shien-news/seikatsuhi/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/></svg></span><span class="row-title">生活費が足りない</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+    <li><a class="row" href="/shien-news/seikatsuhogo/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></svg></span><span class="row-title">生活保護を申請したい</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+    <li><a class="row" href="/shien-news/byouki/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6v13M3 15h18v4M21 15v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11.5" r="1.8"/></svg></span><span class="row-title">病気やけがで働けない</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+   </ul>
+  </div>
+  <div class="group">
+   <h3 class="group-h" id="jijou" data-opens="jijou-list">こんな事情・立場のときも</h3>
+   <details class="fold" id="jijou-list">
+   <summary><span class="fold-key">子育て・年金・外国籍・障害や難病・暴力から離れたあと・若い人・支える人・お酒やギャンブル</span><span class="fold-act"><span class="when-closed">開く</span><span class="when-open">閉じる</span></span></summary>
+   <ul class="rows">
+    <li><a class="row" href="/shien-news/kosodate/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="6" r="2.5"/><path d="M4 21v-6a4 4 0 0 1 8 0v6"/><circle cx="17" cy="11" r="2"/><path d="M14 21v-3a3 3 0 0 1 6 0v3"/></svg></span><span class="row-title">子育て中・ひとり親</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+    <li><a class="row" href="/shien-news/korei/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="4.5" r="2.5"/><path d="M10 8v6l-3 7M10 14l3 7M10 9.5l4 2.5"/><path d="M15 12v9"/></svg></span><span class="row-title">年金だけでは暮らせない</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+    <li><a class="row" href="/shien-news/gaikoku/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></span><span class="row-title">外国籍・日本語が苦手</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+    <li><a class="row" href="/shien-news/shogai/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="14" cy="6" r="3"/><path d="M2 14h4v7H2zM6 15h3.5l3.5 2h3a1.5 1.5 0 0 0 0-3h-3M16 16l4-2.5a1.5 1.5 0 0 1 2 2L15 20H6"/></svg></span><span class="row-title">障害や難病がある</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+    <li><a class="row" href="/shien-news/hanarete/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 3v1M12 12v7a2 2 0 0 1-4 0"/></svg></span><span class="row-title">暴力から離れたあと</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+    <li><a class="row" href="/shien-news/wakamono/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M5 13h14M10 13v3h4v-3"/></svg></span><span class="row-title">若い人が困ったとき</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+    <li><a class="row" href="/shien-news/sasaeru/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v3"/></svg></span><span class="row-title">家族・友人を支えたい</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+    <li><a class="row" href="/shien-news/sake-gamble/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span><span class="row-title">お酒・ギャンブルの困りごと</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+   </ul>
+   </details>
+  </div>
+  <div class="group">
+   <h3 class="group-h" id="korekara" data-opens="korekara-list">仕事・これからの暮らし</h3>
+   <details class="fold" id="korekara-list">
+   <summary><span class="fold-key">仕事を探す・学び直す、暮らしを立て直す</span><span class="fold-act"><span class="when-closed">開く</span><span class="when-open">閉じる</span></span></summary>
+   <ul class="rows">
+    <li><a class="row" href="/shien-news/shigoto/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h5v-5h5v-5h5V5h3"/><path d="M3 20h18"/></svg></span><span class="row-title">仕事を探す・学び直す</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+    <li><a class="row" href="/shien-news/tatenaoshi/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7zM12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/><path d="M5 21h14"/></svg></span><span class="row-title">暮らしを立て直す</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+   </ul>
+   </details>
+  </div>
+ </section>
+
+ <section class="block unsure" aria-labelledby="unsure-h">
+  <h2 id="unsure-h">選べないときも、大丈夫です。</h2>
+  <p>困りごとがいくつも重なっているとき、うまく説明できないとき。何から話せばよいか分からなくても、一緒に整理してくれる窓口があります。</p>
+  <p class="actions"><a class="btn" href="/shien-news/seikatsuhi/#wakaranai">何から相談するか分からないとき</a></p>
+ </section>
+
+ <section class="block" aria-labelledby="how-h">
+  <h2 id="how-h">このサイトでできること</h2>
+  <ol class="steps">
+   <li><h3>いまの困りごとを選ぶ</h3><p>制度の名前を知らなくても、近いものから探せます。</p></li>
+   <li><h3>今日やることを確かめる</h3><p>相談先と、手続きの進め方が出ます。</p></li>
+   <li><h3>伝える言葉を用意する</h3><p>電話や窓口で、そのまま読める文があります。</p></li>
+  </ol>
+  <div class="letter">
+   <p class="letter-h">窓口でそのまま言う文の例</p>
+   <p class="letter-text">生活費や暮らしのことで困っています。何から相談すればよいか、一緒に考えてほしいです。</p>
+   <p class="letter-note">「生活費が足りない」のページにある文です。うまく話せなくても、読むだけで始められます。</p>
+  </div>
+ </section>
+
+ <section class="block" aria-labelledby="about-h">
+  <svg class="about-art" viewBox="0 0 240 180" aria-hidden="true" focusable="false"><use href="#town"/></svg>
+  <h2 id="about-h">ひとりで探す負担を、<br>少しでも軽く。</h2>
+  <p>くらしの助け舟は、生活に困ったときに、どこに相談すればよいか、窓口で何と言えばよいかを案内する無料のサイトです。ご本人も、支える家族や友人も使えます。</p>
+  <p>困ったときに制度や窓口を使うのは、暮らしを立て直すための、あたりまえの手段です。遠慮はいりません。</p>
+  <p class="small">個人が運営しています。国や自治体の事業ではなく、お金や物を渡す団体でもありません。</p>
+
+  <div class="faq">
+   <details>
+    <summary>お金や登録は必要ですか</summary>
+    <div class="a"><p>無料です。登録はいりません。広告も入れていません。相談先の電話やサービスの費用は、それぞれの窓口で確かめてください。</p></div>
+   </details>
+   <details>
+    <summary>選んだことや書いたことは、だれかに送られますか</summary>
+    <div class="a">
+     <p>入力した内容を運営者へ送る機能はありません。</p>
+     <p>この入口のページでは、開かれた回数を数えていません。リンク先の本サイトでは、ページが開かれた回数を、Cookie を使わない方法で数えています。だれが見たかは調べていません。送るものと、集計で分かることは「<a href="/shien-news/unei.html#kazu">ページが開かれた回数の数え方</a>」に書いています。</p>
+     <p>書いたメモなどがこの端末に残るのは、一部のページで保存の操作をしたときだけです。ページを開いた記録（閲覧履歴）は、保存しなくても残ります。「すぐ閉じる」を押しても消えません。</p>
+    </div>
+   </details>
+   <details>
+    <summary>載っている制度は、必ず使えますか</summary>
+    <div class="a"><p>支援を受けられるかどうかは、役所や窓口が決めます。このサイトが結果を約束することはできません。制度と窓口は国や自治体などの公式ページで確かめて書いていますが、変わることがあります。最後は、お住まいの市区町村などの窓口で確かめてください。</p></div>
+   </details>
+  </div>
+ </section>
+
+ <section class="block closing" aria-label="本サイトへ">
+  <svg class="wave" viewBox="0 0 120 40" aria-hidden="true" focusable="false"><g transform="translate(45 0)"><path d="M15 3.5V20" stroke="var(--c-line-strong)" stroke-width="2" stroke-linecap="round"/><path d="M17 5 25 18.5H17Z" fill="var(--c-primary)"/><path d="M13 9 7 18.5h6Z" fill="var(--c-path)"/><path d="M3.5 21h23l-4 6h-15Z" fill="var(--c-primary)"/></g><path d="M6 33q9-6 18 0t18 0 18 0 18 0 18 0 18 0" fill="none" stroke="var(--c-primary)" stroke-width="2" stroke-linecap="round"/></svg>
+  <p>必要なところから、一つずつ。</p>
+  <div class="actions"><a class="btn" href="/shien-news/">くらしの助け舟のトップページを見る</a></div>
+ </section>
 </main>
+
+<footer>
+ <ul class="foot-links">
+  <li><a href="/shien-news/hajimete.html">はじめての方へ</a></li>
+  <li><a href="/shien-news/unei.html">運営者と連絡先</a></li>
+  <li><a href="/shien-news/about.html">新着のしくみと出典</a></li>
+ </ul>
+ <p id="konseki">安全のために、すぐ閉じたいとき：暴力をふるう人など、画面を見られると危ない相手がそばに来たときのためのボタンです。画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）は消えません。「戻る」を押すと、前に見たページが開くことがあります。</p>
+</footer>
+</div>
+<div class="exit-dock"><a class="exit-btn" href="https://tenki.jp/" rel="noreferrer" aria-describedby="konseki">すぐ閉じる</a></div>
+<script>(function(){"use strict";function openFor(h){if(!h||h.charAt(0)!=="#")return;var t=document.getElementById(h.slice(1));if(!t)return;var d=document.getElementById(t.getAttribute("data-opens")||"");if(d&&d.tagName==="DETAILS")d.open=true;}document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;if(a)openFor(a.getAttribute("href"));});window.addEventListener("hashchange",function(){openFor(location.hash);});openFor(location.hash);})();</script>
 </body>
 </html>
