@@ -274877,11 +274877,6 @@
    },
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
-  "https://www.city.minato.tokyo.jp/documents/103619/risyoku.pdf": {
-   "checked": "2026-12-14T13:14:51+09:00",
-   "unreachable_since": "2026-12-14T13:14:51+09:00",
-   "error": "取得できませんでした: https://www.city.minato.tokyo.jp/documents/103619/risyoku.pdf: HTTP Error 404: Not Found"
-  },
   "https://www.cfa.go.jp/policies/kokoseido/jidouteate/faq/ippan/": {
    "checked": "2026-12-14T13:14:51+09:00",
    "snapshot": {
