@@ -74,8 +74,8 @@ class TestWatchBudget(unittest.TestCase):
 
     def test_default_budget_leaves_room_before_the_job_limit(self):
         wf = (ROOT / ".github/workflows/watch.yml").read_text(encoding="utf-8")
-        self.assertIn("timeout-minutes: 15", wf)
-        self.assertLessEqual(watch.DEFAULT_BUDGET + 70, 12 * 60)  # 最後の1ページ（最長約65秒）と準備・Issue の時間を残す
+        self.assertIn("timeout-minutes: 30", wf)
+        self.assertLessEqual(watch.DEFAULT_BUDGET + 70, 27 * 60)  # 最後の1ページ（最長約65秒）と準備・Issue の時間を残す
         self.assertIn("needs.watch.result != 'success'", wf)  # 見張りが止まったときの知らせ
 
 

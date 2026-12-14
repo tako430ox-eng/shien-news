@@ -16,7 +16,7 @@ class TestFlowFive(unittest.TestCase):
         self.assertIn("支給の最後の月の末日までに", t)
         self.assertIn("../seikatsuhi/#shokuhi", t)
         self.assertIn("../shitsugyo/#say_kaisha_d", t)
-        self.assertIn("city.shinjuku.lg.jp/fukushi/fukushi01_002056_00002.html", t)
+        self.assertIn("city.shinjuku.lg.jp/fukushi/fukushi01_002056.html", t)
 
     def test_byouki(self):
         t = page("byouki/index.html")

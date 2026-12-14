@@ -229223,11 +229223,6 @@
    },
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
-  "https://www.city.kawaguchi.lg.jp/material/files/group/40/shiori.pdf": {
-   "checked": "2026-12-14T12:48:05+09:00",
-   "unreachable_since": "2026-12-07T08:59:37+09:00",
-   "error": "取得できませんでした: https://www.city.kawaguchi.lg.jp/material/files/group/40/shiori.pdf: HTTP Error 404: Not Found"
-  },
   "https://www.city.soka.saitama.jp/cont/s1509/siori.pdf": {
    "checked": "2026-12-14T12:48:05+09:00",
    "snapshot": {
@@ -229241,11 +229236,6 @@
     "body_blocks": 0
    },
    "first_seen": "2026-12-07T08:59:37+09:00"
-  },
-  "https://www.mlit.go.jp/jutakukentiku/house/content/001897237.pdf": {
-   "checked": "2026-12-14T12:48:05+09:00",
-   "unreachable_since": "2026-12-07T08:59:37+09:00",
-   "error": "取得できませんでした: https://www.mlit.go.jp/jutakukentiku/house/content/001897237.pdf: HTTP Error 404: Not Found"
   },
   "https://www.post.japanpost.jp/question/690.html": {
    "checked": "2026-12-14T12:48:05+09:00",
@@ -236586,16 +236576,6 @@
     "body_blocks": 166
    },
    "first_seen": "2026-12-07T08:59:37+09:00"
-  },
-  "https://www.city.shinjuku.lg.jp/fukushi/fukushi01_002056_00002.html": {
-   "checked": "2026-12-14T12:48:05+09:00",
-   "unreachable_since": "2026-12-07T08:59:37+09:00",
-   "error": "取得できませんでした: https://www.city.shinjuku.lg.jp/fukushi/fukushi01_002056_00002.html: HTTP Error 404: Not Found"
-  },
-  "https://www.city.minato.tokyo.jp/documents/103619/20260302160112.pdf": {
-   "checked": "2026-12-14T12:48:05+09:00",
-   "unreachable_since": "2026-12-07T08:59:37+09:00",
-   "error": "取得できませんでした: https://www.city.minato.tokyo.jp/documents/103619/20260302160112.pdf: HTTP Error 404: Not Found"
   },
   "https://www.gender.go.jp/policy/no_violence/e-vaw/kanrentsuchi/pdf/09/c_02.pdf": {
    "checked": "2026-12-14T12:48:05+09:00",
