@@ -4,8 +4,8 @@
    "name": "厚生労働省",
    "failures": 0,
    "url": "https://www.mhlw.go.jp/stf/new-info/index.html",
-   "last_ok": "2026-12-17T04:26:14+09:00",
-   "last_count": 553,
+   "last_ok": "2026-12-17T11:21:44+09:00",
+   "last_count": 556,
    "last_error": null
   },
   "cfa": {
@@ -14,25 +14,27 @@
    "url": "https://www.cfa.go.jp/news",
    "last_error": null,
    "last_fail": "2026-11-13T17:58:32+09:00",
-   "last_ok": "2026-12-17T04:26:14+09:00",
+   "last_ok": "2026-12-17T11:21:44+09:00",
    "last_count": 8
   },
   "isa": {
    "name": "出入国在留管理庁",
-   "failures": 0,
+   "failures": 1,
    "url": "https://www.moj.go.jp/isa/publications/newslist/index.html",
    "last_ok": "2026-12-17T04:26:14+09:00",
    "last_count": 71,
-   "last_error": null
+   "last_error": "取得できませんでした: https://www.moj.go.jp/isa/publications/newslist/index.html: HTTP Error 403: Forbidden",
+   "last_fail": "2026-12-17T11:21:44+09:00"
   },
   "digital": {
    "name": "デジタル庁",
-   "failures": 0,
+   "failures": 1,
    "url": "https://www.digital.go.jp/rss/news.xml",
    "last_ok": "2026-12-17T04:26:14+09:00",
    "last_count": 36,
-   "last_error": null
+   "last_error": "取得できませんでした: https://www.digital.go.jp/rss/news.xml: HTTP Error 404: Not Found",
+   "last_fail": "2026-12-17T11:21:44+09:00"
   }
  },
- "checked": "2026-12-17T04:26:14+09:00"
+ "checked": "2026-12-17T11:21:44+09:00"
 }
