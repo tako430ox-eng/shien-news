@@ -1,7 +1,7 @@
 {
  "pages": {
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000059425.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
@@ -2080,7 +2080,7 @@
    }
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/seikatuhogo/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "changed_at": "2026-11-30T09:02:04+09:00",
    "snapshot": {
@@ -4472,7 +4472,7 @@
    }
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/hellowork.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
@@ -6821,7 +6821,7 @@
    }
   },
   "https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
@@ -7496,7 +7496,7 @@
    }
   },
   "https://www.mhlw.go.jp/content/000697946.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
@@ -7510,7 +7510,7 @@
    }
   },
   "https://www.mhlw.go.jp/content/000626250.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
@@ -7524,13 +7524,13 @@
    }
   },
   "https://www.notalone-cao.go.jp/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "0abfa4def6a2021404711c8c46baaf641253aed8d08fbabffa788267a38e12ae",
+    "digest": "eca76959211a847f6dcf6012a5d02191624c7441da12c74cc30e7a9788302ccc",
     "blocks": [
      {
       "hash": "d2a5910bbf5c3c9903b7bb1374d8587d1866e4323ff025366685a95418fab304",
@@ -7581,193 +7581,212 @@
       "noise": false
      },
      {
-      "hash": "a8c2b3f395f66a38cd9a1da73ae033256c4736955b194ab53ee86175912eb9a7",
-      "section": "c9e6d2bffd8d81a7687b4c1231fc2b23f68f3e090fff63aac4ab299fcd1a8254",
+      "hash": "e170a75be5be7a9f6974d43aa333eaffa63c004509d94f6013d5334297154c30",
+      "section": "dde1114693109d1cf1f4e5af61a2ae36c7809bd4d3823f3c49adb47f9f3c8f02",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "9dda0f06f56fb0b4f40a01c8b37453740a378b21ccba3ac801d4a9dcf44e07e3",
-      "section": "f9b14323a720f4e7b99e0e89bb9ee845c4ba702f1082543af5d2a812707e1458",
+      "hash": "af8ba519d06e24e1f56272da9bc874fe4960a1a69666e8545874cde20bc5cab5",
+      "section": "dde1114693109d1cf1f4e5af61a2ae36c7809bd4d3823f3c49adb47f9f3c8f02",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "722e828c53dd78ec13f721cd16d0e4c13765f08405f1cd8aa7337fa68633eb5c",
-      "section": "0a361f8b4ddcce5b12119682ab535a8323f353340083e2268162a2303377cf28",
+      "hash": "1c75e3d93584505bdba0e2a1ffd4ac2f98f8990f899d6b4ba4298f7789b791ab",
+      "section": "dde1114693109d1cf1f4e5af61a2ae36c7809bd4d3823f3c49adb47f9f3c8f02",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "4f5326cb52644bc66e84d4f050c60d890b68d68869871a36c8ddba0141477277",
-      "section": "0a361f8b4ddcce5b12119682ab535a8323f353340083e2268162a2303377cf28",
+      "hash": "74225450b031ac5edc579441146749d325feae33f403084486922e29a4b921ba",
+      "section": "dde1114693109d1cf1f4e5af61a2ae36c7809bd4d3823f3c49adb47f9f3c8f02",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "eac25a1a4b0de1ecbbd7185416df31a41e7f9bc39bd89856d85e7f6f4dfaf1cd",
-      "section": "0a361f8b4ddcce5b12119682ab535a8323f353340083e2268162a2303377cf28",
+      "hash": "3d7cf8f55bd8ee27e8e31ab51fcca8ffd5c4e14d558d637a218b05af55b34da4",
+      "section": "870436fdda849d705b2df9eac1554ffa3d01f8daa302398bb0aaac94ed5bc592",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "4c9713dbb39a91a24cefea5b93d67845a72efbc21c565bb38bbecabdd9dc278e",
-      "section": "0a361f8b4ddcce5b12119682ab535a8323f353340083e2268162a2303377cf28",
+      "hash": "b3fa9f462dc8fb60e9832b260f72e51bd33abf65117a2e80c994800f12041bde",
+      "section": "f88febed6f73e4611ba30a3ebb98881a330593e97654c33ee6bb4d9a60acbc47",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "387df3c11af8233bcd8cff73366e503779538319451099ce446bc0715ccd3a7b",
-      "section": "b6391f7bf4bc38ff27e4059e7d675754babe6ecd995284f897874e3796ee87b1",
+      "hash": "6f9931501a9d5781b694981bbef8df67b1f727c423507e0180b487390f9784ae",
+      "section": "f88febed6f73e4611ba30a3ebb98881a330593e97654c33ee6bb4d9a60acbc47",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "83206628592131a9121cfac382242cc645bafff2ed4264b3acdb55e6d418f2cd",
-      "section": "b6391f7bf4bc38ff27e4059e7d675754babe6ecd995284f897874e3796ee87b1",
+      "hash": "516e22c7d736d67897fa743f45f809f473181fcd98327ba6dde293a0ab7c6870",
+      "section": "f88febed6f73e4611ba30a3ebb98881a330593e97654c33ee6bb4d9a60acbc47",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "33ded47a7e45470eec07e0de820251f285b9d5f08d4babaa20f47f32e50a8030",
-      "section": "b6391f7bf4bc38ff27e4059e7d675754babe6ecd995284f897874e3796ee87b1",
+      "hash": "1b391e6693b6f9285d88363e2d06e7cd795492c410fcd809400c1c612a7230fb",
+      "section": "f88febed6f73e4611ba30a3ebb98881a330593e97654c33ee6bb4d9a60acbc47",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "42e2e47ff9e0b8711490c2a86ac6e8243ce43d99778c9b3dd9dff27c26915b8e",
-      "section": "b6391f7bf4bc38ff27e4059e7d675754babe6ecd995284f897874e3796ee87b1",
+      "hash": "431c20fc9ce1c472303ca41a2b361aaac9c5c2565563059ed64672169e14c0bd",
+      "section": "9ac308a03e054b0dc300696e994de1bd3bc81e36e0547cc134ed0f8764cca7dd",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "44f187ae926f18e38cb873de35c18f2b4c460e5261aacd9d48e3d6d0a6deb2b0",
-      "section": "9f82668c32eaad7c2d7a49321928272e4120a4705f56a60a7173746d9166a3ca",
+      "hash": "b69df822b35d27d93b338e35769b700304b3ed7dbba96faeed09fc7aee37c260",
+      "section": "9ac308a03e054b0dc300696e994de1bd3bc81e36e0547cc134ed0f8764cca7dd",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "ce5bec3bd55ed5963749de2ff77c3d8aa9f73a23e35532f628cc49a22c719095",
-      "section": "9f82668c32eaad7c2d7a49321928272e4120a4705f56a60a7173746d9166a3ca",
+      "hash": "94992d96a982c229827f1bc4401b1e3770c7453662f5ee6249ab15d3592a9491",
+      "section": "9ac308a03e054b0dc300696e994de1bd3bc81e36e0547cc134ed0f8764cca7dd",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "c4c58dca5e3ccfb3268498801afe65674bf82751e144619c5a8237a274496572",
-      "section": "9f82668c32eaad7c2d7a49321928272e4120a4705f56a60a7173746d9166a3ca",
+      "hash": "b0bf4455f0ea288e4c91dbd3e5d60b4a150210a11e5649b18fad2df4ed1c6225",
+      "section": "9ac308a03e054b0dc300696e994de1bd3bc81e36e0547cc134ed0f8764cca7dd",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "f9c50d79fc4b37c36b77c7b2c810dc7d8e8f12d8b9940b341a092ccc4b334a49",
-      "section": "359fd220774bbb4140be32da126721c15167962502685caa95073a477aaf0f2b",
+      "hash": "919f1afcb14d31d4c37cfe991e800d8e80e171ae8a3e66a45f2f50cc455a8302",
+      "section": "0af4141337fed9f94a8b0a734106aa3ddd20d526c48b99b1b5586a863434df75",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "0bb01a687646c7dcba68dd34368ba2805f76b0c67b62268699a321054c347924",
-      "section": "359fd220774bbb4140be32da126721c15167962502685caa95073a477aaf0f2b",
+      "hash": "a5d1ddc30b4ed763102323b8672feac75c71b48bee381c84b8d4ab59db1bf47c",
+      "section": "0af4141337fed9f94a8b0a734106aa3ddd20d526c48b99b1b5586a863434df75",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "bc53174753f03b99ac8e8a8d143421958ee5d4253fde71ac007b9397637bbff9",
-      "section": "359fd220774bbb4140be32da126721c15167962502685caa95073a477aaf0f2b",
+      "hash": "feba4d8d06b639b0bdb5e5edd5fa91a93b32affc3e5c4d92aed77959dfba42af",
+      "section": "0af4141337fed9f94a8b0a734106aa3ddd20d526c48b99b1b5586a863434df75",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "8a3d3ef74ebc1152ada36de018697e677a63f59d529f8b4106ebf43335c31dc8",
-      "section": "359fd220774bbb4140be32da126721c15167962502685caa95073a477aaf0f2b",
+      "hash": "de73a15b83647e50fa7e6e50403422fce0c1aa1f9eb8c0105a6f27e1d589a06f",
+      "section": "c59087049db471cd07728524e65492ff6c1dada9de3c06d7a4873d581616b330",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "1195fdfa11150289a8c55acb93c4aad4d55ab356621f65345aa7af637827e217",
-      "section": "9bcfb48362adf22e3c2299e6dbd82feb3e2ba4959fef6a8db63557ce83a74e20",
+      "hash": "f8bfb64b66ad37433b2975bc021e951e4a9a28ec70dc1812624743756c5c38fd",
+      "section": "c59087049db471cd07728524e65492ff6c1dada9de3c06d7a4873d581616b330",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "3d377dd1344222af0675c71100031cab54c12f8a433c1740e06fa69f99944e6d",
-      "section": "9bcfb48362adf22e3c2299e6dbd82feb3e2ba4959fef6a8db63557ce83a74e20",
+      "hash": "cae7ec6e1190668141a84c419c76802a71f8e302f6a32f0650810839ba687b0b",
+      "section": "c59087049db471cd07728524e65492ff6c1dada9de3c06d7a4873d581616b330",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "1ad498398d5a36d3246e1202b131631aef10061c991dd915889c8dac468afe10",
-      "section": "9bcfb48362adf22e3c2299e6dbd82feb3e2ba4959fef6a8db63557ce83a74e20",
+      "hash": "49cfa36a4f4dad77218d8d86818f58ed4e7f51effe299cd94ca2e341c09bc48d",
+      "section": "c59087049db471cd07728524e65492ff6c1dada9de3c06d7a4873d581616b330",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "b0b7cd7f3a04c5e99621617215855c6d6a0927219a5646685decac24da4b50b9",
-      "section": "73531b7b370833713974cfe6ce8040999022bd2fd71efc95ebfe8c359c2a35d4",
+      "hash": "ce2f0f64569ed911a9fd12707f0f4297773c88370051915528fb7f5a5e2f4825",
+      "section": "30876c635442a29a119b2d2393a5c24be6642ddcd27768ed2696d1dad4331c59",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "d6c653f1c51e29fb83e4f11f8ba639e679c529bfb1ee14999ad25eab2b799ac6",
-      "section": "73531b7b370833713974cfe6ce8040999022bd2fd71efc95ebfe8c359c2a35d4",
+      "hash": "785270558ed9d7c9ebc3f304a3a19d40f3441ee51cf10a30c96ae4b955a74b38",
+      "section": "30876c635442a29a119b2d2393a5c24be6642ddcd27768ed2696d1dad4331c59",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "7e814cc922ad0dc362f5f64de06a2cbcfe40d0cfb784f05312c76f4a02ee3ecc",
-      "section": "73531b7b370833713974cfe6ce8040999022bd2fd71efc95ebfe8c359c2a35d4",
+      "hash": "f20688ad198707bc247ceac223af2701fb031aadfcc19c2ea856e4abc8def063",
+      "section": "30876c635442a29a119b2d2393a5c24be6642ddcd27768ed2696d1dad4331c59",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "423ce6dc0abe68e9bd3cf30cef8611c039ecc912848adc26906e54143521b727",
-      "section": "73531b7b370833713974cfe6ce8040999022bd2fd71efc95ebfe8c359c2a35d4",
+      "hash": "be0a3108fa2413c692673b2746cd1f87b6db95a7e332a05809e080103652a907",
+      "section": "0f46706293587e0e64c4bc0abe0dcf415ad9fb035284d9bfde4bfcea1acba4fe",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "2a735985dff79978b88419802d4c9c40f7d91762de7fb5f3f5bccc74382c8215",
-      "section": "73531b7b370833713974cfe6ce8040999022bd2fd71efc95ebfe8c359c2a35d4",
+      "hash": "0c8459c88b09fa2284ea91d5eb4f8457eb15d40bff148a230a73843acde58ee6",
+      "section": "0f46706293587e0e64c4bc0abe0dcf415ad9fb035284d9bfde4bfcea1acba4fe",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "0a74ba0a9267216068df11e6a603ae9d5889d342610ca2c1434e17a7311a2532",
-      "section": "73531b7b370833713974cfe6ce8040999022bd2fd71efc95ebfe8c359c2a35d4",
+      "hash": "6c18a954c8d90ec1f36502a413bd56d7189e9de48032820fcdea82ee4d3a4f89",
+      "section": "0f46706293587e0e64c4bc0abe0dcf415ad9fb035284d9bfde4bfcea1acba4fe",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "adc6366e4429bf15ceb273f1ef7e6cc5612598cc3a8dd7acd50c76be8d257a33",
-      "section": "73531b7b370833713974cfe6ce8040999022bd2fd71efc95ebfe8c359c2a35d4",
+      "hash": "675f39a9681d5adfd864363f803e6f31f0addeba4a1573f3f6b6d58a89130022",
+      "section": "0f46706293587e0e64c4bc0abe0dcf415ad9fb035284d9bfde4bfcea1acba4fe",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "ed4f3fcc604aa32783d9aa4c49dcae9aaad1b2b1b263afbbd8db93d6121889b9",
-      "section": "73531b7b370833713974cfe6ce8040999022bd2fd71efc95ebfe8c359c2a35d4",
+      "hash": "ec5a09b6475b18a5c9458a01a5aa8f88670d0bae51dffff9664089294ccafc50",
+      "section": "0f46706293587e0e64c4bc0abe0dcf415ad9fb035284d9bfde4bfcea1acba4fe",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "67384cba24282aff3647a79badece9ee04b9c7588a62574f13b3fb88037a6b94",
-      "section": "73531b7b370833713974cfe6ce8040999022bd2fd71efc95ebfe8c359c2a35d4",
+      "hash": "0c4fb82351b9c2088c9206d9e9500697da98d2dfdfc27c24ec9a82fb49b152b9",
+      "section": "0f46706293587e0e64c4bc0abe0dcf415ad9fb035284d9bfde4bfcea1acba4fe",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "c4ca00805df6c05929c7705196fa940a8dc56b25136c63e4fc043a80910c928f",
-      "section": "73531b7b370833713974cfe6ce8040999022bd2fd71efc95ebfe8c359c2a35d4",
+      "hash": "76cbca112393492094e66bc59ca4a777c72a626d3c8b6fa08efb606b07b6ec08",
+      "section": "0f46706293587e0e64c4bc0abe0dcf415ad9fb035284d9bfde4bfcea1acba4fe",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "020b4d33b5a88f9b62c7f7c4ec25e96ca8ca78a00284f44a4d020fc875071824",
+      "section": "0f46706293587e0e64c4bc0abe0dcf415ad9fb035284d9bfde4bfcea1acba4fe",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "ea012bcc59dc477943d4862e1932c911deeeb2fd3b3b85abd832fbcb0eb9c1e9",
+      "section": "0f46706293587e0e64c4bc0abe0dcf415ad9fb035284d9bfde4bfcea1acba4fe",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "25a4829f72b4475169065f0062bbb0cbfd2924a6ef76ad09a9c67adeab2813e9",
+      "section": "0f46706293587e0e64c4bc0abe0dcf415ad9fb035284d9bfde4bfcea1acba4fe",
       "zone": "body",
       "noise": false
      }
     ],
     "layout": "b9676c1e7bc2b6313dddb1628e4d7f4538642959075332d1d672feb870373059",
-    "body_chars": 2269,
-    "body_blocks": 38
-   }
+    "body_chars": 2440,
+    "body_blocks": 41
+   },
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.gender.go.jp/policy/no_violence/e-vaw/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
@@ -8112,7 +8131,7 @@
    }
   },
   "https://top.com-pass.site/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
@@ -8337,7 +8356,7 @@
    }
   },
   "https://minna-tunagaru.jp/ichiran/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
@@ -9108,14 +9127,14 @@
    }
   },
   "https://www.fukushi.metro.tokyo.lg.jp/ja/seikatsu/seikatusikinn_fukushi": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
-   "changed_at": "2026-12-14T12:48:05+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "0c41e3a077e70426bb6738f477567f11460ba074d7660735de8ecdcb3901d41e",
+    "digest": "07ec853f2137ed5d6010b127c1c7c777a5804e002f6bafb92a5f7028f3263baf",
     "blocks": [
      {
       "hash": "dc14c781ff39ee79f18e586994c412e2a9c69628c522c56d60e1d695b9e5ba86",
@@ -9478,7 +9497,7 @@
       "noise": false
      },
      {
-      "hash": "215f911d0300880b7fd8141cb58b7fd92e2705629d97cf9c753e1eba10f1cbf8",
+      "hash": "cb9b1a51ce090d24c201e3df966f109a90922aea24b3188da2834ad9d6e29faf",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -12262,7 +12281,7 @@
    }
   },
   "https://www.aichi-fukushi.or.jp/wp-content/uploads/kinkyukoguchishikin_pamphlet_250710.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
@@ -12276,7 +12295,7 @@
    }
   },
   "https://www.pref.chiba.lg.jp/kenshidou/seikatsuhogo/seikatsuhogoseido.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
@@ -13011,13 +13030,13 @@
    }
   },
   "https://www.pref.fukuoka.lg.jp/contents/jyukyokakuho.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "da4e5ac778159046ded8b0865219679492ab5c2797543811c2fb15e79e65f227",
+    "digest": "80f1a21c55e5c457a96814f6118c8e1b1f5a1c8bd937be76e78d830c2ff2ed7a",
     "blocks": [
      {
       "hash": "f6447a933370222ba7a7e1222c767a16bd4f054da8acff346e74c1739e296994",
@@ -13032,7 +13051,7 @@
       "noise": false
      },
      {
-      "hash": "2b00464bb2c69e4b6f4526022fef89b296582805c1cbbd8d4fe7213e4012580c",
+      "hash": "534fd3b72bec50b9ece72d5bcc01a4922087d3c4f8c6e07c88f4457279a25576",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -13044,13 +13063,13 @@
       "noise": false
      },
      {
-      "hash": "24bd09b8a07044bde6bee9cafc556216ec7e56c20b851b40b8b2bf384dc9c6e4",
+      "hash": "1d6791751b90cbda53696707ceea137e7539595bf23b281014cd16f389372821",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "4f287ec210fdefdc6c3b74a06279187b9522f60e5b4694e414a1775abf1e1c3f",
+      "hash": "42531d6699dbbe1ba6a09fe04ce09cbef78d822db6bdde3373d0a753322edae4",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -13068,19 +13087,19 @@
       "noise": false
      },
      {
-      "hash": "56445399f8ef3216d055976dc99fcca26a710871438e16d1f3ad5061eb4df995",
+      "hash": "55c99b90ae7e672e82b46c5afa87ea2a9718270ad5a91d19e78012a3603022bd",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "22a5063daf76b9e70d49ee9aa012b6cda2ec871d2cc9d87a955afc6ad8eb57c2",
+      "hash": "ef56ef1fe5fe969b4eb73b51ec18bbc35ebd6f169173a3401f3867e0d73a181e",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "bd7267e96e92391d7ceeff7d72c9f026e4cccb2640b96fefe30be39963af4b71",
+      "hash": "393c6f0a55ad4528a2f155e10a1a3911e2f706731450bd333a398ca4ba2f9429",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -13098,7 +13117,13 @@
       "noise": false
      },
      {
-      "hash": "6bdbc635f84c5bd1e0530a6fdd61b35ed9e87f766ef45ffc183185c98f82cbf1",
+      "hash": "4d970f77000cd63208ba4423217499b462607224caa4704503b444bb31825ea2",
+      "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "d4dbf343b969eedfb621ffcd0dc27d1e323b97255042140cc6580771ba551374",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -13200,7 +13225,7 @@
       "noise": false
      },
      {
-      "hash": "01ddbe0d95b1188e56c968744b3cf0152ddb608c7b01bcc5a3577944aae0df02",
+      "hash": "04f63cddac1aff0c205febc7c9f916a8f6cec947e46951e2e3e222487b7db6e9",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -15940,21 +15965,16 @@
       "section": "63bc1e94fe358224202adab9b1ac58cf49cbf6c557ef70ff98e4acbdb888292a",
       "zone": "body",
       "noise": false
-     },
-     {
-      "hash": "5ccb03e3d2a1ffc7ee4339e594aeadf133444feb8b9ba4579d2822e79e722fff",
-      "section": "63bc1e94fe358224202adab9b1ac58cf49cbf6c557ef70ff98e4acbdb888292a",
-      "zone": "body",
-      "noise": false
      }
     ],
     "layout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "body_chars": 8262,
+    "body_chars": 8348,
     "body_blocks": 488
-   }
+   },
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.pref.tottori.lg.jp/secure/1073822/konkyo_1_1.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
@@ -15968,7 +15988,7 @@
    }
   },
   "https://www.city.hamamatsu.shizuoka.jp/fukushisomu/jyuukyokakuho.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
@@ -16907,14 +16927,14 @@
    }
   },
   "https://www.city.ota.tokyo.jp/seikatsu/fukushi/jyuutaku-kakuho-kyuufu-kin.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
-   "changed_at": "2026-12-14T13:14:51+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "23ea19e70cfbb7070d6b2a76cd77206a5519b649aaf91f4ffb92d1ac3c1126a2",
     "kind": "html",
-    "digest": "2ec89c50cd1c5e9ea46dd87c3dbb7990ff053e7a2d3e788bda441f721f02de15",
+    "digest": "4c4d426470b285dc8661335ae3203248c955b329b2a9f6ae4d67f0c5daf1ec6f",
     "blocks": [
      {
       "hash": "02cc85e588284bdac6aea8de9c4c582f03b66dff3fb276d49e7a2f55df1ef418",
@@ -17397,22 +17417,22 @@
       "noise": false
      },
      {
-      "hash": "66550da34be04f23e3827737f0b5f0b553ecf448427617e8127b7bf636086ec6",
+      "hash": "c5c330317ddeeffc0d21432d10d19952579c2aa4562eb666c24bdd2efe2c5bb2",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "peripheral",
       "noise": false
      },
      {
-      "hash": "a509ee2a08aa06ab7d7df5aa093547b1f799a99c5f1fedf6ea33cf5bce10b419",
+      "hash": "99ce5a9efc1c0a4ab6a85f8bb14a9dd4dbed467ff07a76cc8ae3e36eaeab5442",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "peripheral",
       "noise": true
      },
      {
-      "hash": "7c4ef66b900de0ccc9b1f250bb5433ea211a6d6da81cee8943460c242480975b",
+      "hash": "66550da34be04f23e3827737f0b5f0b553ecf448427617e8127b7bf636086ec6",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "peripheral",
-      "noise": true
+      "noise": false
      },
      {
       "hash": "a33182d31d3f3ccf809d6af09fee6983abece470611cc476f40a0e56f44fc1f4",
@@ -17487,7 +17507,7 @@
    }
   },
   "https://www.city.setagaya.lg.jp/02409/1025.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "changed_at": "2026-11-30T09:02:04+09:00",
    "snapshot": {
@@ -18931,13 +18951,13 @@
    }
   },
   "https://www.city.nagoya.jp/kenkofukushi/fukushi/1016735/1016740.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "601da1ce6f919b132db6f5ebc2857f9a09e3b70305c890dd6fe3a679ded70f47",
+    "digest": "538fc16d46863668f69de07a5b18664d2e450807233b2ef63c47681d7969d5e1",
     "blocks": [
      {
       "hash": "67ae34637b0bb7c8848679b1919472122a294fe37aab5200d17bf6fe944bc5d8",
@@ -19582,12 +19602,6 @@
       "noise": false
      },
      {
-      "hash": "87181bf367418ba61c5ef923ba28e230b2564312b3c2469b59d70c8909b4e514",
-      "section": "6146c183b696a049f14cbd87584ac6706218e9d54c78d268be6949b0722e3fc3",
-      "zone": "body",
-      "noise": false
-     },
-     {
       "hash": "55d7ac8d84dc65fe93cf4037b8657c9ec2d0f9d7f71404c1a09b27e2bc0466a2",
       "section": "6146c183b696a049f14cbd87584ac6706218e9d54c78d268be6949b0722e3fc3",
       "zone": "body",
@@ -19619,6 +19633,12 @@
      },
      {
       "hash": "ac13ed359d5e5aed5a0bdc8e323db4d98fc50d1ba1e983302cf9178a2c196610",
+      "section": "bee6533fd51fa0b2ee978c4a511dbc4ff98c4e7c14fc60c7367709ddf13f1376",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "832b26dc05f62eca365da3898122e9ba05f0bb878b476d26879239799ff01eb7",
       "section": "bee6533fd51fa0b2ee978c4a511dbc4ff98c4e7c14fc60c7367709ddf13f1376",
       "zone": "body",
       "noise": false
@@ -19763,19 +19783,19 @@
      }
     ],
     "layout": "d7077b97251d115bd997553557aff8ffbe4cd65058d1ff73440f24b950ea51dc",
-    "body_chars": 3643,
+    "body_chars": 3637,
     "body_blocks": 137
    },
-   "changed_at": "2026-12-14T12:48:05+09:00"
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.city.bunkyo.lg.jp/b019/p003121.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-13T18:01:38+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "f4242adfc1188f4bdc8f96111e6e8f19c1ce9e76dbc7380d27b04f72925ceeba",
+    "digest": "b8db64842ffe98f22c8d2fe8338444e44bec9685ef1f529a94e5cc1536fe410f",
     "blocks": [
      {
       "hash": "96557181493565b7d43bf57978b951df6c4bc1c211f9b179b18a1a258f7e212b",
@@ -20582,6 +20602,12 @@
       "noise": false
      },
      {
+      "hash": "f66483259d5946e58677b75454ad650e9c0db3bfd7574810ca550ebcd0accf83",
+      "section": "9473423204e5359cf371bf4f8e3088353cdd529b0bdd4c903997540497bca26a",
+      "zone": "body",
+      "noise": false
+     },
+     {
       "hash": "881069b8ea8f896f27ba0eea6fb5c80b1db18d77eb2152c09fbc1af2359545da",
       "section": "9473423204e5359cf371bf4f8e3088353cdd529b0bdd4c903997540497bca26a",
       "zone": "body",
@@ -20601,12 +20627,13 @@
      }
     ],
     "layout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "body_chars": 2847,
-    "body_blocks": 137
-   }
+    "body_chars": 2869,
+    "body_blocks": 138
+   },
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://corona-support.mhlw.go.jp/jukyokakuhokyufukin/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-16T08:58:17+09:00",
    "snapshot": {
     "version": 2,
@@ -20999,7 +21026,7 @@
    }
   },
   "https://www.mhlw.go.jp/content/10200000/001391556.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-16T08:58:17+09:00",
    "snapshot": {
     "version": 2,
@@ -21013,7 +21040,7 @@
    }
   },
   "https://www.mhlw.go.jp/content/11907000/001738883.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-16T08:58:17+09:00",
    "snapshot": {
     "version": 2,
@@ -21027,7 +21054,7 @@
    }
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/seikatsuhogopage.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-16T08:58:17+09:00",
    "snapshot": {
     "version": 2,
@@ -22908,7 +22935,7 @@
    }
   },
   "https://www.mhlw.go.jp/content/001684937.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-16T08:58:17+09:00",
    "snapshot": {
     "version": 2,
@@ -22922,7 +22949,7 @@
    }
   },
   "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-16T08:58:17+09:00",
    "snapshot": {
     "version": 2,
@@ -23825,7 +23852,7 @@
    }
   },
   "https://www.houterasu.or.jp/site/soudanmadoguchi-houseido/support-dial.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-16T08:58:17+09:00",
    "snapshot": {
     "version": 2,
@@ -26834,7 +26861,7 @@
    }
   },
   "https://www.mlit.go.jp/jutakukentiku/house/jutakukentiku_house_fr7_000024.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-16T08:58:17+09:00",
    "snapshot": {
     "version": 2,
@@ -27257,7 +27284,7 @@
    }
   },
   "https://www.mhlw.go.jp/hellotraining/about/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-16T08:58:17+09:00",
    "snapshot": {
     "version": 2,
@@ -27620,7 +27647,7 @@
    }
   },
   "https://www.mhlw.go.jp/content/000746078.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -27634,7 +27661,7 @@
    }
   },
   "https://corona-support.mhlw.go.jp/jukyokakuhokyufukin/faq.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -28063,7 +28090,7 @@
    }
   },
   "https://www.hellowork.mhlw.go.jp/insurance/insurance_basicbenefit.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -28948,7 +28975,7 @@
    }
   },
   "https://www.hellowork.mhlw.go.jp/insurance/insurance_procedure.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -29443,7 +29470,7 @@
    }
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/kyushokusha_shien/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -32008,7 +32035,7 @@
    }
   },
   "https://www.check-roudou.mhlw.go.jp/study/roudousya_taisyoku.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -33247,7 +33274,7 @@
    }
   },
   "https://www.mhlw.go.jp/general/seido/chihou/kaiketu/soudan.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -38776,7 +38803,7 @@
    }
   },
   "https://www.mhlw.go.jp/stf/newpage_21517.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -40675,7 +40702,7 @@
    }
   },
   "https://www.kyoukaikenpo.or.jp/benefit/voluntary_continuation/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -40696,7 +40723,7 @@
    }
   },
   "https://www.nenkin.go.jp/service/kokunen/kanyu/20140710-04.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -42049,7 +42076,7 @@
    }
   },
   "https://www.nenkin.go.jp/service/kokunen/kanyu/20140710-03.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -43360,13 +43387,13 @@
    }
   },
   "https://www.nenkin.go.jp/service/kokunen/menjo/20150428.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "f95b6cf3d6a2d1664b2a3dfc10ae3ed1e5ab557394aedc2f10f6c6c6ed98821d",
+    "digest": "81464ea88bf07d4ecd43748b923574fc2162bb580dcdccc3a7dc96c0877ddbbd",
     "blocks": [
      {
       "hash": "051592d8809430b391c5ced4b80fbf9988b5f56856aad5c40ecb23b0e9dc2b85",
@@ -44161,7 +44188,7 @@
       "noise": false
      },
      {
-      "hash": "d3f63bdcc24b52a813734038ee8d802ab6b317cb93dfa7d575e95eb99d774773",
+      "hash": "096d33cfc34e2b23dd288e218a80867571e2cce20ea7268b8952670e950430a7",
       "section": "5a98cc11fbe7f68813e7f13da9e9a624daf83e9189f95a3062b92bda7af4e9bb",
       "zone": "body",
       "noise": false
@@ -44222,6 +44249,18 @@
      },
      {
       "hash": "f61894fce5c13c2206e689725ec6038b3d21c3249bf384cd00d4323d535154ed",
+      "section": "5a98cc11fbe7f68813e7f13da9e9a624daf83e9189f95a3062b92bda7af4e9bb",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "48865ea573acbe6db909ba140fd177349c5c38f4fc28e615e05cd4db559a38fd",
+      "section": "5a98cc11fbe7f68813e7f13da9e9a624daf83e9189f95a3062b92bda7af4e9bb",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "84d4b9514270337b99beb3e505106b0337f13b433e7d0923a092ed7f161b9b84",
       "section": "5a98cc11fbe7f68813e7f13da9e9a624daf83e9189f95a3062b92bda7af4e9bb",
       "zone": "body",
       "noise": false
@@ -44971,6 +45010,18 @@
       "noise": false
      },
      {
+      "hash": "2073e0ff21d68d07a26fcbfe64b28bceb39e69aa990d94af5e3200dad7f02219",
+      "section": "77527fee455826c18d529c8b5181e6ce55f548fb59ccaaf2579e46bece41da22",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "602a9c1a01c9bcf59e2e0799534ece3f9405bd6ba11e999111aef17765b0e70d",
+      "section": "77527fee455826c18d529c8b5181e6ce55f548fb59ccaaf2579e46bece41da22",
+      "zone": "body",
+      "noise": false
+     },
+     {
       "hash": "212343ec4ff1e3c13fd74e668e0fc34e4c6353f463d954622279533e955f5973",
       "section": "77527fee455826c18d529c8b5181e6ce55f548fb59ccaaf2579e46bece41da22",
       "zone": "body",
@@ -45242,12 +45293,13 @@
      }
     ],
     "layout": "dee2cf08e493f5a7a8c5b7be16af3b524b62eae5ff7e6c26e4dbc323a6e7c095",
-    "body_chars": 7699,
-    "body_blocks": 312
-   }
+    "body_chars": 7742,
+    "body_blocks": 316
+   },
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.city.saitama.lg.jp/001/153/002/004/p010048.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -46258,7 +46310,7 @@
    }
   },
   "https://www.city.yokohama.lg.jp/faq/kukyoku/kenko/hoken-nenkin/20211014092646834.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -48229,7 +48281,7 @@
    }
   },
   "https://www.kyoukaikenpo.or.jp/faq/voluntary_continuation/002/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -48250,7 +48302,7 @@
    }
   },
   "https://www.nenkin.go.jp/section/faq/kokunen/seido/kanyu/haigusha/20130322.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -49219,7 +49271,7 @@
    }
   },
   "https://www.nenkin.go.jp/service/kokunen/menjo/20150402-01.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "first_seen": "2026-11-23T08:56:37+09:00",
    "snapshot": {
     "version": 2,
@@ -50602,12 +50654,12 @@
    }
   },
   "https://sumakoma.mhlw.go.jp/first-time_users/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "8b5dc784246868a0f12c79eaafe65c97c2a818fcfd01b63eed35bca8312182c2",
+    "digest": "116992afd4a96f557d9b171090353f89192c7178fa82e74ad23a484aa3a1af27",
     "blocks": [
      {
       "hash": "11fdbe2ee0b3b6edbc3bc3d41ccf6855c14b9279a2e33952cd7ce31ad1b53cb5",
@@ -50706,20 +50758,8 @@
       "noise": false
      },
      {
-      "hash": "7d2564817524fee106553badbe4c4ed1216763149685e23c2a9cb678b742d4d4",
+      "hash": "3c362a3620996fc637b84d186d465caecab5615359f6a8d895a93a8cc54c4a98",
       "section": "173cca9dcfd6544c9f9749a667e04957ce397d083d7f4ceade5105892a9a8169",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "19a8eae5ea6c655e882257febd3159bf7a64fde4d6c3643e20e032105f6412e5",
-      "section": "3fba864976aa43db80b8dc783e71f8e100b5f1caacdb205aeec8880bbb7d7f14",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "6b9e4058757fb698efac2619276a1936f9aa4dc4ad40632a373d3c30cd9635c3",
-      "section": "3fba864976aa43db80b8dc783e71f8e100b5f1caacdb205aeec8880bbb7d7f14",
       "zone": "body",
       "noise": false
      },
@@ -51277,19 +51317,19 @@
      }
     ],
     "layout": "85e98da2377d2cfe52830abea699a9c7db8bc85a060a2196f62744463e6d81ab",
-    "body_chars": 3363,
-    "body_blocks": 111
+    "body_chars": 3365,
+    "body_blocks": 109
    },
    "first_seen": "2026-12-07T08:59:37+09:00",
-   "changed_at": "2026-12-14T19:50:33+09:00"
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://sumakoma.mhlw.go.jp/contact/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "b177d5c0a0a9ff641e4c1bde36ad7965163f82a02287d6dc52dedb907dbe07f8",
+    "digest": "8f9adf27628efd34f016f02b94bccb46f31cc8b217f43fb0e5f8aa241118e1f6",
     "blocks": [
      {
       "hash": "11fdbe2ee0b3b6edbc3bc3d41ccf6855c14b9279a2e33952cd7ce31ad1b53cb5",
@@ -51388,20 +51428,8 @@
       "noise": false
      },
      {
-      "hash": "7d2564817524fee106553badbe4c4ed1216763149685e23c2a9cb678b742d4d4",
+      "hash": "3c362a3620996fc637b84d186d465caecab5615359f6a8d895a93a8cc54c4a98",
       "section": "173cca9dcfd6544c9f9749a667e04957ce397d083d7f4ceade5105892a9a8169",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "19a8eae5ea6c655e882257febd3159bf7a64fde4d6c3643e20e032105f6412e5",
-      "section": "3fba864976aa43db80b8dc783e71f8e100b5f1caacdb205aeec8880bbb7d7f14",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "6b9e4058757fb698efac2619276a1936f9aa4dc4ad40632a373d3c30cd9635c3",
-      "section": "3fba864976aa43db80b8dc783e71f8e100b5f1caacdb205aeec8880bbb7d7f14",
       "zone": "body",
       "noise": false
      },
@@ -51869,14 +51897,14 @@
      }
     ],
     "layout": "099c7f53aab6448940706c46346aae600ced3a8a61fae0eede13ef1cdb81ffa4",
-    "body_chars": 2292,
-    "body_blocks": 96
+    "body_chars": 2294,
+    "body_blocks": 94
    },
    "first_seen": "2026-12-07T08:59:37+09:00",
-   "changed_at": "2026-12-14T19:50:33+09:00"
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://soudanplus.jp/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -52095,7 +52123,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.gender.go.jp/policy/sokushin/ouen/safe/dv/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -53268,7 +53296,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.since2011.net/yorisoi/n2/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -53841,7 +53869,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/mamorouyokokoro/soudan/sns/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -54468,7 +54496,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/fukusijimusyo/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -56487,7 +56515,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.houterasu.or.jp/site/faq/sumai-kaiyakukoushin-001.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -59682,7 +59710,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/content/001768162.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -59696,7 +59724,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000160564_00045.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -61571,7 +61599,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/web/t_doc?dataId=82048000&dataType=0": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -70334,7 +70362,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.soumu.go.jp/main_sosiki/gyoukan/kanri/fufuku/gaiyou02.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -71975,7 +72003,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.city.fukuoka.lg.jp/fukushi/hogo/health/001.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -73112,7 +73140,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000118788.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -73126,7 +73154,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://kouseikyoku.mhlw.go.jp/kinki/faq/shinsakan_00001.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -74185,7 +74213,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://kouseikyoku.mhlw.go.jp/shikoku/gyomu/bu_ka/shakaihoken/001.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -75202,7 +75230,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/tsunagishikin/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -77161,7 +77189,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/newpage_21539.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -79024,7 +79052,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/web/t_doc?dataId=08ab4095&dataType=0&pageNo=1": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -82231,7 +82259,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/web/t_doc?dataId=84079000": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -95644,7 +95672,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/kokuho/todokede/process.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -98239,7 +98267,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/newpage_08152.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -100132,7 +100160,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/seikatsu-fukushi-shikin1/kashitsukejoken.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -100453,7 +100481,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.nta.go.jp/taxes/shiraberu/taxanswer/osirase/9206.htm": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -101101,12 +101129,10 @@
     "body_chars": 2466,
     "body_blocks": 106
    },
-   "first_seen": "2026-12-07T08:59:37+09:00",
-   "unreachable_since": "2026-12-14T19:50:33+09:00",
-   "error": "取得できませんでした: https://www.nta.go.jp/taxes/shiraberu/taxanswer/osirase/9206.htm: HTTP Error 403: Forbidden"
+   "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.caa.go.jp/policies/policy/local_cooperation/local_consumer_administration/hotline/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -102471,7 +102497,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.fsa.go.jp/policy/kashikin/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -104412,7 +104438,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.fsa.go.jp/receipt/soudansitu/advice04.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -106773,7 +106799,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.fsa.go.jp/ordinary/chuui/yami_leaf/02.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -106830,7 +106856,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.since2011.net/yorisoi/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -107674,12 +107700,12 @@
    "changed_at": "2026-12-14T12:48:05+09:00"
   },
   "https://www.j-fsa.or.jp/personal/trouble/way/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "1623cafecb1b5771c60f9b2417a4d87ec1a2fa3dddb5a4f7a85ae8ff471e12d0",
+    "digest": "de778c02c81dc5e7642b5434694dae0f0c6e74c7acc11b2466ab9016cae3eea1",
     "blocks": [
      {
       "hash": "2574c3ecec4a53feb55debdf6c5b94a317cc7c70a7d06c2c9d7cec972d60d02c",
@@ -107958,19 +107984,13 @@
       "noise": false
      },
      {
-      "hash": "2bf4cc30de040acd62a4503d45f3a0c36c47e5a3532c32d8458f61f9369254ef",
+      "hash": "f74784462b56f8e4eea3dbc5faeaa8a15dcd53d29067da49947edc64df31ce8c",
       "section": "c488e2f50a7213e515ff6136a236e3aaec618ca57f8418c0a2a8eadb10a272b4",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "ff38dee95e91b83caccbef355c306cc837053e9d48711c2f028100f98dbaabda",
-      "section": "c488e2f50a7213e515ff6136a236e3aaec618ca57f8418c0a2a8eadb10a272b4",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "76152fd48410bba2a073fc45ff66a3b4cb9954d8c61e6b7550f73fd1cb4560c7",
+      "hash": "6c56eeb2a1261f223e120b98657c8e32fa6a3d25efe70323547c4c6ce31d6b4d",
       "section": "c488e2f50a7213e515ff6136a236e3aaec618ca57f8418c0a2a8eadb10a272b4",
       "zone": "body",
       "noise": false
@@ -108324,7 +108344,7 @@
       "noise": false
      },
      {
-      "hash": "c4c96237e8a0c925fbdd1e942ce4826216ad096b53f728ea1b6642641ab42d50",
+      "hash": "e72526d04c162ac91f3d32b897ccbdc36b3fe6aecf0ece01d7e968477fc8f292",
       "section": "961629e2d42d4f0c96afc53c8ee7b6ff69287055a709bff623880fb5ff0a31b8",
       "zone": "body",
       "noise": false
@@ -108336,7 +108356,19 @@
       "noise": false
      },
      {
-      "hash": "bad2674d9ea070775f0903d1afcc2e8471eff660a8a65dc19ff9e23311c2cde6",
+      "hash": "ba3aecc5e2361400c8dba23bd85e52525cc8a986eeb14b7e3bfa8ccfce71d3b7",
+      "section": "961629e2d42d4f0c96afc53c8ee7b6ff69287055a709bff623880fb5ff0a31b8",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "1bb6859a58a11588303442726f0e776bb2a094559aecf2657363b13f0504887c",
+      "section": "961629e2d42d4f0c96afc53c8ee7b6ff69287055a709bff623880fb5ff0a31b8",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "1f86eea325872184ffbcf3a98b2fd4b387249e127e382c7584c67dd652933148",
       "section": "961629e2d42d4f0c96afc53c8ee7b6ff69287055a709bff623880fb5ff0a31b8",
       "zone": "body",
       "noise": false
@@ -109411,13 +109443,14 @@
      }
     ],
     "layout": "b65ccdd38e4a516c753252ae68ef3ca0d4b8794f33baf1f4b0465b4bdd02145b",
-    "body_chars": 7378,
-    "body_blocks": 288
+    "body_chars": 7542,
+    "body_blocks": 289
    },
-   "first_seen": "2026-12-07T08:59:37+09:00"
+   "first_seen": "2026-12-07T08:59:37+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.zenginkyo.or.jp/pcic/selfcontrol/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -111757,7 +111790,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/treatment-alcohol-problems-finding-and-getting-help": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -113380,7 +113413,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://rethinkingdrinking.niaaa.nih.gov/tools/worksheets-more/how-stop-alcohol-cravings": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -113953,7 +113986,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.city.osaka.lg.jp/kenko/page/0000502840.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -115528,7 +115561,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.ncasa-japan.jp/e-learning/support/04-1.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -115639,7 +115672,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.ncasa-japan.jp/notice/gambling/for-people": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -116164,7 +116197,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.ncasa-japan.jp/api/map/index": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -116257,7 +116290,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://kakarikata.mhlw.go.jp/kakaritsuke/urgency.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -117496,7 +117529,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.lifelink.or.jp/inochisos/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -117805,7 +117838,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -118480,7 +118513,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mext.go.jp/a_menu/shotou/seitoshidou/1306988.htm": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -118627,7 +118660,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.msdmanuals.com/ja-jp/professional/24-%E3%81%9D%E3%81%AE%E4%BB%96%E3%81%AE%E3%83%88%E3%83%94%E3%83%83%E3%82%AF/%E9%81%95%E6%B3%95%E8%96%AC%E7%89%A9%E3%81%8A%E3%82%88%E3%81%B3%E4%B8%AD%E6%AF%92%E6%80%A7%E8%96%AC%E7%89%A9/%E3%82%A2%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%AB%E4%B8%AD%E6%AF%92%E3%81%8A%E3%82%88%E3%81%B3%E9%9B%A2%E8%84%B1": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -119548,12 +119581,12 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.pref.osaka.lg.jp/o100040/chikikansen/gambletou/gamble_application.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "bae2e186fa5493424738a2f1ef998c0a3bfed55fd48047d6d347d96b5253c59b",
+    "digest": "d885db6dce8f86df5342a60c6c8a30261c897218e75ac63f506b1983beadc21a",
     "blocks": [
      {
       "hash": "96557181493565b7d43bf57978b951df6c4bc1c211f9b179b18a1a258f7e212b",
@@ -119994,7 +120027,7 @@
       "noise": false
      },
      {
-      "hash": "0d5c99bf040391570a473470d5cd3c08649e3d7459c5eb79a7f152825b10ce5a",
+      "hash": "d18b4d5353e5f65c6d0640186fd52a910c46bfd2d519572801d199e66d1ebbba",
       "section": "def3c5d08b88d0b7e2f585ba7a3a592c339687dc4707c1d3871e098f492b7e5b",
       "zone": "body",
       "noise": false
@@ -120085,13 +120118,14 @@
      }
     ],
     "layout": "9845313f3efc8e37c072b50dfdca065801f85f532ca4810b0717c6b911e5dd4b",
-    "body_chars": 1928,
+    "body_chars": 1940,
     "body_blocks": 88
    },
-   "first_seen": "2026-12-07T08:59:37+09:00"
+   "first_seen": "2026-12-07T08:59:37+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://childline.or.jp/tel/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -120442,7 +120476,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.nenkin.go.jp/service/jukyu/tetsuduki/shougai/seikyu/20140519-01.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -121681,7 +121715,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.kyoukaikenpo.or.jp/application_form/benefit/001/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -121702,7 +121736,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://childline.or.jp/chat/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -122125,7 +122159,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/newpage_27742.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -124372,12 +124406,12 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/jinzaikaihatsu/kyouiku.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "788cb428a6f6a8c2ab627f92e71b387d110f70f41f412f20570e078e3107c2e2",
+    "digest": "7851ca5898cb3a9146081b553f6f525fdc59109ebd35087e17bab72140a96991",
     "blocks": [
      {
       "hash": "18d6f6bd226f2dbb1616b7864b9056ffabb0b7fa1001bbd558edfc08093ddda7",
@@ -125790,7 +125824,7 @@
       "noise": false
      },
      {
-      "hash": "ea3ce9a8f44ea4a1adf69af118e5917d25a8dc7e9705012cd2d6455573eb64a8",
+      "hash": "762d6a7817e8602f92db81013360c5a6d0d2ac2fd095c59d3f5538b8600c1441",
       "section": "801c7515232c80bd66739e1bbd631a97899147a49d2343d73b6535e240885b19",
       "zone": "body",
       "noise": false
@@ -126649,13 +126683,14 @@
      }
     ],
     "layout": "116e062346a68267ba9a8a6aede9f8a650cb0ffc7c01c86652b00bc6e30fb2aa",
-    "body_chars": 5576,
+    "body_chars": 5578,
     "body_blocks": 378
    },
-   "first_seen": "2026-12-07T08:59:37+09:00"
+   "first_seen": "2026-12-07T08:59:37+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/jinzaikaihatsu/kyouiku_00014.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -128686,7 +128721,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.hellowork.mhlw.go.jp/insurance/insurance_education.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -129403,7 +129438,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000197028.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -131632,7 +131667,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.hellowork.mhlw.go.jp/doc/tokutei_ippan.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -131646,7 +131681,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.hellowork.mhlw.go.jp/doc/senmonjissenkyouikukunrennokyuuhunogoannai.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -131660,7 +131695,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/content/001571595.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -131674,7 +131709,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/content/001507767.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -131688,7 +131723,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://shigoto.mhlw.go.jp/User/personaluse": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -133053,7 +133088,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.job-card.mhlw.go.jp/guidance/jobseeker": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -134622,12 +134657,12 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://carigaku.mhlw.go.jp/icc/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "56a8dd90f9c33f119583abe1a93c730c97651d6da1211308f6552ca3dc4951e6",
+    "digest": "bc71701f5ab0e09163b8bed99cfaedf0f048093b706d99f677ed050c2b072da7",
     "blocks": [
      {
       "hash": "69d0c5c2baca78d586eaa88cf2c0a926e4a318ffcc461c0f75e887d0d1839651",
@@ -134936,7 +134971,7 @@
       "noise": false
      },
      {
-      "hash": "f049467f49c4357844cd2e4b95b35560a99ad3669c1d23a7ff5de680996be2c3",
+      "hash": "d10074aa213f280c014436b97263b883200a5092d7558fcbafeacae1384aa883",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -136256,6 +136291,18 @@
       "noise": false
      },
      {
+      "hash": "85db156627e9ad01e61e9b2924fc5b1dc56126ccb6e08b706167183b9a9182d7",
+      "section": "71bdfa9821cbca1b9acfc6994792c179eab005ef179a8fd4649c905a805b41a7",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "d506eb5ac3198af236a3a13071dc2ceb649535591e55de168c4107c200362547",
+      "section": "71bdfa9821cbca1b9acfc6994792c179eab005ef179a8fd4649c905a805b41a7",
+      "zone": "body",
+      "noise": false
+     },
+     {
       "hash": "0d5fe15eece1589a8e5c1b9616a76181942990917230c6732cccd38ad9c41e03",
       "section": "71bdfa9821cbca1b9acfc6994792c179eab005ef179a8fd4649c905a805b41a7",
       "zone": "body",
@@ -136263,18 +136310,6 @@
      },
      {
       "hash": "a0f1d00c59e4b6599c2365ec0d95fa52f46428061b449e97bca66674d3f80eed",
-      "section": "71bdfa9821cbca1b9acfc6994792c179eab005ef179a8fd4649c905a805b41a7",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "0b76d8ad71de50b0ae47efb8d09c883fce6353b0e21ad5878f620d8754ab150d",
-      "section": "71bdfa9821cbca1b9acfc6994792c179eab005ef179a8fd4649c905a805b41a7",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "b5834e9ad440530987dc7bfb5a0ea86c8be3bf1f60249cc42c054fb9b342b72c",
       "section": "71bdfa9821cbca1b9acfc6994792c179eab005ef179a8fd4649c905a805b41a7",
       "zone": "body",
       "noise": false
@@ -136310,79 +136345,37 @@
       "noise": false
      },
      {
-      "hash": "669efc368d2c2187e43aa1177c8f4558e12ec079bc60a8a9599ecb8f9a1806e1",
+      "hash": "1e098af89476aad6d9f354ab0ce3b453619e688ca99169b557b65925a6d54b82",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "680e0b4e26013674134e3481f2cd378de1b592763e864c4686cfec7c6085dc8e",
+      "hash": "344254eb9876e267c3ff1443075a96b3bcdefe81f4651566f17a8ad28800f566",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "feed60f5a58fe69ff37a4ec011f6db70ea18f8db546dede38de2766f82fcaf25",
+      "hash": "352621802b8487b4350fae42e24a9b84d72af2b4de6970690e008a58936420fa",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "8a98f8cf52158c504ec35d970d890fbaa132814d05977efcd62a3a5c365b400b",
+      "hash": "0485993ba3dfc0169ef34911c3c3ba888ee725c86ea5e1e1842d9c6e7f6b1bcc",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "e567b49728b5ec74f04038be3e5eaded97302f061ccfbfb201e870a690548f72",
+      "hash": "2ee3d04b22ce2ade7bf39f503443b1b340afa595d08b30063b7864be3fad953c",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "561b0ad92cc4c1356399affc92d458c4386dc0ed31b6a9dc575a178735ebff28",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "c57f823a912e9acbf5265212b1f3e6da6db29e4cad67ac4e4b21048bc52e9cd7",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "74f61d406a2facc932e630b528a52e1990701427a59bdbb95b3dce77afc6d23a",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "a4cafd333b89e41322c2297122b2c23d78894c367af0f7fa76705e9f29c0fa5a",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "feed60f5a58fe69ff37a4ec011f6db70ea18f8db546dede38de2766f82fcaf25",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "5591cca473ff37596abceadea6fda19137ee7a4071135fa440d4e4663c14096d",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "4b6489a6380984286078e589252811544830b2ba1f7c03b5f2186e0cf6f2bbac",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "acec340aedee5a72c02647bcaf050dda25e81a43cec61425e3a0893492a4b9fe",
+      "hash": "e841c2276af9346ac3f8f80974be0b3db363b20eceff199b1adcdb07b9e72895",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
@@ -136394,19 +136387,19 @@
       "noise": false
      },
      {
-      "hash": "cbd92c72288587eac1e93a38f70a8e3b67fac683fd97a84fb332388052ceb08c",
+      "hash": "221fec469688c8efc67daecaede915e63e5266ace5ffb308fc9f31f43b022864",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "8f585c40a9c611db607c1490a39b380ff7cbe732cd7a1e3037e73c8591443f4e",
+      "hash": "28d4bcda7c25eac1074e1c9ef5ec67317bc7adffdaf1f6617e44f46ca88e49df",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "feed60f5a58fe69ff37a4ec011f6db70ea18f8db546dede38de2766f82fcaf25",
+      "hash": "352621802b8487b4350fae42e24a9b84d72af2b4de6970690e008a58936420fa",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
@@ -136424,7 +136417,7 @@
       "noise": false
      },
      {
-      "hash": "3c94ba8ec7cd779da52f7d7fdd4c3b86ee71a6cd5590321ecceb8a93bedf2d6e",
+      "hash": "153b13753831203730578fdf4bfeb9b6144a4ed45e424d063fdf48c162006669",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
@@ -136436,235 +136429,25 @@
       "noise": false
      },
      {
-      "hash": "83e6bcd4c5599f5b3f7c116219deee6dadd7a89cc16d176e24cba165e52f7100",
+      "hash": "1491d9dbfe0e1d29146c68aa65d7dca78ec55926950f07f3eab47519c5991b4b",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "773eb5dbbc8b35c9df534f54b4839f84961dffe52cbdf80b3ebcb5234a943362",
+      "hash": "057b20bc113b0598b7a159fd954579b50cf09456e0ea6c5ecc69a413631df59d",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "feed60f5a58fe69ff37a4ec011f6db70ea18f8db546dede38de2766f82fcaf25",
+      "hash": "352621802b8487b4350fae42e24a9b84d72af2b4de6970690e008a58936420fa",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "1b64d1d0c626810afd811b40505dec422f575e8a818b1ec44460ccec0bb91e86",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "f2af382d2277d4605f021b470067a5a9ff5e89295bab13949714e0dbe066059a",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "6965ee2ce0fb676c848a6c14b4e83704ce43a4273380d7d79931234b28c5e6cb",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "c57f823a912e9acbf5265212b1f3e6da6db29e4cad67ac4e4b21048bc52e9cd7",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "2dc0ca950fd77cf83086f37e8fc93b9b60a2aa5e4593eb0e797401fe8b4726a4",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "ac34ef10bca1aca2b01083c26f16a3e15551864f2b6bfb7c557b712d53cba1a7",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "feed60f5a58fe69ff37a4ec011f6db70ea18f8db546dede38de2766f82fcaf25",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "e9219d053d6f899a082ad4bd70f01e61bd8c51327eaa4c70eac60a161b12500a",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "f2af382d2277d4605f021b470067a5a9ff5e89295bab13949714e0dbe066059a",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "60c3e09755bb80f1f5b5a4ac2325f6ea7006b447d86bf57e21ee308bc894af03",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "c57f823a912e9acbf5265212b1f3e6da6db29e4cad67ac4e4b21048bc52e9cd7",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "eb7ffd2b1f8caed65f20a25bf82a624c951126b47270b0cb3a95a9614c137cc8",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "463f01d0af4f6d516f7c49cac1d1bd28c2b592f5062c31c5f7508b2a638219ee",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "feed60f5a58fe69ff37a4ec011f6db70ea18f8db546dede38de2766f82fcaf25",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "e88def65b3c3aadbc0fdf7a86a0aedf802bf404bf2dfac9a1df51f5b7196b275",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "e7ac99b0d6d7f516ff236dbee3ff1d1ef5b56164b788e648bd2e013f53121710",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "b80967abbd998ee9affd1dddc231887e57c9363c68d285315372232e36dc6cdc",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "c57f823a912e9acbf5265212b1f3e6da6db29e4cad67ac4e4b21048bc52e9cd7",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "d86020063d4dc042ae020ddc35ff3009181993f20e5cb257d13fcd9da2c6bf7b",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "306471ae1938bb4403795d0851b984ead9940a47d22164721de2fcbe858d303f",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "feed60f5a58fe69ff37a4ec011f6db70ea18f8db546dede38de2766f82fcaf25",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "e0042b818ac50ce7f948275081df1174747f186712f339f13a6a0e563b3a84c5",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "1b1c520127e8a1fa9088861b39827cd41ee95686de32d880b0ed2fbff23463e8",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "89be3bef4014a0e7b56a01cc65ae500b1a552e6f7d843557585104683cce83a0",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "c57f823a912e9acbf5265212b1f3e6da6db29e4cad67ac4e4b21048bc52e9cd7",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "81e170676240d6e0efcb8614324a3c21a2e1b0502e570cc67ef0ce394fe48d6d",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "4f1812388651e712566f9d27f395e1711d409a69260216590cd65f387b873023",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "feed60f5a58fe69ff37a4ec011f6db70ea18f8db546dede38de2766f82fcaf25",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "2b9ff687868aa28842262930e3f3c6bc20ccf2b9eafb738d79ff2fadb6e24f1c",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "1b1c520127e8a1fa9088861b39827cd41ee95686de32d880b0ed2fbff23463e8",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "57a902be8a985f4b7e25e83ec351475080b3d1226c2a3065f978fab2b4373be3",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "c57f823a912e9acbf5265212b1f3e6da6db29e4cad67ac4e4b21048bc52e9cd7",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "a9e93819114399f9f1ab722d8dc633bdabaa68a6539e7332d7083a2f232f213e",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "ea4570a92bb9e07a119e3bcfb9aca5197da0e105c1215c5ff30e447af067ec2b",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "feed60f5a58fe69ff37a4ec011f6db70ea18f8db546dede38de2766f82fcaf25",
-      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "6891a7c63d3076d428a5d0c4d19994bf9e9261e159bc212f565311fac1a815a9",
+      "hash": "3e12c44d7ba85b2564f816f276cf77b55b2babfddac095f157c2075467c4126f",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
@@ -136676,7 +136459,7 @@
       "noise": false
      },
      {
-      "hash": "75f6b8d4241cce25b2e84c8b42d12c4b4b3faf011e18d271dd8ebf075f59c399",
+      "hash": "ae5ff940341e024c4e13a227b1cb29198b67fa89f6a8cbfd0b65ae1debf941c6",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
@@ -136688,19 +136471,103 @@
       "noise": false
      },
      {
-      "hash": "03518b5d205a7f91781f8d5812126ef52f3cbc4cc9d3a62dccadf8f569f1c542",
+      "hash": "10b1f0ef1998287c0898b42f147468357c13843c6b9a3026274e309ae21e65a9",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "cfcf87e175aa5ab5fe1e931c508bc931b623f5e73bd488deb69e23f3c73fde8d",
+      "hash": "06b843a96b4c4f63c7afa5a64c7b63c2f53c026a70f9e26978f8363eb25aadc7",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "feed60f5a58fe69ff37a4ec011f6db70ea18f8db546dede38de2766f82fcaf25",
+      "hash": "352621802b8487b4350fae42e24a9b84d72af2b4de6970690e008a58936420fa",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "1b64d1d0c626810afd811b40505dec422f575e8a818b1ec44460ccec0bb91e86",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "6f5686aa95a823a75e6b80d97e0acae133b27d31f7ef7229e3bd9ff6b0cf0021",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "6f4d760535a6837c42e8becd6b3f1aec6ff74a32ca30dfc2ac9ddf9981b09161",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "c57f823a912e9acbf5265212b1f3e6da6db29e4cad67ac4e4b21048bc52e9cd7",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "78a2e0e610e1c9a87b3964b9b5bee639a906f0717424b040a11e97baec1301cd",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "04914f9b83dc74773d161876b314e204b1ce2a6608d66b4d083a65058fe2ab5a",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "352621802b8487b4350fae42e24a9b84d72af2b4de6970690e008a58936420fa",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "c366c28c123ac80089ac9a2b559171a2a4e454064bb47367e2d5a6ba6b4d4938",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "fa8f5c9ec50fe6a179f81cc44d43f2d1e02cd6f8bd9e3954f018a6e26fba53f0",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "2cc2de4280504c3f444100fa3e6c900d3077b8161fe4f2397c056ba92e7c357a",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "c57f823a912e9acbf5265212b1f3e6da6db29e4cad67ac4e4b21048bc52e9cd7",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "0ed374869148555461287ff7a72b19a341f75c57f80a58e2a5781ac688f10dc8",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "def4e92b0d95deb8dd3198f0f12f6679a48fe4adfac6a1443c5a1a1b894c82d5",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "352621802b8487b4350fae42e24a9b84d72af2b4de6970690e008a58936420fa",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
@@ -136718,7 +136585,175 @@
       "noise": false
      },
      {
-      "hash": "462e8ceddf84c6418114ed4b7178da19322d621c9ad63f5882d2ae36cf2da88f",
+      "hash": "a950cb6a30f6376eedad27f7381a7e1e08d766bd8d5beacfbeb04d6313bad957",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "cf704186e5bc865554a0ed39df63daa6bf0c4131a308e21cc4a8894f00d9b856",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "8fc7f470e00981150bdd5fb48f194aab30b9f01c981e8bb410e2907c85688fbe",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "f7990c04edaf783cb7fdba227c2f814af99f6c3059480eb2e74f07f0312f5000",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "352621802b8487b4350fae42e24a9b84d72af2b4de6970690e008a58936420fa",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "9e268d077da6d2b79a397334fb11282a6fd0d1feef02b55fdf2a519b1f0a7c3b",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "1866dcf41d614620fcfe8c1bab5687af4f08f0e46e556e3f162925c7908662eb",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "fe34e4e1e856872524bf0978fd16870136b97cd27899a8dee74a9991f6fe2b29",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "c57f823a912e9acbf5265212b1f3e6da6db29e4cad67ac4e4b21048bc52e9cd7",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "028137044ecf632eba9459be5f3acc3b37c1c720bf29e17e448d4b089ff0867e",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "85e74d38de53e59451fd5b4f80b3a0a5ccc3d365be2830a2ba31c8ca19926cf5",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "be50bda6d30b6a403e0185361e19fb9506ade9b029b140e267cfa546742134ed",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "e88def65b3c3aadbc0fdf7a86a0aedf802bf404bf2dfac9a1df51f5b7196b275",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "e7ac99b0d6d7f516ff236dbee3ff1d1ef5b56164b788e648bd2e013f53121710",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "bbc741d401c4325529da3cf6736967dee42b66345845da9d6a8183472be25ab7",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "c57f823a912e9acbf5265212b1f3e6da6db29e4cad67ac4e4b21048bc52e9cd7",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "6fada1e7fac248ac6692ed3b9cd60fdad847bfeefcb4e471a6ca4bf9f44d58df",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "efb28301575c69d8be31e21a068e9ec06e21549730d142b1455891aaab9d0089",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "be50bda6d30b6a403e0185361e19fb9506ade9b029b140e267cfa546742134ed",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "6891a7c63d3076d428a5d0c4d19994bf9e9261e159bc212f565311fac1a815a9",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "6f5686aa95a823a75e6b80d97e0acae133b27d31f7ef7229e3bd9ff6b0cf0021",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "92a9c4dd151db3cc449851cd2f9bcf3161eac16f73a6e78bd0f97b951956b04a",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "c57f823a912e9acbf5265212b1f3e6da6db29e4cad67ac4e4b21048bc52e9cd7",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "c9ad61807fa8fb0e703dffb40b0278be19ba8dc0bae1024afe2fd0903d56bc1c",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "06f67b1e3a2406ce4b227c138a8744bba3ae29017c2ceb218e80cd93d01b5d82",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "8fc124a9898c09484048fe5375614305296e423d343b54d10209df9c6fcf36fd",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "ad47ea3d64577b4a3445f4ae384f9d63b43d8e3c29003ed32cc65beaf22cb6fc",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "4b6489a6380984286078e589252811544830b2ba1f7c03b5f2186e0cf6f2bbac",
+      "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "6a7418f03459d81d07ee285980ba8a78c557e6902a1ea835f6f17117f6fc577b",
       "section": "11ef0daff3fc0feb14512f9c2db5d4588dd44e2cbd44d8a94410fa72b5682318",
       "zone": "body",
       "noise": false
@@ -137613,14 +137648,14 @@
      }
     ],
     "layout": "09bf070a3ca0e3729cb2e24c5656fb9a3ccf5f5ff94f6a6cac202873e103949f",
-    "body_chars": 9940,
+    "body_chars": 10126,
     "body_blocks": 497
    },
    "first_seen": "2026-12-07T08:59:37+09:00",
-   "changed_at": "2026-12-14T19:50:33+09:00"
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.mhlw.go.jp/stf/newpage_21046.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -137953,7 +137988,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/jinzaikaihatsu/saposute.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -139906,7 +139941,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://saposute-net.mhlw.go.jp/about.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -140257,7 +140292,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://jsite.mhlw.go.jp/tokyo-hellowork/kakushu_jouhou/koyouhoken/koyouhoken/QA/kyuusyokusyakyuufu_QA.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -141640,7 +141675,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/content/001563364.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -141654,7 +141689,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/content/001719389.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -141668,7 +141703,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mlit.go.jp/jutakukentiku/house/jutakukentiku_house_tk3_000055.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -142211,7 +142246,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mlit.go.jp/jutakukentiku/house/jutakukentiku_house_fr7_000026.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -142568,7 +142603,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/kokoro/youth/consultation/window/window_01.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -142841,7 +142876,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/content/12300000/001671185.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -142855,7 +142890,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/web/t_doc?dataId=82050000": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -146974,7 +147009,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/content/12000000/001482897.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -146988,7 +147023,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/content/000746075.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -147002,7 +147037,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.cfa.go.jp/policies/hitori-oya/fuyou-teate": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -147509,7 +147544,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/71de338f-5ed2-4c95-9848-3fd387d0b4d7/a4e6f323/20260408_policies_hitori-oya_fuyou-teate_19.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -147523,7 +147558,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/71de338f-5ed2-4c95-9848-3fd387d0b4d7/fb86c8d8/20240731_policies_hitori-oya_fuyou-teate_17.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -147537,7 +147572,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.cfa.go.jp/policies/hitori-oya": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -148308,7 +148343,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.cfa.go.jp/policies/hitori-oya/syuugyou-jiritsu-center": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -148713,7 +148748,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/72cff17e-bbb0-42a7-bc5e-a403c05d8ef1/71b6b8da/20260824_policies_hitori-oya_syuugyou-jiritsu-center_12.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -148727,7 +148762,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.cfa.go.jp/policies/hitori-oya/syokugyou-kunren/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -149270,7 +149305,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://support-hitorioya.cfa.go.jp/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -149423,7 +149458,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.cfa.go.jp/policies/hitori-oya/soudan/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -149882,12 +149917,12 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.youikuhi-soudan.jp/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "2eb175d60640f1acf26d7719dd618047f3f1dbc8e2b72119946ecb36fb6c100a",
+    "digest": "72628928096a14045bb1d8d8cc72d3e38f8f098c3d9cd1f463899c06c879a707",
     "blocks": [
      {
       "hash": "aebda2d08892a09dfa876a067d34c366bd88280e1989a639bbbf62884f482ecf",
@@ -150592,6 +150627,18 @@
       "noise": false
      },
      {
+      "hash": "feef81006c3ee7e4240eef5654c3c5580dc58950346bf1dcacb03be4fdcd7b29",
+      "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "08ea2d3a1ad42cffc19e4f20c2ff96a7fc124aef55034c1a3f0f50d445d02a69",
+      "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "zone": "body",
+      "noise": false
+     },
+     {
       "hash": "9c04421d470d0d2266c0937ac876aeada4825b27d00cf3d408b17b2262631bf7",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
@@ -150779,18 +150826,19 @@
      }
     ],
     "layout": "b65ccdd38e4a516c753252ae68ef3ca0d4b8794f33baf1f4b0465b4bdd02145b",
-    "body_chars": 2527,
-    "body_blocks": 148
+    "body_chars": 2697,
+    "body_blocks": 150
    },
-   "first_seen": "2026-12-07T08:59:37+09:00"
+   "first_seen": "2026-12-07T08:59:37+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.mext.go.jp/a_menu/shotou/career/05010502/017.htm": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "0ced65fa5cdcde1f4961b666881008b7e6114522f38e9e711b216f56f2783f27",
+    "digest": "1ede568decf46e95c7770469b0856335647378fbd6c45af06a91a422d3b0e26e",
     "blocks": [
      {
       "hash": "6b0e0d6ff8c7a26e257e5652499cab56e4a6b98c0c46698dff8572f71e8c1dcf",
@@ -151021,7 +151069,7 @@
       "noise": false
      },
      {
-      "hash": "9a60f703592ac00030f539c3904e796eb9bdd6db95c939b6aaeb8758df49eea7",
+      "hash": "899c1f82cc6cdf66aeb69a749c8ac058fd405fa58ef5ba8cb7c9af2eb133544a",
       "section": "42b299dab410bb6dc4b61137d16e44a05665270364b6d9511fd6c80770db767d",
       "zone": "body",
       "noise": false
@@ -151112,13 +151160,14 @@
      }
     ],
     "layout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "body_chars": 2175,
+    "body_chars": 2164,
     "body_blocks": 53
    },
-   "first_seen": "2026-12-07T08:59:37+09:00"
+   "first_seen": "2026-12-07T08:59:37+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.mhlw.go.jp/nenkinkyuufukin/system.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -152165,7 +152214,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/nenkinkyuufukin/faq.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -153446,7 +153495,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.nenkin.go.jp/service/jukyu/seido/sonota-kyufu/shienkyufukin/20190805.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -154811,7 +154860,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.kyoukaikenpo.or.jp/benefit/injury_and_sickness_allowance/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -154832,7 +154881,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.kyoukaikenpo.or.jp/faq/benefit/002": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -154853,7 +154902,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.kyoukaikenpo.or.jp/faq/benefit/001/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -154874,7 +154923,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000166858.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -155219,7 +155268,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/juuyou/kougakuiryou/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -157226,7 +157275,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.kyoukaikenpo.or.jp/faq/benefit/004": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -157247,7 +157296,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.kyoukaikenpo.or.jp/faq/benefit/003": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -157268,7 +157317,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/web/t_doc?dataId=00tb0072&dataType=1&pageNo=1": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -157511,7 +157560,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/bunya/shougaihoken/jiritsushienhou04/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -157622,7 +157671,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/bunya/shougaihoken/jiritsu/seishin.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -159569,7 +159618,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.nenkin.go.jp/service/jukyu/seido/shougainenkin/jukyu-yoken/20150401-01.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -160712,7 +160761,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.nenkin.go.jp/service/jukyu/seido/shougainenkin/jukyu-yoken/20150514.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -161975,7 +162024,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.nenkin.go.jp/section/soudan/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -163346,7 +163395,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.fdma.go.jp/publication/hakusho/r7/report4/69209.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -164591,7 +164640,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.nenkin.go.jp/service/pamphlet/kyufu.files/LK03-2.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -164605,7 +164654,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.nenkin.go.jp/service/pamphlet/kyufu.files/2-8.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -164619,7 +164668,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.hellowork.mhlw.go.jp/doc/sy_le_guide.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -164633,7 +164682,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/toukei/list/dl/muryou_sinryoujigyou_r07.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -164647,7 +164696,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/content/10800000/001673455.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -164661,7 +164710,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.moj.go.jp/isa/support/fresc/fresc_5.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -165972,12 +166021,12 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.moj.go.jp/isa/support/fresc/fresc01.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "3805db8cb389c4b624b70e628b5286c97f1dd67817941c57676776835215e414",
+    "digest": "eba17332b10ed3dd29694f45272f20ec6854b9c86528603a090e67acfaf5c8f2",
     "blocks": [
      {
       "hash": "f1a9b01b4d701ec72f5c9e37692496f6de4cc02d0d72c4a2bed977f69e0dfd53",
@@ -167042,19 +167091,19 @@
       "noise": false
      },
      {
-      "hash": "55fa8cf9b3102fbd769c21ecc7c97b85268268260fd313e5f8eea942c6bc0048",
+      "hash": "394f0cc9d9d23a0598015bd993c728454a9518caf6cf082c76fea71c221f3f2b",
+      "section": "231bda788c8e059ebcaa9cd4e1cfe87bca021a2c8451025a9bd939357a14ae99",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "b02cbc50bfaa965eb0a35cdf58f4819322907afaaa3ae30e7535616ebd54b6c4",
       "section": "231bda788c8e059ebcaa9cd4e1cfe87bca021a2c8451025a9bd939357a14ae99",
       "zone": "body",
       "noise": false
      },
      {
       "hash": "06671d05a4635b53bc0c8cbea37e96a2b3039c78ff1dd21b91bf3037a23e438f",
-      "section": "231bda788c8e059ebcaa9cd4e1cfe87bca021a2c8451025a9bd939357a14ae99",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "8a137974f35947c2bf84d5a65ff3bfe37c125c13f8160eb2240a186cd9da1455",
       "section": "231bda788c8e059ebcaa9cd4e1cfe87bca021a2c8451025a9bd939357a14ae99",
       "zone": "body",
       "noise": false
@@ -167138,8 +167187,20 @@
       "noise": false
      },
      {
-      "hash": "9a4e0f6588cca594ec71e87efe5cc35332e90c233b3d9212a56308c5f96ad534",
-      "section": "ebdfef1fa1d7c4859efe0d43955c5e21198e7aae602aa62fa34092208d7d898d",
+      "hash": "df1bb350d0ee0b3907dcb3d9a495a07a3c0eea50137d9e0da71b766681360b41",
+      "section": "853634c748da15174e13616e77b8452f785e6217e3f63735b9613d41e744dc32",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "e406bc60d6d149cdf2e79ecde0c99a1c297ccefa8ff6907ddad0c32597780f6a",
+      "section": "853634c748da15174e13616e77b8452f785e6217e3f63735b9613d41e744dc32",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "c281b7e4f00b7ce8f2d0c1766c4cef71974771398645a3281710202bf1d54983",
+      "section": "853634c748da15174e13616e77b8452f785e6217e3f63735b9613d41e744dc32",
       "zone": "body",
       "noise": false
      },
@@ -167697,14 +167758,14 @@
      }
     ],
     "layout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "body_chars": 10001,
-    "body_blocks": 286
+    "body_chars": 10184,
+    "body_blocks": 288
    },
    "first_seen": "2026-12-07T08:59:37+09:00",
-   "changed_at": "2026-12-14T12:48:05+09:00"
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.houterasu.or.jp/site/foreign-nationals/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -169003,7 +169064,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.moj.go.jp/isa/support/portal/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -175703,12 +175764,12 @@
    "changed_at": "2026-12-14T12:48:05+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/shougaishahukushi/techou.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "811a60661e901825a03663de2eb54da352e476a822ad348aa35635de223d1916",
+    "digest": "1f7819be209375c495bfddf66205a28205dec2181c434cae1ca1181570255828",
     "blocks": [
      {
       "hash": "18d6f6bd226f2dbb1616b7864b9056ffabb0b7fa1001bbd558edfc08093ddda7",
@@ -177061,7 +177122,7 @@
       "noise": false
      },
      {
-      "hash": "8a9b520460f5466c5fdcca20910513eacc899e5a7de73aa7bfd18c6c00b30356",
+      "hash": "2d1270ac0b0ea88e91e946de1e3e69b3105da2414697fb441666b99f1ba25423",
       "section": "e21e68a51eb4ba949fa1b8413851fb9390696a51fe168b89ff2aad847d91b8e0",
       "zone": "body",
       "noise": false
@@ -177755,10 +177816,11 @@
     "body_chars": 5833,
     "body_blocks": 340
    },
-   "first_seen": "2026-12-07T08:59:37+09:00"
+   "first_seen": "2026-12-07T08:59:37+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.mhlw.go.jp/content/001398603.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -177772,7 +177834,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/shougaishahukushi/service/soudan_shien.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -180043,7 +180105,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/shougaishahukushi/service/hutan1.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -182080,7 +182142,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/content/12200000/001737834.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -182094,7 +182156,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/stf/newpage_18012.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -183987,7 +184049,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.jeed.go.jp/location/chiiki/tokyo/13_tokyo_service1.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -184836,7 +184898,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.gender.go.jp/policy/no_violence/dv_navi/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -185025,7 +185087,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.gender.go.jp/policy/no_violence/e-vaw/soudankikan/01.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -185382,7 +185444,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/dv_shien.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -186441,7 +186503,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.cao.go.jp/press/new_wave/20240314.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -186714,7 +186776,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.houterasu.or.jp/site/higaishashien/hanzaihigai-seido-2.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -187533,7 +187595,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mext.go.jp/a_menu/shotou/shugaku/detail/1422249.htm": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -187716,7 +187778,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.digital.go.jp/policies/mynumber_contact": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -188385,7 +188447,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.cfa.go.jp/policies/young-carer/soudan-madoguchi": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -189006,7 +189068,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://saposute-net.mhlw.go.jp/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -189424,12 +189486,12 @@
    "changed_at": "2026-12-14T12:48:05+09:00"
   },
   "https://hikikomori-voice-station.mhlw.go.jp/support/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "775723c9922733206dfa6bd6d9e70168a80eea852d76109cdd44fa02135b8984",
+    "digest": "f33699ad9e34f7a779bebf466c01375a321a28af32d3ea0563d9a783faa7f960",
     "blocks": [
      {
       "hash": "c0695ad454a36ba3aba37942af59948320e63289d6f6b40d7a41208afadca7fd",
@@ -225090,7 +225152,7 @@
       "noise": false
      },
      {
-      "hash": "3c0bad3ccd80e49601cd4be21016e3d1632afefa684fb78ab4822d92b4a6de9b",
+      "hash": "e0b8c881c5fda026541f9e93bfff07c41ef662392178bd43f50354b1632d3806",
       "section": "15df22fe2d0a298fd1a03c8ba13513bb7a2f068a6470cba75375f4aa015f0f6b",
       "zone": "body",
       "noise": false
@@ -225751,18 +225813,19 @@
      }
     ],
     "layout": "b65ccdd38e4a516c753252ae68ef3ca0d4b8794f33baf1f4b0465b4bdd02145b",
-    "body_chars": 149750,
+    "body_chars": 149760,
     "body_blocks": 6053
    },
-   "first_seen": "2026-12-07T08:59:37+09:00"
+   "first_seen": "2026-12-07T08:59:37+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.mext.go.jp/kyufu/outline/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "6e652239d4ec3959ca2e1df8c09d18557fe3182fa152ad5ccac196223246a02a",
+    "digest": "fd4969b9efca23ff7024b814499fb40e472c4a784a74e58bf1794a2dcbc404f0",
     "blocks": [
      {
       "hash": "6b0e0d6ff8c7a26e257e5652499cab56e4a6b98c0c46698dff8572f71e8c1dcf",
@@ -225771,13 +225834,19 @@
       "noise": false
      },
      {
-      "hash": "b3a9c0cd54f3693637bfe2177ef3bbe231730d0d732cdce01e4927791e4d2e44",
+      "hash": "745a5c32871fb745719d4a2b0749b52be93c3a1e857509079e56b8fe28174b04",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
      },
      {
       "hash": "1fd424df22fd881c2c011f7d12581178520c860bb65195f18e0f0a563647dcb1",
+      "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "d2c5dd70b8d64fdb2d70e5cd8b2ac9caec5da9f2a7e33af79a82323a4382174d",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -225819,7 +225888,7 @@
       "noise": false
      },
      {
-      "hash": "06be3814447c444fe0c96b8b8858386fb3d8e95310a4ca176c10e88ad40cdcf8",
+      "hash": "d1c61cd05a3e41129c7f9fab758397ee46cb2d733d732f165935116e0f6677ab",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -225837,13 +225906,19 @@
       "noise": false
      },
      {
-      "hash": "8a9ac6d79acb8bc3366c5ecbbdd17f31ed82eed1360d4ef1e0fa1a10ba9668ac",
+      "hash": "25725bd22651b00fdd178ad9b8e3656d895f0d724627882c03b26eb7125e8cd1",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
      },
      {
       "hash": "cb2889a08ee03c940c9a1afdc0fa00997e77ee7f568550bc32f61891956706d3",
+      "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "d2c5dd70b8d64fdb2d70e5cd8b2ac9caec5da9f2a7e33af79a82323a4382174d",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -225891,19 +225966,19 @@
       "noise": false
      },
      {
-      "hash": "edcbebf4e7e650f194e709a85a479890036bb77965cbec096bff085dc171fe89",
+      "hash": "e2c00a6e05730ff23e1221fa4746d98dfca180cfde8f00c086f6cd212f27a4cf",
       "section": "3b75104c0bbf6fe64c6e3e9c130baac4bc3d6d23bec8c235e58ea925b08c7f01",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "0001a0b25f63297a08bc960d0d28e21124f277c892fb9610a4e8eb7e18e8546c",
+      "hash": "1a0fe4f001d8996979a5909729924e93198fc03b2abde2cc4acf88de29d623af",
       "section": "3b75104c0bbf6fe64c6e3e9c130baac4bc3d6d23bec8c235e58ea925b08c7f01",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "e03acf3fd4f513a9cc9f39eb9b50b2eafe5116bef2edc7638d052ea0162a22a9",
+      "hash": "75ec2226dcf4641a7818b55c27c69597c6badb95a1a6d6028da082e7bde87dea",
       "section": "3b75104c0bbf6fe64c6e3e9c130baac4bc3d6d23bec8c235e58ea925b08c7f01",
       "zone": "body",
       "noise": false
@@ -225945,7 +226020,7 @@
       "noise": false
      },
      {
-      "hash": "ab37dae266878cdf7d8d78c161b31ef6f958e5b9300fdb1ad2ffeeea9fabff30",
+      "hash": "5487195d6c1cac30b00976802b0d477220c67fe67d42527651c919c91f652aa8",
       "section": "0b0fd9f0ca50749d548a8eed839c71feeb60720d10c3bc1941a32b27d5d75704",
       "zone": "body",
       "noise": false
@@ -225957,7 +226032,7 @@
       "noise": false
      },
      {
-      "hash": "6df87fb46e3e30c20228f74e896845032cb0a746fb031286404d73b687c4fad3",
+      "hash": "11bfa17f8c29fd83ab9b170750359755e58e7bb9bae3283c3b379bd9b263eeac",
       "section": "43db3b3c6009e2c0f974e17c4159d55bbc106015e6fbe7462a83beaffd82a7b2",
       "zone": "body",
       "noise": false
@@ -226017,49 +226092,49 @@
       "noise": false
      },
      {
-      "hash": "321ebec7afd2d124bf24f5e181d688bd384d0bef74f4ba3ae626415debad2024",
+      "hash": "3e40c357581f9ab4e5d41e1081d0e17b8f9ef0345510c2ddccb38caebe66e7ca",
       "section": "62f803ffe05256fad80dc2a53bb8549945bfff9c4698b5f3991cc39e528b3bc9",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "6b389302386528a7dd5246f0a20bfcc0afed926dd9825155dedd9a3cee201983",
+      "hash": "12f4792e4163de785504dac2b3b7c7c2b30214c503516150328cfbe4df592941",
       "section": "62f803ffe05256fad80dc2a53bb8549945bfff9c4698b5f3991cc39e528b3bc9",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "5d35da30073c6e177d397527f373647dbf5f0107c1c618c99b161f9d5e4d683c",
+      "hash": "565234a165d3c7bc64add1e0cefe6f45086bcc5160a9eba89f85636f7486ea92",
       "section": "62f803ffe05256fad80dc2a53bb8549945bfff9c4698b5f3991cc39e528b3bc9",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "f89331d1df6ad2235ca6cf78c1b9a2dc9e0a26801186e45cfb1d04e721fe28de",
+      "hash": "deb9c7526ce394f06c85d7524e29296b69e0d408f72825ebd6f91e30029060d6",
       "section": "62f803ffe05256fad80dc2a53bb8549945bfff9c4698b5f3991cc39e528b3bc9",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "f9eaeddd1462ba6708ec2e951d3bf1540a8a8c9744ab255dbc633e623a29aa7b",
+      "hash": "a360defdfd0aa08a32e4cfa2b21f40a38dd9f8ef27776417486c09faf9da1181",
       "section": "62f803ffe05256fad80dc2a53bb8549945bfff9c4698b5f3991cc39e528b3bc9",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "7bd2f11e8613e06fe87b114176af1f9158a29f333085e090555c949bd58c8922",
+      "hash": "4431ce218c1452e70b74330304292a38d2d37f6f9b4356b2cef8112b1b1f1256",
       "section": "62f803ffe05256fad80dc2a53bb8549945bfff9c4698b5f3991cc39e528b3bc9",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "e8fe9126d587578cb78b18239edfe58acdab2bf65558c8071f5edbe039bdf3c9",
+      "hash": "db20aac4c5f50bde7afd40f969c62cf7538f3185d89a4a3f918c869704ad8bd9",
       "section": "62f803ffe05256fad80dc2a53bb8549945bfff9c4698b5f3991cc39e528b3bc9",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "113fc673016e74862fc1e9b3ef50d7bfea37d4d3e156b518862974012289e36a",
+      "hash": "20402f5bf18d0cdec389c09cb6b80378f03025b6aad3d1c486c4d48a3daf86cb",
       "section": "62f803ffe05256fad80dc2a53bb8549945bfff9c4698b5f3991cc39e528b3bc9",
       "zone": "body",
       "noise": false
@@ -226083,25 +226158,25 @@
       "noise": false
      },
      {
-      "hash": "92980a009c0483c2549a58421c50ec4122e543e3107273cdfc2e9717405d6162",
+      "hash": "1db9dc165e7a9042e6d0e9663e538670af6e5f631a306e403792ac110c16cb50",
       "section": "c8b848b3f7584a29299b7d88a6582c43e76447b2c789e589dfb9154a8f079c91",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "7f77e00d079c5694117c54cfb03b83876885717c6d65b6e0cdd238b6eb41b883",
+      "hash": "5d2d07de397ff27f4acfd2f1f5132e587c390394152bd525b87d9f197292d099",
       "section": "c8b848b3f7584a29299b7d88a6582c43e76447b2c789e589dfb9154a8f079c91",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "0b6d6852b05a52807f56a3510ce0e46222d571785b4d78627051d61f8115db8d",
+      "hash": "fbe2e28ff9232df86828ff6dec8f9246adf52007153d350ba6983703ce9db502",
       "section": "c8b848b3f7584a29299b7d88a6582c43e76447b2c789e589dfb9154a8f079c91",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "3803865d22bab66b2f49061ea25dc336b1d32486c246452c63e673797c84807e",
+      "hash": "5e3f32656e71788ee23baf831116b6b309c7d6de282cca70549b6c2693727913",
       "section": "c8b848b3f7584a29299b7d88a6582c43e76447b2c789e589dfb9154a8f079c91",
       "zone": "body",
       "noise": false
@@ -226119,7 +226194,7 @@
       "noise": false
      },
      {
-      "hash": "4741f7e1a2f82f9856365c1bf630bf44416df503a5023ee53aac8ae9bee5885e",
+      "hash": "22bd11687b8e703bb96b3dc43f16deb75b80b73928502e7412150c29088f9cdf",
       "section": "c8b848b3f7584a29299b7d88a6582c43e76447b2c789e589dfb9154a8f079c91",
       "zone": "body",
       "noise": false
@@ -226173,7 +226248,7 @@
       "noise": false
      },
      {
-      "hash": "06c0f2494679b0610e3f03846c9e4d90800f8ef83ceb39244c85cd585df4d3e6",
+      "hash": "f8ac23c68347589acec82f6049455ced30ea4d5ad1558c3b0f27e404cee821e1",
       "section": "e58f032cf1adb7f9901b2d5d67b242fc455db048577dbcef077a2a83e3dee55f",
       "zone": "body",
       "noise": false
@@ -226185,19 +226260,19 @@
       "noise": false
      },
      {
-      "hash": "8a30afeaa22d4eb4e73bb5da34c5375bb1c7ea71cb066b34779a997a2945bef0",
+      "hash": "74c1da80b02a3878ae08d05c4fb632652fb672b66ca7e8b02fd5c1b3ed78964e",
       "section": "e58f032cf1adb7f9901b2d5d67b242fc455db048577dbcef077a2a83e3dee55f",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "b9f94ac46bff83eceb0390b8b59be437927810240feb291bc8fd2f76e954a4e9",
+      "hash": "aefab23a338f8f0518ed753153d4556014112749a104efd9d7cb9faa812dbe6f",
       "section": "e58f032cf1adb7f9901b2d5d67b242fc455db048577dbcef077a2a83e3dee55f",
       "zone": "body",
       "noise": false
      },
      {
-      "hash": "c9bfa5afef128117da2857b64df78ee35deb26251199425a73f4fb27c373b327",
+      "hash": "b882c141eaedcb29861e0f42071d10120cc2671008138b78cfbdc6bfbea77a07",
       "section": "e58f032cf1adb7f9901b2d5d67b242fc455db048577dbcef077a2a83e3dee55f",
       "zone": "body",
       "noise": false
@@ -226318,18 +226393,19 @@
      }
     ],
     "layout": "037e43023976fddf0adecf499414792f9d1c1466718e163df85e705086b4f3e0",
-    "body_chars": 2530,
-    "body_blocks": 92
+    "body_chars": 2702,
+    "body_blocks": 94
    },
-   "first_seen": "2026-12-07T08:59:37+09:00"
+   "first_seen": "2026-12-07T08:59:37+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.mext.go.jp/kyufu/qa/qa_university.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "0696301ae98ef5e8be1b2477442e861f068f39d5f1f65b126743efa477915279",
+    "digest": "3963ca51fdb3a8140e211470137a80ca4a1fd2528c45e6d48d425d8068d77f32",
     "blocks": [
      {
       "hash": "6b0e0d6ff8c7a26e257e5652499cab56e4a6b98c0c46698dff8572f71e8c1dcf",
@@ -226338,13 +226414,19 @@
       "noise": false
      },
      {
-      "hash": "b3a9c0cd54f3693637bfe2177ef3bbe231730d0d732cdce01e4927791e4d2e44",
+      "hash": "745a5c32871fb745719d4a2b0749b52be93c3a1e857509079e56b8fe28174b04",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
      },
      {
       "hash": "1fd424df22fd881c2c011f7d12581178520c860bb65195f18e0f0a563647dcb1",
+      "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "d2c5dd70b8d64fdb2d70e5cd8b2ac9caec5da9f2a7e33af79a82323a4382174d",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -226386,7 +226468,7 @@
       "noise": false
      },
      {
-      "hash": "06be3814447c444fe0c96b8b8858386fb3d8e95310a4ca176c10e88ad40cdcf8",
+      "hash": "d1c61cd05a3e41129c7f9fab758397ee46cb2d733d732f165935116e0f6677ab",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -226404,13 +226486,19 @@
       "noise": false
      },
      {
-      "hash": "41ccb7929e24e9c0042dd5632d4d1ae7c453dc1e883e6ca10e787ce969f20701",
+      "hash": "25725bd22651b00fdd178ad9b8e3656d895f0d724627882c03b26eb7125e8cd1",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
      },
      {
       "hash": "ce9377781539337823e01f85497ab0b1751468f99b12d1e7f2a4d07d6098930d",
+      "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "d2c5dd70b8d64fdb2d70e5cd8b2ac9caec5da9f2a7e33af79a82323a4382174d",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -226560,7 +226648,7 @@
       "noise": false
      },
      {
-      "hash": "7cab1fa9f348437816b9dd56d9a9bf1d270ca980a26789566236ebf986e8825d",
+      "hash": "3c1ab639ba674dd4f4394f84cc4639dda8d02f74ed5e1361d938d88e2cd2fb30",
       "section": "98822da96fb1cb6d5483a3bc18ceb130525b51b22bb37560d673ee728e5ef365",
       "zone": "body",
       "noise": false
@@ -226824,7 +226912,7 @@
       "noise": false
      },
      {
-      "hash": "f7e94c62d91b5fbb483f1f8ae4cc379673fba9e53e8a2cb782dd8d733f3d7bba",
+      "hash": "dcf395fcf86261bbcbf717793679ad63ba99ff91b37ff20d1dd5594dcb11d318",
       "section": "2c0d557a33d6010ab0bb5b03e9989e14ff3da4f6137584bf478f60ca3b99df5f",
       "zone": "body",
       "noise": false
@@ -226836,7 +226924,7 @@
       "noise": false
      },
      {
-      "hash": "b49f0db32c709eb4ae325a427fe17e429cca28fdcea71655a9fd0238584be7ba",
+      "hash": "e3df911e34ee1de7ca05752b111a2b19000d80e6b79322714350038b052a948f",
       "section": "2c0d557a33d6010ab0bb5b03e9989e14ff3da4f6137584bf478f60ca3b99df5f",
       "zone": "body",
       "noise": false
@@ -226873,6 +226961,54 @@
      },
      {
       "hash": "ce36611a80ac4053f07bc3c9fe30b25add94dff19e75313cc0ec934a373b45d5",
+      "section": "2c0d557a33d6010ab0bb5b03e9989e14ff3da4f6137584bf478f60ca3b99df5f",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "1dc2564d95a915117a06fea3524fd4235fca2c3e2ef4f7ea23a18d17fd2fbffa",
+      "section": "2c0d557a33d6010ab0bb5b03e9989e14ff3da4f6137584bf478f60ca3b99df5f",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "dbe75b7c2644fc9f29a150bba36a9cf85ff930a688f6a30889c4c07c7d3aebf6",
+      "section": "2c0d557a33d6010ab0bb5b03e9989e14ff3da4f6137584bf478f60ca3b99df5f",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "32daa37386d6ac892fe0083551def74036cf1dc63efcb63b27ac3e7cdae7ed84",
+      "section": "2c0d557a33d6010ab0bb5b03e9989e14ff3da4f6137584bf478f60ca3b99df5f",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "7ed5ef48cdc8276eeee20e465fa73ce230befa3d689a29414983350967174bc0",
+      "section": "2c0d557a33d6010ab0bb5b03e9989e14ff3da4f6137584bf478f60ca3b99df5f",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "a9fa67cf56d4f12d12bfd634eb8915d6e0ee0c7ac12f5e50823bd70448dbbd38",
+      "section": "2c0d557a33d6010ab0bb5b03e9989e14ff3da4f6137584bf478f60ca3b99df5f",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "7a0b7a8d3df4fd492d86476c44f8b385e6aecc5e9e3643537739993b768067ff",
+      "section": "2c0d557a33d6010ab0bb5b03e9989e14ff3da4f6137584bf478f60ca3b99df5f",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "1b3c52c1bc80ff70576c4286a57f86b509c79dd9b9cc23b7532bf8b7b73b59cc",
+      "section": "2c0d557a33d6010ab0bb5b03e9989e14ff3da4f6137584bf478f60ca3b99df5f",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "ccbf3162b48d29cdbc4d3b6844fe858f95cd5ded9b12f873349e5f66f116f850",
       "section": "2c0d557a33d6010ab0bb5b03e9989e14ff3da4f6137584bf478f60ca3b99df5f",
       "zone": "body",
       "noise": false
@@ -226944,7 +227080,7 @@
       "noise": false
      },
      {
-      "hash": "e35e4f51d6e2a2ddf31b83b16d77b7ccb3a77bc9f6affdf07dfa4382eb991d5c",
+      "hash": "e21ca7d7024f706f8abf5daf04008563a7fba0bd5676a5c93ebb0ce689e47952",
       "section": "66499fd007382f42eac2b095561fd664133e5850d938be5ed3e3b6e40e9bc893",
       "zone": "body",
       "noise": false
@@ -227058,7 +227194,7 @@
       "noise": false
      },
      {
-      "hash": "025b5f429470f0af24d43cb761d5e88db4852d1b0efb758b77a65d339ef26e25",
+      "hash": "1a0d6b8fe6506d20a194142f5f2440ff1796ecbfb7b700f1062bfc8092dd940b",
       "section": "21e58e6778ba3e58b31f9b8fbaf7b32520ffa7a24cb3b439bd60d24adc7c4646",
       "zone": "body",
       "noise": false
@@ -227400,7 +227536,7 @@
       "noise": false
      },
      {
-      "hash": "fd263008e9d412c807a68d8f22b9d07c5fc8fd790b668bd2f7dae2c49bebaea6",
+      "hash": "b60204b091e2154fe1d8907b1b73d1f5483d24aaf697d865109f11b9a9d7d49f",
       "section": "23a678c0f06b278d277ecf0ab96231d3d4055aa53cbcba768da3a8a94405f06a",
       "zone": "body",
       "noise": false
@@ -227545,13 +227681,14 @@
      }
     ],
     "layout": "037e43023976fddf0adecf499414792f9d1c1466718e163df85e705086b4f3e0",
-    "body_chars": 11120,
-    "body_blocks": 202
+    "body_chars": 12491,
+    "body_blocks": 212
    },
-   "first_seen": "2026-12-07T08:59:37+09:00"
+   "first_seen": "2026-12-07T08:59:37+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.jasso.go.jp/shogakukin/moshikomi/rinji/kakei_kyuhen/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -229234,7 +229371,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/content/000731221.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -229248,7 +229385,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.city.soka.saitama.jp/cont/s1509/siori.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -229262,7 +229399,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.post.japanpost.jp/question/690.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -232397,7 +232534,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mext.go.jp/a_menu/shotou/mushouka/index.htm": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -233030,7 +233167,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mext.go.jp/content/20260616-mxt_shuukyo03-100002595_7.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -233044,7 +233181,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mext.go.jp/content/20260616-mxt_shuukyo03-100002595_18.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -233058,7 +233195,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://kodomoshien.cfa.go.jp/no-gyakutai/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -233931,12 +234068,12 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.gov-online.go.jp/kurashinosodan/list/ct_bouhan.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "unreachable_since": "2026-12-07T08:59:37+09:00",
    "error": "取得できませんでした: https://www.gov-online.go.jp/kurashinosodan/list/ct_bouhan.html: HTTP Error 403: Forbidden"
   },
   "https://www.moj.go.jp/content/001327475.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -233952,7 +234089,7 @@
    "error": "取得できませんでした: https://www.moj.go.jp/content/001327475.pdf: HTTP Error 404: Not Found"
   },
   "https://www.mlit.go.jp/jutakukentiku/house/content/002007793.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -233966,7 +234103,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mlit.go.jp/jutakukentiku/house/jutakukentiku_house_fr7_000064.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -234371,12 +234508,12 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.city.nagoya.jp/kurashi/hoken/1011736/1011815/1033741.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "eecdfbc1c9dde2b29643a629cbf3da56531fe23551fee8d7ef448a8be57807ba",
+    "digest": "0e3eb16202b6a10c3a0bce230832af2c6bac2a504e9f0381f37e51784ed3856b",
     "blocks": [
      {
       "hash": "67ae34637b0bb7c8848679b1919472122a294fe37aab5200d17bf6fe944bc5d8",
@@ -235405,12 +235542,6 @@
       "noise": false
      },
      {
-      "hash": "6d1bc3fa1fcbfb15eb313d54da0f2dbb662a44bf21624c445c25422e092a437d",
-      "section": "e642458ef951f82f7afebe4d68d3043d9337cf6ee8d048d783eef34ad3d9a23d",
-      "zone": "body",
-      "noise": false
-     },
-     {
       "hash": "2fa88ab79cbd9c51d1e916f8f116a495d23ab7e51eeee36fda85516aa529c460",
       "section": "e642458ef951f82f7afebe4d68d3043d9337cf6ee8d048d783eef34ad3d9a23d",
       "zone": "body",
@@ -235442,6 +235573,12 @@
      },
      {
       "hash": "233dda429315d9467cd4655083c573aa17de99855fa4dc466bbcb9287a9557aa",
+      "section": "9665bc369a2143bb7cd5f207449455585121aca4db698b04afaaaf1ab59ab3c2",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "4d62470042d0dce739fa887b1114ff076c01ea62df1de7cd3527d22e32dadb83",
       "section": "9665bc369a2143bb7cd5f207449455585121aca4db698b04afaaaf1ab59ab3c2",
       "zone": "body",
       "noise": false
@@ -235586,19 +235723,19 @@
      }
     ],
     "layout": "d7077b97251d115bd997553557aff8ffbe4cd65058d1ff73440f24b950ea51dc",
-    "body_chars": 6549,
+    "body_chars": 6543,
     "body_blocks": 201
    },
    "first_seen": "2026-12-07T08:59:37+09:00",
-   "changed_at": "2026-12-14T12:48:05+09:00"
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.city.kitakyushu.lg.jp/ho-huku/file_0004.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "6e37ab1b0f5e00c10d0042c859f35ea736e34a6c2f2cdd0e99765affc46b50f8",
+    "digest": "63245185e636865db73240882bea15b137889b7133c6a5d5cdf4ba4398806b3b",
     "blocks": [
      {
       "hash": "fc072325c7fd211fdd471afb8d04a9f1a5e4acdb104ed29e9290075632ee3fe2",
@@ -236249,7 +236386,7 @@
       "noise": false
      },
      {
-      "hash": "4969162c5692cfa94c0f6ff0d421ccea976035cb61b09178290058b80887eb49",
+      "hash": "20cfe1c00ac188c089ee23ec67f05d86d3bd84722bdae19afaf6b243cbf52936",
       "section": "f1c2c2d532a66b5bd8539401d6a0799cce4447f28fc0a5d9c70eb1757d8b7e3a",
       "zone": "body",
       "noise": false
@@ -236273,7 +236410,7 @@
       "noise": false
      },
      {
-      "hash": "b9743834f4783865b88da3b51f5510f3bd3ea60df0cfaffad2e4fcefdb6c0660",
+      "hash": "ef35806d080941c8d777ae120cb52850e681e081e78ad8c8a0de6934d4bbe9e5",
       "section": "f1c2c2d532a66b5bd8539401d6a0799cce4447f28fc0a5d9c70eb1757d8b7e3a",
       "zone": "body",
       "noise": false
@@ -236598,13 +236735,14 @@
      }
     ],
     "layout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "body_chars": 2001,
+    "body_chars": 2004,
     "body_blocks": 166
    },
-   "first_seen": "2026-12-07T08:59:37+09:00"
+   "first_seen": "2026-12-07T08:59:37+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.gender.go.jp/policy/no_violence/e-vaw/kanrentsuchi/pdf/09/c_02.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -236618,7 +236756,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.city.sendai.jp/kodomo-jigyo/kurashi/kenkotofukushi/kosodate/teate/documents/202409_yousiki09-05_dv_kinyuurei.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -236632,7 +236770,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/content/000592865.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -236647,7 +236785,7 @@
    "changed_at": "2026-12-14T12:48:05+09:00"
   },
   "https://www.mhlw.go.jp/topics/bukyoku/shinsa/syakai/dl/05-r07/01_01.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -236661,7 +236799,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.kyoukaikenpo.or.jp/shibu/kochi/public_relations/004/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -236682,7 +236820,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/web/t_doc?dataId=00ta8829&dataType=1&pageNo=1": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -236877,7 +237015,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://comarigoto.jp/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -237126,7 +237264,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://comarigoto.jp/language.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -237237,7 +237375,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.nenkin.go.jp/service/jukyu/seido/kyotsu/fufuku/20140709.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -238230,7 +238368,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.check-roudou.mhlw.go.jp/soudan/foreigner.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -244767,7 +244905,7 @@
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
   "https://www.mhlw.go.jp/content/001472178.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -244781,7 +244919,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.mhlw.go.jp/content/001506373.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -244795,12 +244933,12 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.city.nagoya.jp/kenkofukushi/fukushi/1016735/1055199.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "94ab5e911b8003f64de0c1f14ae2161fcc3501f30123b94342d5c2a32c0dd252",
+    "digest": "96c9b442da1f673d57e7bcad20e83654c140b39ec9eb1fd8c66a21429f66c9f0",
     "blocks": [
      {
       "hash": "67ae34637b0bb7c8848679b1919472122a294fe37aab5200d17bf6fe944bc5d8",
@@ -245439,12 +245577,6 @@
       "noise": false
      },
      {
-      "hash": "62f6cdaf62f60bb0a1634ff2f7459565d90fc64e705e9f50e2f0f94435dda8b5",
-      "section": "5ab7b2991dbe0a74276f8e1528872374c26f52b0bf49e6be456f6ec99489ccde",
-      "zone": "body",
-      "noise": false
-     },
-     {
       "hash": "5f578623611204f032b7312e2603bd6b3b6462cb1ebde1ba3c3bcd1e56bd8791",
       "section": "5ab7b2991dbe0a74276f8e1528872374c26f52b0bf49e6be456f6ec99489ccde",
       "zone": "body",
@@ -245476,6 +245608,12 @@
      },
      {
       "hash": "1f1573abac1bea4de6e1542f9f662a5d3d57119162132038a6bcf366bf865d67",
+      "section": "06436b4faed95cefa276c28536d880d2bfbe3db07b76c98cf9fe081b477d0ece",
+      "zone": "body",
+      "noise": false
+     },
+     {
+      "hash": "78649242ed37bc37bd686516578a8f8bf402ec8b5fb92a06e307b46e8cb44475",
       "section": "06436b4faed95cefa276c28536d880d2bfbe3db07b76c98cf9fe081b477d0ece",
       "zone": "body",
       "noise": false
@@ -245620,18 +245758,19 @@
      }
     ],
     "layout": "d7077b97251d115bd997553557aff8ffbe4cd65058d1ff73440f24b950ea51dc",
-    "body_chars": 3336,
+    "body_chars": 3330,
     "body_blocks": 136
    },
-   "first_seen": "2026-12-14T12:48:05+09:00"
+   "first_seen": "2026-12-14T12:48:05+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.mhlw.go.jp/stf/newpage_75020.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "5867cd44028034c109cdcc46f837c09a15a955ea33765330267f470d2b45e9a5",
+    "digest": "1907f6dec9980d4c789791f7ef087f9e3d67d37256a0c83f0cb99bd7688f8f7a",
     "blocks": [
      {
       "hash": "18d6f6bd226f2dbb1616b7864b9056ffabb0b7fa1001bbd558edfc08093ddda7",
@@ -246888,7 +247027,7 @@
       "noise": false
      },
      {
-      "hash": "dfacbefe188f847e61742bf2e15bee67e927c0c7d924829575cec5da69cac109",
+      "hash": "772cc70e359c2406f75f93b94e9eb2d073e4d3a2dd9ba1916d3196f5429c463c",
       "section": "8d7656403d7b823a43d4bd63b69f73d34acfa241815767fbb669e23a7d807e8c",
       "zone": "body",
       "noise": false
@@ -247495,13 +247634,14 @@
      }
     ],
     "layout": "116e062346a68267ba9a8a6aede9f8a650cb0ffc7c01c86652b00bc6e30fb2aa",
-    "body_chars": 4392,
+    "body_chars": 4393,
     "body_blocks": 310
    },
-   "first_seen": "2026-12-14T12:48:05+09:00"
+   "first_seen": "2026-12-14T12:48:05+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.mhlw.go.jp/stf/newpage_74654.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -249280,7 +249420,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.maff.go.jp/j/syouan/access/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -251245,12 +251385,12 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.tepco.co.jp/attention/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "unreachable_since": "2026-12-14T12:48:05+09:00",
    "error": "取得できませんでした: https://www.tepco.co.jp/attention/: HTTP Error 403: Forbidden"
   },
   "https://support.tokyo-gas.co.jp/faq/show/11976?site_domain=open": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -251655,7 +251795,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://support.tokyo-gas.co.jp/faq/show/1898?site_domain=open": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -252120,12 +252260,12 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.tepco.co.jp/ep/support/saikai/index-j.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "unreachable_since": "2026-12-14T12:48:05+09:00",
    "error": "取得できませんでした: https://www.tepco.co.jp/ep/support/saikai/index-j.html: HTTP Error 403: Forbidden"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/seikatsuhogo/jisatsu/kokoro_dial.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -254852,7 +254992,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.mhlw.go.jp/seisakunitsuite/bunya/kenkou_iryou/iyakuhin/yakubutsuranyou_taisaku/hoken_fukushi/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -255545,7 +255685,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/kenkou/hokenjo/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -257432,7 +257572,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.mhlw.go.jp/kouseiroudoushou/shozaiannai/roudoukyoku/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -259613,7 +259753,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.mhlw.go.jp/web/t_doc?dataId=00tc3134&dataType=1&pageNo=1": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -259772,12 +259912,12 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.pref.osaka.lg.jp/o090030/houjin/muryoteigaku/index.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "9e07ee48be4d9b5a279bbac31ae1fdaeb47e29291003bc4429696e89deac7443",
+    "digest": "07268862c3a4a0c3d8f0c996a3fc4d9e36aac806e1dd9cffc25c4686a394c30d",
     "blocks": [
      {
       "hash": "96557181493565b7d43bf57978b951df6c4bc1c211f9b179b18a1a258f7e212b",
@@ -259960,7 +260100,7 @@
       "noise": false
      },
      {
-      "hash": "c55a4ecc4b6cb5ecb452abe0073b731e7eec9d59580fe7c13b7816bb70259006",
+      "hash": "6a24f21bca0494fd12f789f24f4298385dbe8d1101ba5359703c535c72c5dce2",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -260362,6 +260502,12 @@
       "noise": false
      },
      {
+      "hash": "3c15220f8738f5fedc64ba96609c0bdf6a1e289d6cb5694de98849699c650111",
+      "section": "7049401b5e10894cd01f59464d12c43af218cb8d3a8624859a8c01ef634ce382",
+      "zone": "body",
+      "noise": false
+     },
+     {
       "hash": "32a9f8027c0b73d8cde3977a99a3579b6abe9a84f35d75daab14fabe90a8575e",
       "section": "64a95808d512baf6ab299e19837d264f2309d9fb8836306a1dbaed5a09428727",
       "zone": "body",
@@ -260519,13 +260665,14 @@
      }
     ],
     "layout": "9845313f3efc8e37c072b50dfdca065801f85f532ca4810b0717c6b911e5dd4b",
-    "body_chars": 4189,
-    "body_blocks": 123
+    "body_chars": 4225,
+    "body_blocks": 124
    },
-   "first_seen": "2026-12-14T12:48:05+09:00"
+   "first_seen": "2026-12-14T12:48:05+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.city.kyoto.lg.jp/hokenfukushi/cmsfiles/contents/0000220/220511/muryouteigaku0607.pdf#page=4": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -260539,7 +260686,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.check-roudou.mhlw.go.jp/lp/hotline/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "9f772f6416310d295cb044d463cce39df75faad6cad8dbfb8aa1dd3dc1eefc45",
@@ -261166,7 +261313,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.mhlw.go.jp/topics/2011/01/dl/tp0119-1_16.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -261180,12 +261327,12 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.pref.gunma.jp/page/186471.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
     "kind": "html",
-    "digest": "6b43f92824da5dec3a745c2ced834d7dda896eb6607fe10ee18c4ff4b96a62ee",
+    "digest": "d7b1babce360bb7bfd029bfb880ec3d1ebac9b35dc2bea5139fda69039e2e061",
     "blocks": [
      {
       "hash": "258bc5d63b8d56e7e8e1604ef4745c328b61619dfd7f01d34a3b847105be48e0",
@@ -261302,49 +261449,7 @@
       "noise": false
      },
      {
-      "hash": "f51b3fcbaec8e20a255155e540ab2f98aa5612ac09288cfc5ecc333b52b5350f",
-      "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "07e01b2637c5f7e5c0b7ddb2dd72c68d786fd8ed27744f1f2a87d82f8f325aaa",
-      "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "aa5784de207d60aa17804f61ff351e07f10a3be7750358d354183d78ba33e8d0",
-      "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "8780cc9aa4846f0183e14ef58654f74144659e05a82d4fe2402a83639859270a",
-      "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "d08104924c165cbd3a37cc4842e2fda9bef26085d0e32f2a9fa70f44514679b7",
-      "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "882177c08fb3856651e7ac0e3f0e831074234b73367110885d61982dc2d7e988",
-      "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "52f3ae2f2ebbac9bac6d579adbb84122eafda128d2033bd762cf1996d39cb9ef",
-      "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "zone": "body",
-      "noise": false
-     },
-     {
-      "hash": "c32d4076fd8f2114b28d67f2dca002dafcbf8160a1ca6e0c32120bf50e5f8a7d",
+      "hash": "e79a87eec6d561ce25d40a20b91249aa1e74cadcea9b99e81bfc5895ab875d6f",
       "section": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "zone": "body",
       "noise": false
@@ -261861,13 +261966,14 @@
      }
     ],
     "layout": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "body_chars": 4730,
-    "body_blocks": 112
+    "body_chars": 4786,
+    "body_blocks": 105
    },
-   "first_seen": "2026-12-14T12:48:05+09:00"
+   "first_seen": "2026-12-14T12:48:05+09:00",
+   "changed_at": "2026-12-21T11:16:26+09:00"
   },
   "https://www.city.komae.tokyo.jp/index.cfm/44,0,342,3266,html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -262404,7 +262510,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.moj.go.jp/isa/support/portal/12_00227.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -263397,7 +263503,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.moj.go.jp/isa/consultation/center/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -264600,7 +264706,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.moj.go.jp/isa/applications/procedures/tokureikikan_00001.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -265575,7 +265681,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.moj.go.jp/isa/applications/online/online-QA.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -268926,7 +269032,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.moj.go.jp/isa/10_00270.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -269883,7 +269989,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.moj.go.jp/isa/immigration/faq/kanri_qa.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -272928,7 +273034,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.since2011.net/yorisoi/n2-sns/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -273519,7 +273625,7 @@
    "first_seen": "2026-12-14T12:48:05+09:00"
   },
   "https://www.city.kawaguchi.lg.jp/material/files/group/40/seikatsuhgonoshiori202608.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -273533,7 +273639,7 @@
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
   "https://www.mlit.go.jp/jutakukentiku/house/content/002005587.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -273547,7 +273653,7 @@
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
   "https://www.city.shinjuku.lg.jp/fukushi/fukushi01_002056.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -274906,7 +275012,7 @@
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
   "https://www.cfa.go.jp/policies/kokoseido/jidouteate/faq/ippan/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -275965,7 +276071,7 @@
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
   "https://www.cfa.go.jp/policies/kokoseido/jidouteate/faq/ippan2/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -276616,7 +276722,7 @@
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
   "https://www.cfa.go.jp/policies/kokoseido/jidouteate/annai": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -277369,7 +277475,7 @@
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
   "https://www.city.osaka.lg.jp/kodomo/page/0000002395.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -278944,7 +279050,7 @@
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
   "https://www.mhlw.go.jp/web/t_doc?dataId=82092000&dataType=0&pageNo=1": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -282181,7 +282287,7 @@
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
   "https://www.pref.okinawa.lg.jp/kyoiku/edu/1008819/1008843/1008848.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -284266,7 +284372,7 @@
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
   "https://www.town.tatsuno.lg.jp/gyosei/soshiki/kosodateoenka/kosodate_kyoiku/1/3133.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -284929,7 +285035,7 @@
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
   "https://www.city.tomakomai.hokkaido.jp/kenko/kosodate/jidofukushi/sodan/youngcarer/youngcarer.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -286138,7 +286244,7 @@
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
   "https://www.pref.hokkaido.lg.jp/hf/jsc/": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -286693,7 +286799,7 @@
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
   "https://www.nenkin.go.jp/section/guidance/fax.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -287818,7 +287924,7 @@
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
   "https://www.nenkin.go.jp/tokusetsu/n_netsoudan.html": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -289201,7 +289307,7 @@
    "first_seen": "2026-12-14T13:14:51+09:00"
   },
   "https://www.city.minato.tokyo.jp/documents/103619/risyoku3.pdf": {
-   "checked": "2026-12-14T19:50:33+09:00",
+   "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
     "version": 2,
     "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
@@ -289215,6 +289321,6 @@
    "first_seen": "2026-12-14T19:50:33+09:00"
   }
  },
- "checked": "2026-12-14T19:50:33+09:00",
+ "checked": "2026-12-21T11:16:26+09:00",
  "schema_version": 2
 }
