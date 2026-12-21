@@ -72,6 +72,22 @@ class TestWatchBudget(unittest.TestCase):
             self.assertEqual(state["pages"][pages[4]["url"]], old["pages"][pages[4]["url"]])  # 見ていないページの基準はそのまま
             self.assertIn("unreachable_since", state["pages"][pages[0]["url"]])
 
+    def test_known_403_pages_are_quiet_only_while_403(self):
+        """2026-12-21：見張りから毎回 403 のページ（blocked_403）は、403 のあいだだけ知らせない。404 などは知らせる。"""
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            pages = [{"url": "https://example.go.jp/a", "what": "断られるページ", "blocked_403": "理由"},
+                     {"url": "https://example.go.jp/b", "what": "ふつうのページ"}]
+            (tmp / "w.json").write_text(json.dumps({"pages": pages}), encoding="utf-8")
+            for err, expect in (("HTTP Error 403: Forbidden", ["https://example.go.jp/b"]),
+                                ("HTTP Error 404: Not Found", ["https://example.go.jp/a", "https://example.go.jp/b"])):
+                with patch.dict(os.environ, {"SHIEN_SLEEP": "0"}), \
+                        patch.object(watch, "fetch", side_effect=RuntimeError("取得できませんでした: x: " + err)):
+                    changes = watch.run(tmp / "w.json", tmp / "s.json", tmp / "r.md")
+                self.assertEqual([c["url"] for c in changes if c["type"] == "unreachable"], expect)
+            state = json.loads((tmp / "s.json").read_text(encoding="utf-8"))
+            self.assertIn("unreachable_since", state["pages"]["https://example.go.jp/a"])  # 読めていないことは状態に残す
+
     def test_default_budget_leaves_room_before_the_job_limit(self):
         wf = (ROOT / ".github/workflows/watch.yml").read_text(encoding="utf-8")
         self.assertIn("timeout-minutes: 30", wf)
