@@ -376,7 +376,8 @@
   },
   {
    "url": "https://www.tepco.co.jp/attention/",
-   "what": "東京電力：未払いを装う連絡等の注意"
+   "what": "東京電力：未払いを装う連絡等の注意",
+   "blocked_403": "2026-12-21：見張り（GitHub Actions）からは毎回 403 で読めない。403 のあいだは知らせに出さず、毎週月曜の確認で別の経路から読む。403 以外の失敗や、読めるようになったあとの変化は知らせる。"
   },
   {
    "url": "https://support.tokyo-gas.co.jp/faq/show/11976?site_domain=open",
@@ -388,7 +389,8 @@
   },
   {
    "url": "https://www.tepco.co.jp/ep/support/saikai/index-j.html",
-   "what": "東京電力エナジーパートナー：電気・ガスの再契約・供給再開"
+   "what": "東京電力エナジーパートナー：電気・ガスの再契約・供給再開",
+   "blocked_403": "2026-12-21：見張り（GitHub Actions）からは毎回 403 で読めない。403 のあいだは知らせに出さず、毎週月曜の確認で別の経路から読む。403 以外の失敗や、読めるようになったあとの変化は知らせる。"
   },
   {
    "url": "https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/treatment-alcohol-problems-finding-and-getting-help",
@@ -848,11 +850,12 @@
   },
   {
    "url": "https://www.gov-online.go.jp/kurashinosodan/list/ct_bouhan.html",
-   "what": "政府広報オンライン 暮らしの相談窓口：警察相談専用電話 #9110（/hanarete/）"
+   "what": "政府広報オンライン 暮らしの相談窓口：警察相談専用電話 #9110（/hanarete/）",
+   "blocked_403": "2026-12-21：見張り（GitHub Actions）からは毎回 403 で読めない。403 のあいだは知らせに出さず、毎週月曜の確認で別の経路から読む。403 以外の失敗や、読めるようになったあとの変化は知らせる。"
   },
   {
-   "url": "https://www.moj.go.jp/content/001327475.pdf",
-   "what": "法務省：みんなの人権110番 など（/hanarete/）"
+   "url": "https://www.moj.go.jp/JINKEN/jinken20.html",
+   "what": "法務省：みんなの人権110番（/hanarete/）"
   },
   {
    "url": "https://www.mlit.go.jp/jutakukentiku/house/content/002007793.pdf",

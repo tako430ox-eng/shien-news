@@ -210,7 +210,10 @@ def run(cfg_path: Path, state_path: Path, report_path: Path, *, accept_baselines
         except Exception as e:  # noqa: BLE001
             st.setdefault("unreachable_since", now)
             st["error"] = str(e)[:200]
-            changes.append({**base, "type": "unreachable", "error": st["error"], "since": st["unreachable_since"]})
+            # 見張りからは毎回 403 で断られると分かっているページ（設定の blocked_403）は、403 のあいだ知らせない。
+            # 毎週同じ知らせが並ぶと、ほかの変化が埋もれるため。人が別の経路で読む（docs/watch-log.md 2026-12-21）。
+            if not (p.get("blocked_403") and "HTTP Error 403" in st["error"]):
+                changes.append({**base, "type": "unreachable", "error": st["error"], "since": st["unreachable_since"]})
         else:
             # HTTP到達と内容の健全性は別。到達が戻れば以前の通信エラーを消す。
             st.pop("unreachable_since", None)

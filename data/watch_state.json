@@ -234072,22 +234072,6 @@
    "unreachable_since": "2026-12-07T08:59:37+09:00",
    "error": "取得できませんでした: https://www.gov-online.go.jp/kurashinosodan/list/ct_bouhan.html: HTTP Error 403: Forbidden"
   },
-  "https://www.moj.go.jp/content/001327475.pdf": {
-   "checked": "2026-12-21T11:16:26+09:00",
-   "snapshot": {
-    "version": 2,
-    "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
-    "kind": "pdf",
-    "digest": "114878a3cbcb41ea0ef440be6d0ee711daa82eec87278d09964cf928b42b194e",
-    "layout": "pdf-bytes",
-    "blocks": [],
-    "body_chars": 0,
-    "body_blocks": 0
-   },
-   "first_seen": "2026-12-07T08:59:37+09:00",
-   "unreachable_since": "2026-12-14T19:50:33+09:00",
-   "error": "取得できませんでした: https://www.moj.go.jp/content/001327475.pdf: HTTP Error 404: Not Found"
-  },
   "https://www.mlit.go.jp/jutakukentiku/house/content/002007793.pdf": {
    "checked": "2026-12-21T11:16:26+09:00",
    "snapshot": {
