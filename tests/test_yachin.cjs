@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const html = fs.readFileSync(path.join(__dirname, '../pages/yachin/index.html'), 'utf8');
 const inline = html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
-const hooks = `globalThis.app={niniDeadline,niniText,HOLIDAYS,timeState,refreshIfTimeChanged,renderAll,freshState,decide,renderFirst,renderUrgent,renderCandidates,renderFind,renderPlan,renderAfter,memoText,callScript,landlordScript,checkList,officeOpen,nextWeekdayLabel,yearEndNow,daysLeft,calLink,load,save,clearAll,copyText,setMemo,getState:()=>state,setState:s=>{state=Object.assign(freshState(),s)}};`;
+const hooks = `globalThis.app={niniDeadline,niniText,HOLIDAYS,timeState,refreshIfTimeChanged,renderAll,freshState,decide,renderFirst,renderUrgent,renderCandidates,renderFind,renderPlan,renderAfter,memoText,callScript,landlordScript,checkList,officeOpen,nextWeekdayLabel,yearEndNow,kodokuPhase,kodokuLine,daysLeft,calLink,load,save,clearAll,copyText,setMemo,getState:()=>state,setState:s=>{state=Object.assign(freshState(),s)}};`;
 const source = inline.slice(0, inline.lastIndexOf('  renderQuestions();')) + hooks + '\n})();';
 function appAt(when='2026-11-16T01:00:00Z', saved=null) {
   const elements = new Map(); const handlers = {};
@@ -61,6 +61,37 @@ test('year-end line is shown only around the year end; the do-not-wait line is a
   for(const [clock,want] of [['2026-12-19T03:00:00Z',false],['2026-12-20T03:00:00Z',true],['2027-01-03T03:00:00Z',true],['2027-01-04T12:00:00Z',false]]) {
     assert.equal(appAt(clock).a.yearEndNow(),want,clock);
   }
+});
+test('#9999: phone/mail end 2027-01-04 10:00 JST, chat ends 22:00 JST, judged separately (内閣府の案内 2026-12-23 確認)',()=>{
+  // 時刻は UTC で書く（日本時間は +9時間）
+  const cases=[
+    ['2026-12-19T14:59:00Z',''],     // 12/19 23:59 まだ出さない
+    ['2026-12-19T15:00:00Z','all'],  // 12/20 0:00
+    ['2027-01-03T14:59:00Z','all'],  // 1/3 23:59
+    ['2027-01-03T15:00:00Z','all'],  // 1/4 0:00（前はここで消えていた）
+    ['2027-01-04T00:59:00Z','all'],  // 1/4 9:59
+    ['2027-01-04T01:00:00Z','chat'], // 1/4 10:00 電話とメールは終わり
+    ['2027-01-04T12:59:00Z','chat'], // 1/4 21:59
+    ['2027-01-04T13:00:00Z',''],     // 1/4 22:00 チャットも終わり
+    ['2027-12-25T03:00:00Z',''],     // 翌年の年末には出さない
+  ];
+  for(const [clock,want] of cases){
+    const {a}=appAt(clock);
+    assert.equal(a.kodokuPhase(),want,clock);
+    const line=a.kodokuLine();
+    if(want==='all'){assert.match(line,/#9999/);assert.match(line,/電話で相談できます/);assert.match(line,/午前10時から午後10時/);}
+    else if(want==='chat'){assert.match(line,/チャット/);assert.match(line,/終わりました/);assert.doesNotMatch(line,/電話で相談できます/);}
+    else assert.equal(line,'');
+  }
+  // 画面：1月4日 0:30（役所は閉まっている）にも行が出る。同じ日の 19:00 はチャットだけ、23:00 は出ない
+  const shown=clock=>{const {a,el}=appAt(clock);a.setState({safety:{food:true}});a.renderUrgent();return el('urgentOut').innerHTML;};
+  assert.match(shown('2027-01-03T15:30:00Z'),/#9999、通話料無料/);
+  assert.doesNotMatch(shown('2027-01-03T15:30:00Z'),/年末年始 生活相談/);
+  assert.match(shown('2027-01-04T10:00:00Z'),/午後10時まで使えます/);
+  assert.doesNotMatch(shown('2027-01-04T10:00:00Z'),/通話料無料/);
+  assert.doesNotMatch(shown('2027-01-04T14:00:00Z'),/孤独・孤立相談ダイヤル/);
+  // 境目をまたぐと、開いたままの画面も描き直しの対象になる
+  assert.notEqual(appAt('2027-01-04T12:59:00Z').a.timeState(),appAt('2027-01-04T13:00:00Z').a.timeState());
 });
 test('unknown holiday year does not assert precise next opening date',()=>{const {a}=appAt('2028-01-04T01:00:00Z');assert.equal(a.officeOpen(),false);assert.match(a.nextWeekdayLabel(),/開く|確認/);});
 test('Japanese opening hours independent of host timezone',()=>{const {a}=appAt('2026-11-16T00:00:00Z');assert.equal(a.officeOpen(),true);});
