@@ -119,6 +119,10 @@ class TestSearchAi(unittest.TestCase):
         on, off = self.read(self.on, "sake-gamble/index.html"), self.read(self.off, "sake-gamble/index.html")
         self.assertIn('数えています（<a href="../unei.html#kazu">数え方</a>）', on)
         self.assertIn("入力した内容は運営者に送られません。アクセス解析や広告も使っていません。", off)
+        # 公開前のブラウザのテスト（tests/multitab.browser.cjs）が、このページで禁じている語。12/26 の最初の版はここで公開が止まった
+        for banned in ("サイトのデータ", "Cookie", "閲覧データ"):
+            self.assertNotIn(banned, on, banned)
+            self.assertNotIn(banned, off, banned)
         self.assertIn('id="kazu"', self.read(self.on, "unei.html"))
 
     def test_host_robots_keeps_search_and_user_fetch_open(self):
