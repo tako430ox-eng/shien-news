@@ -481,6 +481,11 @@ class Site:
             return ('広告のプログラムは入れていません。どのページが何回開かれたかだけを、Cookie を使わない方法で数えています'
                     '（<a href="unei.html#kazu">数え方</a>）。見出しに使っている書体（Zen Maru Gothic）はこのサイトの中に置いています。'
                     'ページを開いたときに接続するのは、公開に使っている GitHub と、回数を数える GoatCounter だけです。')
+        if name == "tool":    # お酒・ギャンブルのページの下（2026-12-26：数え始めたあとも「解析も使っていません」と出ていたのを直した）
+            if not on:
+                return "アクセス解析や広告も使っていません。"
+            return ('広告は使っていません。このページが何回開かれたかだけを、Cookie を使わない方法で数えています'
+                    '（<a href="../unei.html#kazu">数え方</a>）。')
         raise ValueError(f"数える仕組みの説明：知らない目印 {name}")
 
     def survey(self) -> dict:

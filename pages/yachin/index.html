@@ -57,6 +57,7 @@ body { margin: 0; background: var(--c-bg); color: var(--c-ink); font-family: var
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: var(--s-5) 112px; display: grid; --page-gap: var(--s-6); gap: var(--page-gap);
 }
+.page > main { display: grid; gap: var(--page-gap); } /* 本文の囲み（2026-12-26）。間隔は .page と同じ */
 h1, h2, h3 { font-family: var(--f-display); font-weight: 700; line-height: var(--lh-tight); text-wrap: balance; margin: 0; }
 h2 { font-size: var(--fs-h2); }
 h3 { font-size: var(--fs-h3); }
@@ -239,7 +240,7 @@ footer > details.foot-more > p + p { margin-top: var(--s-2); }
 @media print {
   .btn-row, .copy, .promise, #safety, #situation, .donebox, .tip, .survey, footer details:not(.foot-more), #afterOpts, .field, .exit-bar, .hero-art { display: none !important; }
   body { background: #fff; color: #000; font-size: 11pt; }
-  .page { gap: 18px; }
+  .page, .page > main { gap: 18px; }
   details { border: 0; } details > *:not(summary) { display: block; } details.cand > summary::after { display: none; }
   .tel { background: none; color: #000; padding: 0; } .tel::before { display: none; }
 }
@@ -369,7 +370,7 @@ a { text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
   .hero h1 { font-size: 1.625rem; }  /* 26px（決まった段の一つ下）。28px だと2行目が折り返して3行になる */
   .tiles { gap: 6px; }
   .tiles .opt span { padding: 6px 10px; font-size: var(--fs-small); }
-  .hero + #safety { margin-top: calc(-1 * var(--s-2)); } /* 看板との間 16→8px（ボタンの影 3px の分も帯にかからないように） */
+  .hero + main > #safety { margin-top: calc(-1 * var(--s-2)); } /* 看板との間 16→8px（ボタンの影 3px の分も帯にかからないように） */
   #safety { gap: var(--s-2); } /* 2026-11-28 再確認 2：360×640 で4つ目のボタンの下端が帯に重なっていた。文字と押せる大きさは変えず、説明の文を1行に収め（読点を1つ省く）、見出しとボタンの間を 12→8px に */
 }
 
@@ -390,7 +391,7 @@ html { scroll-padding-bottom: calc(5.5rem + 16px); }
 .page { padding-bottom: max(112px, calc(6.5rem + 24px)); }
 /* 文字2倍＋幅320pxで、日付の入力欄（#payday・#nextDate）の最小幅がページの幅を押し広げ、ページ全体が 9px 横にはみ出していた。
    格子の中の部品が中身の最小幅より縮めるようにし、入力欄は欄の幅に合わせる */
-.page > *, .stack-lg > *, .first > *, .stack > *, .field > * { min-width: 0; }
+.page > *, .page > main > *, .stack-lg > *, .first > *, .stack > *, .field > * { min-width: 0; }
 .field input, textarea { min-width: 0; max-width: 100%; }
 /* 文字拡大＋幅320pxで横にはみ出さないように（WCAG 1.4.10）：文節が欄より長いときだけ文節の中で折り返す */
 .plan > li { grid-template-columns: minmax(0, 1fr); }
@@ -473,6 +474,8 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
     </ul>
   </header>
 
+  <!-- 2026-12-26 本文を main で囲んだ（ほかのページと同じ目印。読み上げソフトと検索の仕組みが本文の範囲を分かるように）。見た目は変えない -->
+  <main id="main">
   <section id="safety" class="stack-lg" aria-labelledby="safety-h">
     <div class="section-head">
       <h2 id="safety-h">いま、こんなことはありますか</h2>
@@ -659,6 +662,7 @@ legend, summary, .step-body { overflow-wrap: anywhere; }
   </section>
 
   <!--survey:yachin-->
+  </main>
 
   <footer>
     <p>このページは「くらしの助け舟」の試作版です（第6.12版、2026年12月23日更新）。制度の内容は、下の出典で確認したものです。確認した日は制度ごとに違い、出典ごとに書いています。制度は変わることがあり、地域によって違います。申し込む前に、必ず窓口で確かめてください。</p>
