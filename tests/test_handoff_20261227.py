@@ -10,6 +10,8 @@
   置かない。運営者の了承で、それまでの引用を要約に置き換えた（CLAUDE.md の「引き継ぎ」）。見るのは、取得した新着を
   入れずに作ったサイトだけ。docs/ やテストのコメント、省庁の題名は見ない（文書の書き方や題名だけで、サイトの更新を
   止めないため）。形で探すので、もれはありうる。
+- 2026-12-28 追加：出典や文をいつ外すか、という作る側の覚え書きを、画面に出る文に書かない。それまでは、出典の説明の
+  中に書いてあり、10ページの「出典と確認日」に出ていた。覚え書きは、プログラムのコメントか docs/ に書く。
 """
 import re
 import sys
@@ -113,6 +115,46 @@ class TestPublishedSourceHasNoQuotedInstructions(unittest.TestCase):
                 + "\n".join(hits)
                 + "\n運営者の言葉なら、要約に書き換える（CLAUDE.md の「引き継ぎ」）。"
                 "画面の文や選択肢の名前、相談する人を指す「本人」なら、「…の依頼で、」のように間に言葉を入れる。")
+
+
+# 作る側の覚え書きの形（いつ、何を外すか）。2026-12-28 より前に、出典の説明の中にあった形
+MAINTAINER_NOTE = re.compile(
+    r"(?:過ぎたら|終わったら)[^。<>（）「」]{0,24}(?:出典|文|行|案内|リンク)[^。<>（）「」]{0,8}"
+    r"を(?:外す|消す|直す|差し替える)(?=[）)。<\s]|$)")
+# 画面に出ない所（HTML のコメント、スクリプトのコメント）。URL の「//」は、前が空白でないので残る
+NOT_ON_SCREEN = re.compile(r"<!--.*?-->|/\*.*?\*/|(?:^|(?<=\s))//[^\n]*", re.S | re.M)
+
+
+class TestMaintainerNotesAreNotOnScreen(unittest.TestCase):
+    def test_pattern_finds_the_old_forms(self):
+        for text in ("午後10時。期間が終わったらこの出典と文を外す）", "お知らせから開く。2027年1月の半ばを過ぎたらこの出典と文を外す）"):
+            self.assertRegex(text, MAINTAINER_NOTE)
+        for text in ("14日を過ぎたら福祉事務所に聞きます", "「今、相談したいこと」の選択を外す", "手続きが終わったら、窓口に伝えます",
+                     "使い終わったら「保存した内容を消す」を押してください", "期間が終わったら、この案内は出ません"):
+            self.assertNotRegex(text, MAINTAINER_NOTE)
+        js = 'a: 1,\n    // 2027年1月4日を過ぎたら、この出典を外す\n    b: { t: "例", u: "https://example.org/" },  // 終わったら文を外す\n'
+        self.assertNotRegex(NOT_ON_SCREEN.sub("", js), MAINTAINER_NOTE)
+        self.assertIn("https://example.org/", NOT_ON_SCREEN.sub("", js))
+
+    def test_built_pages_have_no_maintainer_notes(self):
+        # 取得した新着（data/）は入れずに作る。省庁の題名に同じ形があっても、取得と公開を止めないため
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        out = tmp / "site"
+        build.Site(tmp / "no-data").build(out)
+        files = sorted(out.rglob("*.html"))
+        self.assertTrue(files)
+        hits = []
+        for f in files:
+            text = NOT_ON_SCREEN.sub("", f.read_text(encoding="utf-8"))
+            for m in MAINTAINER_NOTE.finditer(text):
+                hits.append(f"{f.relative_to(out).as_posix()}: …{text[max(0, m.start() - 30):m.end() + 10]}…")
+        if hits:
+            self.fail(
+                "作ったサイトのページに、作る側の覚え書き（いつ、何を外すか）の形の文がある"
+                "（元は pages/・scripts/ を同じ文字で探す）。\n"
+                + "\n".join(hits)
+                + "\n覚え書きなら、画面に出る文から外して、プログラムのコメントか docs/ に書く。"
+                "読み手に向けた文なら、言い方を変える（例：「…が終わったあとは、この案内は出ません」）。")
 
 
 if __name__ == "__main__":
