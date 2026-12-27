@@ -392,7 +392,7 @@ test('every source in the list has a check date, so the page never shows 確認�
   assert.match(out,/確認：\d{4}-\d{2}/);
 });
 
-// 2026-12-07 コタローさんの依頼：「今日やること」は「1 今の状況を選ぶ」の下、「2 やること」の上に置く
+// 2026-12-07 コタローさんの依頼で、「今日やること」は「1 今の状況を選ぶ」の下、「2 やること」の上に置く
 test('今日やることは状況選びのすぐ下にあり、場所を指す言葉が並びと合っている', () => {
   const at = (id) => { const i = html.indexOf('<section id="' + id + '"'); assert.ok(i > 0, id); return i; };
   assert.ok(at('safety') < at('evict') && at('evict') < at('situation') && at('situation') < at('first') && at('first') < at('plan'), '緊急 → 退去 → 状況を選ぶ → 今日やること → 手順');

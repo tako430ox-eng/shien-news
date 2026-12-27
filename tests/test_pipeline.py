@@ -1692,7 +1692,7 @@ class TestEventKind(unittest.TestCase):
 
 
 class TestReportKind(unittest.TestCase):
-    """終わった行事の報告・広報は「そのほかのお知らせ」に分ける（2026-12-06 コタローさん「新着の分け方は進めてください」）。
+    """終わった行事の報告・広報は「そのほかのお知らせ」に分ける（2026-12-06 コタローさんの了承：新着の分け方を進めてよい）。
     役立つお知らせを誤って外すほうが害が大きいので、ほかの種類の言葉がある見出しはそちらを優先する。"""
 
     def setUp(self):
@@ -1980,7 +1980,7 @@ class TestSeikatsuhi(unittest.TestCase):
         self.assertEqual(f.read_text(encoding="utf-8"), self.text, "pages/seikatsuhi/ が古い：python scripts/make_seikatsuhi.py を実行")
 
     def test_source_note_does_not_read_as_actor(self):
-        """2026-12-07 コタローさん「(どれも金融庁)という書き方だと語弊があります」。
+        """2026-12-07 コタローさんの指摘：出典の書き方「（どれも金融庁）」は誤解を招く。
         出典をまとめて示すときは、何が誰の資料によるのかを文で書く（「どれも〇〇」と括弧だけで済ませない）。"""
         import re
         self.assertNotIn("どれも金融庁", self.text)

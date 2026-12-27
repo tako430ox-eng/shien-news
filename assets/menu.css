@@ -51,7 +51,7 @@ html { scroll-padding-top: 76px; }
   max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain;  /* 上に出たままでも、一覧の下まで届くように */
 }
 .site-menu[hidden] { display: none; }
-/* まとまりごとに、見出しを押すと開く行（2026-12-08、コタローさんの依頼「メニューもかなり増えてきたので畳んでください」）。
+/* まとまりごとに、見出しを押すと開く行（2026-12-08、コタローさんの依頼：メニューの項目が増えたので畳む）。
    details と summary なので、スクリプトなしで開閉でき、Tab で見出しに移って Enter・スペースで開ける。
    今いるページのまとまりは、scripts/build.py が open を付けて最初から開いておく。1つ開いても、ほかは閉じない。 */
 .site-menu-group { align-self: start; min-width: 0; }
