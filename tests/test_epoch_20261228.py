@@ -6,11 +6,12 @@
 
 2026-12-28 より前は、この値が「作った時刻を36進にした8文字＋乱数8文字」で、
 「すぐ閉じる」などを押した時刻が、端末に残る値から読めた。値は同じか違うかを比べるだけで、
-時刻の部分はどこも使っていなかったので、乱数だけ（16進の32文字）にした。
+時刻の部分はどこも使っていなかったので、乱数だけ（16進の16文字。長さは前の形と同じ）にした。
+乱数がいつも同じ値を返す環境でも世代が進むように、いまの世代が今の形のときは、乱数をそれに足す。
 
 ここでは、値を作る所が時計を読んでいないことを、プログラムの文字で確かめる。
-実際に作られる値は、tests/test_yachin.cjs・test_sake_gamble.cjs・test_shigoto.cjs（時計を止めた入れ物）と
-tests/multitab.browser.cjs（時計を止めたブラウザ）が確かめる。
+実際に作られる値は、tests/test_yachin.cjs・test_sake_gamble.cjs・test_shigoto.cjs（ブラウザを使わずにページのスクリプトを動かす、
+テスト用の小さな実行環境で、時計を止めて作る）と、tests/multitab.browser.cjs（時計を止めたブラウザ）が確かめる。
 """
 from __future__ import annotations
 
@@ -22,17 +23,19 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # 値を作る所（randomEpoch の先頭から、newEpoch の次の関数の手前まで）
 MAKERS = {
-    "pages/yachin/index.html": ("function randomEpoch() {", "function epochOf("),
-    "pages/shigoto/index.html": ("function randomEpoch() {", "function liveRaw("),
-    "scripts/make_shigoto.py": ("function randomEpoch() {", "function liveRaw("),
-    "pages/sake-gamble/index.html": ("function randomEpoch(){", "function tombOf("),
+    "pages/yachin/index.html": ("function randomEpoch(prev) {", "function epochOf("),
+    "pages/shigoto/index.html": ("function randomEpoch(prev) {", "function liveRaw("),
+    "scripts/make_shigoto.py": ("function randomEpoch(prev) {", "function liveRaw("),
+    "pages/sake-gamble/index.html": ("function randomEpoch(prev){", "function tombOf("),
 }
 # 時計を読む書き方
 CLOCK = re.compile(r"\bDate\b|\bperformance\b|getTime|timeStamp|timeOrigin|toISOString|toLocale")
 # 読む側の確かめ（3ページとも同じ）。前の形の値も、いまの形の値も、これに合う
 READABLE = r"/^[a-z0-9]{1,40}$/"
 OLD_FORM_SAMPLE = "my66p9nkxjo3gtwb"   # 前の形（時刻8文字＋乱数8文字）
-NEW_FORM_SAMPLE = "0123456789abcdef" * 2  # いまの形（16進の32文字）
+NEW_FORM_SAMPLE = "0123456789abcdef"  # いまの形（16進の16文字）
+# 足してよい「いまの世代」の形。前の形の値（時刻入り）は、これに合わないので足されない
+CHAINABLE = "/^[0-9a-f]{16}$/"
 
 
 def maker(rel: str) -> str:
@@ -55,6 +58,20 @@ class TestEpochValueHasNoClock(unittest.TestCase):
             self.assertLess(code.index("getRandomValues"), code.index("Math.random"), rel)
             # 時刻と乱数をつないだ前の作り方が、残っていない
             self.assertNotIn("toString(36)", code, rel)
+
+    def test_only_a_value_in_the_new_form_is_added_to(self):
+        # いまの世代に足すのは、今の形（16進の16文字）のときだけ。前の形の値を足すと、その中の時刻が新しい値に持ち越される
+        pattern = re.compile(r"^[0-9a-f]{16}$")
+        self.assertNotRegex(OLD_FORM_SAMPLE, pattern)
+        self.assertRegex(NEW_FORM_SAMPLE, pattern)
+        for rel in MAKERS:
+            code = maker(rel)
+            self.assertEqual(code.count(CHAINABLE), 1, rel)
+            # 足し算で読むのは prev だけで、16進として読む
+            self.assertEqual(len(re.findall(r"parseInt\(", code)), 1, rel)
+            self.assertRegex(code, r"parseInt\(prev\.slice\([^)]*\),\s*16\)", rel)
+            # 同じ値は書かない、という念のための確かめが残っている
+            self.assertRegex(code, r"if\s*\(v\s*===\s*cur\)\s*return null", rel)
 
     def test_the_value_is_only_made_in_one_place(self):
         # 世代のキーに書くのは newEpoch だけ（ほかの所で別の作り方の値を書いていない）

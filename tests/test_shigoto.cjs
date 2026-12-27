@@ -376,19 +376,21 @@ test('形の合わない項目があれば、黙って捨てず知らせ、保�
 });
 
 // ---- 削除の世代の値（2026-12-28：時刻を入れず、乱数だけで作る。確かめ方は tests/epoch_helpers.js） ----
-const {NEW_FORM, OLD_FORM_SAMPLE, assertNoClock, countingMath, stuckMath, fixedDate} = require('./epoch_helpers.js');
+const {NEW_FORM, OLD_FORM_SAMPLE, assertNoClock, assertAdvances, countingMath, stuckMath, zeroCrypto, fixedCrypto, fixedDate, fixedPerformance} = require('./epoch_helpers.js');
 const {webcrypto} = require('node:crypto');
 const EPOCH = 'shigoto-memo-epoch-v1';
 const FIXED = Date.UTC(2026, 10, 16, 1, 0, 0);
 
 test('削除の世代の値に時刻が入らない。時計が止まっていても、消すたびに違う値になる（2026-12-28）', () => {
-  // ふだんの入れ物には crypto がない＝Math.random で作る道
-  const s1 = makeStore(), plain = page('', null, s1, {globals: {Date: fixedDate(FIXED)}}), v1 = [];
+  // 「入れ物」＝ブラウザを使わずに、ページのスクリプトをそのまま動かす、テスト用の小さな実行環境（上の page）。
+  // ふだんの入れ物には crypto がない＝Math.random で作る道。もう1つの時計（performance）も止める
+  const clocks = {Date: fixedDate(FIXED), performance: fixedPerformance(FIXED)};
+  const s1 = makeStore(), plain = page('', null, s1, {globals: clocks}), v1 = [];
   for (let i = 0; i < 40; i++) { plain.click('saveDelete'); v1.push(s1.getItem(EPOCH)); }
   assertNoClock(v1, FIXED, '仕事・crypto なし');
   // ブラウザと同じく crypto があるときは crypto で作り、Math.random は使わない
   const m = countingMath(), s2 = makeStore(), v2 = [];
-  const real = page('', null, s2, {globals: {Date: fixedDate(FIXED), Math: m.Math}, window: {crypto: webcrypto}});
+  const real = page('', null, s2, {globals: {...clocks, Math: m.Math}, window: {crypto: webcrypto}});
   m.used = 0;
   for (let i = 0; i < 40; i++) { real.click('saveDelete'); v2.push(s2.getItem(EPOCH)); }
   assert.equal(m.used, 0, 'crypto があるのに Math.random を使った');
@@ -417,13 +419,38 @@ test('前の形の世代（時刻入り）が端末に残っていても、保�
   assert.equal(store.getItem(KEY), null, '使わずに消す');
 });
 
-test('乱数が壊れていて同じ値しか作れないときは、世代が変わったことにしない（防ぐ印を残せなかった、と伝える）', () => {
-  const store = makeStore(), p = page('', null, store, {globals: {Math: stuckMath()}});
-  p.click('saveDelete');
-  const v = store.getItem(EPOCH);
-  assert.match(v, NEW_FORM);
-  assert.doesNotMatch(p.id('status').textContent, /防ぐ印を残せません/);
-  p.click('saveDelete');
-  assert.equal(store.getItem(EPOCH), v);
-  assert.match(p.id('status').textContent, /防ぐ印を残せませんでした/);
+test('乱数が壊れていて、いつも同じ値しか返さなくても、消すたびに世代が前と違う値に進む（消す前の保存の書き戻しを使わない）', () => {
+  // 前は、時刻の部分が違うので世代が変わった。いまは、いまの世代に乱数を足すので、乱数が同じでも値が進む
+  for (const [label, extra] of [['Math.random がいつも同じ', {globals: {Math: stuckMath()}}], ['crypto が何も書かない（全部0）', {window: {crypto: zeroCrypto()}}]]) {
+    const store = makeStore(), p = page('', null, store, extra), vals = [];
+    let stale = null;
+    for (let i = 0; i < 40; i++) {
+      p.click('saveDelete');
+      vals.push(store.getItem(EPOCH));
+      assert.doesNotMatch(p.id('status').textContent, /防ぐ印を残せません/, label + ' ' + i);
+      if (i === 0) { p.type('m_sagyo', '架空のメモ'); p.click('saveBtn'); stale = store.getItem(KEY); }  // 1回消したあとの世代で書いた保存
+    }
+    assertAdvances(vals, '仕事・' + label);
+    assert.equal(JSON.parse(stale).ep, vals[0]);
+    store.setItem(KEY, stale);  // 2回目に消す前の内容を知っていた画面が、あとから書き戻した
+    const c = page('', null, store, extra);
+    assert.equal(c.id('resumeBox').hidden, true, label);
+    assert.equal(store.getItem(KEY), null, label + '：使わずに消す');
+  }
+});
+
+test('世代の足し算：いまの世代が今の形のときだけ足す。前の形の値には足さない。桁あふれは一回りして、いまの値と同じにならない', () => {
+  const next = (prev, bytes = [1, 2, 3, 4, 5, 6, 7, 8]) => {
+    const store = makeStore();
+    if (prev !== null) store.setItem(EPOCH, prev);
+    page('', null, store, {window: {crypto: fixedCrypto(bytes)}}).click('saveDelete');
+    return store.getItem(EPOCH);
+  };
+  assert.equal(next(null), '0102030405060708', '世代なし：乱数そのまま');
+  assert.equal(next(OLD_FORM_SAMPLE), '0102030405060708', '前の形：足さない（前の形の中身を持ち越さない）');
+  assert.equal(next('0123456789abcdef0123456789abcdef'), '0102030405060708', '32文字の値：足さない');
+  assert.equal(next('00000000000000ff'), '0102030405060807', '繰り上がり');
+  assert.equal(next('ffffffffffffffff'), '0102030405060707', '桁あふれは一回り');
+  assert.equal(next('ffffffffffffffff', [0, 0, 0, 0, 0, 0, 0, 1]), '0000000000000000');
+  assert.equal(next('0000000000000007', [0, 0, 0, 0, 0, 0, 0, 0]), '0000000000000008', '乱数が全部0のときは1を足す');
 });
