@@ -86,9 +86,29 @@ class TestQuickExitEverywhere(unittest.TestCase):
         dv = y[y.index("相手にこのページを見られそうなときは"):][:400]
         self.assertIn("このページで選んだ内容と、このページがこの端末に保存した内容を消します", dv)
         self.assertIn("ほかのページで保存した内容（仕事のページの相談メモ、お酒・ギャンブルのページの記録）は消えません", dv)
+        self.assertIn(BACK, dv)
         self.assertNotIn("選んだ内容と、この端末に保存した内容を消します", y)
         s = self.pages["sake-gamble/index.html"]
         self.assertIn("ほかのページで保存した内容（家賃のページの入力、仕事のページの相談メモ）は消えません。" + BACK, s)
+        # 保存がオンのときの知らせも、消える、と言い切らない（2026-12-28 に直した）
+        self.assertNotIn("保存した記録も消えます", s)
+        self.assertIn("保存した記録も消します（ブラウザの設定などによっては残ることがあります）", s)
+
+    def test_pages_that_explain_the_two_deleting_pages_agree(self):
+        """はじめての方へ・運営者・暴力から離れたあとの3ページは、保存も消す2つのページのことを、同じ文で書く（2026-12-28）。
+        消える、と言い切らない。お酒・ギャンブルだけボタンの名前が違うことも書く。
+        入口の名前は config/site.json から取る。名前を変えたら、3ページの文も直す。"""
+        cfg = build.load_json(ROOT / "config" / "site.json", {})
+        name = {t["url"].rstrip("/").rsplit("/", 1)[-1]: t.get("route_title") or t["guide_title"] for t in cfg["tools"]}
+        shared = (f"「{name['yachin']}」と「{name['sake-gamble']}」の2つのページだけは、そのページで保存した内容を消してから移ります"
+                  "（お酒・ギャンブルのページでは、ボタンの名前が「記録を消して閉じる」です）。"
+                  "ただし、ブラウザの設定などによっては残ることがあります。")
+        for path in ("hajimete.html", "unei.html", "hanarete/index.html"):
+            with self.subTest(page=path):
+                self.assertIn(shared, re.sub(r"<[^>]+>", "", self.pages[path]))
+        # もとになる事実：名前が違うのは、お酒・ギャンブルだけ
+        self.assertIn('id="quick-exit" href="https://tenki.jp/" rel="noreferrer">記録を消して閉じる', self.pages["sake-gamble/index.html"])
+        self.assertIn('aria-describedby="exitHelp">すぐ閉じる</a>', self.pages["yachin/index.html"])
 
     def test_generated_pages_allow_the_script_by_hash(self):
         """build.py が作るページの中のスクリプトは、ハッシュで許す（'unsafe-inline' は使わない）。"""
