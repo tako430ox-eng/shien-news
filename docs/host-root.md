@@ -67,3 +67,4 @@
 - 入口を足す・名前を変える：`host-root/index.html` の3つの一覧も直す（`tests/test_host_root_20261210.py` が知らせる）。
 - 看板の名前・大きな見出しの文を変える：`python scripts/host_root_fonts.py`。
 - スクリプトを変える：CSP の `sha256-…` も直す（同じテストが知らせる）。
+- 載せるものを大きく変える：運営者のページ（`pages/unei.html`）の「正しいページの見分け方」にある、この入口のページの説明も直す。2026-12-10 に作り直したあとも、サイト名とリンクだけを載せている、という 12/6 の説明が残っていたので、2026-12-28 に、このサイトの紹介と入口を載せている、に直した（`tests/test_host_root_20261210.py` の `test_unei_describes_this_page_as_it_is`）。

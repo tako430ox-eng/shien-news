@@ -86,6 +86,18 @@ class TestHostRoot(unittest.TestCase):
         self.assertIn('href="/shien-news/unei.html#kazu"', BODY)
         self.assertNotIn("だけを、Cookie", BODY)
 
+    def test_unei_describes_this_page_as_it_is(self):
+        """運営者のページの「正しいページの見分け方」は、この入口のページに何が載っているかを書いている。
+        2026-12-10 に入口のページを作り直したあとも、サイト名とリンクだけ、という古い説明が残っていた（2026-12-28 に直した）。
+        入口のページの作りを大きく変えたら、運営者のページの説明も直す。"""
+        unei = (ROOT / "pages" / "unei.html").read_text(encoding="utf-8")
+        sec = unei[unei.index("<h2>正しいページの見分け方</h2>"):]
+        sec = sec[:sec.index("<h2>", 10)]
+        self.assertIn("このサイトの紹介と、このサイトのページへの入口を載せています", sec)
+        self.assertNotIn("リンクだけ", sec)
+        self.assertIn("このサイトでできること", BODY)  # 紹介
+        self.assertGreaterEqual(len(re.findall(r'href="/shien-news/[^"]*"', BODY)), 15)  # 入口
+
     def test_history_note_next_to_saving(self):
         self.assertIn("ページを開いた記録（閲覧履歴）は、保存しなくても残ります。", BODY)
 
