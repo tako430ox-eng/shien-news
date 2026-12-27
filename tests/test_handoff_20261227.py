@@ -6,6 +6,10 @@
   公開の仕事がリポジトリ全体ではなく site/ を包むことを確かめる。
 - 確かめないこと：記録の中身（文字数など）。記録が長くなっただけで、サイトの更新を止めないため。
   公開の仕事の中で、サイトを作ったあとに別の段がファイルを site/ へ写すこと（ここでは自分で作ったサイトを見る）。
+- 2026-12-28 追加：サイトとして配るファイルのソース（コメントも含む）に、運営者の指示を、かぎかっこで引いた形で
+  置かない。運営者の了承で、それまでの引用を要約に置き換えた（CLAUDE.md の「引き継ぎ」）。見るのは、取得した新着を
+  入れずに作ったサイトだけ。docs/ やテストのコメント、省庁の題名は見ない（文書の書き方や題名だけで、サイトの更新を
+  止めないため）。形で探すので、もれはありうる。
 """
 import re
 import sys
@@ -67,6 +71,48 @@ class TestWorkNotesAreNotPublished(unittest.TestCase):
                 paths.append(re.sub(r"^(\./)+", "", value).rstrip("/"))
         self.assertEqual(paths, ["site"])
         self.assertIn("python scripts/build.py --out site", "\n".join(lines))
+
+
+# 運営者の指示を、かぎかっこで引いた形（例：名前や「本人の指示」のすぐあとに、かぎかっこが続く）。
+# 画面の文や選択肢の名前を引くときは、「…の依頼で、」のように間に言葉を入れれば、この形にならない
+QUOTED_INSTRUCTION = re.compile(
+    r"コタローさん(?:の(?:指示|訂正|依頼|決定|判断|方針|指摘|了承|希望|答え|返事))?[：:]?「"
+    r"|(?:(?<!日)本人|運営者)の(?:指示|依頼|決定|判断|方針|指摘|了承|希望|答え|返事)[：:]?「"
+)
+TEXT_SUFFIXES = (".html", ".css", ".js", ".txt", ".xml", ".json", ".webmanifest", ".svg")
+
+
+class TestPublishedSourceHasNoQuotedInstructions(unittest.TestCase):
+    def test_pattern_finds_the_old_forms(self):
+        # 2026-12-28 より前に、ページのソースや docs にあった形（中身は例）
+        for text in ("（2026-12-07 本人の指示「例」）", "コタローさん「例」", "コタローさんの依頼「例」",
+                     "コタローさんの依頼：「例」", "運営者の判断：「例」"):
+            self.assertRegex(text, QUOTED_INSTRUCTION)
+        for text in ("コタローさんの依頼で、「今日やること」を下に置いた", "本人の了解を得て、「例」と言います",
+                     "本人の指示：例を、押すと開く形にする", "日本人の判断「例」"):
+            self.assertNotRegex(text, QUOTED_INSTRUCTION)
+
+    def test_built_site_has_no_quoted_instructions(self):
+        # 取得した新着（data/）は入れずに作る。省庁の題名に同じ形があっても、取得と公開を止めないため。
+        # 見るのは、このリポジトリの中の文（pages/、assets/、scripts/ が出す文）だけ
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        out = tmp / "site"
+        build.Site(tmp / "no-data").build(out)
+        files = [f for f in sorted(out.rglob("*")) if f.is_file() and f.suffix in TEXT_SUFFIXES]
+        self.assertTrue(files)
+        hits = []
+        for f in files:
+            for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                m = QUOTED_INSTRUCTION.search(line)
+                if m:
+                    hits.append(f"{f.relative_to(out).as_posix()}:{n}: …{line[max(0, m.start() - 20):m.end() + 30]}…")
+        if hits:
+            self.fail(
+                "作ったサイトのソースに、運営者の指示をかぎかっこで引いた形がある"
+                "（行は作ったサイトのもの。元は pages/・assets/・scripts/ を同じ文字で探す）。\n"
+                + "\n".join(hits)
+                + "\n運営者の言葉なら、要約に書き換える（CLAUDE.md の「引き継ぎ」）。"
+                "画面の文や選択肢の名前、相談する人を指す「本人」なら、「…の依頼で、」のように間に言葉を入れる。")
 
 
 if __name__ == "__main__":

@@ -100,7 +100,7 @@ class TestGuides(unittest.TestCase):
         pages = {"shitsugyo": make_shitsugyo.render()["index.html"],
                  "seikatsuhi": make_seikatsuhi.render()["index.html"],
                  "shigoto": make_shigoto.render()["index.html"]}
-        # 2026-12-05 コタローさん「このページも同じ様に」：支える人へ（入口と5つの場面。同じ部品から出る）も同じ形にした
+        # 2026-12-05 コタローさんの依頼（このページも同じ形にする）：支える人へ（入口と5つの場面。同じ部品から出る）も同じ形にした
         pages.update({"sasaeru/" + k.removesuffix("index.html"): v for k, v in make_sasaeru.render().items()})
         for name, t in pages.items():
             self.assertEqual((ROOT / "pages" / name.rstrip("/") / "index.html").read_text(encoding="utf-8"), t, name)
