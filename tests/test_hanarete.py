@@ -54,6 +54,20 @@ class TestHanarete(unittest.TestCase):
         self.assertIn('location.replace("https://tenki.jp/")', t)
         k = t[t.index('id="konseki"'):t.index("</div>", t.index('id="konseki"'))]
         self.assertIn("閲覧履歴に残ります", k)
+        # 2026-12-07 から、公開する全部のページに「すぐ閉じる」がある（build.py の check_exit が確かめる）。
+        # 「トップ・新着の一覧・運営者のページにはない」という古い文を残さない（2026-12-28 に直した）
+        self.assertIn("このサイトのほかのページにも、画面の下に「すぐ閉じる」があります", k)
+        self.assertNotIn("ページにはありません", k)
+        # 家賃とお酒・ギャンブルの2つのページだけは、押すとそのページの保存も消す（消えると言い切らない）。
+        # 閲覧履歴は、どのページでも消えない。「記録を消して閉じる」という名前を、履歴が消えると読ませない
+        self.assertIn("「家賃が払えない」と「お酒・ギャンブルの困りごと」の2つのページだけは、そのページで保存した内容を消してから移ります", k)
+        self.assertIn("ただし、ブラウザの設定などによっては残ることがあります。どのページでも、閲覧履歴は消えません。", k)
+        # ボタンの名前が違うのは、お酒・ギャンブルだけ。どちらかの名前が変わったら、上の文も直す
+        self.assertIn("お酒・ギャンブルのページでは、ボタンの名前が「記録を消して閉じる」です", k)
+        sake = (ROOT / "pages" / "sake-gamble" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="quick-exit" href="https://tenki.jp/" rel="noreferrer">記録を消して閉じる', sake)
+        yachin = (ROOT / "pages" / "yachin" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="quickExit" href="https://tenki.jp/" rel="noreferrer" aria-describedby="exitHelp">すぐ閉じる</a>', yachin)
         self.assertNotRegex(t, r"履歴(も|を)?消します|履歴が消え")
         self.assertIn('<meta name="referrer" content="no-referrer">', t)
 

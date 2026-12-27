@@ -81,6 +81,12 @@ class TestQuickExitEverywhere(unittest.TestCase):
         self.assertIn("このページで選んだ内容と、このページがこの端末に保存した内容を消します", h)
         self.assertIn("ほかのページで保存した内容（仕事のページの相談メモ、お酒・ギャンブルのページの記録）は消えません", h)
         self.assertIn(BACK, h)
+        # 家賃編は、同じ説明を、暴力を選んだときに出る案内にも別の文字列で持っている。
+        # 2026-12-07 に #exitHelp だけを直し、こちらが古いまま残っていた（2026-12-28 に直した）。片方だけ直さない
+        dv = y[y.index("相手にこのページを見られそうなときは"):][:400]
+        self.assertIn("このページで選んだ内容と、このページがこの端末に保存した内容を消します", dv)
+        self.assertIn("ほかのページで保存した内容（仕事のページの相談メモ、お酒・ギャンブルのページの記録）は消えません", dv)
+        self.assertNotIn("選んだ内容と、この端末に保存した内容を消します", y)
         s = self.pages["sake-gamble/index.html"]
         self.assertIn("ほかのページで保存した内容（家賃のページの入力、仕事のページの相談メモ）は消えません。" + BACK, s)
 
