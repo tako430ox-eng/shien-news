@@ -350,6 +350,10 @@ async function raceTabs() {
   await ctx.addInitScript(HOLD_EVENTS);
   return [ctx, A, B];
 }
+// 「すぐ閉じる」「記録を消して閉じる」の別の知らせ（BroadcastChannel）を止める。
+// この知らせが B に先に届くと、B が自分で画面を空にしてしまい、「B が消す前の内容を書き戻す」形にならない
+// （2026-12-28 の2回目の点検：家賃編の「すぐ閉じる」の回は、この知らせのために書き戻しにならず、世代の書き直しを外しても落ちなかった）
+const NO_BROADCAST = () => { try { Object.defineProperty(window, 'BroadcastChannel', {value: undefined, configurable: true, writable: true}); } catch (e) {} };
 async function freezeView(p) {
   await p.evaluate(() => {
     const orig = {get: Storage.prototype.getItem, set: Storage.prototype.setItem, remove: Storage.prototype.removeItem};
@@ -410,13 +414,14 @@ test('M1 お酒・ギャンブル：B が読んだ後に A が1件消し、A を
 test('M1 家賃編：B が読んだ後に A が「全部消す」「すぐ閉じる」をしても、B の書き込みで消した内容は戻らない', async () => {
   for (const how of ['clear', 'exit']) {
     const [ctx, A, B] = await raceTabs();
+    await ctx.addInitScript(NO_BROADCAST);  // 「すぐ閉じる」の回も、B が書き戻す形にする
     await A.goto(Y()); await A.fill('#city', '〇〇市'); await A.click('#saveBtn');
     await B.goto(Y()); assert.equal(await B.inputValue('#city'), '〇〇市');
     await freezeView(B);
     if (how === 'clear') { await A.click('#clearBtn'); await A.click('#clearYes'); }
     else { await A.click('#quickExit'); await A.waitForURL(/tenki\.jp/); }
     await A.close();
-    await B.evaluate(() => document.getElementById('saveBtn').click()); // BroadcastChannel の知らせも届く前の形
+    await B.evaluate(() => document.getElementById('saveBtn').click()); // どの知らせも届く前の形
     await B.close();
     const C = await ctx.newPage(); await C.goto(Y()); await settle(C);
     assert.equal(await C.inputValue('#city'), '', how);
@@ -671,6 +676,7 @@ test('中3 仕事：世代をどうしても書けないときは、消したと
 test('中3 家賃編：保存場所がほぼいっぱいでも、「全部消す」「すぐ閉じる」で世代が変わり、書き戻しで戻らない', async () => {
   for (const how of ['clear', 'exit']) {
     const [ctx, A, B] = await raceTabs();
+    await ctx.addInitScript(NO_BROADCAST);  // 「すぐ閉じる」の回も、B が書き戻す形にする（空いたあとの世代の書き直しを、この回が見る）
     await A.goto(Y()); await A.fill('#city', '架空市'); await A.click('#saveBtn');
     await B.goto(Y()); assert.equal(await B.inputValue('#city'), '架空市');
     await freezeView(B);
@@ -902,6 +908,30 @@ test('世代の値：保存場所がいっぱいで、前の形の値があり�
   }
 });
 
+// 2026-12-28 の2回目の点検で分かった、前からのテストの穴：「記録を消して閉じる」の、空いたあとの世代の書き直し（if(!ep)newEpoch）を外しても、落ちるテストがなかった。
+// 2つのタブを使う形は GitHub 上で遅いので、タブは1つずつ開き、消す前の保存（消す前の記録を知っていた画面が書き戻す中身）は、取っておいた文字をそのまま書いて代える
+test('中3 お酒・ギャンブル：保存場所がほぼいっぱいでも、「記録を消して閉じる」で世代が変わり、消す前の保存を書き戻しても使わない', async () => {
+  const [ctx, A, B] = await twoTabs();
+  await B.close();
+  await start(A); await toSettings(A); await A.check('#save-toggle'); await addReflection(A, 'tired');
+  const stale = await rawOf(A, SG_KEY), epBefore = await rawOf(A, SG_EPOCH);
+  assert.ok(stale && stale.includes('tired'));
+  await nearlyFull(A);
+  await A.click('#quick-exit'); await A.waitForURL(/tenki\.jp/);
+  await A.close();
+  const C = await ctx.newPage(); await C.goto(SG()); await settle(C);
+  const epAfter = await rawOf(C, SG_EPOCH);
+  assert.ok(epAfter, '世代がない（記録を消して空いたあとに、書き直していない）');
+  assert.notEqual(epAfter, epBefore, '世代が変わる（記録を消して空いたあとに書く）');
+  await C.evaluate(([k, v]) => localStorage.setItem(k, v), [SG_KEY, stale]);  // 消す前の記録を知っていた画面が、あとから書き戻した
+  await C.reload(); await settle(C);
+  const left = await storedFeelings(C);
+  assert.ok(left === null || !left.includes('tired'), `消した記録が保存に残っている: ${left}`);
+  await start(C); await toSettings(C);
+  assert.equal(await C.$('#load-records'), null, '読み込む記録はない');
+  await ctx.close();
+});
+
 // ---- 乱数が壊れた環境の模型（2026-12-28 の点検） ----
 // 乱数がいつも同じ値を返すと、乱数だけで作った世代は、2回目に消したときに前と同じ値になり、消す前の内容を知っていた画面の書き戻しが使われてしまう
 // （値に時刻が入っていた前の作りでは、時刻の部分が違うので起きなかった）。いまの世代に乱数を足す作りで、こういう環境でも世代が進むことを、
@@ -915,8 +945,6 @@ const BROKEN_RANDOM = {
   zeroCrypto: () => { Crypto.prototype.getRandomValues = function (a) { return a; }; },  // crypto が何も書かない（全部0）
   stuckMath: () => { Object.defineProperty(window, 'crypto', {configurable: true, writable: true, value: undefined}); Math.random = () => 0.5; },  // crypto がなく Math.random がいつも同じ
 };
-// 「すぐ閉じる」の別の知らせ（BroadcastChannel）が先に届くと、書き戻しの形にならないので止める
-const NO_BROADCAST = () => { try { Object.defineProperty(window, 'BroadcastChannel', {value: undefined, configurable: true, writable: true}); } catch (e) {} };
 async function brokenRandomContext(init) {
   const [ctx, A, B] = await raceTabs();
   await A.close(); await B.close();

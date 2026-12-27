@@ -48,6 +48,12 @@ function countingMath() {
   box.Math = new Proxy(Math, {get: (t, k) => (k === 'random' ? () => { box.used++; return t.random(); } : t[k])});
   return box;
 }
+// 決まった並びのバイトを返す Math.random（crypto がない道で作る値を、数で確かめるため）。used は呼ばれた回数
+function seqMath(bytes) {
+  const box = {used: 0};
+  box.Math = new Proxy(Math, {get: (t, k) => (k === 'random' ? () => (bytes[box.used++ % bytes.length] + 0.5) / 256 : t[k])});
+  return box;
+}
 // いつも同じ値を返す Math.random（乱数が壊れた環境）
 const stuckMath = () => new Proxy(Math, {get: (t, k) => (k === 'random' ? () => 0.5 : t[k])});
 // 何も書き込まずに返る crypto（乱数が壊れた環境。作られる乱数は全部0になる）
@@ -105,4 +111,4 @@ function fixedDate(ms) {
 // 時計を ms に止めた performance（ブラウザのもう1つの時計。Date を止めただけでは、こちらから時刻が読める）
 const fixedPerformance = ms => ({timeOrigin: ms, now: () => 0});
 
-module.exports = {NEW_FORM, READABLE, OLD_FORM_SAMPLE, STUCK_BYTES, EPOCH_CASES, clockForms, assertNoClock, assertAdvances, expectedEpoch, countingMath, stuckMath, zeroCrypto, fixedCrypto, fixedDate, fixedPerformance};
+module.exports = {NEW_FORM, READABLE, OLD_FORM_SAMPLE, STUCK_BYTES, EPOCH_CASES, clockForms, assertNoClock, assertAdvances, expectedEpoch, countingMath, seqMath, stuckMath, zeroCrypto, fixedCrypto, fixedDate, fixedPerformance};

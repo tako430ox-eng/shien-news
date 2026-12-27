@@ -443,7 +443,7 @@ test('rent grant follow-up separates interruption, welfare application, and emer
 });
 
 // ---- 削除の世代の値（2026-12-28：時刻を入れず、乱数だけで作る。確かめ方は tests/epoch_helpers.js） ----
-const {NEW_FORM, OLD_FORM_SAMPLE, STUCK_BYTES, EPOCH_CASES, assertNoClock, assertAdvances, expectedEpoch, countingMath, stuckMath, zeroCrypto, fixedCrypto, fixedPerformance} = require('./epoch_helpers.js');
+const {NEW_FORM, READABLE, OLD_FORM_SAMPLE, STUCK_BYTES, EPOCH_CASES, assertNoClock, assertAdvances, expectedEpoch, countingMath, seqMath, stuckMath, zeroCrypto, fixedCrypto, fixedPerformance} = require('./epoch_helpers.js');
 const {webcrypto} = require('node:crypto');
 const Y_KEY='yachin-tsugi-no-ippo-v1', Y_EPOCH='yachin-tsugi-no-ippo-epoch-v1', FIXED='2026-11-16T01:00:00Z';
 // 「入れ物」＝ブラウザを使わずに、ページのスクリプトをそのまま動かす、テスト用の小さな実行環境（上の appAt）。時計・乱数・保存場所を差し替えられる
@@ -502,4 +502,32 @@ test('世代の足し算：いまの世代が16進の16文字のときだけ足�
   assert.equal(next('8000000000000001',STUCK_BYTES),'0000000600000002');
   // 端の値の組み合わせを、別の書き方（BigInt）の計算と照らす。どれも、いまの値と同じにならない
   for(const [prev,b] of EPOCH_CASES){const v=next(prev,b);assert.equal(v,expectedEpoch(prev,b),`${prev} ${b}`);assert.notEqual(v,prev);assert.match(v,NEW_FORM);}
+});
+
+test('crypto がない道（Math.random）で作る値は、Math.random の返した値と、いまの世代だけで決まる（時計が違っても同じ値）。端末ごとに1回だけ消した値にも、そろった位置がない',()=>{
+  // 2回目の点検（2026-12-28）で分かった穴：同じ端末で続けて消した値を集めても、足す前の値は最初の1個だけなので、
+  // Math.random の道だけに時刻を混ぜる変更を見逃していた（crypto の道は、上の「世代の足し算」が値そのものを照らしている）
+  const bytes=[1,2,3,4,5,6,7,8];
+  for(const when of [FIXED,'2027-03-04T05:06:07Z'])for(const prev of [null,OLD_FORM_SAMPLE,'00000000000000ff']){
+    const m=seqMath(bytes), t=appAt(when,null,{mem:prev===null?[]:[[Y_EPOCH,prev]],Math:m.Math,globals:{performance:fixedPerformance(Date.parse(when))}});
+    m.used=0;t.a.clearAll();
+    assert.equal(t.mem.get(Y_EPOCH),expectedEpoch(prev,bytes),`${when} ${prev}`);
+    assert.equal(m.used,8,'Math.random を呼ぶのは、値1つにつき8回');
+  }
+  for(const [label,memInit] of [['世代がない端末',[]],['前の形の値がある端末',[[Y_EPOCH,OLD_FORM_SAMPLE]]]]){
+    const vals=[];
+    for(let i=0;i<20;i++){const t=appAt(FIXED,null,{mem:memInit,...PERF});t.a.clearAll();vals.push(t.mem.get(Y_EPOCH));}
+    assertNoClock(vals,Date.parse(FIXED),'家賃編・crypto なし・'+label);
+  }
+});
+test('いまの世代を読めなくても（読むと例外を出す保存場所）、消すときは新しい世代を書く',()=>{
+  // 2回目の点検（2026-12-28）で分かった穴：読めないときに書かずに戻る形にしても、落ちるテストがなかった。
+  // 書かないと世代が変わらず、消す前の内容を知っていた画面の書き戻しが使われる（前の作りも、読めなくても書いた）
+  const before='00000000000000aa', m=new Map([[Y_EPOCH,before]]);let sets=0;
+  const ls={getItem(){throw new Error('read');},setItem(k,v){sets++;m.set(k,String(v));},removeItem(k){m.delete(k);}};
+  const {a}=appAt(FIXED,null,{globals:{localStorage:ls}});
+  a.clearAll();
+  assert.ok(sets>=1,'世代を書いていない');
+  assert.match(m.get(Y_EPOCH),READABLE);
+  assert.notEqual(m.get(Y_EPOCH),before,'世代が変わっていない');
 });

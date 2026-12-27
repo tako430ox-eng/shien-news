@@ -101,7 +101,7 @@ test('削除の世代と目印（再レビュー M1）：古い世代の保存�
 });
 
 // ---- 削除の世代の値（2026-12-28：時刻を入れず、乱数だけで作る。確かめ方は tests/epoch_helpers.js） ----
-const {NEW_FORM, OLD_FORM_SAMPLE, STUCK_BYTES, EPOCH_CASES, assertNoClock, assertAdvances, expectedEpoch, countingMath, stuckMath, zeroCrypto, fixedCrypto, fixedDate, fixedPerformance} = require('./epoch_helpers.js');
+const {NEW_FORM, READABLE, OLD_FORM_SAMPLE, STUCK_BYTES, EPOCH_CASES, assertNoClock, assertAdvances, expectedEpoch, countingMath, seqMath, stuckMath, zeroCrypto, fixedCrypto, fixedDate, fixedPerformance} = require('./epoch_helpers.js');
 const {webcrypto} = require('node:crypto');
 // 「入れ物」＝ブラウザを使わずに、ページのスクリプトをそのまま動かす、テスト用の小さな実行環境。時計や乱数を差し替えて、同じスクリプトを動かす
 function coreWith(extra) {
@@ -172,6 +172,37 @@ test('世代の足し算：いまの世代が16進の16文字のときだけ足�
   assert.equal(next('8000000000000001', STUCK_BYTES), '0000000600000002');
   // 端の値の組み合わせを、別の書き方（BigInt）の計算と照らす。どれも、いまの値と同じにならない
   for (const [prev, b] of EPOCH_CASES) { const v = next(prev, b); assert.equal(v, expectedEpoch(prev, b), `${prev} ${b}`); assert.notEqual(v, prev); assert.match(v, NEW_FORM); }
+});
+
+test('crypto がない道（Math.random）で作る値は、Math.random の返した値と、いまの世代だけで決まる（時計が違っても同じ値）。端末ごとに1回だけ作った値にも、そろった位置がない', () => {
+  // 2回目の点検（2026-12-28）で分かった穴：同じ端末で続けて作った値を集めても、足す前の値は最初の1個だけなので、
+  // Math.random の道だけに時刻を混ぜる変更を見逃していた（crypto の道は、上の「世代の足し算」が値そのものを照らしている）
+  const bytes = [1, 2, 3, 4, 5, 6, 7, 8];
+  for (const when of [FIXED, Date.UTC(2027, 2, 4, 5, 6, 7)]) for (const prev of [null, OLD_FORM_SAMPLE, '00000000000000ff']) {
+    const m = seqMath(bytes), c = coreWith({Date: fixedDate(when), performance: fixedPerformance(when), Math: m.Math}), s = memStore();
+    if (prev !== null) s.setItem(c.EPOCH_KEY, prev);
+    m.used = 0;
+    assert.equal(c.newEpoch(s), expectedEpoch(prev, bytes), `${when} ${prev}`);
+    assert.equal(m.used, 8, 'Math.random を呼ぶのは、値1つにつき8回');
+  }
+  const plain = coreWith({Date: fixedDate(FIXED), performance: fixedPerformance(FIXED)});
+  for (const [label, old] of [['世代がない端末', null], ['前の形の値がある端末', OLD_FORM_SAMPLE]]) {
+    const vals = [];
+    for (let i = 0; i < 20; i++) { const s = memStore(); if (old) s.setItem(plain.EPOCH_KEY, old); vals.push(plain.newEpoch(s)); }
+    assertNoClock(vals, FIXED, 'お酒・ギャンブル・crypto なし・' + label);
+  }
+});
+
+test('いまの世代を読めなくても（読むと例外を出す保存場所）、新しい世代を書く', () => {
+  // 2回目の点検（2026-12-28）で分かった穴：読めないときに書かずに戻る形にしても、落ちるテストがなかった。
+  // 書かないと世代が変わらず、消す前の記録を知っていた画面の書き戻しが使われる（前の作りも、読めなくても書いた）
+  const before = '00000000000000aa', m = new Map([[core.EPOCH_KEY, before]]);
+  let sets = 0;
+  const s = {getItem() { throw new Error('read'); }, setItem(k, v) { sets++; m.set(k, String(v)); }, removeItem(k) { m.delete(k); }};
+  core.newEpoch(s);
+  assert.ok(sets >= 1, '世代を書いていない');
+  assert.match(m.get(core.EPOCH_KEY), READABLE);
+  assert.notEqual(m.get(core.EPOCH_KEY), before, '世代が変わっていない');
 });
 
 test('確かめの道具（tests/epoch_helpers.js）は、時刻の入った値・そろった位置・同じ値・読めない形を見つける', () => {
