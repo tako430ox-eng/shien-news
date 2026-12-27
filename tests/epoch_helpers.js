@@ -2,7 +2,7 @@
 // tests/test_yachin.cjs・test_sake_gamble.cjs・test_shigoto.cjs・multitab.browser.cjs が使う。
 // これ自体はテストではない（名前が .cjs でも test_*.py でもないので、単独では走らない）。
 //
-// 経緯：2026-12-28 より前は、値が「作った時刻を36進にした8文字＋乱数8文字」で、
+// 経緯：2026-12-28 の公開より前は、値が「作った時刻を36進にした8文字＋乱数8文字」で、
 // 「すぐ閉じる」「記録を消して閉じる」「保存した内容を消す」などを押した時刻が、端末に残る値から読めた。
 // いまは乱数だけ（16進の16文字。長さは前の形と同じ）。ここに時刻を戻すと、このファイルの確かめが落ちる。
 const assert = require('node:assert/strict');
@@ -54,6 +54,38 @@ const stuckMath = () => new Proxy(Math, {get: (t, k) => (k === 'random' ? () => 
 const zeroCrypto = () => ({getRandomValues: a => a});
 // 決まった8バイトを返す crypto（足し算の結果を、数で確かめるため）
 const fixedCrypto = bytes => ({getRandomValues: a => { for (let i = 0; i < a.length; i++) a[i] = bytes[i]; return a; }});
+// 乱数が壊れた環境の3つ目の模型：crypto がいつも同じ8バイト（先頭だけ 0x80）を返す。
+// 2026-12-28 の2回目の点検で、いまの世代にそのまま足す作り（2の64乗で一回り）では、この値のとき世代が2回でくり返すと分かった
+const STUCK_BYTES = [0x80, 0, 0, 0, 0, 0, 0, 0];
+
+// 世代の値の作り方を、ページとは別の書き方（BigInt）で計算したもの。ページが作った値と照らす。
+// 前半・後半の8文字ずつを別々の数として、乱数4バイトから 1〜P-1 の数を作り、prev が16進の16文字のときだけ、同じ側の数に足して P で割った余りにする。
+// P は 4294967291（2の32乗より小さい、いちばん大きい素数）。素数なので、足す数が毎回同じでも、P 回足すまで同じ値に戻らない
+const EPOCH_P = 4294967291n;
+function expectedEpoch(prev, bytes) {
+  const add = typeof prev === 'string' && NEW_FORM.test(prev);
+  let out = '';
+  for (let h = 0; h < 2; h++) {
+    let r = 0n;
+    for (let i = 0; i < 4; i++) r = (r << 8n) | BigInt(bytes[h * 4 + i]);
+    r = r % (EPOCH_P - 1n) + 1n;
+    if (add) r = (BigInt('0x' + prev.slice(h * 8, h * 8 + 8)) % EPOCH_P + r) % EPOCH_P;
+    out += r.toString(16).padStart(8, '0');
+  }
+  return out;
+}
+// 足し算を確かめる組み合わせ（いまの世代, 乱数8バイト）。端の値（0、P の前後、2の32乗の手前）を前半・後半に入れてある
+const EPOCH_CASES = (() => {
+  const halves = [0, 1, 255, 0x80000000, 4294967289, 4294967290, 4294967291, 4294967295];
+  const hex8 = n => n.toString(16).padStart(8, '0');
+  const bytesOf = (hi, lo) => [hi >>> 24, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255, lo >>> 24, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255];
+  const out = [];
+  for (let i = 0; i < halves.length; i++) {
+    const a = halves[i], b = halves[(i + 3) % halves.length], c = halves[(i + 5) % halves.length], d = halves[(i + 6) % halves.length];
+    out.push([hex8(a) + hex8(b), bytesOf(c, d)], [hex8(c) + hex8(a), bytesOf(b, a)], [null, bytesOf(a, d)]);
+  }
+  return out;
+})();
 
 // 乱数が壊れた環境でも、消すたびに世代が前と違う値に進むことを確かめる。vals は、同じ端末で続けて作った値を順に並べたもの。
 // 値が1つでもくり返すと、その間ずっと古いままだった画面の書き戻しが、また使われてしまう
@@ -73,4 +105,4 @@ function fixedDate(ms) {
 // 時計を ms に止めた performance（ブラウザのもう1つの時計。Date を止めただけでは、こちらから時刻が読める）
 const fixedPerformance = ms => ({timeOrigin: ms, now: () => 0});
 
-module.exports = {NEW_FORM, READABLE, OLD_FORM_SAMPLE, clockForms, assertNoClock, assertAdvances, countingMath, stuckMath, zeroCrypto, fixedCrypto, fixedDate, fixedPerformance};
+module.exports = {NEW_FORM, READABLE, OLD_FORM_SAMPLE, STUCK_BYTES, EPOCH_CASES, clockForms, assertNoClock, assertAdvances, expectedEpoch, countingMath, stuckMath, zeroCrypto, fixedCrypto, fixedDate, fixedPerformance};

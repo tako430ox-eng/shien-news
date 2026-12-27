@@ -101,7 +101,7 @@ test('削除の世代と目印（再レビュー M1）：古い世代の保存�
 });
 
 // ---- 削除の世代の値（2026-12-28：時刻を入れず、乱数だけで作る。確かめ方は tests/epoch_helpers.js） ----
-const {NEW_FORM, OLD_FORM_SAMPLE, assertNoClock, assertAdvances, countingMath, stuckMath, zeroCrypto, fixedCrypto, fixedDate, fixedPerformance} = require('./epoch_helpers.js');
+const {NEW_FORM, OLD_FORM_SAMPLE, STUCK_BYTES, EPOCH_CASES, assertNoClock, assertAdvances, expectedEpoch, countingMath, stuckMath, zeroCrypto, fixedCrypto, fixedDate, fixedPerformance} = require('./epoch_helpers.js');
 const {webcrypto} = require('node:crypto');
 // 「入れ物」＝ブラウザを使わずに、ページのスクリプトをそのまま動かす、テスト用の小さな実行環境。時計や乱数を差し替えて、同じスクリプトを動かす
 function coreWith(extra) {
@@ -139,8 +139,8 @@ test('前の形の世代（時刻入り）が端末に残っていても、保�
 });
 
 test('乱数が壊れていて、いつも同じ値しか返さなくても、作るたびに世代が前と違う値に進む（消す前の保存の書き戻しを使わない）', () => {
-  // 前は、時刻の部分が違うので世代が変わった。いまは、いまの世代に乱数を足すので、乱数が同じでも値が進む
-  for (const [label, extra] of [['Math.random がいつも同じ', {Math: stuckMath()}], ['crypto が何も書かない（全部0）', {crypto: zeroCrypto()}]]) {
+  // 前は、時刻の部分が違うので世代が変わった。いまは、いまの世代に乱数を足す（素数で割った余り）ので、乱数がどんな同じ値でも、値が進む
+  for (const [label, extra] of [['Math.random がいつも同じ', {Math: stuckMath()}], ['crypto が何も書かない（全部0）', {crypto: zeroCrypto()}], ['crypto がいつも同じ8バイト（先頭だけ 0x80）', {crypto: fixedCrypto(STUCK_BYTES)}]]) {
     const stuck = coreWith(extra), s = memStore(), vals = [];
     let stale = null;
     for (let i = 0; i < 200; i++) {
@@ -154,7 +154,7 @@ test('乱数が壊れていて、いつも同じ値しか返さなくても、�
   }
 });
 
-test('世代の足し算：いまの世代が今の形のときだけ足す。前の形の値には足さない。桁あふれは一回りして、いまの値と同じにならない', () => {
+test('世代の足し算：いまの世代が16進の16文字のときだけ足す。前の形の値には足さない。前半・後半を別々に、素数で割った余りで足し、いまの値と同じにならない', () => {
   const next = (prev, bytes = [1, 2, 3, 4, 5, 6, 7, 8]) => {
     const c = coreWith({crypto: fixedCrypto(bytes)}), s = memStore();
     if (prev !== null) s.setItem(c.EPOCH_KEY, prev);
@@ -162,13 +162,16 @@ test('世代の足し算：いまの世代が今の形のときだけ足す。�
     assert.equal(v, s.getItem(c.EPOCH_KEY));
     return v;
   };
-  assert.equal(next(null), '0102030405060708', '世代なし：乱数そのまま');
-  assert.equal(next(OLD_FORM_SAMPLE), '0102030405060708', '前の形：足さない（前の形の中身を持ち越さない）');
-  assert.equal(next('0123456789abcdef0123456789abcdef'), '0102030405060708', '32文字の値：足さない');
-  assert.equal(next('00000000000000ff'), '0102030405060807', '繰り上がり');
-  assert.equal(next('ffffffffffffffff'), '0102030405060707', '桁あふれは一回り');
-  assert.equal(next('ffffffffffffffff', [0, 0, 0, 0, 0, 0, 0, 1]), '0000000000000000');
-  assert.equal(next('0000000000000007', [0, 0, 0, 0, 0, 0, 0, 0]), '0000000000000008', '乱数が全部0のときは1を足す');
+  assert.equal(next(null), '0102030505060709', '世代なし：乱数から作った数そのまま（前半・後半とも、乱数に1を足した数）');
+  assert.equal(next(OLD_FORM_SAMPLE), '0102030505060709', '前の形：足さない（前の形の中身を持ち越さない）');
+  assert.equal(next('0123456789abcdef0123456789abcdef'), '0102030505060709', '32文字の値：足さない');
+  assert.equal(next('00000000000000ff'), '0102030505060808', '後半の繰り上がりは、前半に持ち込まない');
+  assert.equal(next('ffffffffffffffff'), '010203090506070d', 'P 以上の数は、P で割った余り（4）にしてから足す');
+  assert.equal(next('fffffffafffffffa', [0, 0, 0, 0, 0, 0, 0, 0]), '0000000000000000', 'P-1 に1を足すと、0に戻る');
+  assert.equal(next('0000000700000007', [0, 0, 0, 0, 0, 0, 0, 0]), '0000000800000008', '乱数が全部0のときは、前半・後半に1ずつ足す');
+  assert.equal(next('8000000000000001', STUCK_BYTES), '0000000600000002');
+  // 端の値の組み合わせを、別の書き方（BigInt）の計算と照らす。どれも、いまの値と同じにならない
+  for (const [prev, b] of EPOCH_CASES) { const v = next(prev, b); assert.equal(v, expectedEpoch(prev, b), `${prev} ${b}`); assert.notEqual(v, prev); assert.match(v, NEW_FORM); }
 });
 
 test('確かめの道具（tests/epoch_helpers.js）は、時刻の入った値・そろった位置・同じ値・読めない形を見つける', () => {

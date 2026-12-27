@@ -4,10 +4,11 @@
 消したあとも端末（localStorage の …-epoch-v1 のキー）に残す。消す前の内容を知っていた別の画面が
 書き戻しても、世代が違うので使わない、という仕組み（docs/review-20261205-rereview.md の M1）。
 
-2026-12-28 より前は、この値が「作った時刻を36進にした8文字＋乱数8文字」で、
+2026-12-28 の公開より前は、この値が「作った時刻を36進にした8文字＋乱数8文字」で、
 「すぐ閉じる」などを押した時刻が、端末に残る値から読めた。値は同じか違うかを比べるだけで、
 時刻の部分はどこも使っていなかったので、乱数だけ（16進の16文字。長さは前の形と同じ）にした。
-乱数がいつも同じ値を返す環境でも世代が進むように、いまの世代が今の形のときは、乱数をそれに足す。
+乱数がいつも同じ値を返す環境でも世代が進むように、いまの世代が16進の16文字のときは、乱数をそれに足す
+（前半・後半の8文字ずつを別々の数として、素数 4294967291 で割った余りで足す）。
 
 ここでは、値を作る所が時計を読んでいないことを、プログラムの文字で確かめる。
 実際に作られる値は、tests/test_yachin.cjs・test_sake_gamble.cjs・test_shigoto.cjs（ブラウザを使わずにページのスクリプトを動かす、
@@ -34,6 +35,8 @@ CLOCK = re.compile(r"\bDate\b|\bperformance\b|getTime|timeStamp|timeOrigin|toISO
 READABLE = r"/^[a-z0-9]{1,40}$/"
 OLD_FORM_SAMPLE = "my66p9nkxjo3gtwb"   # 前の形（時刻8文字＋乱数8文字）
 NEW_FORM_SAMPLE = "0123456789abcdef"  # いまの形（16進の16文字）
+# 足し算の法（割る数）。素数でないと、乱数がいつも同じ値を返す環境で、短い回数で同じ世代に戻る値がある
+EPOCH_P = 4294967291
 # 足してよい「いまの世代」の形。前の形の値（時刻入り）は、これに合わないので足されない
 CHAINABLE = "/^[0-9a-f]{16}$/"
 
@@ -72,6 +75,18 @@ class TestEpochValueHasNoClock(unittest.TestCase):
             self.assertRegex(code, r"parseInt\(prev\.slice\([^)]*\),\s*16\)", rel)
             # 同じ値は書かない、という念のための確かめが残っている
             self.assertRegex(code, r"if\s*\(v\s*===\s*cur\)\s*return null", rel)
+
+    def test_the_modulus_is_a_prime_below_two_to_the_32(self):
+        # 素数なら、足す数（1〜P-1）が毎回同じでも、P 回足すまで同じ値に戻らない。
+        # 2の32乗より小さいので、前半・後半の8文字ずつに収まり、足した数は倍精度の数で正確に計算できる
+        self.assertLess(EPOCH_P, 2 ** 32)
+        self.assertTrue(all(EPOCH_P % d for d in range(2, int(EPOCH_P ** 0.5) + 2)), "P が素数でない")
+        for rel in MAKERS:
+            code = maker(rel)
+            self.assertRegex(code, r"\bP\s*=\s*%d\b" % EPOCH_P, rel)
+            # 足す数は 1〜P-1（0 を足すと世代が変わらない）。足したあとは P で割った余り
+            self.assertRegex(code, r"r\s*=\s*r\s*%\s*\(P\s*-\s*1\)\s*\+\s*1", rel)
+            self.assertRegex(code, r"%\s*P\s*\+\s*r\)\s*%\s*P", rel)
 
     def test_the_value_is_only_made_in_one_place(self):
         # 世代のキーに書くのは newEpoch だけ（ほかの所で別の作り方の値を書いていない）
