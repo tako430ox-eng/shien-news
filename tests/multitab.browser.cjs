@@ -906,10 +906,15 @@ test('世代の値：保存場所がいっぱいで、前の形の値があり�
 // 乱数がいつも同じ値を返すと、乱数だけで作った世代は、2回目に消したときに前と同じ値になり、消す前の内容を知っていた画面の書き戻しが使われてしまう
 // （値に時刻が入っていた前の作りでは、時刻の部分が違うので起きなかった）。いまの世代に乱数を足す作りで、こういう環境でも世代が進むことを、
 // 同じ端末で2回続けて消して確かめる。こういう乱数を返すブラウザが実際にあるかは、確かめていない（模型）。
-const BROKEN_RANDOM = [
-  ['crypto が何も書かない（全部0）', () => { Crypto.prototype.getRandomValues = function (a) { return a; }; }],
-  ['crypto がなく Math.random がいつも同じ', () => { Object.defineProperty(window, 'crypto', {configurable: true, writable: true, value: undefined}); Math.random = () => 0.5; }],
-];
+// ここでは数を絞ってある：ページごとに模型を1つ、1回目は消すだけ、2回目（前と同じ値になりうるのは2回目から）に B の書き戻しを試す。
+// 1回目と2回目は別の消し方にして、家賃編の「すぐ閉じる」のような、本物のブラウザでしか通らない道を通す。
+// 2つの模型のどちらでも、何十回消しても世代が進むことは、単体のテスト（test_yachin.cjs・test_sake_gamble.cjs・test_shigoto.cjs の「乱数が壊れていて…」）が見ている。
+// 絞った理由：本物のブラウザのテストは、GitHub 上では手元より何倍も遅い（模型2つ・消し方を全部通す形は、3本で約4分40秒かかった）。
+// 公開の前に走る仕事には時間の上限があり、超えると公開が止まる（.github/workflows/update.yml）
+const BROKEN_RANDOM = {
+  zeroCrypto: () => { Crypto.prototype.getRandomValues = function (a) { return a; }; },  // crypto が何も書かない（全部0）
+  stuckMath: () => { Object.defineProperty(window, 'crypto', {configurable: true, writable: true, value: undefined}); Math.random = () => 0.5; },  // crypto がなく Math.random がいつも同じ
+};
 // 「すぐ閉じる」の別の知らせ（BroadcastChannel）が先に届くと、書き戻しの形にならないので止める
 const NO_BROADCAST = () => { try { Object.defineProperty(window, 'BroadcastChannel', {value: undefined, configurable: true, writable: true}); } catch (e) {} };
 async function brokenRandomContext(init) {
@@ -924,81 +929,72 @@ const assertTwoEpochs = (eps, label) => {
   assert.notEqual(eps[0], eps[1], `2回目に消しても世代が変わらない（${label}）`);
 };
 
-test('乱数が壊れた模型 家賃編：同じ端末で2回続けて消しても、世代が毎回変わり、B の書き戻しで消した内容は戻らない', async () => {
-  for (const [model, init] of BROKEN_RANDOM) for (const how of ['clear', 'exit']) {
-    const ctx = await brokenRandomContext(init), eps = [];
-    for (let round = 1; round <= 2; round++) {
-      const A = await ctx.newPage(), B = await ctx.newPage(), mark = '架空市' + round, label = `${model}・${how}・${round}回目`;
-      await A.goto(Y()); await A.fill('#city', mark); await A.click('#saveBtn');
-      await B.goto(Y()); assert.equal(await B.inputValue('#city'), mark, label);
-      await freezeView(B);
-      if (how === 'clear') { await A.click('#clearBtn'); await A.click('#clearYes'); assert.doesNotMatch(await A.textContent('#status'), /防ぐ印を残せません/, label); }
-      else { await A.click('#quickExit'); await A.waitForURL(/tenki\.jp/); }
-      await A.close();
-      await B.evaluate(() => document.getElementById('saveBtn').click());
-      await B.close();
-      const C = await ctx.newPage(); await C.goto(Y()); await settle(C);
-      assert.equal(await C.inputValue('#city'), '', label);
-      const raw = await rawOf(C, Y_KEY);
-      assert.ok(raw === null || !raw.includes(mark), `消した内容が保存に残っている（${label}）`);
-      eps.push(await rawOf(C, Y_EPOCH));
-      await C.close();
-    }
-    assertTwoEpochs(eps, `${model}・${how}`);
-    await ctx.close();
-  }
+test('乱数が壊れた模型 家賃編：「全部消す」のあと、同じ端末で「すぐ閉じる」で消しても、世代が変わり、B の書き戻しで消した内容は戻らない', async () => {
+  const ctx = await brokenRandomContext(BROKEN_RANDOM.zeroCrypto), mark = '架空市';
+  const P = await ctx.newPage();  // 1回目：消すだけ
+  await P.goto(Y()); await P.click('#clearBtn'); await P.click('#clearYes');
+  assert.doesNotMatch(await P.textContent('#status'), /防ぐ印を残せません/);
+  const first = await rawOf(P, Y_EPOCH);
+  await P.close();
+  const A = await ctx.newPage(), B = await ctx.newPage();  // 2回目：B が読んだあとに A が消し、B が書き戻す
+  await A.goto(Y()); await A.fill('#city', mark); await A.click('#saveBtn');
+  await B.goto(Y()); assert.equal(await B.inputValue('#city'), mark);
+  await freezeView(B);
+  await A.click('#quickExit'); await A.waitForURL(/tenki\.jp/);
+  await A.close();
+  await B.evaluate(() => document.getElementById('saveBtn').click());
+  await B.close();
+  const C = await ctx.newPage(); await C.goto(Y()); await settle(C);
+  assert.equal(await C.inputValue('#city'), '');
+  const raw = await rawOf(C, Y_KEY);
+  assert.ok(raw === null || !raw.includes(mark), '消した内容が保存に残っている');
+  assertTwoEpochs([first, await rawOf(C, Y_EPOCH)], '家賃編');
+  await ctx.close();
 });
 
-test('乱数が壊れた模型 お酒・ギャンブル：同じ端末で2回続けて消しても、世代が毎回変わり、B の書き戻しで消した記録は戻らない', async () => {
-  for (const [model, init] of BROKEN_RANDOM) for (const how of ['all', 'off', 'exit']) {
-    const ctx = await brokenRandomContext(init), eps = [];
-    for (let round = 1; round <= 2; round++) {
-      const A = await ctx.newPage(), B = await ctx.newPage(), label = `${model}・${how}・${round}回目`;
-      await start(A); await toSettings(A); await A.check('#save-toggle'); await addReflection(A, 'tired'); await addReflection(A, 'calm');
-      await start(B); await toSettings(B); await B.click('#load-records');
-      await freezeView(B);
-      if (how === 'all') { await toSettings(A); await A.click('#delete-all'); await A.click('#confirm-delete'); }
-      else if (how === 'off') { await toSettings(A); await A.uncheck('#save-toggle'); }
-      else { await A.click('#quick-exit'); await A.waitForURL(/tenki\.jp/); }
-      if (how !== 'exit') assert.doesNotMatch(await A.textContent('#main'), /防ぐ印を残せません/, label);
-      await A.close();
-      await addReflection(B, 'lonely');  // B は消されたことを知らないまま、読んだ内容に足して書く
-      await B.close();
-      const C = await ctx.newPage(); await C.goto(SG()); await settle(C);
-      const left = await storedFeelings(C);
-      assert.ok(left === null || (!left.includes('tired') && !left.includes('calm')), `消した記録が保存に残っている（${label}）: ${left}`);
-      await start(C); await toSettings(C);
-      assert.equal(await C.$('#load-records'), null, `読み込む記録はない（${label}）`);
-      eps.push(await rawOf(C, SG_EPOCH));
-      await C.close();
-    }
-    assertTwoEpochs(eps, `${model}・${how}`);
-    await ctx.close();
-  }
+test('乱数が壊れた模型 お酒・ギャンブル：「記録を消して閉じる」のあと、同じ端末で「すべて削除」で消しても、世代が変わり、B の書き戻しで消した記録は戻らない', async () => {
+  const ctx = await brokenRandomContext(BROKEN_RANDOM.zeroCrypto);
+  const P = await ctx.newPage();  // 1回目：消すだけ
+  await P.goto(SG()); await P.click('#quick-exit'); await P.waitForURL(/tenki\.jp/);
+  await P.close();
+  const A = await ctx.newPage(), B = await ctx.newPage();  // 2回目：B が読んだあとに A が消し、B が足して書く
+  await start(A);
+  const first = await rawOf(A, SG_EPOCH);
+  await toSettings(A); await A.check('#save-toggle'); await addReflection(A, 'tired');
+  await start(B); await toSettings(B); await B.click('#load-records');
+  await freezeView(B);
+  await toSettings(A); await A.click('#delete-all'); await A.click('#confirm-delete');
+  assert.doesNotMatch(await A.textContent('#main'), /防ぐ印を残せません/);
+  await A.close();
+  await addReflection(B, 'lonely');  // B は消されたことを知らないまま、読んだ内容に足して書く
+  await B.close();
+  const C = await ctx.newPage(); await C.goto(SG()); await settle(C);
+  const left = await storedFeelings(C);
+  assert.ok(left === null || !left.includes('tired'), `消した記録が保存に残っている: ${left}`);
+  assertTwoEpochs([first, await rawOf(C, SG_EPOCH)], 'お酒・ギャンブル');
+  await ctx.close();
 });
 
-test('乱数が壊れた模型 仕事：同じ端末で2回続けて消しても、世代が毎回変わり、B の書き戻しで消した相談メモは開けない', async () => {
-  for (const [model, init] of BROKEN_RANDOM) for (const how of ['saveDelete', 'resumeDelete']) {
-    const ctx = await brokenRandomContext(init), eps = [];
-    for (let round = 1; round <= 2; round++) {
-      const A = await ctx.newPage(), B = await ctx.newPage(), mark = '架空のメモ' + round, label = `${model}・${how}・${round}回目`;
-      await A.goto(SH()); await A.fill('#m_sagyo', mark); await A.click('#saveBtn');
-      await B.goto(SH()); await B.click('#resumeOpen');
-      await freezeView(B);
-      if (how === 'resumeDelete') await A.reload();  // 開き直すと出る、続きの案内の「消す」
-      await A.click('#' + how);
-      assert.doesNotMatch(await A.textContent('#status'), /防ぐ印を残せません/, label);
-      await A.close();
-      await B.click('#saveBtn');
-      await B.close();
-      const C = await ctx.newPage(); await C.goto(SH()); await settle(C);
-      assert.equal(await C.isVisible('#resumeBox'), false, `続きを開く案内は出ない（${label}）`);
-      const raw = await rawOf(C, SH_KEY);
-      assert.ok(raw === null || !raw.includes(mark), `消した相談メモが保存に残っている（${label}）`);
-      eps.push(await rawOf(C, SH_EPOCH));
-      await C.close();
-    }
-    assertTwoEpochs(eps, `${model}・${how}`);
-    await ctx.close();
-  }
+test('乱数が壊れた模型 仕事：「保存した内容を消す」のあと、同じ端末で続きの案内の「消す」で消しても、世代が変わり、B の書き戻しで消した相談メモは開けない', async () => {
+  const ctx = await brokenRandomContext(BROKEN_RANDOM.stuckMath), mark = '架空のメモ';
+  const P = await ctx.newPage();  // 1回目：消すだけ
+  await P.goto(SH()); await P.click('#saveDelete');
+  assert.doesNotMatch(await P.textContent('#status'), /防ぐ印を残せません/);
+  const first = await rawOf(P, SH_EPOCH);
+  await P.close();
+  const A = await ctx.newPage(), B = await ctx.newPage();  // 2回目：B が読んだあとに A が消し、B が書き戻す
+  await A.goto(SH()); await A.fill('#m_sagyo', mark); await A.click('#saveBtn');
+  await B.goto(SH()); await B.click('#resumeOpen');
+  await freezeView(B);
+  await A.reload(); await A.click('#resumeDelete');  // 開き直すと出る、続きの案内の「消す」
+  assert.doesNotMatch(await A.textContent('#status'), /防ぐ印を残せません/);
+  await A.close();
+  await B.click('#saveBtn');
+  await B.close();
+  const C = await ctx.newPage(); await C.goto(SH()); await settle(C);
+  assert.equal(await C.isVisible('#resumeBox'), false, '続きを開く案内は出ない');
+  const raw = await rawOf(C, SH_KEY);
+  assert.ok(raw === null || !raw.includes(mark), '消した相談メモが保存に残っている');
+  assertTwoEpochs([first, await rawOf(C, SH_EPOCH)], '仕事');
+  await ctx.close();
 });
