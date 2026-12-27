@@ -99,3 +99,66 @@ test('削除の世代と目印（再レビュー M1）：古い世代の保存�
   assert.equal(JSON.parse(s.getItem(core.TOMB_KEY)).length, 400, '目印は直近400件まで');
   assert.throws(() => core.parseStore(JSON.stringify({version: 1, epoch: '<x>', records: []})));
 });
+
+// ---- 削除の世代の値（2026-12-28：時刻を入れず、乱数だけで作る。確かめ方は tests/epoch_helpers.js） ----
+const {NEW_FORM, OLD_FORM_SAMPLE, assertNoClock, countingMath, stuckMath, fixedDate} = require('./epoch_helpers.js');
+const {webcrypto} = require('node:crypto');
+// 時計や乱数を差し替えた入れ物で、同じスクリプトを動かす
+function coreWith(extra) {
+  const sb = {module: {exports: {}}, Date, Math, String, Array, Object, Set, JSON, Number, Error, ...extra};
+  vm.runInNewContext(scripts[0], sb);
+  return sb.module.exports;
+}
+const FIXED = Date.UTC(2026, 10, 16, 1, 0, 0);
+
+test('削除の世代の値に時刻が入らない。時計が止まっていても、作るたびに違う値になる（2026-12-28）', () => {
+  // 上の入れ物には crypto がない＝Math.random で作る道
+  const plain = coreWith({Date: fixedDate(FIXED)}), s1 = memStore(), v1 = [];
+  for (let i = 0; i < 200; i++) { const v = plain.newEpoch(s1); assert.equal(v, s1.getItem(plain.EPOCH_KEY)); v1.push(v); }
+  assertNoClock(v1, FIXED, 'お酒・ギャンブル・crypto なし');
+  // ブラウザと同じく crypto があるときは crypto で作り、Math.random は使わない
+  const m = countingMath(), real = coreWith({Date: fixedDate(FIXED), Math: m.Math, crypto: webcrypto}), s2 = memStore(), v2 = [];
+  m.used = 0;
+  for (let i = 0; i < 200; i++) v2.push(real.newEpoch(s2));
+  assert.equal(m.used, 0, 'crypto があるのに Math.random を使った');
+  assertNoClock(v2, FIXED, 'お酒・ギャンブル・crypto あり');
+});
+
+test('前の形の世代（時刻入り）が端末に残っていても、保存はそのまま使える。消すと、いまの形に替わる（2026-12-28）', () => {
+  const s = memStore();
+  s.setItem(core.EPOCH_KEY, OLD_FORM_SAMPLE);
+  assert.equal(core.readEpoch(s), OLD_FORM_SAMPLE);
+  core.writeSaved(s, [rec()], OLD_FORM_SAMPLE);
+  const stale = s.getItem(core.KEY);
+  assert.equal(core.liveRecords(s, stale).length, 1);
+  assert.equal(s.getItem(core.EPOCH_KEY), OLD_FORM_SAMPLE, '読んだだけでは世代を書き換えない');
+  const next = core.newEpoch(s);
+  assert.match(next, NEW_FORM);
+  assert.equal(core.liveRecords(s, stale), null, '前の世代で書かれた保存は使わない');
+});
+
+test('乱数が壊れていて同じ値しか作れないときは、書けたことにしない（世代が変わらないため）', () => {
+  const stuck = coreWith({Math: stuckMath()}), s = memStore();
+  const v = stuck.newEpoch(s);
+  assert.match(v, NEW_FORM);
+  assert.equal(stuck.newEpoch(s), null);
+  assert.equal(s.getItem(stuck.EPOCH_KEY), v);
+});
+
+test('確かめの道具（tests/epoch_helpers.js）は、時刻の入った値・そろった位置・同じ値・読めない形を見つける', () => {
+  const hex = n => Array.from({length: n}, () => Math.floor(Math.random() * 16).toString(16)).join('');
+  const many = make => Array.from({length: 20}, make);
+  assertNoClock(many(() => hex(32)), FIXED, '乱数だけ');
+  const bad = {
+    '前の形（36進の時刻＋乱数）': many(() => FIXED.toString(36) + Math.random().toString(36).slice(2, 10)),
+    '16進の時刻が先頭': many(() => FIXED.toString(16) + hex(21)),
+    '10進の秒が途中': many(() => hex(8) + String(FIXED / 1000) + hex(14)),
+    '決まった文字が1つ': many(() => hex(10) + '7' + hex(21)),
+    '同じ値が2つ': (v => [...many(() => hex(32)), v, v])(hex(32)),
+    '大文字': many(() => hex(32).toUpperCase().replace(/^\d/, 'A')),
+    '41文字': many(() => hex(41)),
+    '値がない': [...many(() => hex(32)), null],
+    '少なすぎる': [hex(32), hex(32)],
+  };
+  for (const [label, vals] of Object.entries(bad)) assert.throws(() => assertNoClock(vals, FIXED, label), {name: 'AssertionError'}, label);
+});

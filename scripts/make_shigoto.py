@@ -19,6 +19,8 @@
 - 相談メモは、どこにも送らない。端末（localStorage、キー shigoto-memo-v1 の1件だけ）に残すのは、本人が「この端末に保存」を押したときだけ
   （2026-12-05 コタローさんが選んだ）。自動では保存しない。開いたときも自動では読み込まず、「続きを開く」を押したときだけ戻す。
   別のタブで消された記録を書き戻さない・別のタブの新しい保存を黙って上書きしない（docs/review-20261205-multitab.md と同じ考え方）。
+  「保存した内容を消す」を押すと、削除の世代のキー shigoto-memo-epoch-v1 が端末に残る（乱数だけで、メモの中身も時刻も入らない。
+  docs/review-20261205-rereview.md の M1 と 2026-12-28 の追記）。
   書いていない欄はメモに出さない（「分からない」を勝手に埋めない）。
 - ページを開いただけで外のサーバーに接続するものを入れない。
 """
@@ -516,8 +518,19 @@ SCRIPT = r"""<script>
   var dirty = false;       // 開いた・保存したあとに書き換えたか
   function readRaw() { try { return localStorage.getItem(KEY); } catch (e) { return undefined; } }
   function epochNow() { try { var v = localStorage.getItem(EPOCH_KEY); return typeof v === "string" && /^[a-z0-9]{1,40}$/.test(v) ? v : "0"; } catch (e) { return "0"; } }
-  // 新しい世代を書き、書けたかを読み直して確かめる。書けなければ null（2026-12-06 公開版レビュー 中3：容量不足などの失敗を無視しない）
-  function newEpoch() { var v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); try { localStorage.setItem(EPOCH_KEY, v); return localStorage.getItem(EPOCH_KEY) === v ? v : null; } catch (e) { return null; } }
+  // 世代の値は乱数だけで作る（2026-12-28。前は、作った時刻から作った文字が先頭に入り、押した時刻が、端末に残る値から読めた）。
+  // 16進の32文字で、epochNow の確かめ（英小文字と数字、40字まで）に合う。値は「同じか違うか」だけを比べるので、前の形の値が端末にあっても、そのまま使える。
+  // ブラウザの乱数の部品（crypto）が使えないときだけ Math.random で作る。時刻は使わない
+  function randomEpoch() {
+    var a = [], s = "", i;
+    try { var c = window.crypto || window.msCrypto, b = new Uint8Array(16); c.getRandomValues(b); for (i = 0; i < 16; i++) a.push(b[i]); } catch (e) { a = []; }
+    if (a.length !== 16) { a = []; for (i = 0; i < 16; i++) a.push(Math.floor(Math.random() * 256)); }
+    for (i = 0; i < 16; i++) s += ((a[i] & 255) + 256).toString(16).slice(1);
+    return s;
+  }
+  // 新しい世代を書き、書けたかを読み直して確かめる。書けなければ null（2026-12-06 公開版レビュー 中3：容量不足などの失敗を無視しない）。
+  // いまの世代と同じ値は、書かずに null（同じ値では世代が変わらず、消す前の内容を知っていた画面の保存が使われてしまう。乱数が壊れた環境への備え）
+  function newEpoch() { var v = randomEpoch(); try { if (localStorage.getItem(EPOCH_KEY) === v) return null; localStorage.setItem(EPOCH_KEY, v); return localStorage.getItem(EPOCH_KEY) === v ? v : null; } catch (e) { return null; } }
   // 保存データ。古い世代（消される前の内容を知っていた画面が書いたもの）なら消して null を返す。形が合わないものはそのまま返す
   function liveRaw() {
     var raw = readRaw();

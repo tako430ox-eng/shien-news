@@ -20,7 +20,7 @@ function makeStore() {
   const m = new Map();
   return {m, writes: 0, getItem(k) { return m.has(k) ? m.get(k) : null; }, setItem(k, v) { this.writes++; m.set(k, String(v)); }, removeItem(k) { m.delete(k); }};
 }
-function page(hash = '', clip = null, store = makeStore()) {
+function page(hash = '', clip = null, store = makeStore(), extra = {}) {  // extra：window に足すもの、差し替える Date・Math など（globals）
   const {document, Event} = parseHTML(html);
   // 画面の配置はないので、移る・フォーカスの動きは何もしない形にする
   for (const s of document.querySelectorAll('.situation')) { s.scrollIntoView = () => {}; s.focus = () => {}; }
@@ -33,6 +33,7 @@ function page(hash = '', clip = null, store = makeStore()) {
     __SHIGOTO_TEST__: x => { api = x; },
     addEventListener(t, fn) { (winHandlers[t] = winHandlers[t] || []).push(fn); },
     print() { stored.push('print:' + document.documentElement.classList.contains('print-memo')); },
+    ...(extra.window || {}),
   };
   // 保存や送信に使う道具は、触ったら失敗するようにして渡す
   const trap = name => new Proxy({}, {get() { throw new Error(name + ' を使った'); }});
@@ -40,6 +41,7 @@ function page(hash = '', clip = null, store = makeStore()) {
     window, document, location: {hash}, history: {replaceState() {}}, navigator: {clipboard: clip || {writeText: t => { stored.push(t); return Promise.resolve(); }}},
     localStorage: store, sessionStorage: trap('sessionStorage'), fetch: () => { throw new Error('fetch を使った'); },
     setTimeout: fn => fn(), console, Array, JSON, Date, Math, Object, isNaN, Number, String,
+    ...(extra.globals || {}),
   });
   const id = k => document.getElementById(k);
   const type = (k, v) => { id(k).value = v; id('memoForm').dispatchEvent(new Event('input', {bubbles: true})); };
@@ -371,4 +373,57 @@ test('形の合わない項目があれば、黙って捨てず知らせ、保�
   assert.match(p.id('overwriteMsg').textContent, /形が合わず開けなかった項目/);
   p.click('overwriteYes');
   assert.equal(JSON.parse(store.getItem('shigoto-memo-v1')).texts.a_next, '短い');
+});
+
+// ---- 削除の世代の値（2026-12-28：時刻を入れず、乱数だけで作る。確かめ方は tests/epoch_helpers.js） ----
+const {NEW_FORM, OLD_FORM_SAMPLE, assertNoClock, countingMath, stuckMath, fixedDate} = require('./epoch_helpers.js');
+const {webcrypto} = require('node:crypto');
+const EPOCH = 'shigoto-memo-epoch-v1';
+const FIXED = Date.UTC(2026, 10, 16, 1, 0, 0);
+
+test('削除の世代の値に時刻が入らない。時計が止まっていても、消すたびに違う値になる（2026-12-28）', () => {
+  // ふだんの入れ物には crypto がない＝Math.random で作る道
+  const s1 = makeStore(), plain = page('', null, s1, {globals: {Date: fixedDate(FIXED)}}), v1 = [];
+  for (let i = 0; i < 40; i++) { plain.click('saveDelete'); v1.push(s1.getItem(EPOCH)); }
+  assertNoClock(v1, FIXED, '仕事・crypto なし');
+  // ブラウザと同じく crypto があるときは crypto で作り、Math.random は使わない
+  const m = countingMath(), s2 = makeStore(), v2 = [];
+  const real = page('', null, s2, {globals: {Date: fixedDate(FIXED), Math: m.Math}, window: {crypto: webcrypto}});
+  m.used = 0;
+  for (let i = 0; i < 40; i++) { real.click('saveDelete'); v2.push(s2.getItem(EPOCH)); }
+  assert.equal(m.used, 0, 'crypto があるのに Math.random を使った');
+  assertNoClock(v2, FIXED, '仕事・crypto あり');
+});
+
+test('前の形の世代（時刻入り）が端末に残っていても、保存はそのまま開ける。消すと、いまの形に替わる（2026-12-28）', () => {
+  const store = makeStore();
+  store.setItem(EPOCH, OLD_FORM_SAMPLE);
+  const a = page('', null, store);
+  a.type('m_sagyo', '架空のメモ'); a.click('saveBtn');
+  const raw = store.getItem(KEY);
+  assert.equal(JSON.parse(raw).ep, OLD_FORM_SAMPLE);
+  const writes = store.writes;
+  const b = page('', null, store);
+  assert.equal(b.id('resumeBox').hidden, false);
+  b.click('resumeOpen');
+  assert.equal(b.id('m_sagyo').value, '架空のメモ');
+  assert.equal(store.getItem(EPOCH), OLD_FORM_SAMPLE);
+  assert.equal(store.writes, writes, '開いただけでは何も書かない（世代も書き換えない）');
+  b.click('saveDelete');
+  assert.match(store.getItem(EPOCH), NEW_FORM);
+  store.setItem(KEY, raw);  // 前の世代で書かれた保存が書き戻された
+  const c = page('', null, store);
+  assert.equal(c.id('resumeBox').hidden, true);
+  assert.equal(store.getItem(KEY), null, '使わずに消す');
+});
+
+test('乱数が壊れていて同じ値しか作れないときは、世代が変わったことにしない（防ぐ印を残せなかった、と伝える）', () => {
+  const store = makeStore(), p = page('', null, store, {globals: {Math: stuckMath()}});
+  p.click('saveDelete');
+  const v = store.getItem(EPOCH);
+  assert.match(v, NEW_FORM);
+  assert.doesNotMatch(p.id('status').textContent, /防ぐ印を残せません/);
+  p.click('saveDelete');
+  assert.equal(store.getItem(EPOCH), v);
+  assert.match(p.id('status').textContent, /防ぐ印を残せませんでした/);
 });

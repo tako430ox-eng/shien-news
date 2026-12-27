@@ -1,0 +1,85 @@
+"""削除の世代の値に、時刻を入れない（2026-12-28）。
+
+家賃編・お酒とギャンブル・仕事の3ページは、消す操作のたびに「削除の世代」の値を新しくし、
+消したあとも端末（localStorage の …-epoch-v1 のキー）に残す。消す前の内容を知っていた別の画面が
+書き戻しても、世代が違うので使わない、という仕組み（docs/review-20261205-rereview.md の M1）。
+
+2026-12-28 より前は、この値が「作った時刻を36進にした8文字＋乱数8文字」で、
+「すぐ閉じる」などを押した時刻が、端末に残る値から読めた。値は同じか違うかを比べるだけで、
+時刻の部分はどこも使っていなかったので、乱数だけ（16進の32文字）にした。
+
+ここでは、値を作る所が時計を読んでいないことを、プログラムの文字で確かめる。
+実際に作られる値は、tests/test_yachin.cjs・test_sake_gamble.cjs・test_shigoto.cjs（時計を止めた入れ物）と
+tests/multitab.browser.cjs（時計を止めたブラウザ）が確かめる。
+"""
+from __future__ import annotations
+
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# 値を作る所（randomEpoch の先頭から、newEpoch の次の関数の手前まで）
+MAKERS = {
+    "pages/yachin/index.html": ("function randomEpoch() {", "function epochOf("),
+    "pages/shigoto/index.html": ("function randomEpoch() {", "function liveRaw("),
+    "scripts/make_shigoto.py": ("function randomEpoch() {", "function liveRaw("),
+    "pages/sake-gamble/index.html": ("function randomEpoch(){", "function tombOf("),
+}
+# 時計を読む書き方
+CLOCK = re.compile(r"\bDate\b|\bperformance\b|getTime|timeStamp|timeOrigin|toISOString|toLocale")
+# 読む側の確かめ（3ページとも同じ）。前の形の値も、いまの形の値も、これに合う
+READABLE = r"/^[a-z0-9]{1,40}$/"
+OLD_FORM_SAMPLE = "my66p9nkxjo3gtwb"   # 前の形（時刻8文字＋乱数8文字）
+NEW_FORM_SAMPLE = "0123456789abcdef" * 2  # いまの形（16進の32文字）
+
+
+def maker(rel: str) -> str:
+    text = (ROOT / rel).read_text(encoding="utf-8")
+    start, end = MAKERS[rel]
+    assert text.count(start) == 1, f"{rel}: {start} が1つでない"
+    i = text.index(start)
+    return text[i:text.index(end, i)]
+
+
+class TestEpochValueHasNoClock(unittest.TestCase):
+    def test_the_code_that_makes_the_value_does_not_read_the_clock(self):
+        for rel in MAKERS:
+            code = maker(rel)
+            self.assertIn("function newEpoch(", code, rel)
+            self.assertNotRegex(code, CLOCK, f"{rel}: 世代の値を作る所が時計を読んでいる（押した時刻が端末に残る）")
+            # ブラウザの乱数の部品が先、使えないときだけ Math.random
+            self.assertIn("getRandomValues", code, rel)
+            self.assertIn("Math.random", code, rel)
+            self.assertLess(code.index("getRandomValues"), code.index("Math.random"), rel)
+            # 時刻と乱数をつないだ前の作り方が、残っていない
+            self.assertNotIn("toString(36)", code, rel)
+
+    def test_the_value_is_only_made_in_one_place(self):
+        # 世代のキーに書くのは newEpoch だけ（ほかの所で別の作り方の値を書いていない）
+        for rel in MAKERS:
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            writes = re.findall(r"setItem\(EPOCH_KEY\b", text)
+            self.assertEqual(len(writes), 1, rel)
+            self.assertIn("setItem(EPOCH_KEY", maker(rel), rel)
+
+    def test_readers_accept_the_old_form_and_the_new_form(self):
+        # 読む側は変えていない。前の形の値が端末に残っていても、そのまま読める（読めないと「世代なし」になり、消した内容が戻りうる）
+        pattern = re.compile(r"^[a-z0-9]{1,40}$")
+        self.assertRegex(OLD_FORM_SAMPLE, pattern)
+        self.assertRegex(NEW_FORM_SAMPLE, pattern)
+        for rel, count in (("pages/yachin/index.html", 1), ("pages/shigoto/index.html", 2), ("pages/sake-gamble/index.html", 2)):
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            self.assertEqual(text.count(READABLE), count, rel)
+
+    def test_key_names_are_unchanged(self):
+        # キーの名前を変えると、端末に残っている世代が読まれなくなる（世代なしに戻る）
+        for rel, key in (("pages/yachin/index.html", "yachin-tsugi-no-ippo-epoch-v1"),
+                         ("pages/shigoto/index.html", "shigoto-memo-epoch-v1"),
+                         ("pages/sake-gamble/index.html", "recovery-step-epoch-v1")):
+            self.assertIn(key, (ROOT / rel).read_text(encoding="utf-8"), rel)
+
+
+if __name__ == "__main__":
+    unittest.main()

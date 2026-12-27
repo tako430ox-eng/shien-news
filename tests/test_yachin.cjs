@@ -9,13 +9,15 @@ const html = fs.readFileSync(path.join(__dirname, '../pages/yachin/index.html'),
 const inline = html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
 const hooks = `globalThis.app={niniDeadline,niniText,HOLIDAYS,timeState,refreshIfTimeChanged,renderAll,freshState,decide,renderFirst,renderUrgent,renderCandidates,renderFind,renderPlan,renderAfter,memoText,callScript,landlordScript,checkList,officeOpen,nextWeekdayLabel,yearEndNow,kodokuPhase,kodokuLine,daysLeft,calLink,load,save,clearAll,copyText,setMemo,getState:()=>state,setState:s=>{state=Object.assign(freshState(),s)}};`;
 const source = inline.slice(0, inline.lastIndexOf('  renderQuestions();')) + hooks + '\n})();';
-function appAt(when='2026-11-16T01:00:00Z', saved=null) {
+function appAt(when='2026-11-16T01:00:00Z', saved=null, extra={}) {  // extra：保存場所に先に置く値（mem）、window に足すもの、差し替える Math
   const elements = new Map(); const handlers = {};
   function el(id) { if (!elements.has(id)) elements.set(id,{id,innerHTML:'',textContent:'',value:'',hidden:false,checked:false,style:{},scrollHeight:100,children:[],classList:{toggle(){},add(){},remove(){}},querySelectorAll(){return []},addEventListener(){}}); return elements.get(id); }
   const at=()=>typeof when==='function'?when():when; // 関数を渡すと、テストの途中で時計を進められる
   class Clock extends Date { constructor(...a) { super(...(a.length?a:[at()])); } static now(){return new Date(at()).getTime();} }
   const mem = new Map(saved===null?[]:[['yachin-tsugi-no-ippo-v1',saved]]);
-  const context = {Date:Clock,console,setTimeout:()=>0,clearTimeout(){},navigator:{},document:{getElementById:el,querySelectorAll:()=>[],addEventListener:(type,fn)=>{handlers[type]=fn}},window:{addEventListener(){}},localStorage:{getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)}};
+  for (const [k,v] of extra.mem||[]) mem.set(k,v);
+  const context = {Date:Clock,console,setTimeout:()=>0,clearTimeout(){},navigator:{},document:{getElementById:el,querySelectorAll:()=>[],addEventListener:(type,fn)=>{handlers[type]=fn}},window:{addEventListener(){},...(extra.window||{})},localStorage:{getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)}};
+  if (extra.Math) context.Math = extra.Math;
   vm.createContext(context); vm.runInContext(source,context);
   return {a:context.app,el,mem,handlers};
 }
@@ -437,4 +439,41 @@ test('rent grant follow-up separates interruption, welfare application, and emer
   assert.ok(out.indexOf('href="#safety"')<out.indexOf('<ul>'));
   assert.match(out,/001472178\.pdf#page=24/);
   assert.match(out,/001506373\.pdf#page=76/);
+});
+
+// ---- 削除の世代の値（2026-12-28：時刻を入れず、乱数だけで作る。確かめ方は tests/epoch_helpers.js） ----
+const {NEW_FORM, OLD_FORM_SAMPLE, assertNoClock, countingMath, stuckMath} = require('./epoch_helpers.js');
+const {webcrypto} = require('node:crypto');
+const Y_KEY='yachin-tsugi-no-ippo-v1', Y_EPOCH='yachin-tsugi-no-ippo-epoch-v1', FIXED='2026-11-16T01:00:00Z';
+test('削除の世代の値に時刻が入らない。時計が止まっていても、消すたびに違う値になる（2026-12-28）',()=>{
+  // このテストの入れ物には crypto がない＝Math.random で作る道
+  const plain=appAt(FIXED), v1=[];
+  for(let i=0;i<60;i++){plain.a.clearAll();v1.push(plain.mem.get(Y_EPOCH));}
+  assertNoClock(v1,Date.parse(FIXED),'家賃編・crypto なし');
+  // ブラウザと同じく crypto があるときは crypto で作り、Math.random は使わない
+  const m=countingMath(), real=appAt(FIXED,null,{window:{crypto:webcrypto},Math:m.Math}), v2=[];
+  m.used=0;
+  for(let i=0;i<60;i++){real.a.clearAll();v2.push(real.mem.get(Y_EPOCH));}
+  assert.equal(m.used,0,'crypto があるのに Math.random を使った');
+  assertNoClock(v2,Date.parse(FIXED),'家賃編・crypto あり');
+});
+test('前の形の世代（時刻入り）が端末に残っていても、保存はそのまま使える。消すと、いまの形に替わる（2026-12-28）',()=>{
+  const first=appAt(FIXED,null,{mem:[[Y_EPOCH,OLD_FORM_SAMPLE]]});
+  first.a.setState({city:'架空市'});first.a.save();
+  const raw=first.mem.get(Y_KEY);
+  assert.equal(JSON.parse(raw).ep,OLD_FORM_SAMPLE);
+  const next=appAt(FIXED,raw,{mem:[[Y_EPOCH,OLD_FORM_SAMPLE]]});
+  assert.equal(next.a.load(),true);assert.equal(next.a.getState().city,'架空市');
+  assert.equal(next.mem.get(Y_EPOCH),OLD_FORM_SAMPLE,'読んだだけでは世代を書き換えない（書き換えると、この保存が古い世代として捨てられる）');
+  next.a.clearAll();
+  assert.match(next.mem.get(Y_EPOCH),NEW_FORM);
+  next.mem.set(Y_KEY,raw);  // 前の世代で書かれた保存が書き戻された
+  assert.equal(next.a.load(),false);assert.equal(next.mem.has(Y_KEY),false,'使わずに消す');
+});
+test('乱数が壊れていて同じ値しか作れないときは、世代が変わったことにしない（防ぐ印を残せなかった、と伝える）',()=>{
+  const {a,el,mem}=appAt(FIXED,null,{Math:stuckMath()});
+  a.clearAll();const v=mem.get(Y_EPOCH);
+  assert.match(v,NEW_FORM);assert.doesNotMatch(el('status').textContent,/防ぐ印を残せません/);
+  a.clearAll();
+  assert.equal(mem.get(Y_EPOCH),v);assert.match(el('status').textContent,/防ぐ印を残せませんでした/);
 });

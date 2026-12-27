@@ -743,3 +743,91 @@ test('中3 お酒・ギャンブル：世代や目印をどうしても書けな
   assert.doesNotMatch(msg, /サイトのデータ|Cookie|閲覧データ/);
   await ctx.close();
 });
+
+// ---- 削除の世代の値に、押した時刻を入れない（2026-12-28） ----
+// 前は、値の先頭が「押した時刻を36進にした8文字」で、消したあとも端末に残る値から、押した時刻が読めた。
+// 時計を止めたブラウザで何度も押し、残った値に時刻から作った部分がないことを確かめる（確かめ方は tests/epoch_helpers.js）。
+// 時計を止めているので、値に時刻が入っていれば、どの値も同じ文字で始まり、ここで落ちる。
+const {NEW_FORM, OLD_FORM_SAMPLE, assertNoClock} = require('./epoch_helpers.js');
+const FIXED = Date.UTC(2026, 10, 16, 1, 0, 0);
+const Y_EPOCH = 'yachin-tsugi-no-ippo-epoch-v1', SG_EPOCH = 'recovery-step-epoch-v1', SH_EPOCH = 'shigoto-memo-epoch-v1';
+async function fixedClockTab() {
+  const [ctx, A, B] = await twoTabs();
+  await B.close();
+  await ctx.clock.setFixedTime(FIXED);  // Date.now() も new Date() も、この時刻を返す。タイマーは動く
+  return [ctx, A];
+}
+const keysOf = p => p.evaluate(() => Object.keys(localStorage).sort());
+
+test('世代の値 家賃編：一度も保存せずに「すぐ閉じる」「全部消す」を押しても、端末に残る値に時刻が入らない', async () => {
+  const [ctx, A] = await fixedClockTab();
+  const exits = [], clears = [];
+  for (let i = 0; i < 8; i++) {
+    await A.goto(Y());
+    if (i === 0) {
+      assert.equal(await A.evaluate(() => Date.now()), FIXED, '時計が止まっている');
+      assert.deepEqual(await keysOf(A), [], '開いただけでは何も書かない');
+    }
+    await A.click('#quickExit'); await A.waitForURL(/tenki\.jp/);
+    await A.goto(Y());
+    assert.deepEqual(await keysOf(A), [Y_EPOCH], '残るのは削除の世代だけ（保存していなくても、押すと残る）');
+    exits.push(await rawOf(A, Y_EPOCH));
+  }
+  assertNoClock(exits, FIXED, '家賃編「すぐ閉じる」');
+  for (let i = 0; i < 8; i++) {
+    await A.click('#clearBtn'); await A.click('#clearYes');
+    clears.push(await rawOf(A, Y_EPOCH));
+  }
+  assertNoClock(clears, FIXED, '家賃編「全部消す」');
+  await ctx.close();
+});
+
+test('世代の値 お酒・ギャンブル：一度も保存せずに「記録を消して閉じる」を押しても、端末に残る値に時刻が入らない', async () => {
+  const [ctx, A] = await fixedClockTab();
+  const vals = [];
+  for (let i = 0; i < 8; i++) {
+    await A.goto(SG());
+    if (i === 0) assert.deepEqual(await keysOf(A), [], '開いただけでは何も書かない');
+    await A.click('#quick-exit'); await A.waitForURL(/tenki\.jp/);
+    await A.goto(SG());
+    assert.deepEqual(await keysOf(A), [SG_EPOCH], '残るのは削除の世代だけ（保存していなくても、押すと残る）');
+    vals.push(await rawOf(A, SG_EPOCH));
+  }
+  assertNoClock(vals, FIXED, 'お酒・ギャンブル「記録を消して閉じる」');
+  await ctx.close();
+});
+
+test('世代の値 仕事：「保存した内容を消す」を押しても、端末に残る値に時刻が入らない', async () => {
+  const [ctx, A] = await fixedClockTab();
+  await A.goto(SH());
+  assert.deepEqual(await keysOf(A), [], '開いただけでは何も書かない');
+  const vals = [];
+  for (let i = 0; i < 8; i++) {
+    await A.fill('#m_sagyo', '架空のメモ' + i); await A.click('#saveBtn');
+    await A.click('#saveDelete');
+    assert.deepEqual(await keysOf(A), [SH_EPOCH], '消したあとに残るのは削除の世代だけ');
+    vals.push(await rawOf(A, SH_EPOCH));
+  }
+  assertNoClock(vals, FIXED, '仕事「保存した内容を消す」');
+  await ctx.close();
+});
+
+test('世代の値：前の形の値（時刻入り）が端末に残っていても、保存はそのまま読める。押すと、いまの形に替わり、前の保存の書き戻しは使わない', async () => {
+  const [ctx, A] = await twoTabs();
+  await A.goto(Y());
+  await A.evaluate(([k, v]) => localStorage.setItem(k, v), [Y_EPOCH, OLD_FORM_SAMPLE]);
+  await A.reload(); await A.fill('#city', '架空市'); await A.click('#saveBtn');
+  const raw = await rawOf(A, Y_KEY);
+  assert.equal(JSON.parse(raw).ep, OLD_FORM_SAMPLE);
+  await A.reload();
+  assert.equal(await A.inputValue('#city'), '架空市');
+  assert.equal(await rawOf(A, Y_EPOCH), OLD_FORM_SAMPLE, '開いただけでは世代を書き換えない');
+  await A.click('#quickExit'); await A.waitForURL(/tenki\.jp/);
+  await A.goto(Y());
+  assert.match(await rawOf(A, Y_EPOCH), NEW_FORM);
+  await A.evaluate(([k, v]) => localStorage.setItem(k, v), [Y_KEY, raw]);  // 前の世代で書かれた保存が書き戻された
+  await A.reload();
+  assert.equal(await A.inputValue('#city'), '');
+  assert.equal(await rawOf(A, Y_KEY), null, '使わずに消す');
+  await ctx.close();
+});

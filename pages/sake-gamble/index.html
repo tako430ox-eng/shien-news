@@ -179,7 +179,11 @@ function sanitizeRecord(r){if(!r||typeof r!=='object'||!Object.hasOwn(enums.role
 // 削除した画面を閉じても、世代と目印は残るので、次に開いた画面や書き戻した画面がそれを見て消す。
 const EPOCH_KEY='recovery-step-epoch-v1',TOMB_KEY='recovery-step-deleted-v1';
 function readEpoch(storage){try{const v=storage.getItem(EPOCH_KEY);return typeof v==='string'&&/^[a-z0-9]{1,40}$/.test(v)?v:'0';}catch{return '0';}}
-function newEpoch(storage){const v=Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{storage.setItem(EPOCH_KEY,v);return storage.getItem(EPOCH_KEY)===v?v:null;}catch{return null;}}
+// 世代の値は乱数だけで作る（2026-12-28。前は、作った時刻から作った文字が先頭に入り、押した時刻が、端末に残る値から読めた）。16進の32文字で、readEpoch の確かめ（英小文字と数字、40字まで）に合う。
+// 値は「同じか違うか」だけを比べるので、前の形の値が端末にあっても、そのまま使える。ブラウザの乱数の部品（crypto）が使えないときだけ Math.random で作る。時刻は使わない。
+function randomEpoch(){let a=[];try{const b=new Uint8Array(16);crypto.getRandomValues(b);a=[...b];}catch{a=[];}if(a.length!==16)a=Array.from({length:16},()=>Math.floor(Math.random()*256));return a.map(x=>((x&255)+256).toString(16).slice(1)).join('');}
+// 新しい世代を書き、書けたかを読み直して確かめる。いまの世代と同じ値は、書かずに null（同じ値では世代が変わらず、消す前の記録を知っていた画面の保存が使われてしまう。乱数が壊れた環境への備え）
+function newEpoch(storage){const v=randomEpoch();try{if(storage.getItem(EPOCH_KEY)===v)return null;storage.setItem(EPOCH_KEY,v);return storage.getItem(EPOCH_KEY)===v?v:null;}catch{return null;}}
 function tombOf(id){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<id.length;i++){const c=id.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);}
 function readTombs(storage){try{const a=JSON.parse(storage.getItem(TOMB_KEY)||'[]');return new Set(Array.isArray(a)?a.filter(x=>typeof x==='string'&&/^[a-z0-9]{1,16}$/.test(x)):[]);}catch{return new Set();}}
 function addTombs(storage,ids){try{const v=JSON.stringify([...new Set([...readTombs(storage),...ids.map(tombOf)])].slice(-400));storage.setItem(TOMB_KEY,v);return storage.getItem(TOMB_KEY)===v;}catch{return false;}}
