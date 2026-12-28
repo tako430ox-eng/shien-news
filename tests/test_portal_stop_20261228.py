@@ -215,24 +215,82 @@ class TestKoreiKyufukinPortalStop(unittest.TestCase):
 class TestShitsugyoPortalStop(unittest.TestCase):
     """失業編：国民年金の切り替え・免除の電子申請と、離職票のマイナポータルでの交付が止まっている間の案内。"""
 
+    N1225 = "https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202612/1225.html"
+    MHLW_R = "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000160564_00056.html"
+
     def setUp(self):
         self.t = html("shitsugyo")
+        sec = self.t[self.t.index('id="hellowork"'):]
+        start = sec.index('<h3 id="rishokuhyo-myna">')
+        # 離職票をマイナポータルで受け取ることにしていた人の欄（見出しから、持ち物の見出しの前まで）
+        self.note = sec[start:sec.index('<h3 id="hw-mochimono">ハローワークへの持ち物</h3>', start)]
+        self.hw = sec[:sec.index('<h3 id="hw-mochimono">ハローワークへの持ち物</h3>')]
 
     def test_nenkin_switch_keeps_14_days_and_points_to_the_municipal_office(self):
         """14日以内の期限は、畳んだ行の外にも中にも残す。電子申請は勧めず、市区町村の窓口へ。"""
         summary, body = disclosure_parts(self.t, "nenkin-1go")
         self.assertIn("期限：退職日の翌日から14日以内に、住んでいる市区町村の役所へ。", summary)
-        self.assertIn("電子申請は、いま使えません", summary)
+        # 閉じたままでも見える要点にも、確かめた日を付ける（あとで読む人が、いまも止まっているかを判断できるように）
+        self.assertRegex(summary, "電子申請は、いま使えません" + KAKUNIN)
         for must in ("退職日の翌日から14日以内", "14日目が役所の休みと重なるときは、期限と届け出方法を市区町村に確かめてください",
-                     "マイナポータルからの電子申請は、いま使えません", "2026年12月28日に確認",
+                     "マイナポータルからの電子申請は、いま使えません", "に確認",
                      "再開を待たずに、市区町村の国民年金の窓口に届け出てください",
-                     "郵送で出せるかと、送り先は、市区町村に確かめてください",
-                     'href="https://www.nenkin.go.jp/shinsei/kokunen/kanyu/kanyu.html"'):
+                     "再開したときは、日本年金機構のホームページで知らされます",
+                     "郵送で出すときの送り先と出し方は、市区町村に確かめてください",
+                     "マイナンバーを書いた届書を郵送するときは、本人確認書類の写しを添えます",
+                     "基礎年金番号が分かる書類", "マイナンバーカード",
+                     # マイナンバーカードがない人の持ち物（日本年金機構のページの3つ目の道）
+                     "どちらもない人は、マイナンバーが分かる書類（通知カードか、マイナンバーが載った住民票の写し。通知カードは、名前や住所が住民票と同じ場合だけ）と、本人確認書類（運転免許証など）の両方（日本年金機構）",
+                     # 公式の言い方に合わせる（急ぐ人は郵送か窓口で、／ダウンロードが難しいとき）
+                     "日本年金機構は、急ぐときは郵送か窓口で手続きするよう案内しています",
+                     "様式をダウンロードするのが難しいときは、年金事務所に連絡すると送ってもらえます（日本年金機構）",
+                     f'href="{self.N1225}"',
+                     'href="https://www.nenkin.go.jp/shinsei/kokunen/kanyu/kanyu.html"',
+                     "リンク先の電子申請の案内は、止まっている間は使えません",
+                     'href="#hw-junban"'):
             self.assertIn(must, body)
         # 期限が延びたとは書かない。見つからなかった、とだけ書く
         self.assertIn("期限を延ばすという発表は、日本年金機構・厚生労働省・デジタル庁のページで見つかりませんでした", body)
-        for never in ("期限は延び", "延長され", "14日を過ぎても届け出"):
+        for never in ("期限は延び", "延長され", "14日を過ぎても届け出", "電子申請が使えない間は、郵送か窓口で", "印刷が難しいとき"):
             self.assertNotIn(never, body)
+
+    def test_nenkin_switch_says_what_to_do_on_closed_days_and_after_day_14(self):
+        """役所が休みの日に読む人と、14日を過ぎてしまった人にも、次にすることがある。"""
+        summary, body = disclosure_parts(self.t, "nenkin-1go")
+        for must in ("役所が休みの日</b>は、窓口で届け出られません",
+                     "役所が開く最初の日に、窓口へ行ってください（当サイトの判断です）",
+                     # 条文には、別の定めがあるときを除く、というただし書きがある。言い切らない
+                     "原則として、その休みの翌日が期限とみなされます（地方自治法第4条の2第4項）",
+                     "自分の期限の日は、市区町村に確かめてください",
+                     "14日を過ぎてしまった人</b>も、届け出が要ります",
+                     "できるだけ早く市区町村の窓口に届け出てください（日本年金機構）"):
+            self.assertIn(must, body)
+        # この2つは、どうするかが決まる文なので、延長の発表が見つからないという文より前に置く
+        self.assertLess(body.index("役所が休みの日</b>"), body.index("14日を過ぎてしまった人</b>"))
+        self.assertLess(body.index("14日を過ぎてしまった人</b>"), body.index("期限を延ばすという発表は"))
+
+    def test_nenkin_switch_does_not_wait_for_the_rishokuhyo(self):
+        """離職票が手元にない人が、離職票を待って14日の届け出を遅らせないようにする。"""
+        summary, body = disclosure_parts(self.t, "nenkin-1go")
+        # 最初の段落に書く（離職票が要ることがある、という文のすぐあと。下の箇条まで読まない人にも届くように）
+        first_p = body[body.index("<p>"):body.index("</p>")]
+        self.assertIn("辞めた日が分かる書類が必要な場合があります（日本年金機構）。離職票がまだ手元にない人も、離職票を待たずに期限までに窓口へ行き、"
+                      "辞めた日が分かるほかの書類でよいかを聞いてください（当サイトの判断です）。", first_p)
+        # 行の途中から、遠くの行や欄へ飛ばさない（飛んだ先から戻れず、持ち物の箇条を読み落とす）。
+        # 離職票についての行き先は、持ち物の箇条の最後に1つだけ。紙で受け取る人にも当てはまる「手続きの順番」へ
+        self.assertNotIn('href="#say_yakusho_d"', body)
+        self.assertNotIn('href="#rishokuhyo-myna"', body)
+        self.assertEqual(body.count('href="#hw-junban"'), 1)
+        self.assertLess(body.index("窓口に持って行くもの"), body.index('href="#hw-junban"'))
+        self.assertIn("離職票が届かないときにすることは、<a href=\"#hw-junban\">ハローワークの「手続きの順番」</a>の1にあります。", body)
+        self.assertEqual(self.t.count('id="hw-junban"'), 1)
+        self.assertIn('<h3 id="hw-junban">手続きの順番</h3>', self.hw)
+        # 役所で言う文に、そろっていない書類の聞き方がある
+        say = self.t[self.t.index('id="say_yakusho"'):]
+        self.assertIn("今日そろっていない書類があれば、何を、いつまでに持ってくればよいか教えてください。", say[:say.index("</p>")])
+        # 状況を選んだあとに出る、年金の手続きの文と期限の行にも、電子申請が使えないことを入れる
+        self.assertRegex(self.t, r'役所で国民年金に切り替える（下の「市区町村の役所で」の文が使えます）。マイナポータルからの電子申請は、いま使えません' + KAKUNIN)
+        self.assertRegex(self.t, r'note: municipalDateNote\(d14\) \+ "マイナポータルからの電子申請は、いま使えません' + KAKUNIN)
 
     def test_no_live_offer_of_pension_e_application_anywhere_on_the_page(self):
         for never in ("電子申請</a>もできます", "電子申請でもできます", "denshibenri_kojin/denshibenri_kojin/shinsei_kojin.html",
@@ -242,59 +300,151 @@ class TestShitsugyoPortalStop(unittest.TestCase):
     def test_menjo_says_where_to_apply_without_e_application(self):
         summary, body = disclosure_parts(self.t, "menjo")
         self.assertIn("申請先：役所の国民年金の窓口か、年金事務所。郵送でも出せます。", body)
-        self.assertIn("電子申請は、いま使えません</b>（日本年金機構。2026年12月28日に確認）", body)
-        self.assertIn('href="https://www.nenkin.go.jp/shinsei/kokunen/menjoyuyo/menjo.html"', body)
-        self.assertIn("免除・納付猶予は、退職から14日を過ぎても申請できます", body)
+        self.assertRegex(body, r"電子申請は、いま使えません</b>（日本年金機構。202[67]年\d{1,2}月\d{1,2}日に確認）")
+        for must in (f'href="{self.N1225}"', 'href="https://www.nenkin.go.jp/shinsei/kokunen/menjoyuyo/menjo.html"',
+                     "リンク先の電子申請の案内は、止まっている間は使えません",
+                     "マイナンバーを書いた申請書を郵送するときは、本人確認書類の写しを添えます",
+                     "免除・納付猶予は、退職から14日を過ぎても申請できます", 'href="#rishokuhyo-myna"',
+                     "再開したときは、日本年金機構のホームページで知らされます",
+                     "様式をダウンロードするのが難しいときは、年金事務所に連絡すると送ってもらえます"):
+            self.assertIn(must, body)
         # 状況を選んだあとに出る「あなたの手続き」の文も同じ
-        self.assertIn('where: "市区町村の役所（国民年金の窓口）か年金事務所。郵送でも出せます。電子申請は、いま使えません（2026年12月28日に確認）"', self.t)
+        self.assertRegex(self.t, r'where: "市区町村の役所（国民年金の窓口）か年金事務所。郵送でも出せます。電子申請は、いま使えません' + KAKUNIN + '"')
 
     def test_rishokuhyo_branches_issued_or_not(self):
         """離職票をマイナポータルで受け取ることにしていた人：発行済みなら窓口で受け取る／未確認ならハローワークに問い合わせる。"""
-        sec = self.t[self.t.index('id="hellowork"'):self.t.index('id="seigen"')]
-        start = sec.index('<p id="rishokuhyo-myna">')
-        note = sec[start:sec.index("<ol>", start)]
-        for must in ("離職票をマイナポータルで受け取ることにしていた人へ", "いま、ハローワークは離職票をマイナポータルに送れません",
-                     "厚生労働省。2026年12月28日に確認", "離職票がもう発行されているか",
+        note = self.note
+        for must in ("離職票をマイナポータルで受け取ることにしていた人へ</h3>", "いま、ハローワークは離職票をマイナポータルに送れません",
+                     f'href="{self.MHLW_R}"', "離職票がもう発行されているか",
                      "発行されていると分かったとき：", "窓口で離職票を受け取れます", "基本手当の手続きもできます",
-                     "まだ発行されていない、分からない、会社と連絡が取れないとき：", "住所地のハローワークに問い合わせてください",
-                     "12月29日〜1月3日", "16時より前に着くように"):
+                     "まだ発行されていない、分からない、会社と連絡が取れないとき：",
+                     "厚生労働省のお知らせには、この場合のことは書かれていません",
+                     "いま住んでいる所を受け持つハローワークに問い合わせてください",
+                     "本人確認の書類と、退職したことが分かる書類（退職証明書など）",
+                     "12月29日〜1月3日", "来所の受付が16時までです（厚生労働省）",
+                     # 時間は、出典の言い方のまま（最初の手続きは16時までを勧める）。電話で確かめるのは当サイトの判断
+                     "雇用保険の最初の手続きは、平日の8時30分〜16時に来るよう勧められています",
+                     "16時より前に着くように行き、過ぎそうなときは、行く前に電話で確かめてください（当サイトの判断です）",
+                     "マイナポータルの停止についての厚生労働省のお知らせには、この場合のことは書かれていません",
+                     # 欄の中から、ハローワークを探せる
+                     'href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/hellowork.html"',
+                     'href="#say_kaisha_d"', 'href="#say_hw_d"',
+                     "紙の離職票を会社から受け取る人には、この案内は当てはまりません"):
             self.assertIn(must, note)
-        # 分かれ道は畳まない。手続きの順番（1〜5）の前に置く
+        self.assertRegex(note, r"厚生労働省のお知らせ</a>。202[67]年\d{1,2}月\d{1,2}日に確認）")
+        # 待たずに進める理由は、公式の文と、当サイトの判断を分けて書く
+        self.assertIn("求職の申込みをしてから始まります（厚生労働省）", note)
+        self.assertIn("そのぶん始まりが遅くなります（当サイトの判断です）", note)
+        # 紙で受け取る人への1行は、見出しのすぐ下（最初の段落）に置き、持ち物へ進めるようにする
+        first_p = note[note.index("<p>"):note.index("</p>")]
+        self.assertIn("紙の離職票を会社から受け取る人には、この案内は当てはまりません", first_p)
+        self.assertIn('href="#hw-mochimono"', first_p)
+        # 発行されているか分からない人の行は、することを先に書き、言う文へのリンクを付ける
+        li3 = note[note.index("<li><b>まだ発行されていない、分からない、会社と連絡が取れないとき：</b>"):]
+        li3 = li3[:li3.index("</li>")]
+        self.assertLess(li3.index("ハローワークに問い合わせてください"), li3.index("この場合のことは書かれていません"))
+        self.assertIn('href="#say_hw_d"', li3)
+        # 分かれ道は畳まない。紙で受け取る人の邪魔をしないよう、手続きの順番（1〜5）の後ろ、持ち物の前に置く
         self.assertNotIn("<details", note)
         self.assertNotIn("data-disclosure", note)
         self.assertEqual(self.t.count('id="rishokuhyo-myna"'), 1)
-        # 離職票が届かないときの、前からの案内も残す
-        self.assertIn("届かないとき、会社と連絡が取れないときは、会社に聞くだけで待たずに、住んでいる地域のハローワークに問い合わせてください", sec)
-        # 言う文と、状況を選んだあとの文にも入れる
+        self.assertLess(self.hw.index("<ol>"), self.hw.index('<h3 id="rishokuhyo-myna">'))
+        # 手続きの順番の1に、分かれ道への案内を置く。離職票が届かないときの、前からの案内も残す
+        step1 = self.hw[self.hw.index("<ol>"):self.hw.index("</li>", self.hw.index("<ol>"))]
+        self.assertIn("届かないとき、会社と連絡が取れないときは、会社に聞くだけで待たずに、住んでいる地域のハローワークに問い合わせてください", step1)
+        self.assertRegex(step1, "マイナポータルで受け取ることにしていた人</b>は、いま届きません" + KAKUNIN)
+        self.assertIn('href="#rishokuhyo-myna"', step1)
+        # 手続きの順番の2から、欄を飛ばして持ち物へ行ける
+        step2 = self.hw[self.hw.index("<li>住所地のハローワークで"):]
+        self.assertIn('<a href="#hw-mochimono">', step2[:step2.index("</li>")])
+        self.assertEqual(self.t.count('id="hw-mochimono"'), 1)
+
+    def test_rishokuhyo_note_is_reachable_and_scripts_match(self):
+        """答える前の一覧、書類がそろわないとき、状況を選んだあとの札から、この欄へ行ける。言う文も、発行済み／未確認で分ける。"""
+        self.assertGreaterEqual(self.t.count('href="#rishokuhyo-myna"'), 5)
+        today = self.t[self.t.index('id="todayOut"'):self.t.index('id="datesOut"')]
+        self.assertRegex(today, "離職票をマイナポータルで受け取ることにしていた人は、いま届きません" + KAKUNIN)
+        self.assertIn('href="#rishokuhyo-myna"', today)
+        self.assertIn('["#rishokuhyo-myna", "離職票をマイナポータルで受け取ることにしていた人へ"]', self.t)
         self.assertIn("離職票はマイナポータルで受け取ることにしていましたが、いま届きません。会社には、発行済みと確かめました。窓口で受け取りたいです。", self.t)
-        self.assertIn("マイナポータルで受け取ることにしていた人は、いま届きません（2026年12月28日に確認）。会社に発行済みか確かめ、発行済みなら住所地のハローワークの窓口で受け取れます", self.t)
+        self.assertIn("発行されているかを、会社に確かめられていません。どうすればよいか教えてください。", self.t)
+        self.assertIn("離職票は、もう発行されていますか。ハローワークから「離職証明書（事業主控）」を受け取っていますか。", self.t)
+        # 言う文の行は欄から遠い（画面7〜10枚ぶん下）。行の中から欄へ戻れるようにする。文の中のリンクにする
+        for did in ("say_hw_d", "say_kaisha_d"):
+            summary, body = disclosure_parts(self.t, did)
+            self.assertIn('マイナポータルで受け取ることにしていた人の手順は、<a href="#rishokuhyo-myna">離職票をマイナポータルで受け取ることにしていた人へ</a>にあります。', body, did)
+        self.assertRegex(self.t, "マイナポータルで受け取ることにしていた人は、いま届きません" + KAKUNIN
+                         + "。会社に発行済みか確かめ、発行済みなら、いま住んでいる所を受け持つハローワークの窓口で受け取れます")
+
+    def test_nini_keizoku_e_application_has_a_fallback(self):
+        """任意継続の電子申請：マイナポータルから資格の情報を取り込むので、期限が近い人に切り替えの余地を残す。止まっているとは書かない。"""
+        sec = self.t[self.t.index('id="opt-nini"'):]
+        dd = row(sec[:sec.index("</section>")], "電子申請で出すとき")
+        for must in ("17時15分以降に送信を完了すると翌営業日受付です", "保険の資格の情報をマイナポータルから取り込みます（協会けんぽ）",
+                     "協会けんぽのページに書かれていません", "（当サイトの判断です）",
+                     "2026年12月29日の午前0時から2027年1月4日の午前8時30分まで（予定）",
+                     # 期限の日に送れないとき（郵送は必着なので、その日に出しても届かない）
+                     "郵送に切り替えても期限までに届く日のうちに試すか、先に",
+                     "期限の日に送るときは、朝のうちに試し、送れないと分かったら、すぐ担当支部に電話して、その日のうちに窓口へ持って行けるかを聞いてください"
+                     "（当サイトの判断です。必着なので、その日に出した郵便は間に合いません）",
+                     'href="https://www.kyoukaikenpo.or.jp/about/about_kenpo/location/branches/"',
+                     "支部の電話と窓口の受付は、平日の8時30分〜17時15分です（協会けんぽ）"):
+            self.assertIn(must, dd)
+        # 支部の窓口に任意継続の申出書を出せるとは、協会けんぽのページに書かれていない。出せると言い切らず、聞くように書く
+        self.assertNotIn("窓口に切り替え", dd)
+        self.assertNotIn("窓口に出せます", dd)
+        self.assertRegex(dd, "書かれていません" + KAKUNIN)
+        for never in ("協会けんぽの電子申請は、いま使えません", "協会けんぽの電子申請は停止"):
+            self.assertNotIn(never, self.t)
 
     def test_dates_are_absolute_not_relative(self):
         summary, body = disclosure_parts(self.t, "nenkin-1go")
-        sec = self.t[self.t.index('<p id="rishokuhyo-myna">'):]
-        note = sec[:sec.index("<ol>")]
-        for part in (body, note):
+        for part in (body, self.note):
             text = re.sub(r"<[^>]+>", "", part)
-            for word in ("今日", "明日", "本日", "あさって"):
+            for word in ("今日", "明日", "本日", "あさって", "来年", "今年"):
                 self.assertNotIn(word, text)
+
+    def test_now_statements_carry_the_check_date(self):
+        """「いま使えません」「いま届きません」と書いた文には、確かめた日を付ける（窓口で言う文の中は除く）。"""
+        text = re.sub(r"<[^>]+>", "", self.t)
+        for m in re.finditer(r"いま(?:使えません|届きません|、ハローワークは離職票をマイナポータルに送れません)", text):
+            tail = text[m.end():m.end() + 160]
+            if tail.startswith("。会社には") or tail.startswith("。発行されているかを") or tail.startswith("。離職票は、もう"):
+                continue  # 窓口や会社で読み上げる文
+            self.assertRegex(tail, KAKUNIN, text[max(0, m.start() - 40):m.end() + 60])
 
     def test_sources_checked_and_watched(self):
         import make_shitsugyo
         for key, host in (("portalStop", "https://www.nenkin.go.jp/"), ("portalFaq", "https://www.nenkin.go.jp/"),
                           ("nenkinYoshiki", "https://www.nenkin.go.jp/"), ("menjoYoshiki", "https://www.nenkin.go.jp/"),
+                          ("nenkinMitodoke", "https://www.nenkin.go.jp/"), ("nenkinKyugyobi", "https://www.nenkin.go.jp/"),
+                          ("nenkinKirikae", "https://www.nenkin.go.jp/"), ("nenkinMenjo", "https://www.nenkin.go.jp/"),
                           ("mhlwPortalStop", "https://www.mhlw.go.jp/"), ("mhlwRishokuhyo", "https://www.mhlw.go.jp/"),
-                          ("hwKaichou", "https://www.mhlw.go.jp/"), ("kyujitsuHou", "https://laws.e-gov.go.jp/")):
+                          ("kihonQA", "https://www.mhlw.go.jp/"), ("hwList", "https://www.mhlw.go.jp/"),
+                          ("digitalPress", "https://www.digital.go.jp/"),
+                          ("kenpoDenshiTejun", "https://www.kyoukaikenpo.or.jp/"), ("kenpoDenshiFaq", "https://www.kyoukaikenpo.or.jp/"),
+                          ("niniBranches", "https://www.kyoukaikenpo.or.jp/"),
+                          ("kyujitsuHou", "https://laws.e-gov.go.jp/"), ("localHoliday", "https://laws.e-gov.go.jp/")):
             name, url, checked = make_shitsugyo.SRC[key]
             self.assertTrue(url.startswith(host), key)
-            self.assertEqual(checked, "2026-12-28", key)
+            self.assertGreaterEqual(checked, "2026-12-28", key)  # あとで確かめ直した日に変えてよい
             self.assertIn(url.replace("&", "&amp;"), self.t, key)
+            self.assertNotIn("来年", name, key)
+        # 厚生労働省のQ&Aは、出典の一覧に1回だけ出す（開庁時間の出典を別の名前で足して、同じ URL が2回並んでいた）
+        urls = [u for _, u, _ in make_shitsugyo.SRC.values()]
+        self.assertEqual(urls.count(make_shitsugyo.SRC["kihonQA"][1]), 1)
+        # 出典の名前は、公式のページの題名に合わせる
+        self.assertIn("マイナポータルの障害・メンテナンスに伴う「ねんきんネット」等の一部機能制限のお知らせ", make_shitsugyo.SRC["portalStop"][0])
+        self.assertIn("【個人の方向け】マイナポータルのメンテナンスに伴う年金の手続きについて", make_shitsugyo.SRC["portalFaq"][0])
         watch = json.loads((ROOT / "config" / "watch.json").read_text(encoding="utf-8"))
-        urls = {p["url"] for p in watch["pages"]}
+        watched = {p["url"] for p in watch["pages"]}
         for key in ("portalStop", "portalFaq", "mhlwRishokuhyo"):
-            self.assertIn(make_shitsugyo.SRC[key][1], urls, key)
+            self.assertIn(make_shitsugyo.SRC[key][1], watched, key)
 
     def test_revised_date_is_shown(self):
-        self.assertIn("2026年11月18日作成、2026年12月28日更新", self.t)
+        import make_shitsugyo
+        self.assertIn(f"{make_shitsugyo.UPDATED}作成、{make_shitsugyo.REVISED}更新", self.t)
+        self.assertGreaterEqual(make_shitsugyo.REVISED.replace("年", "-").replace("月", "-").replace("日", ""), "2026-12-28")
 
 
 if __name__ == "__main__":
