@@ -70,7 +70,7 @@ SRC = {
     "shobyo": ("全国健康保険協会（協会けんぽ）：病気やケガで会社を休んだとき（傷病手当金。資格喪失後の継続給付）",
                "https://www.kyoukaikenpo.or.jp/benefit/injury_and_sickness_allowance/", "2026-11-21"),
     "saitama": ("さいたま市：国民健康保険税の軽減（非自発的失業者）（2023年4月1日更新。対象・期間・持ち物の例）",
-                "https://www.city.saitama.lg.jp/001/153/002/004/p010048.html", "2026-11-17"),
+                "https://www.city.saitama.lg.jp/001/153/002/004/p010048.html", "2026-12-28"),
     "yokohama": ("横浜市：会社を退職して国民健康保険に加入したいのですが（2025年1月15日更新。14日以内の届出・持ち物の例）",
                  "https://www.city.yokohama.lg.jp/faq/kukyoku/kenko/hoken-nenkin/20211014092646834.html", "2026-11-17"),
     "hwKoureisha": ("ハローワークインターネットサービス：基本手当について（高年齢求職者給付金。65歳以上の高年齢被保険者）",
