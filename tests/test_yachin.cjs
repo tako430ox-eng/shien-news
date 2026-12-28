@@ -558,16 +558,28 @@ test('「全部消す」は、先に世代を変えてから、保存の本体�
 // 文は、開く行の中の段落（#exitRireki）の頭と同じ（文の正本は scripts/quick_exit.py の history_after_exit。
 // 文字がそろっていることは tests/test_history_after_exit_20261228.py が見る。ここは、選んだときに出ることを見る）。
 test('暴力を選んだときの案内に、履歴の説明の段落が出る。選んでいないときは出ない',()=>{
-  const rireki=html.match(/<p class="small" id="exitRireki">([^<]*)<\/p>/)[1];
-  const text=rireki.slice(0,rireki.indexOf('履歴の消し方は、'));
-  assert.match(text,/^履歴を消すときは、このサイトの行と、天気予報のページの行を、全部消してください。/);
+  // #exitRireki は、正本の4つの文のあとに、TAIL で始まる文が続く
+  const TAIL='履歴の消し方は、ブラウザによって違います。';
+  const m=html.match(/<p class="small" id="exitRireki">([^<]*)<\/p>/);
+  assert.ok(m,'#exitRireki の段落が見つからない。段落の形を変えたら、このテストの読み方と tests/test_history_after_exit_20261228.py も直す');
+  const k=m[1].indexOf(TAIL);
+  assert.ok(k>0,'#exitRireki に、続きの文の頭（'+TAIL+'）が見つからない。続きの文を直したら、このテストの TAIL も直す');
+  const text=m[1].slice(0,k);
+  assert.match(text,/^履歴を消すときは、履歴の一覧から、このサイトの行と、天気予報のページの行を、残さず消してください。/,
+    '正本の文を直したら、このテストの頭の文も直す（scripts/quick_exit.py の history_after_exit）');
   const para='<span class="small">このページを開いたことは、ブラウザの閲覧履歴に残ります。'+text+'</span>';
   const shown=safety=>{const {a,el}=appAt();a.setState({safety});a.renderUrgent();return el('urgentOut').innerHTML;};
-  for(const safety of [{dv:true},{dv:true,night:true},{dv:true,life:true}]){
+  // 暴力を選んだときは、ほかに何を選んでいても出る（今夜の寝る場所、食べ物、命の危険の、8通り）
+  for(const night of [false,true]) for(const food of [false,true]) for(const life of [false,true]){
+    const safety={dv:true,night,food,life};
     const s=shown(safety);
     const i=s.indexOf('「この端末に保存」は押さないでください。</span>'), j=s.indexOf(para);
     assert.ok(i>0&&j>i, JSON.stringify(safety)+'：履歴の説明の段落が、保存を押さない、という段落のあとに出ていない');
-    assert.equal(s.split(text).length-1,1);
+    assert.equal(s.split(text).length-1,1, JSON.stringify(safety)+'：履歴の説明が、ちょうど1回出る');
   }
-  for(const safety of [{night:true},{food:true},{life:true}]) assert.doesNotMatch(shown(safety),/天気予報のページの行/);
+  // 暴力を選んでいないときは、出ない（7通り）
+  for(const night of [false,true]) for(const food of [false,true]) for(const life of [false,true]){
+    if(!night&&!food&&!life) continue;
+    assert.doesNotMatch(shown({night,food,life}),/天気予報のページの行/, JSON.stringify({night,food,life})+'：暴力を選んでいないのに、履歴の説明が出ている');
+  }
 });
