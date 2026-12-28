@@ -1078,3 +1078,29 @@ test('乱数が壊れた模型 仕事：「保存した内容を消す」のあ�
   assertTwoEpochs([first, await rawOf(C, SH_EPOCH)], '仕事');
   await ctx.close();
 });
+
+// ---- 1件だけ消したときの目印（2026-12-28。運営者のページの「1件だけ消したときの印」の説明と、動きをそろえる）----
+// 文字の照合（tests/test_marker_wording_20261228.py）では、目印を書く条件だけを変える書き換えを拾えないので、動きで見る
+test('1件削除の目印：保存がオフなら書かない。保存がオンなら残り、世代を作る3つの操作で消える', async () => {
+  const SG_TOMB = 'recovery-step-deleted-v1';
+  // 保存オフ：1件記録して、1件消す → 何も残らない
+  { const [ctx, A] = await twoTabs();
+    await start(A); await addReflection(A, 'tired'); await deleteReflection(A, '疲れている');
+    assert.deepEqual(await keysOf(A), [], '保存がオフのときは、1件消しても何も書かない');
+    await ctx.close(); }
+  // 保存オン：1件消すと目印が残り、3つの操作のどれでも消えて、世代だけが残る
+  const ops = [
+    ['記録を消して閉じる', async p => { await p.click('#quick-exit'); await p.waitForURL(/tenki\.jp/); await p.goto(SG()); }],
+    ['保存オフ', async p => { await toSettings(p); await p.uncheck('#save-toggle'); }],
+    ['すべて削除', async p => { await toSettings(p); await p.click('#delete-all'); await p.click('#confirm-delete'); }],
+  ];
+  for (const [name, op] of ops) {
+    const [ctx, A] = await twoTabs();
+    await start(A); await toSettings(A); await A.check('#save-toggle'); await addReflection(A, 'tired'); await addReflection(A, 'calm');
+    await deleteReflection(A, '疲れている');
+    assert.deepEqual(await keysOf(A), [SG_TOMB, SG_KEY], '保存がオンの間に1件消すと、目印が残る');
+    await op(A);
+    assert.deepEqual(await keysOf(A), [SG_EPOCH], name + '：目印は消えて、世代だけが残る');
+    await ctx.close();
+  }
+});
