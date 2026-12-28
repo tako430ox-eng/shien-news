@@ -629,18 +629,23 @@ test('食料支援：スマホ幅で公式一覧へのリンクと検索語が�
 // 容量の模型：保存場所の全部のキーと値の文字数の合計が上限を超える書き込みは、QuotaExceededError で失敗する（特定のキーだけ失敗させるのではない）。
 // 上限は「いまの使用量＋少し」にする。消す前の世代キーの書き込みは入らず、本体を消して空いたあとなら入る。
 // all=true のときは、どの書き込みも失敗する（容量が別の道具でいっぱい、書き込みが拒まれる環境など）。
-async function nearlyFull(p, {all = false, slack = 8} = {}) {
-  await p.evaluate(({all, slack}) => {
-    const set = Storage.prototype.setItem;
+// spy=true のときは、localStorage への書き込み（入ったか、入らなかったか）と消す操作を、順に控える。控えは sessionStorage の test-ops に置く
+// （ページは sessionStorage を使わない。同じタブなら、「すぐ閉じる」でよそへ移って戻ったあとも読める）。
+async function nearlyFull(p, {all = false, slack = 8, spy = false} = {}) {
+  await p.evaluate(({all, slack, spy}) => {
+    const set = Storage.prototype.setItem, remove = Storage.prototype.removeItem;
     const used = s => { let n = 0; for (let i = 0; i < s.length; i++) { const k = s.key(i); n += k.length + (Storage.prototype.getItem.call(s, k) || '').length; } return n; };
     const limit = used(localStorage) + slack;
+    const note = (store, line) => { if (spy && store === localStorage) set.call(sessionStorage, 'test-ops', (sessionStorage.getItem('test-ops') || '') + line + '\n'); };
     Storage.prototype.setItem = function (k, v) {
       const before = Storage.prototype.getItem.call(this, k);
       const after = used(this) - (before === null ? 0 : k.length + before.length) + k.length + String(v).length;
-      if (all || after > limit) throw new DOMException('quota', 'QuotaExceededError');
+      if (all || after > limit) { note(this, `set ${k} fail`); throw new DOMException('quota', 'QuotaExceededError'); }
+      note(this, `set ${k} ok`);
       return set.call(this, k, v);
     };
-  }, {all, slack});
+    if (spy) Storage.prototype.removeItem = function (k) { note(this, `remove ${k}`); return remove.call(this, k); };
+  }, {all, slack, spy});
 }
 
 test('中3 仕事：保存場所がほぼいっぱいでも、消すと世代が変わり、B が古い内容を書き戻しても開けない', async () => {
@@ -935,11 +940,16 @@ test('中3 お酒・ギャンブル：保存場所がほぼいっぱいでも、
 // 2026-12-28 の3回目の点検で分かったテストの穴：保存場所がほぼいっぱいのときは、1回目の世代の書き込みが入らず、保存の本体を消して空いたあとに
 // もう一度書く（if (!ep) newEpoch()）。この道で書いた値の中身を見るテストがなく、ここだけに押した時刻を入れる変更を、どのテストも拾わなかった。
 // 乱数の部品（crypto）が決まった8バイトを返すようにして、残った値が、その8バイトだけで決まる値と同じことを見る（時計は本物のまま。時刻が混ざれば、値が合わない）。
-// 世代のキーがまだない端末なので、1回目の書き込みは必ず入らない（空きは8文字。キーの名前と値で38文字以上）。タブは1つずつ開く
+// あわせて、次の3つも見る（そのあとの確かめで分かった、すり抜ける形をふさぐ）。
+// ・書いた順番：世代を書こうとして入らない → 保存の本体を消す → 世代を書き直して入る（この道を本当に通っていること。先に世代を変える順番を、5つの消し方で見ることにもなる）
+// ・残るキーが世代のキーだけ（この道だけで、別のキーに時刻を書く変更）
+// ・世代のキーがない端末と、短い値がある端末の両方（キーがあるときだけ時刻を入れる変更。短い値は新しい形でないので、足さない。だから期待する値は同じ）
+// どちらの端末でも、1回目の書き込みは必ず入らない（空きは8文字。キーがなければ、キーの名前と値で38文字以上。短い値「abc」を16文字に替えるには13文字）。タブは1つずつ開く
 const FIXED_BYTES = [1, 2, 3, 4, 5, 6, 7, 8];
 const FIXED_CRYPTO = () => { Crypto.prototype.getRandomValues = function (a) { for (let i = 0; i < a.length; i++) a[i] = (i % 8) + 1; return a; }; };
-test('世代の値：保存場所がほぼいっぱいで、空いたあとに書き直した値も、乱数だけで決まる（5つの消し方）', async () => {
+test('世代の値：保存場所がほぼいっぱいで、空いたあとに書き直した値も、乱数だけで決まり、ほかのキーは残らない（5つの消し方）', async () => {
   const want = expectedEpoch(null, FIXED_BYTES), bad = [];
+  assert.equal(expectedEpoch('abc', FIXED_BYTES), want);
   const quick = sel => async p => { await p.click(sel); await p.waitForURL(/tenki\.jp/); };
   const saveY = async p => { await p.goto(Y()); await p.fill('#city', '架空市'); await p.click('#saveBtn'); };
   const saveSG = async p => { await start(p); await toSettings(p); await p.check('#save-toggle'); await addReflection(p, 'tired'); };
@@ -950,22 +960,28 @@ test('世代の値：保存場所がほぼいっぱいで、空いたあとに�
     ['お酒・ギャンブル「すべて削除」', SG, SG_EPOCH, SG_KEY, saveSG, async p => { await toSettings(p); await p.click('#delete-all'); await p.click('#confirm-delete'); }],
     ['お酒・ギャンブル「記録を消して閉じる」', SG, SG_EPOCH, SG_KEY, saveSG, quick('#quick-exit')],
     ['仕事「保存した内容を消す」', SH, SH_EPOCH, SH_KEY, saveSH, async p => { await p.click('#saveDelete'); }],
-  ]) {
+  ]) for (const seed of [null, 'abc']) {
+    const label = `${name}・${seed === null ? '世代のキーがない端末' : '世代が短い値の端末'}`;
     const [ctx, A, B] = await twoTabs();
     await B.close();
     await ctx.addInitScript(FIXED_CRYPTO);
+    if (seed !== null) { await A.goto(url()); await A.evaluate(([k, v]) => localStorage.setItem(k, v), [epochKey, seed]); }
     await save(A);
-    assert.ok(await rawOf(A, bodyKey), `${name}：保存がある`);
-    assert.equal(await rawOf(A, epochKey), null, `${name}：世代のキーは、まだない`);
-    await nearlyFull(A);
+    assert.ok(await rawOf(A, bodyKey), `${label}：保存がある`);
+    assert.equal(await rawOf(A, epochKey), seed, `${label}：消す前の世代`);
+    await nearlyFull(A, {spy: true});
     await press(A);
     await A.goto(url());
-    assert.equal(await rawOf(A, bodyKey), null, `${name}：保存の本体は消えている`);
-    const got = await rawOf(A, epochKey);
-    if (got !== want) bad.push(`${name}：${got}`);
+    assert.equal(await rawOf(A, bodyKey), null, `${label}：保存の本体は消えている`);
+    const ops = ((await A.evaluate(() => sessionStorage.getItem('test-ops'))) || '').split('\n').filter(o => o.startsWith(`set ${epochKey} `) || o === `remove ${bodyKey}`);
+    const order = ops.slice(0, 3).join(' → ');
+    if (order !== `set ${epochKey} fail → remove ${bodyKey} → set ${epochKey} ok`) bad.push(`${label}：書いた順番が違う（${ops.join(' → ')}）`);
+    const keys = await keysOf(A), got = await rawOf(A, epochKey);
+    if (keys.join() !== epochKey) bad.push(`${label}：世代のキーのほかに残っている（${keys.join()}）`);
+    if (got !== want) bad.push(`${label}：値が ${got}`);
     await ctx.close();
   }
-  assert.deepEqual(bad, [], `空いたあとに書き直した値が、乱数の8バイトだけで決まる値（${want}）と違う`);
+  assert.deepEqual(bad, [], `空いたあとに書き直した値は、乱数の8バイトだけで決まる値（${want}）のはず`);
 });
 
 // ---- 乱数が壊れた環境の模型（2026-12-28 の点検） ----

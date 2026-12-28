@@ -491,10 +491,10 @@ test('いまの世代を読めなくても（読むと例外を出す保存場�
   assert.notEqual(m.get(EPOCH), before, '世代が変わっていない');
 });
 
-test('crypto がなく、Math.random が数でない値や範囲の外の値（NaN・-0.5・Infinity）を返しても、値は16進の16文字のままで、消すたびに進む', () => {
+test('crypto がなく、Math.random が数でない値や範囲の外の値（NaN・-0.5・Infinity など）を返しても、値は16進の16文字のままで、消すたびに進む', () => {
   // 3回目の点検（2026-12-28）で分かった穴：乱数の1バイトを 0〜255 に収める所（& 255）を外しても、落ちるテストがなかった。
   // 外すと、値が読めない形（世代なしと読まれる）や、14文字の同じ値のままになり、消す前の相談メモを知っていた画面の書き戻しが使われる
-  for (const [label, v, first] of [['NaN', NaN, '0000000100000001'], ['-0.5', -0.5, '8080808180808081'], ['Infinity', Infinity, '0000000100000001']]) {
+  for (const [label, v, first] of [['NaN', NaN, '0000000100000001'], ['-0.5', -0.5, '8080808180808081'], ['Infinity', Infinity, '0000000100000001'], ['-Infinity', -Infinity, '0000000100000001'], ['-2', -2, '0000000100000001'], ['1e300', 1e300, '0000000100000001']]) {
     const store = makeStore(), p = page('', null, store, {globals: {Math: stuckMath(v)}}), vals = [];
     for (let i = 0; i < 8; i++) { p.click('saveDelete'); vals.push(store.getItem(EPOCH)); }
     assert.equal(vals[0], first, 'Math.random が ' + label);
