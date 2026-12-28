@@ -20,7 +20,7 @@ from pathlib import Path
 
 from make_shitsugyo import LOGO, say
 from make_seikatsuhi import SCRIPT as _SCRIPT, a, e, nexts, today
-from quick_exit import EXIT_SCRIPT, EXIT_SKIP, EXIT_URL
+from quick_exit import EXIT_SCRIPT, EXIT_SKIP, EXIT_URL, HISTORY_AFTER_EXIT
 from slim import fold_foot, fold_rows  # noqa: E402
 from urgent_fold import fold_urgent
 
@@ -94,6 +94,7 @@ SAFETY = f"""<div class="notice" id="kinkyu">
 <p class="notice-h">家族に見られるかもしれないスマホで読んでいるとき</p>
 <p id="konseki">画面の下の「すぐ閉じる」を押すと、天気予報のページに移ります。このページを開いた記録（閲覧履歴）と、このサイトで保存した内容は消えません。「戻る」を押すと、前に見たページが開くことがあります。</p>
 <p>このページを開いたことはブラウザの閲覧履歴に、電話をかけたことは発信履歴に残ります。「この文をコピー」でコピーした文も、次に別のものをコピーするまで端末に残ることがあります。心配なときは、履歴を残さない機能（プライベートブラウズなど）を使うか、使ったあとで履歴を消してください（当サイトの判断です）。</p>
+<p>{HISTORY_AFTER_EXIT}</p>
 </div>"""
 
 CHOICES = [

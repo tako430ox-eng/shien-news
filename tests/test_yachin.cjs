@@ -553,3 +553,21 @@ test('「全部消す」は、先に世代を変えてから、保存の本体�
   assert.deepEqual(ops.slice(0,2),['set '+Y_EPOCH,'remove '+Y_KEY]);
   assert.equal(m.has(Y_KEY),false);
 });
+
+// 2026-12-28：暴力を選んだときの案内に、「すぐ閉じる」のあとの履歴の説明が、画面に出ること。
+// 文は、開く行の中の段落（#exitRireki）の頭と同じ（文の正本は scripts/quick_exit.py の history_after_exit。
+// 文字がそろっていることは tests/test_history_after_exit_20261228.py が見る。ここは、選んだときに出ることを見る）。
+test('暴力を選んだときの案内に、履歴の説明の段落が出る。選んでいないときは出ない',()=>{
+  const rireki=html.match(/<p class="small" id="exitRireki">([^<]*)<\/p>/)[1];
+  const text=rireki.slice(0,rireki.indexOf('履歴の消し方は、'));
+  assert.match(text,/^履歴を消すときは、このサイトの行と、天気予報のページの行を、全部消してください。/);
+  const para='<span class="small">このページを開いたことは、ブラウザの閲覧履歴に残ります。'+text+'</span>';
+  const shown=safety=>{const {a,el}=appAt();a.setState({safety});a.renderUrgent();return el('urgentOut').innerHTML;};
+  for(const safety of [{dv:true},{dv:true,night:true},{dv:true,life:true}]){
+    const s=shown(safety);
+    const i=s.indexOf('「この端末に保存」は押さないでください。</span>'), j=s.indexOf(para);
+    assert.ok(i>0&&j>i, JSON.stringify(safety)+'：履歴の説明の段落が、保存を押さない、という段落のあとに出ていない');
+    assert.equal(s.split(text).length-1,1);
+  }
+  for(const safety of [{night:true},{food:true},{life:true}]) assert.doesNotMatch(shown(safety),/天気予報のページの行/);
+});
