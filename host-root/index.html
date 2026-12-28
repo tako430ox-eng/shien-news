@@ -112,6 +112,7 @@ a:focus-visible, summary:focus-visible { outline: 3px solid var(--c-link); outli
 .row-ico svg, .row-arrow { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .row-arrow { width: 16px; height: 16px; flex: none; color: var(--c-primary); }
 .row-title { flex: 1; min-width: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.5; word-break: auto-phrase; overflow-wrap: anywhere; }
+.row-sub { display: block; font-size: var(--fs-small); font-weight: 400; color: var(--c-ink-soft); }
 @media (max-width: 22.5rem) { .row-ico { display: none; } }
 @media (min-width: 40.0625rem) {
   .rows { display: grid; grid-template-columns: 1fr 1fr; }
@@ -279,10 +280,11 @@ footer p { margin-top: 12px; }
   <div class="group">
    <h3 class="group-h" id="korekara" data-opens="korekara-list">仕事・これからの暮らし</h3>
    <details class="fold" id="korekara-list">
-   <summary><span class="fold-key">仕事を探す・学び直す、暮らしを立て直す</span><span class="fold-act"><span class="when-closed">開く</span><span class="when-open">閉じる</span></span></summary>
+   <summary><span class="fold-key">仕事を探す・学び直す、暮らしを立て直す、仕事ごとの準備を比べる</span><span class="fold-act"><span class="when-closed">開く</span><span class="when-open">閉じる</span></span></summary>
    <ul class="rows">
     <li><a class="row" href="/shien-news/shigoto/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h5v-5h5v-5h5V5h3"/><path d="M3 20h18"/></svg></span><span class="row-title">仕事を探す・学び直す</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
     <li><a class="row" href="/shien-news/tatenaoshi/"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7zM12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/><path d="M5 21h14"/></svg></span><span class="row-title">暮らしを立て直す</span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+    <li><a class="row" href="/shien-news/shigoto/#kuraberu"><span class="row-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18M9 21h6"/><path d="M12 5h6l2 2-2 2h-6zM12 11H6l-2 2 2 2h6z"/></svg></span><span class="row-title">仕事ごとの準備を比べる<span class="row-sub"><span class="nw">別のサイト</span><span class="nw">「ミチサキ」の案内</span></span></span><svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
    </ul>
    </details>
   </div>

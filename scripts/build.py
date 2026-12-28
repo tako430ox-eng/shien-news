@@ -19,7 +19,7 @@ from pathlib import Path
 from urllib.parse import quote, urljoin, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import JST, ROOT, load_json, notice_url, now_jst, save_json  # noqa: E402
+from lib import JST, ROOT, load_json, notice_url, now_jst, save_json, sister_url_ok  # noqa: E402
 from quick_exit import EXIT_DOCK, EXIT_SKIP, EXIT_TAG, FOOT_NOTE, REFERRER_META, with_exit  # noqa: E402
 
 WD = "月火水木金土日"
@@ -734,8 +734,62 @@ class Site:
         "umbrella": '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 3v1M12 12v7a2 2 0 0 1-4 0"/>',
         # 2026-12-06 若い人が困ったとき：リュック（学校や仕事へ出かける持ち物）。人の絵の入口と見分けられる形
         "bag": '<rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M5 13h14M10 13v3h4v-3"/>',
+        # 2026-12-28 仕事ごとの準備を比べる（別のサイト「ミチサキ」の案内）：左右を指す道しるべ（分かれ道で比べる）。仕事の段（steps）と見分けられる形
+        "signpost": '<path d="M12 3v18M9 21h6"/><path d="M12 5h6l2 2-2 2h-6zM12 11H6l-2 2 2 2h6z"/>',
     }
     ROUTE_ARROW = '<svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>'
+    def sister_sites(self) -> list[dict]:
+        """運営者が作っている別のサイト（config/site.json の sister_sites）を、書き方を確かめてから返す。
+
+        書き方が違えば、どこが違うかを言って止める（行が黙って出なくなるのを防ぐ）。docs/michisaki.md
+        """
+        sites = self.cfg.get("sister_sites", [])
+        if not isinstance(sites, list) or not all(isinstance(st, dict) for st in sites):
+            raise ValueError("config/site.json の sister_sites は、{ } の項目を [ ] で囲んだ一覧で書いてください（ないときは []）")
+        groups = [key for _, key, _ in self.ROUTE_GROUPS]
+        pages = {t.get("url") for t in self.cfg.get("tools", [])}
+        seen = set()
+        for st in sites:
+            where = f'config/site.json の sister_sites（{st.get("name") or "名前なし"}）'
+            for k in ("name", "url", "intro", "route_title", "route_desc", "route_icon", "group"):
+                if not isinstance(st.get(k), str) or not st[k].strip():
+                    raise ValueError(f"{where}：{k} を書いてください")
+            if st["name"] in seen:
+                raise ValueError(f"{where}：同じ name が2つあります")
+            seen.add(st["name"])
+            if not sister_url_ok(st["url"]):
+                raise ValueError(f"{where}：url は https:// で始まる、空白のないアドレスを書いてください")
+            page, _, anchor = st["intro"].partition("#")
+            if page not in pages or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", anchor):
+                raise ValueError(f"{where}：intro は、tools にあるページのアドレスに # と節の id を付けて書いてください")
+            if st["group"] not in groups:
+                raise ValueError(f'{where}：group は {"・".join(groups)} のどれかを書いてください')
+            if st["route_icon"] not in self.ROUTE_ICONS:
+                raise ValueError(f"{where}：route_icon は build.py の ROUTE_ICONS にある名前を書いてください")
+            if len(st["route_title"]) > 13 or len(st["route_desc"]) > 14:
+                raise ValueError(f"{where}：route_title は13字まで、route_desc は14字までにしてください（1行に収めるため）")
+            if "別のサイト" not in st["route_desc"] or st["name"] not in st["route_desc"]:
+                raise ValueError(f"{where}：route_desc には「別のサイト」とそのサイトの名前を書いてください")
+        return sites
+
+    def sister_rows(self, key: str) -> str:
+        """運営者が作っている別のサイトの案内へ行く行（2026-12-28 運営者の依頼：新しく作ったサイトを足す）。
+
+        行き先は別のサイトそのものではなく、当サイトの中の案内の節（intro）。別のサイトには「すぐ閉じる」がなく、入力がブラウザに残るので、
+        開く前に知っておくことを読んでから移れるようにする（2026-12-28 の内部レビューで、トップから直接移る形を改めた）。
+        くらしの助け舟のページではないので、入口の一覧（tools・ROUTE_GROUPS）には入れず、group に書いたまとまりの最後に足す。
+        行の形は入口と同じ。説明に「別のサイト」とそのサイトの名前を書く。メニュー・サイトマップ・はじめての方への一覧には出さない。
+        """
+        rows = []
+        for st in self.sister_sites():
+            if st["group"] != key:
+                continue
+            icon = self.ROUTE_ICONS.get(st.get("route_icon", ""), "")
+            ico = (f'<span class="route-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{icon}</svg></span>' if icon else "")
+            # route-sister は、このサイトのページへの入口（class="route" だけの行）と数え分けるための名前。見た目は同じ
+            rows.append(f'<li><a class="route route-sister" href="{e(st["intro"])}">{ico}<span class="route-body">'
+                        f'<span class="route-title">{e(st["route_title"])}</span><span class="route-desc">{e(st["route_desc"])}</span></span>{self.ROUTE_ARROW}</a></li>')
+        return "".join(rows)
 
     def guides_html(self) -> str:
         """トップの主役：行動を助けるページ（家賃・失業・生活費・支える人へ・お酒とギャンブル・仕事を探す・病気やけが）への入口。
@@ -765,7 +819,8 @@ class Site:
             if not members:
                 continue
             h = f'\n <h3 class="routes-h" id="routes-{slugs}">{e(heading)}</h3>' if heading else ""
-            lists.append(f'{h}\n <ul class="routes">{"".join(row(t) for t in members)}</ul>')
+            # 2026-12-28：運営者が作っている別のサイトの案内へ行く行は、まとまりの最後に足す（sister_rows）
+            lists.append(f'{h}\n <ul class="routes">{"".join(row(t) for t in members)}{self.sister_rows(slugs)}</ul>')
         return f"""<!-- 緊急の相談先は3つの入口の上に1行で（2026-12-02 コタローさんの判断。小さいスマホでも最初の画面に入れるため） -->
 <p class="urgent-line"><a href="{e(self.cfg.get("base_url", "") + "seikatsuhi/#kinkyu")}">今夜の寝場所・食べ物がない、命の危険・暴力があるときの相談先</a></p>
 <section class="routes-sec guides" aria-labelledby="guides-h">
