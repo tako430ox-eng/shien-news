@@ -350,3 +350,9 @@ def classify(title: str, rules: dict, category: str = "", default_topics=()) -> 
     excluded = bool(_hit(t, rules["exclude_keywords"])) or ("採用" in category) or ("調達" in category)
     business = bool(_hit(t, rules["business_keywords"]))
     return {"topics": topics, "kind": kind, "excluded": excluded, "business": business}
+
+
+def sister_url_ok(url) -> bool:
+    """運営者が作っている別のサイトのアドレスとして書いてよい形か（https で始まり、空白や引用符がなく、ホストの名前がある）。
+    build.py と make_shigoto.py の両方が、ページに書く前にこれで確かめる。"""
+    return isinstance(url, str) and bool(re.fullmatch(r"https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/[^\s\"'<>]*)?", url))

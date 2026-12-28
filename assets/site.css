@@ -249,6 +249,7 @@ th, td { border: 1px solid var(--c-line-strong); padding: var(--s-2); text-align
 .btn.ghost { border: 1px solid var(--c-line-strong); color: var(--c-ink); font-weight: 400; }
 .btn.primary { background: var(--c-primary); border-color: var(--c-primary); color: var(--c-primary-ink); } /* その場面の主な操作（塗り）。1つの場面に1つ */
 a.btn { display: inline-flex; align-items: center; text-decoration: none; } /* ページ内の近道など、リンクをボタンの形で出すとき */
+.nw { display: inline-block; max-width: 100%; } /* 途中で折らないひとまとまり（ボタンの中のかっこ書きなど。入口のページの .nw と同じ） */
 .btn:hover, .copy:hover { text-decoration: underline; }
 .copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
 .copy-msg { font-size: var(--fs-small); font-weight: 700; color: var(--c-ink); } /* コピーの結果を押したボタンの横に出す（2026-12-04 R08） */
