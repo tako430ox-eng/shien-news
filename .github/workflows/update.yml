@@ -82,10 +82,12 @@ jobs:
   # update_and_save.sh が最新に切り替える）。そこで、上の仕事が作った公開用の包みそのものの
   # 失業編のページを、サイトを作ったコミットのテストで確かめる。通らなければ公開しない
   # 同じ仕事で、お酒・ギャンブルと家賃編の複数タブのテスト（playwright-core と runner の Chrome）も、公開するページで走らせる
+  # 上限は15分（2026-12-28 に10分から上げた）。2026-12-24〜27 の実行は7分35秒〜9分37秒で、10分に近かった。
+  # 上限を超えると公開が止まる。ブラウザのテストを足すときは、この仕事の長さを確かめる
   office-search-test:
     needs: update
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
       actions: read

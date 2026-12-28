@@ -20,7 +20,7 @@ function makeStore() {
   const m = new Map();
   return {m, writes: 0, getItem(k) { return m.has(k) ? m.get(k) : null; }, setItem(k, v) { this.writes++; m.set(k, String(v)); }, removeItem(k) { m.delete(k); }};
 }
-function page(hash = '', clip = null, store = makeStore()) {
+function page(hash = '', clip = null, store = makeStore(), extra = {}) {  // extra：window に足すもの、差し替える Date・Math など（globals）
   const {document, Event} = parseHTML(html);
   // 画面の配置はないので、移る・フォーカスの動きは何もしない形にする
   for (const s of document.querySelectorAll('.situation')) { s.scrollIntoView = () => {}; s.focus = () => {}; }
@@ -33,6 +33,7 @@ function page(hash = '', clip = null, store = makeStore()) {
     __SHIGOTO_TEST__: x => { api = x; },
     addEventListener(t, fn) { (winHandlers[t] = winHandlers[t] || []).push(fn); },
     print() { stored.push('print:' + document.documentElement.classList.contains('print-memo')); },
+    ...(extra.window || {}),
   };
   // 保存や送信に使う道具は、触ったら失敗するようにして渡す
   const trap = name => new Proxy({}, {get() { throw new Error(name + ' を使った'); }});
@@ -40,6 +41,7 @@ function page(hash = '', clip = null, store = makeStore()) {
     window, document, location: {hash}, history: {replaceState() {}}, navigator: {clipboard: clip || {writeText: t => { stored.push(t); return Promise.resolve(); }}},
     localStorage: store, sessionStorage: trap('sessionStorage'), fetch: () => { throw new Error('fetch を使った'); },
     setTimeout: fn => fn(), console, Array, JSON, Date, Math, Object, isNaN, Number, String,
+    ...(extra.globals || {}),
   });
   const id = k => document.getElementById(k);
   const type = (k, v) => { id(k).value = v; id('memoForm').dispatchEvent(new Event('input', {bubbles: true})); };
@@ -371,4 +373,144 @@ test('形の合わない項目があれば、黙って捨てず知らせ、保�
   assert.match(p.id('overwriteMsg').textContent, /形が合わず開けなかった項目/);
   p.click('overwriteYes');
   assert.equal(JSON.parse(store.getItem('shigoto-memo-v1')).texts.a_next, '短い');
+});
+
+// ---- 削除の世代の値（2026-12-28：時刻を入れず、乱数だけで作る。確かめ方は tests/epoch_helpers.js） ----
+const {NEW_FORM, READABLE, OLD_FORM_SAMPLE, STUCK_BYTES, EPOCH_CASES, assertNoClock, assertAdvances, expectedEpoch, countingMath, seqMath, stuckMath, zeroCrypto, fixedCrypto, fixedDate, fixedPerformance} = require('./epoch_helpers.js');
+const {webcrypto} = require('node:crypto');
+const EPOCH = 'shigoto-memo-epoch-v1';
+const FIXED = Date.UTC(2026, 10, 16, 1, 0, 0);
+
+test('削除の世代の値に時刻が入らない。時計が止まっていても、消すたびに違う値になる（2026-12-28）', () => {
+  // 「入れ物」＝ブラウザを使わずに、ページのスクリプトをそのまま動かす、テスト用の小さな実行環境（上の page）。
+  // ふだんの入れ物には crypto がない＝Math.random で作る道。もう1つの時計（performance）も止める
+  const clocks = {Date: fixedDate(FIXED), performance: fixedPerformance(FIXED)};
+  const s1 = makeStore(), plain = page('', null, s1, {globals: clocks}), v1 = [];
+  for (let i = 0; i < 40; i++) { plain.click('saveDelete'); v1.push(s1.getItem(EPOCH)); }
+  assertNoClock(v1, FIXED, '仕事・crypto なし');
+  // ブラウザと同じく crypto があるときは crypto で作り、Math.random は使わない
+  const m = countingMath(), s2 = makeStore(), v2 = [];
+  const real = page('', null, s2, {globals: {...clocks, Math: m.Math}, window: {crypto: webcrypto}});
+  m.used = 0;
+  for (let i = 0; i < 40; i++) { real.click('saveDelete'); v2.push(s2.getItem(EPOCH)); }
+  assert.equal(m.used, 0, 'crypto があるのに Math.random を使った');
+  assertNoClock(v2, FIXED, '仕事・crypto あり');
+});
+
+test('前の形の世代（時刻入り）が端末に残っていても、保存はそのまま開ける。消すと、新しい形に替わる（2026-12-28）', () => {
+  const store = makeStore();
+  store.setItem(EPOCH, OLD_FORM_SAMPLE);
+  const a = page('', null, store);
+  a.type('m_sagyo', '架空のメモ'); a.click('saveBtn');
+  const raw = store.getItem(KEY);
+  assert.equal(JSON.parse(raw).ep, OLD_FORM_SAMPLE);
+  const writes = store.writes;
+  const b = page('', null, store);
+  assert.equal(b.id('resumeBox').hidden, false);
+  b.click('resumeOpen');
+  assert.equal(b.id('m_sagyo').value, '架空のメモ');
+  assert.equal(store.getItem(EPOCH), OLD_FORM_SAMPLE);
+  assert.equal(store.writes, writes, '開いただけでは何も書かない（世代も書き換えない）');
+  b.click('saveDelete');
+  assert.match(store.getItem(EPOCH), NEW_FORM);
+  store.setItem(KEY, raw);  // 前の世代で書かれた保存が書き戻された
+  const c = page('', null, store);
+  assert.equal(c.id('resumeBox').hidden, true);
+  assert.equal(store.getItem(KEY), null, '使わずに消す');
+});
+
+test('乱数が壊れていて、いつも同じ値しか返さなくても、消すたびに世代が前と違う値に進む（消す前の保存の書き戻しを使わない）', () => {
+  // 前は、時刻の部分が違うので世代が変わった。いまは、いまの世代に乱数を足す（素数で割った余り）ので、乱数がどんな同じ値でも、値が進む
+  for (const [label, extra] of [['Math.random がいつも同じ', {globals: {Math: stuckMath()}}], ['crypto が何も書かない（全部0）', {window: {crypto: zeroCrypto()}}], ['crypto がいつも同じ8バイト（先頭だけ 0x80）', {window: {crypto: fixedCrypto(STUCK_BYTES)}}]]) {
+    const store = makeStore(), p = page('', null, store, extra), vals = [];
+    let stale = null;
+    for (let i = 0; i < 40; i++) {
+      p.click('saveDelete');
+      vals.push(store.getItem(EPOCH));
+      assert.doesNotMatch(p.id('status').textContent, /防ぐ印を残せません/, label + ' ' + i);
+      if (i === 0) { p.type('m_sagyo', '架空のメモ'); p.click('saveBtn'); stale = store.getItem(KEY); }  // 1回消したあとの世代で書いた保存
+    }
+    assertAdvances(vals, '仕事・' + label);
+    assert.equal(JSON.parse(stale).ep, vals[0]);
+    store.setItem(KEY, stale);  // 2回目に消す前の内容を知っていた画面が、あとから書き戻した
+    const c = page('', null, store, extra);
+    assert.equal(c.id('resumeBox').hidden, true, label);
+    assert.equal(store.getItem(KEY), null, label + '：使わずに消す');
+  }
+});
+
+test('世代の足し算：いまの世代が16進の16文字のときだけ足す。前の形の値には足さない。前半・後半を別々に、素数で割った余りで足し、いまの値と同じにならない', () => {
+  const next = (prev, bytes = [1, 2, 3, 4, 5, 6, 7, 8]) => {
+    const store = makeStore();
+    if (prev !== null) store.setItem(EPOCH, prev);
+    page('', null, store, {window: {crypto: fixedCrypto(bytes)}}).click('saveDelete');
+    return store.getItem(EPOCH);
+  };
+  assert.equal(next(null), '0102030505060709', '世代なし：乱数から作った数そのまま（前半・後半とも、乱数に1を足した数）');
+  assert.equal(next(OLD_FORM_SAMPLE), '0102030505060709', '前の形：足さない（前の形の中身を持ち越さない）');
+  assert.equal(next('0123456789abcdef0123456789abcdef'), '0102030505060709', '32文字の値：足さない');
+  assert.equal(next('00000000000000ff'), '0102030505060808', '後半の繰り上がりは、前半に持ち込まない');
+  assert.equal(next('ffffffffffffffff'), '010203090506070d', 'P 以上の数は、P で割った余り（4）にしてから足す');
+  assert.equal(next('fffffffafffffffa', [0, 0, 0, 0, 0, 0, 0, 0]), '0000000000000000', 'P-1 に1を足すと、0に戻る');
+  assert.equal(next('0000000700000007', [0, 0, 0, 0, 0, 0, 0, 0]), '0000000800000008', '乱数が全部0のときは、前半・後半に1ずつ足す');
+  assert.equal(next('8000000000000001', STUCK_BYTES), '0000000600000002');
+  // 端の値の組み合わせを、別の書き方（BigInt）の計算と照らす。どれも、いまの値と同じにならない
+  for (const [prev, b] of EPOCH_CASES) { const v = next(prev, b); assert.equal(v, expectedEpoch(prev, b), `${prev} ${b}`); assert.notEqual(v, prev); assert.match(v, NEW_FORM); }
+});
+
+test('crypto がない道（Math.random）で作る値は、Math.random の返した値と、いまの世代だけで決まる（時計が違っても同じ値）。端末ごとに1回だけ消した値にも、そろった位置がない', () => {
+  // 2回目の点検（2026-12-28）で分かった穴：同じ端末で続けて消した値を集めても、足す前の値は最初の1個だけなので、
+  // Math.random の道だけに時刻を混ぜる変更を見逃していた（crypto の道は、上の「世代の足し算」が値そのものを照らしている）
+  const bytes = [1, 2, 3, 4, 5, 6, 7, 8];
+  for (const when of [FIXED, Date.UTC(2027, 2, 4, 5, 6, 7)]) for (const prev of [null, OLD_FORM_SAMPLE, '00000000000000ff']) {
+    const m = seqMath(bytes), store = makeStore();
+    if (prev !== null) store.setItem(EPOCH, prev);
+    const p = page('', null, store, {globals: {Date: fixedDate(when), performance: fixedPerformance(when), Math: m.Math}});
+    m.used = 0;
+    p.click('saveDelete');
+    assert.equal(store.getItem(EPOCH), expectedEpoch(prev, bytes), `${when} ${prev}`);
+    assert.equal(m.used, 8, 'Math.random を呼ぶのは、値1つにつき8回');
+  }
+  const clocks = {Date: fixedDate(FIXED), performance: fixedPerformance(FIXED)};
+  for (const [label, old] of [['世代がない端末', null], ['前の形の値がある端末', OLD_FORM_SAMPLE]]) {
+    const vals = [];
+    for (let i = 0; i < 20; i++) { const store = makeStore(); if (old) store.setItem(EPOCH, old); page('', null, store, {globals: clocks}).click('saveDelete'); vals.push(store.getItem(EPOCH)); }
+    assertNoClock(vals, FIXED, '仕事・crypto なし・' + label);
+  }
+});
+
+test('いまの世代を読めなくても（読むと例外を出す保存場所）、消すときは新しい世代を書く', () => {
+  // 2回目の点検（2026-12-28）で分かった穴：読めないときに書かずに戻る形にしても、落ちるテストがなかった。
+  // 書かないと世代が変わらず、消す前の相談メモを知っていた画面の書き戻しが使われる（前の作りも、読めなくても書いた）
+  const before = '00000000000000aa', m = new Map([[EPOCH, before]]);
+  let sets = 0;
+  const store = {m, getItem() { throw new Error('read'); }, setItem(k, v) { sets++; m.set(k, String(v)); }, removeItem(k) { m.delete(k); }};
+  page('', null, store).click('saveDelete');
+  assert.ok(sets >= 1, '世代を書いていない');
+  assert.match(m.get(EPOCH), READABLE);
+  assert.notEqual(m.get(EPOCH), before, '世代が変わっていない');
+});
+
+test('crypto がなく、Math.random が数でない値や範囲の外の値（NaN・-0.5・Infinity など）を返しても、値は16進の16文字のままで、消すたびに進む', () => {
+  // 3回目の点検（2026-12-28）で分かった穴：乱数の1バイトを 0〜255 に収める所（& 255）を外しても、落ちるテストがなかった。
+  // 外すと、値が読めない形（世代なしと読まれる）や、14文字の同じ値のままになり、消す前の相談メモを知っていた画面の書き戻しが使われる
+  for (const [label, v, first] of [['NaN', NaN, '0000000100000001'], ['-0.5', -0.5, '8080808180808081'], ['Infinity', Infinity, '0000000100000001'], ['-Infinity', -Infinity, '0000000100000001'], ['-2', -2, '0000000100000001'], ['1e300', 1e300, '0000000100000001']]) {
+    const store = makeStore(), p = page('', null, store, {globals: {Math: stuckMath(v)}}), vals = [];
+    for (let i = 0; i < 8; i++) { p.click('saveDelete'); vals.push(store.getItem(EPOCH)); }
+    assert.equal(vals[0], first, 'Math.random が ' + label);
+    assertAdvances(vals, '仕事・Math.random が ' + label);
+  }
+});
+
+test('「保存した内容を消す」は、先に世代を変えてから、保存の本体を消す', () => {
+  // 3回目の点検（2026-12-28）で分かった、前からのテストの穴：この順番を入れ替えても、落ちるテストがなかった。
+  // 先に世代を変えておけば、本体を消す所で止まっても、残った保存は古い世代のものとして使われない
+  const ops = [], m = new Map();
+  const store = {m, getItem(k) { return m.has(k) ? m.get(k) : null; }, setItem(k, v) { ops.push('set ' + k); m.set(k, String(v)); }, removeItem(k) { ops.push('remove ' + k); m.delete(k); }};
+  const p = page('', null, store);
+  p.type('m_sagyo', '架空のメモ'); p.click('saveBtn');
+  assert.ok(m.has(KEY), '保存がある');
+  ops.length = 0; p.click('saveDelete');
+  assert.deepEqual(ops.slice(0, 2), ['set ' + EPOCH, 'remove ' + KEY]);
+  assert.equal(m.has(KEY), false);
 });

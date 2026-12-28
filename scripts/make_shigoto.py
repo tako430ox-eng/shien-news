@@ -19,6 +19,9 @@
 - 相談メモは、どこにも送らない。端末（localStorage、キー shigoto-memo-v1 の1件だけ）に残すのは、本人が「この端末に保存」を押したときだけ
   （2026-12-05 コタローさんが選んだ）。自動では保存しない。開いたときも自動では読み込まず、「続きを開く」を押したときだけ戻す。
   別のタブで消された記録を書き戻さない・別のタブの新しい保存を黙って上書きしない（docs/review-20261205-multitab.md と同じ考え方）。
+  「保存した内容を消す」を押すと、一度も保存していなくても、削除の世代のキー shigoto-memo-epoch-v1 が端末に残る
+  （乱数だけで、メモの中身も時刻も入らない。ただし、この変更の公開（2026-12-28）より前に押した端末には、次に押すまで、押した時刻の入った前の形の値が残る。
+  docs/review-20261205-rereview.md の M1 と 2026-12-28 の追記）。
   書いていない欄はメモに出さない（「分からない」を勝手に埋めない）。
 - ページを開いただけで外のサーバーに接続するものを入れない。
 """
@@ -516,8 +519,34 @@ SCRIPT = r"""<script>
   var dirty = false;       // 開いた・保存したあとに書き換えたか
   function readRaw() { try { return localStorage.getItem(KEY); } catch (e) { return undefined; } }
   function epochNow() { try { var v = localStorage.getItem(EPOCH_KEY); return typeof v === "string" && /^[a-z0-9]{1,40}$/.test(v) ? v : "0"; } catch (e) { return "0"; } }
-  // 新しい世代を書き、書けたかを読み直して確かめる。書けなければ null（2026-12-06 公開版レビュー 中3：容量不足などの失敗を無視しない）
-  function newEpoch() { var v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); try { localStorage.setItem(EPOCH_KEY, v); return localStorage.getItem(EPOCH_KEY) === v ? v : null; } catch (e) { return null; } }
+  // 世代の値は乱数だけで作る（2026-12-28。時刻は使わない。経緯は docs/review-20261205-rereview.md の追記）。
+  // 16進の16文字で、epochNow の確かめ（英小文字と数字、40字まで）に合う。値は「同じか違うか」だけを比べるので、前の形の値が端末にあっても、そのまま使える。
+  // ブラウザの乱数の部品（crypto）が使えないときだけ Math.random で作る。
+  // 値の前半と後半（8文字ずつ）を、別々の数として作る。乱数4バイトから、1以上で P（4294967291。素数）より小さい数を作り、
+  // いまの世代（prev）が16進の16文字のときは、prev の同じ側の数に足して、P で割った余りにする。
+  // P が素数なので、乱数がいつも同じ値を返す環境でも、それがどんな値でも、いまの世代を正しく読めて、それに足せたときは、世代が変わり、約43億回足すまで同じ値に戻らない
+  // （その環境で、いまの世代を読めない・足せないときは、前と同じ値になることがある。場面は docs/review-20261205-rereview.md の追記）。
+  // 前の形の値には足さない（前の形の中身を、新しい値に持ち越さない）
+  function randomEpoch(prev) {
+    var P = 4294967291, a = [], s = "", i, h, r, add = typeof prev === "string" && /^[0-9a-f]{16}$/.test(prev);
+    try { var w = window.crypto || window.msCrypto, b = new Uint8Array(8); w.getRandomValues(b); for (i = 0; i < 8; i++) a.push(b[i]); } catch (e) { a = []; }
+    if (a.length !== 8) { a = []; for (i = 0; i < 8; i++) a.push(Math.floor(Math.random() * 256)); }
+    for (h = 0; h < 2; h++) {
+      for (r = 0, i = 0; i < 4; i++) r = r * 256 + (a[h * 4 + i] & 255);
+      r = r % (P - 1) + 1;
+      if (add) r = (parseInt(prev.slice(h * 8, h * 8 + 8), 16) % P + r) % P;
+      s += (r + 4294967296).toString(16).slice(1);
+    }
+    return s;
+  }
+  // 新しい世代を書き、書けたかを読み直して確かめる。書けなければ null（2026-12-06 公開版レビュー 中3：容量不足などの失敗を無視しない）。
+  // いまの世代と同じ値は、書かずに null（同じ値では世代が変わらず、消す前の内容を知っていた画面の保存が使われてしまう。上の作りでは同じ値にならないが、念のため）
+  function newEpoch() {
+    var cur = null, v;
+    try { cur = localStorage.getItem(EPOCH_KEY); } catch (e) {}
+    v = randomEpoch(cur);
+    try { if (v === cur) return null; localStorage.setItem(EPOCH_KEY, v); return localStorage.getItem(EPOCH_KEY) === v ? v : null; } catch (e) { return null; }
+  }
   // 保存データ。古い世代（消される前の内容を知っていた画面が書いたもの）なら消して null を返す。形が合わないものはそのまま返す
   function liveRaw() {
     var raw = readRaw();

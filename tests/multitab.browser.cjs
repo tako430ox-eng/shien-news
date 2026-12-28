@@ -350,6 +350,10 @@ async function raceTabs() {
   await ctx.addInitScript(HOLD_EVENTS);
   return [ctx, A, B];
 }
+// 「すぐ閉じる」「記録を消して閉じる」の別の知らせ（BroadcastChannel）を止める。
+// この知らせが B に先に届くと、B が自分で画面を空にしてしまい、「B が消す前の内容を書き戻す」形にならない
+// （2026-12-28 の2回目の点検：家賃編の「すぐ閉じる」の回は、この知らせのために書き戻しにならず、世代の書き直しを外しても落ちなかった）
+const NO_BROADCAST = () => { try { Object.defineProperty(window, 'BroadcastChannel', {value: undefined, configurable: true, writable: true}); } catch (e) {} };
 async function freezeView(p) {
   await p.evaluate(() => {
     const orig = {get: Storage.prototype.getItem, set: Storage.prototype.setItem, remove: Storage.prototype.removeItem};
@@ -410,13 +414,14 @@ test('M1 お酒・ギャンブル：B が読んだ後に A が1件消し、A を
 test('M1 家賃編：B が読んだ後に A が「全部消す」「すぐ閉じる」をしても、B の書き込みで消した内容は戻らない', async () => {
   for (const how of ['clear', 'exit']) {
     const [ctx, A, B] = await raceTabs();
+    await ctx.addInitScript(NO_BROADCAST);  // 「すぐ閉じる」の回も、B が書き戻す形にする
     await A.goto(Y()); await A.fill('#city', '〇〇市'); await A.click('#saveBtn');
     await B.goto(Y()); assert.equal(await B.inputValue('#city'), '〇〇市');
     await freezeView(B);
     if (how === 'clear') { await A.click('#clearBtn'); await A.click('#clearYes'); }
     else { await A.click('#quickExit'); await A.waitForURL(/tenki\.jp/); }
     await A.close();
-    await B.evaluate(() => document.getElementById('saveBtn').click()); // BroadcastChannel の知らせも届く前の形
+    await B.evaluate(() => document.getElementById('saveBtn').click()); // どの知らせも届く前の形
     await B.close();
     const C = await ctx.newPage(); await C.goto(Y()); await settle(C);
     assert.equal(await C.inputValue('#city'), '', how);
@@ -624,18 +629,23 @@ test('食料支援：スマホ幅で公式一覧へのリンクと検索語が�
 // 容量の模型：保存場所の全部のキーと値の文字数の合計が上限を超える書き込みは、QuotaExceededError で失敗する（特定のキーだけ失敗させるのではない）。
 // 上限は「いまの使用量＋少し」にする。消す前の世代キーの書き込みは入らず、本体を消して空いたあとなら入る。
 // all=true のときは、どの書き込みも失敗する（容量が別の道具でいっぱい、書き込みが拒まれる環境など）。
-async function nearlyFull(p, {all = false, slack = 8} = {}) {
-  await p.evaluate(({all, slack}) => {
-    const set = Storage.prototype.setItem;
+// spy=true のときは、localStorage への書き込み（入ったか、入らなかったか）と消す操作を、順に控える。控えは sessionStorage の test-ops に置く
+// （ページは sessionStorage を使わない。同じタブなら、「すぐ閉じる」でよそへ移って戻ったあとも読める）。
+async function nearlyFull(p, {all = false, slack = 8, spy = false} = {}) {
+  await p.evaluate(({all, slack, spy}) => {
+    const set = Storage.prototype.setItem, remove = Storage.prototype.removeItem;
     const used = s => { let n = 0; for (let i = 0; i < s.length; i++) { const k = s.key(i); n += k.length + (Storage.prototype.getItem.call(s, k) || '').length; } return n; };
     const limit = used(localStorage) + slack;
+    const note = (store, line) => { if (spy && store === localStorage) set.call(sessionStorage, 'test-ops', (sessionStorage.getItem('test-ops') || '') + line + '\n'); };
     Storage.prototype.setItem = function (k, v) {
       const before = Storage.prototype.getItem.call(this, k);
       const after = used(this) - (before === null ? 0 : k.length + before.length) + k.length + String(v).length;
-      if (all || after > limit) throw new DOMException('quota', 'QuotaExceededError');
+      if (all || after > limit) { note(this, `set ${k} fail`); throw new DOMException('quota', 'QuotaExceededError'); }
+      note(this, `set ${k} ok`);
       return set.call(this, k, v);
     };
-  }, {all, slack});
+    if (spy) Storage.prototype.removeItem = function (k) { note(this, `remove ${k}`); return remove.call(this, k); };
+  }, {all, slack, spy});
 }
 
 test('中3 仕事：保存場所がほぼいっぱいでも、消すと世代が変わり、B が古い内容を書き戻しても開けない', async () => {
@@ -671,6 +681,7 @@ test('中3 仕事：世代をどうしても書けないときは、消したと
 test('中3 家賃編：保存場所がほぼいっぱいでも、「全部消す」「すぐ閉じる」で世代が変わり、書き戻しで戻らない', async () => {
   for (const how of ['clear', 'exit']) {
     const [ctx, A, B] = await raceTabs();
+    await ctx.addInitScript(NO_BROADCAST);  // 「すぐ閉じる」の回も、B が書き戻す形にする（空いたあとの世代の書き直しを、この回が見る）
     await A.goto(Y()); await A.fill('#city', '架空市'); await A.click('#saveBtn');
     await B.goto(Y()); assert.equal(await B.inputValue('#city'), '架空市');
     await freezeView(B);
@@ -741,5 +752,329 @@ test('中3 お酒・ギャンブル：世代や目印をどうしても書けな
   msg = await A.textContent('body');
   assert.match(msg, /ほかに開いている画面/, '全部');
   assert.doesNotMatch(msg, /サイトのデータ|Cookie|閲覧データ/);
+  await ctx.close();
+});
+
+// ---- 削除の世代の値に、押した時刻を入れない（2026-12-28） ----
+// 前は、値の先頭が「押した時刻を36進にした8文字」で、消したあとも端末に残る値から、押した時刻が読めた。
+// 時計を止めたブラウザで何度も押し、残った値に時刻から作った部分がないことを確かめる（確かめ方は tests/epoch_helpers.js）。
+// 時計を止めているので、値に時刻が入っていれば、どの値も同じ文字で始まり、ここで落ちる。
+const {NEW_FORM, OLD_FORM_SAMPLE, assertNoClock, expectedEpoch} = require('./epoch_helpers.js');
+// 止めた時計は、ページが初めて時計を読んだときから効く。押す前に一度読んで、押す時点で必ず止まっているようにする
+// （お酒・ギャンブルの最初の画面は、押すまで時計を読まない。読まずに押すと、もう1つの時計 performance から作った値を見逃す）
+const clockIsFixed = async p => assert.equal(await p.evaluate(() => Date.now()), FIXED, '時計が止まっている');
+const FIXED = Date.UTC(2026, 10, 16, 1, 0, 0);
+const Y_EPOCH = 'yachin-tsugi-no-ippo-epoch-v1', SG_EPOCH = 'recovery-step-epoch-v1', SH_EPOCH = 'shigoto-memo-epoch-v1';
+async function fixedClockTab() {
+  const [ctx, A, B] = await twoTabs();
+  await B.close();
+  await ctx.clock.setFixedTime(FIXED);  // Date.now() も new Date() も、この時刻を返す。タイマーは動く
+  return [ctx, A];
+}
+const keysOf = p => p.evaluate(() => Object.keys(localStorage).sort());
+
+test('世代の値 家賃編：一度も保存せずに「すぐ閉じる」「全部消す」を押しても、端末に残る値に時刻が入らない', async () => {
+  const [ctx, A] = await fixedClockTab();
+  const exits = [], clears = [];
+  for (let i = 0; i < 8; i++) {
+    await A.goto(Y());
+    await clockIsFixed(A);
+    if (i === 0) assert.deepEqual(await keysOf(A), [], '開いただけでは何も書かない');
+    await A.click('#quickExit'); await A.waitForURL(/tenki\.jp/);
+    await A.goto(Y());
+    assert.deepEqual(await keysOf(A), [Y_EPOCH], '残るのは削除の世代だけ（保存していなくても、押すと残る）');
+    exits.push(await rawOf(A, Y_EPOCH));
+  }
+  assertNoClock(exits, FIXED, '家賃編「すぐ閉じる」');
+  await clockIsFixed(A);
+  for (let i = 0; i < 8; i++) {
+    await A.click('#clearBtn'); await A.click('#clearYes');
+    clears.push(await rawOf(A, Y_EPOCH));
+  }
+  assertNoClock(clears, FIXED, '家賃編「全部消す」');
+  await ctx.close();
+});
+
+test('世代の値 お酒・ギャンブル：一度も保存せずに「記録を消して閉じる」を押しても、端末に残る値に時刻が入らない。「保存オフ」「すべて削除」も同じ', async () => {
+  const [ctx, A] = await fixedClockTab();
+  const vals = [], offs = [], wipes = [];
+  for (let i = 0; i < 8; i++) {
+    await A.goto(SG());
+    await clockIsFixed(A);
+    if (i === 0) assert.deepEqual(await keysOf(A), [], '開いただけでは何も書かない');
+    await A.click('#quick-exit'); await A.waitForURL(/tenki\.jp/);
+    await A.goto(SG());
+    assert.deepEqual(await keysOf(A), [SG_EPOCH], '残るのは削除の世代だけ（保存していなくても、押すと残る）');
+    vals.push(await rawOf(A, SG_EPOCH));
+  }
+  assertNoClock(vals, FIXED, 'お酒・ギャンブル「記録を消して閉じる」');
+  // 「保存オフ」「すべて削除」は、別の道（wipeStored）で世代を書く。そこだけに時刻が入っても、ここで落ちる
+  await start(A); await clockIsFixed(A);
+  for (let i = 0; i < 8; i++) {
+    await toSettings(A); await A.check('#save-toggle'); await A.uncheck('#save-toggle');
+    assert.deepEqual(await keysOf(A), [SG_EPOCH], '保存をオフにしたあとに残るのは削除の世代だけ');
+    offs.push(await rawOf(A, SG_EPOCH));
+  }
+  assertNoClock(offs, FIXED, 'お酒・ギャンブル「保存オフ」');
+  for (let i = 0; i < 8; i++) {
+    await toSettings(A); await A.check('#save-toggle'); await addReflection(A, 'tired');
+    await toSettings(A); await A.click('#delete-all'); await A.click('#confirm-delete');
+    assert.deepEqual(await keysOf(A), [SG_EPOCH], 'すべて削除のあとに残るのは削除の世代だけ');
+    wipes.push(await rawOf(A, SG_EPOCH));
+  }
+  assertNoClock(wipes, FIXED, 'お酒・ギャンブル「すべて削除」');
+  await ctx.close();
+});
+
+test('世代の値 仕事：「保存した内容を消す」を押しても、端末に残る値に時刻が入らない', async () => {
+  const [ctx, A] = await fixedClockTab();
+  await A.goto(SH());
+  await clockIsFixed(A);
+  assert.deepEqual(await keysOf(A), [], '開いただけでは何も書かない');
+  const vals = [], unsaved = [];
+  for (let i = 0; i < 8; i++) {
+    await A.click('#saveDelete');  // 一度も保存していなくても押せて、世代が残る
+    assert.deepEqual(await keysOf(A), [SH_EPOCH], '保存していなくても、押すと削除の世代が残る');
+    unsaved.push(await rawOf(A, SH_EPOCH));
+  }
+  assertNoClock(unsaved, FIXED, '仕事「保存した内容を消す」（保存なし）');
+  for (let i = 0; i < 8; i++) {
+    await A.fill('#m_sagyo', '架空のメモ' + i); await A.click('#saveBtn');
+    await A.click('#saveDelete');
+    assert.deepEqual(await keysOf(A), [SH_EPOCH], '消したあとに残るのは削除の世代だけ');
+    vals.push(await rawOf(A, SH_EPOCH));
+  }
+  assertNoClock(vals, FIXED, '仕事「保存した内容を消す」');
+  await ctx.close();
+});
+
+test('世代の値：前の形の値（時刻入り）が端末に残っていても、保存はそのまま読める。押すと、新しい形に替わり、前の保存の書き戻しは使わない', async () => {
+  const [ctx, A] = await twoTabs();
+  await A.goto(Y());
+  await A.evaluate(([k, v]) => localStorage.setItem(k, v), [Y_EPOCH, OLD_FORM_SAMPLE]);
+  await A.reload(); await A.fill('#city', '架空市'); await A.click('#saveBtn');
+  const raw = await rawOf(A, Y_KEY);
+  assert.equal(JSON.parse(raw).ep, OLD_FORM_SAMPLE);
+  await A.reload();
+  assert.equal(await A.inputValue('#city'), '架空市');
+  assert.equal(await rawOf(A, Y_EPOCH), OLD_FORM_SAMPLE, '開いただけでは世代を書き換えない');
+  await A.click('#quickExit'); await A.waitForURL(/tenki\.jp/);
+  await A.goto(Y());
+  assert.match(await rawOf(A, Y_EPOCH), NEW_FORM);
+  await A.evaluate(([k, v]) => localStorage.setItem(k, v), [Y_KEY, raw]);  // 前の世代で書かれた保存が書き戻された
+  await A.reload();
+  assert.equal(await A.inputValue('#city'), '');
+  assert.equal(await rawOf(A, Y_KEY), null, '使わずに消す');
+  await ctx.close();
+});
+
+test('世代の値 お酒・ギャンブル：前の形の値（時刻入り）が端末に残っていても、開いただけでは書き換えず、保存した記録はそのまま読み込める。消すと、新しい形に替わる', async () => {
+  const [ctx, A] = await twoTabs();
+  await A.goto(SG());
+  await A.evaluate(([k, v]) => localStorage.setItem(k, v), [SG_EPOCH, OLD_FORM_SAMPLE]);
+  await start(A); await toSettings(A); await A.check('#save-toggle'); await addReflection(A, 'tired');
+  const raw = await rawOf(A, SG_KEY);
+  assert.equal(JSON.parse(raw).epoch, OLD_FORM_SAMPLE);
+  await A.close();
+  const C = await ctx.newPage(); await C.goto(SG()); await settle(C);
+  // 開いたときに世代を書き換えると、この記録が古い世代として捨てられる（本人が残した記録が、開いただけで消える）
+  assert.equal(await rawOf(C, SG_EPOCH), OLD_FORM_SAMPLE, '開いただけでは世代を書き換えない');
+  assert.equal(await rawOf(C, SG_KEY), raw, '保存した記録もそのまま');
+  await start(C); await toSettings(C); await C.click('#load-records');
+  assert.deepEqual(await storedFeelings(C), ['tired'], '読み込める');
+  assert.equal(await rawOf(C, SG_EPOCH), OLD_FORM_SAMPLE, '読み込んでも書き換えない');
+  await toSettings(C); await C.click('#delete-all'); await C.click('#confirm-delete');
+  assert.match(await rawOf(C, SG_EPOCH), NEW_FORM);
+  await C.evaluate(([k, v]) => localStorage.setItem(k, v), [SG_KEY, raw]);  // 前の世代で書かれた保存が書き戻された
+  const D = await ctx.newPage(); await D.goto(SG()); await settle(D);
+  assert.equal(await rawOf(D, SG_KEY), null, '使わずに消す');
+  await ctx.close();
+});
+
+// 値の長さは、前の形と同じ16文字にしてある。前の形の値がある端末で、保存場所がほぼいっぱいで、消して空けられる保存もないとき、
+// 長い値では書けず、世代が変わらない（前の作りでは同じ長さの置き換えなので書けた）。2026-12-28 の点検で分かった
+test('世代の値：保存場所がいっぱいで、前の形の値があり、保存がなくても、押すと新しい形に替わる（長さが同じなので、空きが要らない）', async () => {
+  const quick = sel => async p => { await p.click(sel); await p.waitForURL(/tenki\.jp/); };
+  for (const [name, url, key, press] of [
+    ['家賃編「すぐ閉じる」', Y, Y_EPOCH, quick('#quickExit')],
+    ['家賃編「全部消す」', Y, Y_EPOCH, async p => { await p.click('#clearBtn'); await p.click('#clearYes'); }],
+    ['お酒・ギャンブル「記録を消して閉じる」', SG, SG_EPOCH, quick('#quick-exit')],
+    ['仕事「保存した内容を消す」', SH, SH_EPOCH, async p => { await p.click('#saveDelete'); }],
+  ]) {
+    const [ctx, A] = await twoTabs();
+    await A.goto(url());
+    await A.evaluate(([k, v]) => localStorage.setItem(k, v), [key, OLD_FORM_SAMPLE]);
+    await A.reload();
+    await nearlyFull(A, {slack: 0});
+    await press(A);
+    await A.goto(url());
+    assert.match(await rawOf(A, key), NEW_FORM, name);
+    await ctx.close();
+  }
+});
+
+// 2026-12-28 の2回目の点検で分かった、前からのテストの穴：「記録を消して閉じる」の、空いたあとの世代の書き直し（if(!ep)newEpoch）を外しても、落ちるテストがなかった。
+// お酒・ギャンブルのページは、タブを2つ開いたままの形が GitHub 上で遅いので、タブは1つずつ開き、消す前の保存（消す前の記録を知っていた画面が書き戻す中身）は、取っておいた文字をそのまま書いて代える
+test('中3 お酒・ギャンブル：保存場所がほぼいっぱいでも、「記録を消して閉じる」で世代が変わり、消す前の保存を書き戻しても使わない', async () => {
+  const [ctx, A, B] = await twoTabs();
+  await B.close();
+  await start(A); await toSettings(A); await A.check('#save-toggle'); await addReflection(A, 'tired');
+  const stale = await rawOf(A, SG_KEY), epBefore = await rawOf(A, SG_EPOCH);
+  assert.ok(stale && stale.includes('tired'));
+  await nearlyFull(A);
+  await A.click('#quick-exit'); await A.waitForURL(/tenki\.jp/);
+  await A.close();
+  const C = await ctx.newPage(); await C.goto(SG()); await settle(C);
+  const epAfter = await rawOf(C, SG_EPOCH);
+  assert.ok(epAfter, '世代がない（記録を消して空いたあとに、書き直していない）');
+  assert.notEqual(epAfter, epBefore, '世代が変わる（記録を消して空いたあとに書く）');
+  await C.evaluate(([k, v]) => localStorage.setItem(k, v), [SG_KEY, stale]);  // 消す前の記録を知っていた画面が、あとから書き戻した
+  await C.reload(); await settle(C);
+  const left = await storedFeelings(C);
+  assert.ok(left === null || !left.includes('tired'), `消した記録が保存に残っている: ${left}`);
+  await start(C); await toSettings(C);
+  assert.equal(await C.$('#load-records'), null, '読み込む記録はない');
+  await ctx.close();
+});
+
+// 2026-12-28 の3回目の点検で分かったテストの穴：保存場所がほぼいっぱいのときは、1回目の世代の書き込みが入らず、保存の本体を消して空いたあとに
+// もう一度書く（if (!ep) newEpoch()）。この道で書いた値の中身を見るテストがなく、ここだけに押した時刻を入れる変更を、どのテストも拾わなかった。
+// 乱数の部品（crypto）が決まった8バイトを返すようにして、残った値が、その8バイトだけで決まる値と同じことを見る（時計は本物のまま。時刻が混ざれば、値が合わない）。
+// あわせて、次の3つも見る（そのあとの確かめで分かった、すり抜ける形をふさぐ）。
+// ・書いた順番：世代を書こうとして入らない → 保存の本体を消す → 世代を書き直して入る（この道を本当に通っていること。先に世代を変える順番を、5つの消し方で見ることにもなる）
+// ・残るキーが世代のキーだけ（この道だけで、別のキーに時刻を書く変更）
+// ・世代のキーがない端末と、短い値がある端末の両方（キーがあるときだけ時刻を入れる変更。短い値は新しい形でないので、足さない。だから期待する値は同じ）
+// どちらの端末でも、1回目の書き込みは必ず入らない（空きは8文字。キーがなければ、キーの名前と値で38文字以上。短い値「abc」を16文字に替えるには13文字）。タブは1つずつ開く
+const FIXED_BYTES = [1, 2, 3, 4, 5, 6, 7, 8];
+const FIXED_CRYPTO = () => { Crypto.prototype.getRandomValues = function (a) { for (let i = 0; i < a.length; i++) a[i] = (i % 8) + 1; return a; }; };
+test('世代の値：保存場所がほぼいっぱいで、空いたあとに書き直した値も、乱数だけで決まり、ほかのキーは残らない（5つの消し方）', async () => {
+  const want = expectedEpoch(null, FIXED_BYTES), bad = [];
+  assert.equal(expectedEpoch('abc', FIXED_BYTES), want);
+  const quick = sel => async p => { await p.click(sel); await p.waitForURL(/tenki\.jp/); };
+  const saveY = async p => { await p.goto(Y()); await p.fill('#city', '架空市'); await p.click('#saveBtn'); };
+  const saveSG = async p => { await start(p); await toSettings(p); await p.check('#save-toggle'); await addReflection(p, 'tired'); };
+  const saveSH = async p => { await p.goto(SH()); await p.fill('#m_sagyo', '架空のメモ'); await p.click('#saveBtn'); };
+  for (const [name, url, epochKey, bodyKey, save, press] of [
+    ['家賃編「全部消す」', Y, Y_EPOCH, Y_KEY, saveY, async p => { await p.click('#clearBtn'); await p.click('#clearYes'); }],
+    ['家賃編「すぐ閉じる」', Y, Y_EPOCH, Y_KEY, saveY, quick('#quickExit')],
+    ['お酒・ギャンブル「すべて削除」', SG, SG_EPOCH, SG_KEY, saveSG, async p => { await toSettings(p); await p.click('#delete-all'); await p.click('#confirm-delete'); }],
+    ['お酒・ギャンブル「記録を消して閉じる」', SG, SG_EPOCH, SG_KEY, saveSG, quick('#quick-exit')],
+    ['仕事「保存した内容を消す」', SH, SH_EPOCH, SH_KEY, saveSH, async p => { await p.click('#saveDelete'); }],
+  ]) for (const seed of [null, 'abc']) {
+    const label = `${name}・${seed === null ? '世代のキーがない端末' : '世代が短い値の端末'}`;
+    const [ctx, A, B] = await twoTabs();
+    await B.close();
+    await ctx.addInitScript(FIXED_CRYPTO);
+    if (seed !== null) { await A.goto(url()); await A.evaluate(([k, v]) => localStorage.setItem(k, v), [epochKey, seed]); }
+    await save(A);
+    assert.ok(await rawOf(A, bodyKey), `${label}：保存がある`);
+    assert.equal(await rawOf(A, epochKey), seed, `${label}：消す前の世代`);
+    await nearlyFull(A, {spy: true});
+    await press(A);
+    await A.goto(url());
+    assert.equal(await rawOf(A, bodyKey), null, `${label}：保存の本体は消えている`);
+    const ops = ((await A.evaluate(() => sessionStorage.getItem('test-ops'))) || '').split('\n').filter(o => o.startsWith(`set ${epochKey} `) || o === `remove ${bodyKey}`);
+    const order = ops.slice(0, 3).join(' → ');
+    if (order !== `set ${epochKey} fail → remove ${bodyKey} → set ${epochKey} ok`) bad.push(`${label}：書いた順番が違う（${ops.join(' → ')}）`);
+    const keys = await keysOf(A), got = await rawOf(A, epochKey);
+    if (keys.join() !== epochKey) bad.push(`${label}：世代のキーのほかに残っている（${keys.join()}）`);
+    if (got !== want) bad.push(`${label}：値が ${got}`);
+    await ctx.close();
+  }
+  assert.deepEqual(bad, [], `空いたあとに書き直した値は、乱数の8バイトだけで決まる値（${want}）のはず`);
+});
+
+// ---- 乱数が壊れた環境の模型（2026-12-28 の点検） ----
+// 乱数がいつも同じ値を返すと、乱数だけで作った世代は、2回目に消したときに前と同じ値になり、消す前の内容を知っていた画面の書き戻しが使われてしまう
+// （値に時刻が入っていた前の作りでは、時刻の部分が違うので起きなかった）。いまの世代に乱数を足す作りで、こういう環境でも世代が進むことを、
+// 同じ端末で2回続けて消して確かめる。こういう乱数を返すブラウザが実際にあるかは、確かめていない（模型）。
+// ここでは数を絞ってある：ページごとに模型を1つ、1回目は消すだけ、2回目（前と同じ値になりうるのは2回目から）に B の書き戻しを試す。
+// 1回目と2回目は別の消し方にして、家賃編の「すぐ閉じる」のような、本物のブラウザでしか通らない道を通す。
+// 2つの模型のどちらでも、何十回消しても世代が進むことは、単体のテスト（test_yachin.cjs・test_sake_gamble.cjs・test_shigoto.cjs の「乱数が壊れていて…」）が見ている。
+// 絞った理由：本物のブラウザのテストは、GitHub 上では手元より何倍も遅い（模型2つ・消し方を全部通す形は、3本で約4分40秒かかった）。
+// 公開の前に走る仕事には時間の上限があり、超えると公開が止まる（.github/workflows/update.yml）
+const BROKEN_RANDOM = {
+  zeroCrypto: () => { Crypto.prototype.getRandomValues = function (a) { return a; }; },  // crypto が何も書かない（全部0）
+  stuckMath: () => { Object.defineProperty(window, 'crypto', {configurable: true, writable: true, value: undefined}); Math.random = () => 0.5; },  // crypto がなく Math.random がいつも同じ
+};
+async function brokenRandomContext(init) {
+  const [ctx, A, B] = await raceTabs();
+  await A.close(); await B.close();
+  await ctx.addInitScript(init);
+  await ctx.addInitScript(NO_BROADCAST);
+  return ctx;
+}
+const assertTwoEpochs = (eps, label) => {
+  for (const v of eps) assert.match(String(v), NEW_FORM, label);
+  assert.notEqual(eps[0], eps[1], `2回目に消しても世代が変わらない（${label}）`);
+};
+
+test('乱数が壊れた模型 家賃編：「全部消す」のあと、同じ端末で「すぐ閉じる」で消しても、世代が変わり、B の書き戻しで消した内容は戻らない', async () => {
+  const ctx = await brokenRandomContext(BROKEN_RANDOM.zeroCrypto), mark = '架空市';
+  const P = await ctx.newPage();  // 1回目：消すだけ
+  await P.goto(Y()); await P.click('#clearBtn'); await P.click('#clearYes');
+  assert.doesNotMatch(await P.textContent('#status'), /防ぐ印を残せません/);
+  const first = await rawOf(P, Y_EPOCH);
+  await P.close();
+  const A = await ctx.newPage(), B = await ctx.newPage();  // 2回目：B が読んだあとに A が消し、B が書き戻す
+  await A.goto(Y()); await A.fill('#city', mark); await A.click('#saveBtn');
+  await B.goto(Y()); assert.equal(await B.inputValue('#city'), mark);
+  await freezeView(B);
+  await A.click('#quickExit'); await A.waitForURL(/tenki\.jp/);
+  await A.close();
+  await B.evaluate(() => document.getElementById('saveBtn').click());
+  await B.close();
+  const C = await ctx.newPage(); await C.goto(Y()); await settle(C);
+  assert.equal(await C.inputValue('#city'), '');
+  const raw = await rawOf(C, Y_KEY);
+  assert.ok(raw === null || !raw.includes(mark), '消した内容が保存に残っている');
+  assertTwoEpochs([first, await rawOf(C, Y_EPOCH)], '家賃編');
+  await ctx.close();
+});
+
+test('乱数が壊れた模型 お酒・ギャンブル：「記録を消して閉じる」のあと、同じ端末で「すべて削除」で消しても、世代が変わり、B の書き戻しで消した記録は戻らない', async () => {
+  const ctx = await brokenRandomContext(BROKEN_RANDOM.zeroCrypto);
+  const P = await ctx.newPage();  // 1回目：消すだけ
+  await P.goto(SG()); await P.click('#quick-exit'); await P.waitForURL(/tenki\.jp/);
+  await P.close();
+  const A = await ctx.newPage(), B = await ctx.newPage();  // 2回目：B が読んだあとに A が消し、B が足して書く
+  await start(A);
+  const first = await rawOf(A, SG_EPOCH);
+  await toSettings(A); await A.check('#save-toggle'); await addReflection(A, 'tired');
+  await start(B); await toSettings(B); await B.click('#load-records');
+  await freezeView(B);
+  await toSettings(A); await A.click('#delete-all'); await A.click('#confirm-delete');
+  assert.doesNotMatch(await A.textContent('#main'), /防ぐ印を残せません/);
+  await A.close();
+  await addReflection(B, 'lonely');  // B は消されたことを知らないまま、読んだ内容に足して書く
+  await B.close();
+  const C = await ctx.newPage(); await C.goto(SG()); await settle(C);
+  const left = await storedFeelings(C);
+  assert.ok(left === null || !left.includes('tired'), `消した記録が保存に残っている: ${left}`);
+  assertTwoEpochs([first, await rawOf(C, SG_EPOCH)], 'お酒・ギャンブル');
+  await ctx.close();
+});
+
+test('乱数が壊れた模型 仕事：「保存した内容を消す」のあと、同じ端末で続きの案内の「消す」で消しても、世代が変わり、B の書き戻しで消した相談メモは開けない', async () => {
+  const ctx = await brokenRandomContext(BROKEN_RANDOM.stuckMath), mark = '架空のメモ';
+  const P = await ctx.newPage();  // 1回目：消すだけ
+  await P.goto(SH()); await P.click('#saveDelete');
+  assert.doesNotMatch(await P.textContent('#status'), /防ぐ印を残せません/);
+  const first = await rawOf(P, SH_EPOCH);
+  await P.close();
+  const A = await ctx.newPage(), B = await ctx.newPage();  // 2回目：B が読んだあとに A が消し、B が書き戻す
+  await A.goto(SH()); await A.fill('#m_sagyo', mark); await A.click('#saveBtn');
+  await B.goto(SH()); await B.click('#resumeOpen');
+  await freezeView(B);
+  await A.reload(); await A.click('#resumeDelete');  // 開き直すと出る、続きの案内の「消す」
+  assert.doesNotMatch(await A.textContent('#status'), /防ぐ印を残せません/);
+  await A.close();
+  await B.click('#saveBtn');
+  await B.close();
+  const C = await ctx.newPage(); await C.goto(SH()); await settle(C);
+  assert.equal(await C.isVisible('#resumeBox'), false, '続きを開く案内は出ない');
+  const raw = await rawOf(C, SH_KEY);
+  assert.ok(raw === null || !raw.includes(mark), '消した相談メモが保存に残っている');
+  assertTwoEpochs([first, await rawOf(C, SH_EPOCH)], '仕事');
   await ctx.close();
 });
