@@ -24,7 +24,7 @@ class TestQuickExitWording(unittest.TestCase):
         self.assertNotIn("内容を消して、天気予報", help_)
         self.assertIn("天気予報のページに移り", help_)
         self.assertIn("保存した内容を消します。ただし、ブラウザの設定などによっては残ることがあります", help_)
-        self.assertIn("閲覧履歴に残る", help_)
+        self.assertIn("閲覧履歴に残ります", help_)  # 2026-12-28 文を分けた。履歴の消し方は、次の段落（#exitRireki）
 
     def test_noscript_says_saved_data_stays(self):
         nos = between(YACHIN, "<noscript>", "</noscript>")
@@ -61,10 +61,17 @@ class TestOtherTabs(unittest.TestCase):
         self.assertIn('exitChannel.postMessage("exit")', handler)
 
     def test_help_points_to_this_page_not_site_data(self):
-        for part in (between(YACHIN, 'id="exitHelp"', "</p>"), between(YACHIN, "<noscript>", "</noscript>")):
+        help_, nos = between(YACHIN, 'id="exitHelp"', "</div>"), between(YACHIN, "<noscript>", "</noscript>")
+        for part in (help_, nos):
             self.assertNotIn("サイトのデータ", part)
             self.assertIn("「全部消す」", part)
-            self.assertIn("履歴からこのページだけを消", part)
+        # スクリプトが動かないとき、「すぐ閉じる」はただのリンクなので、このページは履歴の一覧に出る
+        self.assertIn("履歴からこのページだけを消", nos)
+        # スクリプトが動くときは、履歴の一覧にこのページが出ないことや、天気予報のページの名前で出ることがある（2026-12-28）。
+        # このページだけを消す、とは案内しない。履歴の一覧から、このサイトの行と、天気予報のページの行の両方を、残さず消す、と案内する
+        # （文と置き場所は tests/test_history_after_exit_20261228.py が見る）
+        self.assertNotIn("このページだけを消", help_)
+        self.assertIn("このサイトの行と、天気予報のページの行を、残さず消してください", help_)
 
 
 if __name__ == "__main__":
