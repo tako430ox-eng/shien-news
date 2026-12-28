@@ -144,7 +144,7 @@ class TestShigoto(unittest.TestCase):
         self.assertIn('<div id="memoForm" class="choose" hidden>', memo)
         self.assertIn('<ul id="memoPlain">', memo)
         self.assertNotRegex(memo, r'id="memoPlain"[^>]*hidden')
-        self.assertIn("この端末に残すのは、下の「この端末に保存」を押したときだけです", memo)
+        self.assertIn("この端末に残すのも、下の「この端末に保存」を押したときだけです", memo)
         self.assertIn("印刷した紙、コピーした先、閲覧履歴は、ここでは消えません", memo)
         self.assertNotIn("保存もしません", t)
         self.assertNotIn("checked", memo)

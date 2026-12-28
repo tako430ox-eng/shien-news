@@ -315,7 +315,7 @@ MEMO = (
     '<div id="memoForm" class="choose" hidden>\n'
     '<div class="box" id="resumeBox" hidden><p><b>この端末に、前に保存した相談メモがあります</b></p><p id="resumeWhen"></p>'
     '<p class="btn-row"><button type="button" class="btn primary" id="resumeOpen">続きを開く</button> <button type="button" class="btn" id="resumeDelete">保存した内容を消す</button></p></div>\n'
-    '<p class="small">書いた内容は、どこにも送りません。この端末に残すのは、下の「この端末に保存」を押したときだけです。保存しないと、ページを閉じたり読み込み直したりしたときに消えます。このサイトのほかのページにも引き継がれません。</p>\n'
+    '<p class="small">書いた内容は、どこにも送りません。この端末に残すのも、下の「この端末に保存」を押したときだけです。保存しないと、ページを閉じたり読み込み直したりしたときに消えます。このサイトのほかのページにも引き継がれません。</p>\n'
     + radios("m_want", "今、相談したいこと", [(k, t) for k, t, _, _ in CHOICES[:4]] + [("mada", "まだ決まっていない・分からない")]) + "\n"
     + '<div class="box" id="wantDiff" hidden><p id="wantDiffMsg"></p><p class="btn-row"><button type="button" class="btn" id="wantDiffYes"></button></p></div>\n'
     + radios("m_income", "収入が必要な時期", INCOME) + "\n"
@@ -331,7 +331,7 @@ MEMO = (
     '<div class="save-box stack" id="saveBox"><p class="save-state" id="saveState" role="status">まだ保存していません。</p>'
     '<p class="btn-row"><button type="button" class="btn" id="saveBtn">この端末に保存</button> <button type="button" class="btn" id="saveDelete">保存した内容を消す</button></p>'
     '<div id="overwriteRow" class="notice" hidden><p id="overwriteMsg"></p><p class="btn-row"><button type="button" class="btn" id="overwriteYes">上書きして保存</button> <button type="button" class="btn" id="overwriteNo">やめる</button></p></div>'
-    '<p class="small">保存すると、このブラウザに残り、次にこのページを開いたときに「続きを開く」で戻せます。人と共用の端末では保存しないか、使い終わったら「保存した内容を消す」を押してください。印刷した紙、コピーした先、閲覧履歴は、ここでは消えません。ブラウザの設定や空き容量によっては、保存した内容が消えることがあります。</p></div>\n'
+    '<p class="small">保存すると、このブラウザに残り、次にこのページを開いたときに「続きを開く」で戻せます。人と共用の端末では保存しないか、使い終わったら「保存した内容を消す」を押してください。消すと、消したことを示す短い印がこのブラウザに残ります（書いた内容は入りません）。印刷した紙、コピーした先、閲覧履歴は、ここでは消えません。ブラウザの設定や空き容量によっては、保存した内容が消えることがあります。</p></div>\n'
     '<p class="btn-row"><button type="button" class="btn" id="memoClear">画面の内容を消す（保存した内容は残ります）</button></p>\n'
     '</div>\n'
     '</section>'
