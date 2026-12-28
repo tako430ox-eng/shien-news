@@ -50,7 +50,9 @@ class TestKoreiKyufukinPortalStop(unittest.TestCase):
                      "再開を待たずに", "郵送で", "氏名・電話番号・出す日", "同封の目隠しシール", "切手", "差出人の欄"):
             self.assertIn(must, r)
         # 再開の見込みは、言った所の名前を付けて書く。決まった日としては書かない
-        self.assertIn("デジタル庁は、2027年1月のできるだけ早い時期の再開を目指すとしています", r)
+        self.assertIn("デジタル庁は、調査が終わりしだい、2027年1月のできるだけ早い時期の再開を目指すとしています", r)
+        self.assertIn("12月29日の午前0時〜1月4日の午前8時30分の予定", r)
+        self.assertIn("折り曲げず、目隠しシールのほかのシールは貼らないでください", r)
         for never in ("再開します", "再開される予定", "復旧します"):
             self.assertNotIn(never, self.sec)
 
@@ -91,9 +93,11 @@ class TestKoreiKyufukinPortalStop(unittest.TestCase):
     def test_mail_row_tells_to_post_early_and_marks_own_judgement(self):
         """郵便の日数は日本郵便の案内どおりに書き、速達を勧める日の線引きは当サイトの判断と分かるようにする。"""
         r = row(self.today, "郵便にかかる日数")
-        for must in ("期限は届いた日で決まります", "できるだけ早く", "翌々日（2日後）以降が目安",
-                     "さらに1日ほど遅れるおそれ", "1月2日（土）は配達がありません", "最後の取り集めを過ぎると",
-                     "12月30日（水）からあとに出すときは、速達を考えてください（当サイトの判断です）",
+        for must in ("期限は届いた日で決まります", "できるだけ早く", "翌々日（2日後）以降が目安", "3日後になる地域",
+                     "さらに1日ほど遅れるおそれ", "1月2日（土）は配達がありません", "最後の取り集めを過ぎると"):
+            self.assertIn(must, r)
+        r = row(self.today, "速達で出すとき")
+        for must in ("12月29日（火）からあとに出すときは、速達を考えてください</b>（当サイトの判断です）",
                      "速達は毎日配達されます", "300円分の切手", "赤い線"):
             self.assertIn(must, r)
         self.assertIn('href="https://www.post.japanpost.jp/service/send/domestic/option/sokutatsu/"', r)
@@ -105,12 +109,15 @@ class TestKoreiKyufukinPortalStop(unittest.TestCase):
         r = row(self.today, "はがきをなくしたとき")
         self.assertIn("請求書をなくしたときは、近くの年金事務所に相談します", r)
         self.assertIn('href="https://www.nenkin.go.jp/shinsei/jukyu/sonota-kyufu/shienkyufukin/seikyu.html"', r)
-        for must in ("12月29日〜1月3日が休み", "12月28日（月）", "1月4日（月）"):
+        r = row(self.today, "年金事務所の窓口")
+        for must in ("12月29日〜1月3日が休み", "12月28日（月）", "1月4日（月）", "郵送のほかに窓口でも手続きできる",
+                     # 窓口で はがきを出せるか、1月4日に出して間に合うかは、公式の文がないので言い切らない
+                     "当サイトでは確かめられていません", "電話で確かめてください"):
             self.assertIn(must, r)
 
     def test_dates_are_absolute_not_relative(self):
         """あとで読む人に古くならないよう、「今日」「明日」「本日」で日を指さない（確認した日は日付で書く）。"""
-        for dt in ("電子申請は停止中", "郵便にかかる日数", "はがきをなくしたとき", "すでに請求した人"):
+        for dt in ("電子申請は停止中", "郵便にかかる日数", "速達で出すとき", "はがきをなくしたとき", "年金事務所の窓口", "すでに請求した人"):
             r = re.sub(r"<[^>]+>", "", row(self.today, dt))
             for word in ("今日", "明日", "本日", "あさって"):
                 self.assertNotIn(word, r, dt)
@@ -122,7 +129,7 @@ class TestKoreiKyufukinPortalStop(unittest.TestCase):
             self.assertTrue(url.startswith("https://www.nenkin.go.jp/"), key)
             self.assertEqual(checked, "2026-12-28", key)
             self.assertIn(url.replace("&", "&amp;"), html("korei"), key)
-        for key, host in (("digitalPress", "https://www.digital.go.jp/"), ("yubinNenmatsu", "https://www.post.japanpost.jp/"),
+        for key, host in (("digitalPress", "https://www.digital.go.jp/"), ("mhlwPortalStop", "https://www.mhlw.go.jp/"), ("yubinNenmatsu", "https://www.post.japanpost.jp/"),
                           ("yubinChien", "https://www.post.japanpost.jp/"), ("yubinSokutatsu", "https://www.post.japanpost.jp/"),
                           ("yubinNissu", "https://www.post.japanpost.jp/"), ("yubinShimekiri", "https://www.post.japanpost.jp/")):
             name, url, checked = make_korei.SRC[key]
