@@ -59569,22 +59569,6 @@
    },
    "first_seen": "2026-12-07T08:59:37+09:00"
   },
-  "https://www.mhlw.go.jp/content/001768162.pdf": {
-   "checked": "2026-12-28T11:54:04+09:00",
-   "snapshot": {
-    "version": 2,
-    "policy": "bae940752ab454671f7a29bbd9e36d705596e457f923046d8a614e22623b16a9",
-    "kind": "pdf",
-    "digest": "8a7be00a1b51a49ae75c7cefde14e474c4ae41c431ad94864ac65f03d41f20f8",
-    "layout": "pdf-bytes",
-    "blocks": [],
-    "body_chars": 0,
-    "body_blocks": 0
-   },
-   "first_seen": "2026-12-07T08:59:37+09:00",
-   "unreachable_since": "2026-12-28T11:54:04+09:00",
-   "error": "取得できませんでした: https://www.mhlw.go.jp/content/001768162.pdf: HTTP Error 404: Not Found"
-  },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000160564_00045.html": {
    "checked": "2026-12-28T11:54:04+09:00",
    "snapshot": {
