@@ -1020,6 +1020,14 @@
   {
    "url": "https://homeless-net.org/",
    "what": "NPO法人ホームレス支援全国ネットワーク：トップのお知らせ（/seikatsuhi/ の年末年始の支援活動一覧 PDF の出典。再更新されると PDF の場所が変わるので、変化が出たらリンクを差し替える。2027年1月の半ばを過ぎたら文と出典と一緒に外す）"
+  },
+  {
+   "url": "https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202612/122303.html",
+   "what": "日本年金機構：マイナポータルの障害・メンテナンスに伴う「ねんきんネット」等の一部機能制限（/korei/#kyufukin の「電子申請は停止中」、/shitsugyo/ の年金の電子申請。変化が出たら再開かどうかを確かめ、再開していたら止まっている間だけの文を外す。docs/portal-stop-20261228.md）"
+  },
+  {
+   "url": "https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202612/1225.html",
+   "what": "日本年金機構：【個人の方向け】マイナポータルのメンテナンスに伴う年金の手続き（復旧の時期、郵送や窓口での手続き、停止の前の電子申請の扱い。/korei/#kyufukin、/shitsugyo/。再開したら文と一緒に見直す）"
   }
  ],
  "ignore": [
