@@ -279,7 +279,7 @@ class TestSlimBody(unittest.TestCase):
 
     def test_shitsugyo_rows_show_deadlines_outside_panel(self):
         for id_, key, inside in (
-            ("nenkin-1go", "退職日の翌日から14日以内", "マイナポータルからの電子申請"),
+            ("nenkin-1go", "退職日の翌日から14日以内", "市区町村の国民年金の窓口に届け出てください"),  # 2026-12-28 電子申請の案内を外した
             ("nenkin-3go", "扶養に入った日から14日以内", "第3号被保険者の届出"),
             ("nenkin-tsugi", "間が空くとき", "国民年金の手続きが要ります"),
             ("nenkin-haigusha", "配偶者も", "国民年金（第1号）の手続きが必要です"),
