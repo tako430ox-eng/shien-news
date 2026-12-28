@@ -182,7 +182,7 @@ function readEpoch(storage){try{const v=storage.getItem(EPOCH_KEY);return typeof
 // 世代の値は乱数だけで作る（2026-12-28。時刻は使わない。経緯は docs/review-20261205-rereview.md の追記）。16進の16文字で、readEpoch の確かめ（英小文字と数字、40字まで）に合う。
 // 値は「同じか違うか」だけを比べるので、前の形の値が端末にあっても、そのまま使える。ブラウザの乱数の部品（crypto）が使えないときだけ Math.random で作る。
 // 値の前半と後半（8文字ずつ）を、別々の数として作る。乱数4バイトから、1以上で P（4294967291。素数）より小さい数を作り、いまの世代（prev）が16進の16文字のときは、prev の同じ側の数に足して、P で割った余りにする。
-// P が素数なので、乱数がいつも同じ値を返す環境でも、それがどんな値でも、世代は消すたびに変わり、約43億回消すまで同じ値に戻らない。前の形の値には足さない（前の形の中身を、新しい値に持ち越さない）。
+// P が素数なので、乱数がいつも同じ値を返す環境でも、それがどんな値でも、いまの世代を正しく読めて、それに足せたときは、世代が変わり、約43億回足すまで同じ値に戻らない（その環境で、いまの世代を読めない・足せないときは、前と同じ値になることがある。場面は docs/review-20261205-rereview.md の追記）。前の形の値には足さない（前の形の中身を、新しい値に持ち越さない）。
 function randomEpoch(prev){const P=4294967291,add=typeof prev==='string'&&/^[0-9a-f]{16}$/.test(prev);let a=[],s='';try{const b=new Uint8Array(8);crypto.getRandomValues(b);a=[...b];}catch{a=[];}if(a.length!==8)a=Array.from({length:8},()=>Math.floor(Math.random()*256));for(let h=0;h<2;h++){let r=0;for(let i=0;i<4;i++)r=r*256+(a[h*4+i]&255);r=r%(P-1)+1;if(add)r=(parseInt(prev.slice(h*8,h*8+8),16)%P+r)%P;s+=(r+4294967296).toString(16).slice(1);}return s;}
 // 新しい世代を書き、書けたかを読み直して確かめる。いまの世代と同じ値は、書かずに null（同じ値では世代が変わらず、消す前の記録を知っていた画面の保存が使われてしまう。上の作りでは同じ値にならないが、念のため）
 function newEpoch(storage){let cur=null;try{cur=storage.getItem(EPOCH_KEY);}catch{}const v=randomEpoch(cur);try{if(v===cur)return null;storage.setItem(EPOCH_KEY,v);return storage.getItem(EPOCH_KEY)===v?v:null;}catch{return null;}}

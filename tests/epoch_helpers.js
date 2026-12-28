@@ -7,7 +7,7 @@
 // いまは乱数だけ（16進の16文字。長さは前の形と同じ）。ここに時刻を戻すと、このファイルの確かめが落ちる。
 const assert = require('node:assert/strict');
 
-// いまの形：16進の16文字
+// 新しい形：16進の16文字
 const NEW_FORM = /^[0-9a-f]{16}$/;
 // ページが読むときの確かめ（3ページとも同じ）。外れる値は「世代なし」と読まれ、消す前の保存がまた使われてしまう
 const READABLE = /^[a-z0-9]{1,40}$/;
@@ -22,7 +22,7 @@ function clockForms(ms) {
 }
 
 // 時計を ms に止めたまま作った値の集まり vals に、時刻から作った部分がないことを確かめる。
-// ・どの値も、いまの形で、ページが読める形の中にある
+// ・どの値も、新しい形で、ページが読める形の中にある
 // ・時刻を文字にしたものが入っていない
 // ・時計が同じでも、毎回違う値になる
 // ・同じ位置の文字が、どの値でも同じになる所がない（時刻など、乱数でない部分が決まった位置に入っていれば、そこがそろう。
@@ -54,8 +54,8 @@ function seqMath(bytes) {
   box.Math = new Proxy(Math, {get: (t, k) => (k === 'random' ? () => (bytes[box.used++ % bytes.length] + 0.5) / 256 : t[k])});
   return box;
 }
-// いつも同じ値を返す Math.random（乱数が壊れた環境）
-const stuckMath = () => new Proxy(Math, {get: (t, k) => (k === 'random' ? () => 0.5 : t[k])});
+// いつも同じ値 v を返す Math.random（乱数が壊れた環境）。v には、数でない値（NaN）や、範囲の外の値（-0.5、Infinity）も渡せる
+const stuckMath = (v = 0.5) => new Proxy(Math, {get: (t, k) => (k === 'random' ? () => v : t[k])});
 // 何も書き込まずに返る crypto（乱数が壊れた環境。作られる乱数は全部0になる）
 const zeroCrypto = () => ({getRandomValues: a => a});
 // 決まった8バイトを返す crypto（足し算の結果を、数で確かめるため）

@@ -460,7 +460,7 @@ test('削除の世代の値に時刻が入らない。時計が止まってい�
   assert.equal(m.used,0,'crypto があるのに Math.random を使った');
   assertNoClock(v2,Date.parse(FIXED),'家賃編・crypto あり');
 });
-test('前の形の世代（時刻入り）が端末に残っていても、保存はそのまま使える。消すと、いまの形に替わる（2026-12-28）',()=>{
+test('前の形の世代（時刻入り）が端末に残っていても、保存はそのまま使える。消すと、新しい形に替わる（2026-12-28）',()=>{
   const first=appAt(FIXED,null,{mem:[[Y_EPOCH,OLD_FORM_SAMPLE]]});
   first.a.setState({city:'架空市'});first.a.save();
   const raw=first.mem.get(Y_KEY);
@@ -530,4 +530,26 @@ test('いまの世代を読めなくても（読むと例外を出す保存場�
   assert.ok(sets>=1,'世代を書いていない');
   assert.match(m.get(Y_EPOCH),READABLE);
   assert.notEqual(m.get(Y_EPOCH),before,'世代が変わっていない');
+});
+test('crypto がなく、Math.random が数でない値や範囲の外の値（NaN・-0.5・Infinity）を返しても、値は16進の16文字のままで、消すたびに進む',()=>{
+  // 3回目の点検（2026-12-28）で分かった穴：乱数の1バイトを 0〜255 に収める所（& 255）を外しても、落ちるテストがなかった。
+  // 外すと、値が読めない形（世代なしと読まれる）や、14文字の同じ値のままになり、消す前の内容を知っていた画面の書き戻しが使われる
+  for(const [label,v,first] of [['NaN',NaN,'0000000100000001'],['-0.5',-0.5,'8080808180808081'],['Infinity',Infinity,'0000000100000001']]){
+    const {a,mem}=appAt(FIXED,null,{Math:stuckMath(v)}), vals=[];
+    for(let i=0;i<8;i++){a.clearAll();vals.push(mem.get(Y_EPOCH));}
+    assert.equal(vals[0],first,'Math.random が '+label);
+    assertAdvances(vals,'家賃編・Math.random が '+label);
+  }
+});
+test('「全部消す」は、先に世代を変えてから、保存の本体を消す',()=>{
+  // 3回目の点検（2026-12-28）で分かった、前からのテストの穴：この順番を入れ替えても、落ちるテストがなかった。
+  // 先に世代を変えておけば、本体を消す所で止まっても、残った保存は古い世代のものとして使われない
+  const ops=[], m=new Map();
+  const ls={getItem:k=>m.has(k)?m.get(k):null,setItem(k,v){ops.push('set '+k);m.set(k,String(v));},removeItem(k){ops.push('remove '+k);m.delete(k);}};
+  const {a}=appAt(FIXED,null,{globals:{localStorage:ls}});
+  a.setState({city:'架空市'});a.save();
+  assert.ok(m.has(Y_KEY),'保存がある');
+  ops.length=0;a.clearAll();
+  assert.deepEqual(ops.slice(0,2),['set '+Y_EPOCH,'remove '+Y_KEY]);
+  assert.equal(m.has(Y_KEY),false);
 });

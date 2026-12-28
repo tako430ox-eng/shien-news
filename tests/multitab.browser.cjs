@@ -754,7 +754,7 @@ test('中3 お酒・ギャンブル：世代や目印をどうしても書けな
 // 前は、値の先頭が「押した時刻を36進にした8文字」で、消したあとも端末に残る値から、押した時刻が読めた。
 // 時計を止めたブラウザで何度も押し、残った値に時刻から作った部分がないことを確かめる（確かめ方は tests/epoch_helpers.js）。
 // 時計を止めているので、値に時刻が入っていれば、どの値も同じ文字で始まり、ここで落ちる。
-const {NEW_FORM, OLD_FORM_SAMPLE, assertNoClock} = require('./epoch_helpers.js');
+const {NEW_FORM, OLD_FORM_SAMPLE, assertNoClock, expectedEpoch} = require('./epoch_helpers.js');
 // 止めた時計は、ページが初めて時計を読んだときから効く。押す前に一度読んで、押す時点で必ず止まっているようにする
 // （お酒・ギャンブルの最初の画面は、押すまで時計を読まない。読まずに押すと、もう1つの時計 performance から作った値を見逃す）
 const clockIsFixed = async p => assert.equal(await p.evaluate(() => Date.now()), FIXED, '時計が止まっている');
@@ -843,7 +843,7 @@ test('世代の値 仕事：「保存した内容を消す」を押しても、�
   await ctx.close();
 });
 
-test('世代の値：前の形の値（時刻入り）が端末に残っていても、保存はそのまま読める。押すと、いまの形に替わり、前の保存の書き戻しは使わない', async () => {
+test('世代の値：前の形の値（時刻入り）が端末に残っていても、保存はそのまま読める。押すと、新しい形に替わり、前の保存の書き戻しは使わない', async () => {
   const [ctx, A] = await twoTabs();
   await A.goto(Y());
   await A.evaluate(([k, v]) => localStorage.setItem(k, v), [Y_EPOCH, OLD_FORM_SAMPLE]);
@@ -863,7 +863,7 @@ test('世代の値：前の形の値（時刻入り）が端末に残ってい�
   await ctx.close();
 });
 
-test('世代の値 お酒・ギャンブル：前の形の値（時刻入り）が端末に残っていても、開いただけでは書き換えず、保存した記録はそのまま読み込める。消すと、いまの形に替わる', async () => {
+test('世代の値 お酒・ギャンブル：前の形の値（時刻入り）が端末に残っていても、開いただけでは書き換えず、保存した記録はそのまま読み込める。消すと、新しい形に替わる', async () => {
   const [ctx, A] = await twoTabs();
   await A.goto(SG());
   await A.evaluate(([k, v]) => localStorage.setItem(k, v), [SG_EPOCH, OLD_FORM_SAMPLE]);
@@ -888,7 +888,7 @@ test('世代の値 お酒・ギャンブル：前の形の値（時刻入り）�
 
 // 値の長さは、前の形と同じ16文字にしてある。前の形の値がある端末で、保存場所がほぼいっぱいで、消して空けられる保存もないとき、
 // 長い値では書けず、世代が変わらない（前の作りでは同じ長さの置き換えなので書けた）。2026-12-28 の点検で分かった
-test('世代の値：保存場所がいっぱいで、前の形の値があり、保存がなくても、押すと今の形に替わる（長さが同じなので、空きが要らない）', async () => {
+test('世代の値：保存場所がいっぱいで、前の形の値があり、保存がなくても、押すと新しい形に替わる（長さが同じなので、空きが要らない）', async () => {
   const quick = sel => async p => { await p.click(sel); await p.waitForURL(/tenki\.jp/); };
   for (const [name, url, key, press] of [
     ['家賃編「すぐ閉じる」', Y, Y_EPOCH, quick('#quickExit')],
@@ -909,7 +909,7 @@ test('世代の値：保存場所がいっぱいで、前の形の値があり�
 });
 
 // 2026-12-28 の2回目の点検で分かった、前からのテストの穴：「記録を消して閉じる」の、空いたあとの世代の書き直し（if(!ep)newEpoch）を外しても、落ちるテストがなかった。
-// 2つのタブを使う形は GitHub 上で遅いので、タブは1つずつ開き、消す前の保存（消す前の記録を知っていた画面が書き戻す中身）は、取っておいた文字をそのまま書いて代える
+// お酒・ギャンブルのページは、タブを2つ開いたままの形が GitHub 上で遅いので、タブは1つずつ開き、消す前の保存（消す前の記録を知っていた画面が書き戻す中身）は、取っておいた文字をそのまま書いて代える
 test('中3 お酒・ギャンブル：保存場所がほぼいっぱいでも、「記録を消して閉じる」で世代が変わり、消す前の保存を書き戻しても使わない', async () => {
   const [ctx, A, B] = await twoTabs();
   await B.close();
@@ -930,6 +930,42 @@ test('中3 お酒・ギャンブル：保存場所がほぼいっぱいでも、
   await start(C); await toSettings(C);
   assert.equal(await C.$('#load-records'), null, '読み込む記録はない');
   await ctx.close();
+});
+
+// 2026-12-28 の3回目の点検で分かったテストの穴：保存場所がほぼいっぱいのときは、1回目の世代の書き込みが入らず、保存の本体を消して空いたあとに
+// もう一度書く（if (!ep) newEpoch()）。この道で書いた値の中身を見るテストがなく、ここだけに押した時刻を入れる変更を、どのテストも拾わなかった。
+// 乱数の部品（crypto）が決まった8バイトを返すようにして、残った値が、その8バイトだけで決まる値と同じことを見る（時計は本物のまま。時刻が混ざれば、値が合わない）。
+// 世代のキーがまだない端末なので、1回目の書き込みは必ず入らない（空きは8文字。キーの名前と値で38文字以上）。タブは1つずつ開く
+const FIXED_BYTES = [1, 2, 3, 4, 5, 6, 7, 8];
+const FIXED_CRYPTO = () => { Crypto.prototype.getRandomValues = function (a) { for (let i = 0; i < a.length; i++) a[i] = (i % 8) + 1; return a; }; };
+test('世代の値：保存場所がほぼいっぱいで、空いたあとに書き直した値も、乱数だけで決まる（5つの消し方）', async () => {
+  const want = expectedEpoch(null, FIXED_BYTES), bad = [];
+  const quick = sel => async p => { await p.click(sel); await p.waitForURL(/tenki\.jp/); };
+  const saveY = async p => { await p.goto(Y()); await p.fill('#city', '架空市'); await p.click('#saveBtn'); };
+  const saveSG = async p => { await start(p); await toSettings(p); await p.check('#save-toggle'); await addReflection(p, 'tired'); };
+  const saveSH = async p => { await p.goto(SH()); await p.fill('#m_sagyo', '架空のメモ'); await p.click('#saveBtn'); };
+  for (const [name, url, epochKey, bodyKey, save, press] of [
+    ['家賃編「全部消す」', Y, Y_EPOCH, Y_KEY, saveY, async p => { await p.click('#clearBtn'); await p.click('#clearYes'); }],
+    ['家賃編「すぐ閉じる」', Y, Y_EPOCH, Y_KEY, saveY, quick('#quickExit')],
+    ['お酒・ギャンブル「すべて削除」', SG, SG_EPOCH, SG_KEY, saveSG, async p => { await toSettings(p); await p.click('#delete-all'); await p.click('#confirm-delete'); }],
+    ['お酒・ギャンブル「記録を消して閉じる」', SG, SG_EPOCH, SG_KEY, saveSG, quick('#quick-exit')],
+    ['仕事「保存した内容を消す」', SH, SH_EPOCH, SH_KEY, saveSH, async p => { await p.click('#saveDelete'); }],
+  ]) {
+    const [ctx, A, B] = await twoTabs();
+    await B.close();
+    await ctx.addInitScript(FIXED_CRYPTO);
+    await save(A);
+    assert.ok(await rawOf(A, bodyKey), `${name}：保存がある`);
+    assert.equal(await rawOf(A, epochKey), null, `${name}：世代のキーは、まだない`);
+    await nearlyFull(A);
+    await press(A);
+    await A.goto(url());
+    assert.equal(await rawOf(A, bodyKey), null, `${name}：保存の本体は消えている`);
+    const got = await rawOf(A, epochKey);
+    if (got !== want) bad.push(`${name}：${got}`);
+    await ctx.close();
+  }
+  assert.deepEqual(bad, [], `空いたあとに書き直した値が、乱数の8バイトだけで決まる値（${want}）と違う`);
 });
 
 // ---- 乱数が壊れた環境の模型（2026-12-28 の点検） ----

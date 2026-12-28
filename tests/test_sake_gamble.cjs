@@ -125,7 +125,7 @@ test('削除の世代の値に時刻が入らない。時計が止まってい�
   assertNoClock(v2, FIXED, 'お酒・ギャンブル・crypto あり');
 });
 
-test('前の形の世代（時刻入り）が端末に残っていても、保存はそのまま使える。消すと、いまの形に替わる（2026-12-28）', () => {
+test('前の形の世代（時刻入り）が端末に残っていても、保存はそのまま使える。消すと、新しい形に替わる（2026-12-28）', () => {
   const s = memStore();
   s.setItem(core.EPOCH_KEY, OLD_FORM_SAMPLE);
   assert.equal(core.readEpoch(s), OLD_FORM_SAMPLE);
@@ -203,6 +203,18 @@ test('いまの世代を読めなくても（読むと例外を出す保存場�
   assert.ok(sets >= 1, '世代を書いていない');
   assert.match(m.get(core.EPOCH_KEY), READABLE);
   assert.notEqual(m.get(core.EPOCH_KEY), before, '世代が変わっていない');
+});
+
+test('crypto がなく、Math.random が数でない値や範囲の外の値（NaN・-0.5・Infinity）を返しても、値は16進の16文字のままで、作るたびに進む', () => {
+  // 3回目の点検（2026-12-28）で分かった穴：乱数の1バイトを 0〜255 に収める所（& 255）を外しても、落ちるテストがなかった。
+  // 外すと、値が読めない形（世代なしと読まれる）や、14文字の同じ値のままになり、消す前の記録を知っていた画面の書き戻しが使われる
+  for (const [label, v, first] of [['NaN', NaN, '0000000100000001'], ['-0.5', -0.5, '8080808180808081'], ['Infinity', Infinity, '0000000100000001']]) {
+    const odd = coreWith({Math: stuckMath(v)}), s = memStore(), vals = [];
+    for (let i = 0; i < 8; i++) vals.push(odd.newEpoch(s));
+    assert.equal(vals[0], first, 'Math.random が ' + label);
+    assert.equal(s.getItem(odd.EPOCH_KEY), vals[7]);
+    assertAdvances(vals, 'お酒・ギャンブル・Math.random が ' + label);
+  }
 });
 
 test('確かめの道具（tests/epoch_helpers.js）は、時刻の入った値・そろった位置・同じ値・読めない形を見つける', () => {

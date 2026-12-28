@@ -31,10 +31,10 @@ MAKERS = {
 }
 # 時計を読む書き方
 CLOCK = re.compile(r"\bDate\b|\bperformance\b|getTime|timeStamp|timeOrigin|toISOString|toLocale")
-# 読む側の確かめ（3ページとも同じ）。前の形の値も、いまの形の値も、これに合う
+# 読む側の確かめ（3ページとも同じ）。前の形の値も、新しい形の値も、これに合う
 READABLE = r"/^[a-z0-9]{1,40}$/"
 OLD_FORM_SAMPLE = "my66p9nkxjo3gtwb"   # 前の形（時刻8文字＋乱数8文字）
-NEW_FORM_SAMPLE = "0123456789abcdef"  # いまの形（16進の16文字）
+NEW_FORM_SAMPLE = "0123456789abcdef"  # 新しい形（16進の16文字）
 # 足し算の法（割る数）。素数でないと、乱数がいつも同じ値を返す環境で、短い回数で同じ世代に戻る値がある
 EPOCH_P = 4294967291
 # 足してよい「いまの世代」の形。前の形の値（時刻入り）は、これに合わないので足されない
@@ -63,7 +63,7 @@ class TestEpochValueHasNoClock(unittest.TestCase):
             self.assertNotIn("toString(36)", code, rel)
 
     def test_only_a_value_in_the_new_form_is_added_to(self):
-        # いまの世代に足すのは、今の形（16進の16文字）のときだけ。前の形の値を足すと、その中の時刻が新しい値に持ち越される
+        # いまの世代に足すのは、新しい形（16進の16文字）のときだけ。前の形の値を足すと、その中の時刻が新しい値に持ち越される
         pattern = re.compile(r"^[0-9a-f]{16}$")
         self.assertNotRegex(OLD_FORM_SAMPLE, pattern)
         self.assertRegex(NEW_FORM_SAMPLE, pattern)
