@@ -101,6 +101,12 @@ class TestHostRoot(unittest.TestCase):
     def test_history_note_next_to_saving(self):
         self.assertIn("ページを開いた記録（閲覧履歴）は、保存しなくても残ります。", BODY)
 
+    def test_link_to_what_stays_on_the_device_has_a_target(self):
+        # 端末に残るものの説明は、運営者のページの「入力した内容について」へつなぐ（2026-12-28）。行き先があることも見る
+        self.assertIn('href="/shien-news/unei.html#nyuryoku">入力した内容について</a>', BODY)
+        unei = (ROOT / "pages" / "unei.html").read_text(encoding="utf-8")
+        self.assertIn('<h2 id="nyuryoku">入力した内容について</h2>', unei)
+
     def test_search_signals_kept(self):
         self.assertIn('<meta name="google-site-verification" content="EjISdqvj7YWJeLN8qAVdxuy7Nn1ccS1G4GB2V6EGLdQ">', HTML)
         self.assertIn('<link rel="canonical" href="https://tako430ox-eng.github.io/">', HTML)

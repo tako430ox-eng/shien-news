@@ -331,7 +331,7 @@ MEMO = (
     '<div class="save-box stack" id="saveBox"><p class="save-state" id="saveState" role="status">まだ保存していません。</p>'
     '<p class="btn-row"><button type="button" class="btn" id="saveBtn">この端末に保存</button> <button type="button" class="btn" id="saveDelete">保存した内容を消す</button></p>'
     '<div id="overwriteRow" class="notice" hidden><p id="overwriteMsg"></p><p class="btn-row"><button type="button" class="btn" id="overwriteYes">上書きして保存</button> <button type="button" class="btn" id="overwriteNo">やめる</button></p></div>'
-    '<p class="small">保存すると、このブラウザに残り、次にこのページを開いたときに「続きを開く」で戻せます。人と共用の端末では保存しないか、使い終わったら「保存した内容を消す」を押してください。消すと、消したことを示す短い印がこのブラウザに残ります（書いた内容は入りません。このサイトの画面には出ません）。印刷した紙、コピーした先、閲覧履歴は、ここでは消えません。ブラウザの設定や空き容量によっては、保存した内容が消えることがあります。</p></div>\n'
+    '<p class="small">保存すると、このブラウザに残り、次にこのページを開いたときに「続きを開く」で戻せます。人と共用の端末では保存しないか、使い終わったら「保存した内容を消す」を押してください。消すと、消したことを示す短い印がこのブラウザに残ります（選んだ内容や書いた内容は入りません。このサイトの画面には出ません）。印刷した紙、コピーした先、閲覧履歴は、ここでは消えません。ブラウザの設定や空き容量によっては、保存した内容が消えることがあります。</p></div>\n'
     '<p class="btn-row"><button type="button" class="btn" id="memoClear">画面の内容を消す（保存した内容は残ります）</button></p>\n'
     '</div>\n'
     '</section>'
