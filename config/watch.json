@@ -1023,7 +1023,7 @@
   },
   {
    "url": "https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202612/122303.html",
-   "what": "日本年金機構：マイナポータルの障害・メンテナンスに伴う「ねんきんネット」等の一部機能制限（/korei/#kyufukin の「電子申請は停止中」、/shitsugyo/ の年金の電子申請。変化が出たら再開かどうかを確かめ、再開していたら止まっている間だけの文を外す。docs/portal-stop-20261228.md）"
+   "what": "日本年金機構：マイナポータルの停止で使えない電子申請の一覧（/korei/#kyufukin・/shitsugyo/。変わったら再開かを確かめ、止まっている間だけの文を外す。docs/portal-stop-20261228.md）"
   },
   {
    "url": "https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202612/1225.html",
@@ -1031,11 +1031,11 @@
   },
   {
    "url": "https://www.nenkin.go.jp/index.html",
-   "what": "日本年金機構：トップページの「緊急情報」（マイナポータルの停止に伴う対応。再開の知らせは新しいページで出ることがあるので、ここも見る。毎週変わるので、電子申請が再開して止まっている間だけの文を外したら、この項目も外す。docs/portal-stop-20261228.md）"
+   "what": "日本年金機構：トップページの緊急情報（マイナポータルの停止。再開の知らせを見る。毎週変わるので、止まっている間だけの文を外したら、この項目も外す。docs/portal-stop-20261228.md）"
   },
   {
    "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000160564_00056.html",
-   "what": "厚生労働省：マイナポータルのシステム停止及びメンテナンスに伴うお知らせ（雇用保険。離職票をマイナポータルに送れない間の扱い。/shitsugyo/#rishokuhyo-myna。変化が出たら再開かどうかを確かめ、再開していたら止まっている間だけの文を外す。docs/portal-stop-20261228.md）"
+   "what": "厚生労働省：離職票をマイナポータルに送れない間の扱い（/shitsugyo/#rishokuhyo-myna。変わったら再開かを確かめ、止まっている間だけの文を外す。docs/portal-stop-20261228.md）"
   }
  ],
  "ignore": [
