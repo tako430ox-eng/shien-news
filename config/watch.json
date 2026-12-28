@@ -1028,6 +1028,14 @@
   {
    "url": "https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202612/1225.html",
    "what": "日本年金機構：【個人の方向け】マイナポータルのメンテナンスに伴う年金の手続き（復旧の時期、郵送や窓口での手続き、停止の前の電子申請の扱い。/korei/#kyufukin、/shitsugyo/。再開したら文と一緒に見直す）"
+  },
+  {
+   "url": "https://www.nenkin.go.jp/index.html",
+   "what": "日本年金機構：トップページの「緊急情報」（マイナポータルの停止に伴う対応。再開の知らせは新しいページで出ることがあるので、ここも見る。毎週変わるので、電子申請が再開して止まっている間だけの文を外したら、この項目も外す。docs/portal-stop-20261228.md）"
+  },
+  {
+   "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000160564_00056.html",
+   "what": "厚生労働省：マイナポータルのシステム停止及びメンテナンスに伴うお知らせ（雇用保険。離職票をマイナポータルに送れない間の扱い。/shitsugyo/#rishokuhyo-myna。変化が出たら再開かどうかを確かめ、再開していたら止まっている間だけの文を外す。docs/portal-stop-20261228.md）"
   }
  ],
  "ignore": [
