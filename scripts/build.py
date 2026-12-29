@@ -734,7 +734,7 @@ class Site:
         "umbrella": '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 3v1M12 12v7a2 2 0 0 1-4 0"/>',
         # 2026-12-06 若い人が困ったとき：リュック（学校や仕事へ出かける持ち物）。人の絵の入口と見分けられる形
         "bag": '<rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M5 13h14M10 13v3h4v-3"/>',
-        # 2026-12-28 仕事ごとの準備を比べる（別のサイト「ミチサキ」の案内）：左右を指す道しるべ（分かれ道で比べる）。仕事の段（steps）と見分けられる形
+        # 2026-12-28 仕事ごとの準備を比べる（別のサイト「ミチサキ」へ）：左右を指す道しるべ（分かれ道で比べる）。仕事の段（steps）と見分けられる形
         "signpost": '<path d="M12 3v18M9 21h6"/><path d="M12 5h6l2 2-2 2h-6zM12 11H6l-2 2 2 2h6z"/>',
     }
     ROUTE_ARROW = '<svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>'
@@ -772,13 +772,18 @@ class Site:
                 raise ValueError(f"{where}：route_desc には「別のサイト」とそのサイトの名前を書いてください")
         return sites
 
-    def sister_rows(self, key: str) -> str:
-        """運営者が作っている別のサイトの案内へ行く行（2026-12-28 運営者の依頼：新しく作ったサイトを足す）。
+    # 行き先が別のサイトのときに、進む矢印の代わりに右端に出す印（四角から外へ出る矢印）。絵だけに頼らず、行の説明にも「別のサイト」と書く
+    ROUTE_OUT = '<svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h6v6M19 5l-8 8M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg>'
 
-        行き先は別のサイトそのものではなく、当サイトの中の案内の節（intro）。別のサイトには「すぐ閉じる」がなく、入力がブラウザに残るので、
-        開く前に知っておくことを読んでから移れるようにする（2026-12-28 の内部レビューで、トップから直接移る形を改めた）。
+    def sister_rows(self, key: str) -> str:
+        """運営者が作っている別のサイトへ移る行（2026-12-28 運営者の依頼：新しく作ったサイトを足す）。
+
+        行き先は、別のサイトそのもの（url）。2026-12-28 は当サイトの中の案内の節（intro）へ行く形で公開したが、
+        2026-12-29 に運営者が、行から直接移る形を選んだ（移る前に注意を読めなくなることを示したうえでの選択）。
+        このため、行だけで別のサイトだと分かるようにする：説明に「別のサイト」とそのサイトの名前、右端は外へ出る印（ROUTE_OUT）。
+        同じ画面で開く（target は付けない）。rel="noopener"。送り元は、全ページの no-referrer の指定で渡らない。
         くらしの助け舟のページではないので、入口の一覧（tools・ROUTE_GROUPS）には入れず、group に書いたまとまりの最後に足す。
-        行の形は入口と同じ。説明に「別のサイト」とそのサイトの名前を書く。メニュー・サイトマップ・はじめての方への一覧には出さない。
+        メニュー・サイトマップ・はじめての方への一覧には出さない。開く前に知っておくことと消し方は、案内の節（intro）に置く。
         """
         rows = []
         for st in self.sister_sites():
@@ -786,10 +791,21 @@ class Site:
                 continue
             icon = self.ROUTE_ICONS.get(st.get("route_icon", ""), "")
             ico = (f'<span class="route-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{icon}</svg></span>' if icon else "")
-            # route-sister は、このサイトのページへの入口（class="route" だけの行）と数え分けるための名前。見た目は同じ
-            rows.append(f'<li><a class="route route-sister" href="{e(st["intro"])}">{ico}<span class="route-body">'
-                        f'<span class="route-title">{e(st["route_title"])}</span><span class="route-desc">{e(st["route_desc"])}</span></span>{self.ROUTE_ARROW}</a></li>')
+            # route-sister は、このサイトのページへの入口（class="route" だけの行）と数え分けるための名前。この名前に付く見た目の指定はない（右端の印だけが、行の作りで違う）
+            rows.append(f'<li><a class="route route-sister" href="{e(st["url"])}" rel="noopener">{ico}<span class="route-body">'
+                        f'<span class="route-title">{e(st["route_title"])}</span><span class="route-desc">{e(st["route_desc"])}</span></span>{self.ROUTE_OUT}</a></li>')
         return "".join(rows)
+
+    def sister_notes(self, key: str) -> str:
+        """別のサイトへ移る行のあるまとまりのすぐ下に出す、小さな1行（2026-12-29）。
+
+        行から直接移るので、開く前に知っておくことと消し方を、移る前に読むとは限らない。
+        移る前に読みたい人と、使ったあと「戻る」でトップに戻って消し方を探す人のために、案内の節（intro）への道を、行の近くに置く。
+        行の行き先は変えない（運営者が選んだ形）。リンクの文字で、行き先に何が書いてあるかが分かるようにする（W2）。
+        押せる高さは assets/site.css の .route-note a（44px 以上）。狭い幅で「消し方」が語の途中で折れないよう、.nw でまとめる。
+        """
+        return "".join(f'\n <p class="small route-note"><a href="{e(st["intro"])}">別のサイト「{e(st["name"])}」を開く前に知っておくことと、<span class="nw">使ったあとの消し方</span></a></p>'
+                       for st in self.sister_sites() if st["group"] == key)
 
     def guides_html(self) -> str:
         """トップの主役：行動を助けるページ（家賃・失業・生活費・支える人へ・お酒とギャンブル・仕事を探す・病気やけが）への入口。
@@ -819,13 +835,15 @@ class Site:
             if not members:
                 continue
             h = f'\n <h3 class="routes-h" id="routes-{slugs}">{e(heading)}</h3>' if heading else ""
-            # 2026-12-28：運営者が作っている別のサイトの案内へ行く行は、まとまりの最後に足す（sister_rows）
-            lists.append(f'{h}\n <ul class="routes">{"".join(row(t) for t in members)}{self.sister_rows(slugs)}</ul>')
+            # 2026-12-28：運営者が作っている別のサイトへ移る行は、まとまりの最後に足す（sister_rows）
+            lists.append(f'{h}\n <ul class="routes">{"".join(row(t) for t in members)}{self.sister_rows(slugs)}</ul>{self.sister_notes(slugs)}')
+        # 2026-12-29：約束の2行に「このサイト」と主語を入れた。すぐ上に、別のサイトへ直接移る行ができたため
+        # （別のサイトの数値まで、公式資料で確かめてあると読まれないように。別の目での確認の指摘）。
         return f"""<!-- 緊急の相談先は3つの入口の上に1行で（2026-12-02 コタローさんの判断。小さいスマホでも最初の画面に入れるため） -->
 <p class="urgent-line"><a href="{e(self.cfg.get("base_url", "") + "seikatsuhi/#kinkyu")}">今夜の寝場所・食べ物がない、命の危険・暴力があるときの相談先</a></p>
 <section class="routes-sec guides" aria-labelledby="guides-h">
  <h2 id="guides-h">困っていることを選ぶ</h2>{"".join(lists)}
- <ul class="checks" aria-label="このサイトの約束"><li>無料です。登録はいらず、個人の情報も集めません。</li><li>制度の説明は、国などの公式資料で確かめ、出典を付けています。</li></ul>
+ <ul class="checks" aria-label="このサイトの約束"><li>このサイトは無料です。登録はいらず、個人の情報も集めません。</li><li>このサイトの制度の説明は、国などの公式資料で確かめ、出典を付けています。</li></ul>
  <p class="small"><a href="https://sumakoma.mhlw.go.jp/first-time_users/" rel="noopener">どこに相談するか分からないとき（すまこま。厚生労働省）</a></p>
  <p class="small"><a href="about.html#share">このサイトを紹介する方へ</a></p>
 </section>"""

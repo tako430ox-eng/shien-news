@@ -1,9 +1,12 @@
 """運営者が作っている別のサイト「ミチサキ」への案内（2026-12-28 運営者の依頼：新しく作ったサイトを足す。docs/michisaki.md）。
 
-ミチサキは、くらしの助け舟のページではない。ミチサキには「すぐ閉じる」がなく、入れた内容がブラウザに残るので、
-トップと入口のページ（host-root）の行は、ミチサキそのものではなく、当サイトの中の案内（/shigoto/#kuraberu）へ行く。
-ミチサキへ移るリンクは、サイト全体で、その案内の中の1つだけ（開く前に知っておくことの下）。
-ここでは、(1) どこに出て、どこに出ないか、(2) ミチサキへ移るリンクがその1つだけか、(3) 書き方が違う設定で build が止まるか、
+ミチサキは、くらしの助け舟のページではない。ミチサキには「すぐ閉じる」がなく、入れた内容がブラウザに残る。
+2026-12-28 は、トップと入口のページ（host-root）の行を、当サイトの中の案内（/shigoto/#kuraberu）へ行く形で公開した。
+2026-12-29 に運営者が、行から直接ミチサキへ移る形を選んだ（移る前に注意を読めなくなることを示したうえでの選択）。
+このため、ミチサキへ移るリンクは、トップの行、入口のページの行、案内の中のボタン（開く前に知っておくことの下）の3つ。
+行は、説明と右端の印で、別のサイトだと分かるようにする。開く前に知っておくことと消し方は、案内の節に残し、
+行のあるページ（トップは行のすぐ下の小さな1行、入口のページは、押すと開く質問の欄）から、そこへ行けるようにする。
+ここでは、(1) どこに出て、どこに出ないか、(2) ミチサキへ移るリンクがその3つだけか、(3) 書き方が違う設定で build が止まるか、
 (4) ミチサキについて書いた文に、要ることが入っているか、を確かめる。
 (4) は、要る言葉を字のとおりに探している。文を直すときは、ここの言葉も一緒に直す（確かめた日は、どの日付でも通る）。
 """
@@ -31,6 +34,10 @@ INTRO_REL = INTRO_PAGE[len(CFG["base_url"]):] + "index.html"   # 作ったサイ
 # ミチサキへ移るリンクは、どの書き方でも拾う（アドレスの途中まで・http・引用符の違い・大文字・文字参照）
 ANY_LINK = re.compile(r"<a\b[^>]*\bhref\s*=\s*[\"']?[^\"'> ]*michisaki[^>]*>", re.I)
 GOOD_BUTTON = f'<a class="btn" href="{URL}" rel="noopener" aria-describedby="kuraberu-chui">'
+GOOD_ROW = f'<a class="route route-sister" href="{URL}" rel="noopener">'            # トップの行
+GOOD_ENTRANCE_ROW = f'<a class="row" href="{URL}" rel="noreferrer">'                # 入口のページの行（そのページには、送り元を渡さない指定がないので rel で止める）
+NOTE_TEXT = "別のサイト「ミチサキ」を開く前に知っておくことと、使ったあとの消し方"   # トップの行のすぐ下の小さな1行（案内の節へ）
+NOTE_HTML = 'を開く前に知っておくことと、<span class="nw">使ったあとの消し方</span>'   # 狭い幅で「消し方」が語の途中で折れないよう、まとめてある
 DATE = r"20\d\d年\d{1,2}月\d{1,2}日"
 
 
@@ -69,7 +76,7 @@ class TestSisterSiteConfig(unittest.TestCase):
         wrong = {
             "route_desc に別のサイトと書いていない": dict(route_desc="ミチサキで比べる"),
             "route_desc に名前がない": dict(route_desc="別のサイトの案内"),
-            "route_desc が長い": dict(route_desc="別のサイト「ミチサキ」の案内です"),
+            "route_desc が長い": dict(route_desc="別のサイト「ミチサキ」へ移ります"),
             "route_title が長い": dict(route_title="仕事ごとの準備の時間を比べる"),
             "route_title がない": dict(route_title=""),
             "route_icon が知らない名前": dict(route_icon="rocket"),
@@ -101,12 +108,17 @@ class TestSisterSiteConfig(unittest.TestCase):
         site = build.Site(ROOT / "data")
         site.cfg = dict(site.cfg, sister_sites=[])
         self.assertNotIn("route-sister", site.guides_html())
+        self.assertNotIn("route-note", site.guides_html())   # 行のすぐ下の小さな1行も出ない
 
     def test_row_text_is_escaped(self):
         row = site_with(name='ミ<"&', route_title='a<b>"&', route_desc='別のサイト ミ<"&').sister_rows(MICHI["group"])
         self.assertIn("a&lt;b&gt;&quot;&amp;", row)
         self.assertIn("別のサイト ミ&lt;&quot;&amp;", row)
         self.assertNotIn("<b>", row)
+        # 行のすぐ下の小さな1行にも、名前が字のまま入らない
+        note = site_with(name='ミ<"&', route_desc='別のサイト ミ<"&').sister_notes(MICHI["group"])
+        self.assertIn("別のサイト「ミ&lt;&quot;&amp;」", note)
+        self.assertNotIn('ミ<"&', note)
 
     def test_shigoto_generator_checks_the_address_too(self):
         self.assertEqual(make_shigoto.sister_url("ミチサキ"), URL)
@@ -130,28 +142,63 @@ class TestSisterSiteOnBuiltPages(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp)
 
-    def test_top_row_is_last_in_its_group_and_leads_to_the_introduction(self):
+    def test_top_row_is_last_in_its_group_and_goes_straight_to_the_other_site(self):
         t = self.index
         i = t.index(f'id="routes-{MICHI["group"]}"')
         ul = t[i:t.index("</ul>", i)]
         rows = re.findall(r'<li><a class="route[^"]*" href="([^"]+)"', ul)
         self.assertEqual([r.rstrip("/").rsplit("/", 1)[-1] for r in rows[:-1]], ["shigoto", "tatenaoshi"])
-        self.assertEqual(rows[-1], INTRO)
+        self.assertEqual(rows[-1], URL)
         row = ul[ul.rindex("<li>"):]
-        self.assertIn(f'<a class="route route-sister" href="{INTRO}">', row)
+        self.assertIn(GOOD_ROW, row)
+        self.assertNotIn("target=", row)   # 同じ画面で開く（「戻る」で戻れる）
         self.assertIn(f'<span class="route-title">{MICHI["route_title"]}</span>', row)
         self.assertIn(f'<span class="route-desc">{MICHI["route_desc"]}</span>', row)
         self.assertIn(build.Site.ROUTE_ICONS[MICHI["route_icon"]], row)
-        # このサイトのページへの入口の数え方は変わらない（案内への行は別の名前で数え分ける）
+        # 行だけで、別のサイトへ移ると分かる：説明に「別のサイト」と名前、右端は外へ出る印（進む矢印ではない）
+        self.assertIn("別のサイト", MICHI["route_desc"])
+        self.assertIn(MICHI["name"], MICHI["route_desc"])
+        self.assertTrue(row.rstrip().endswith(build.Site.ROUTE_OUT + "</a></li>"), row[-200:])
+        self.assertNotIn(build.Site.ROUTE_ARROW, row)
+        self.assertNotEqual(build.Site.ROUTE_OUT, build.Site.ROUTE_ARROW)
+        # 印は絵だけ（読み上げない、Tab で止まらない）。大きさと線の指定は、進む矢印と同じ名前から受ける
+        self.assertEqual(build.Site.ROUTE_OUT.split("<path")[0], build.Site.ROUTE_ARROW.split("<path")[0])
+        self.assertTrue(build.Site.ROUTE_OUT.startswith('<svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'))
+        self.assertEqual(t.count(build.Site.ROUTE_OUT), len(SISTERS))   # このサイトのページへの行には、外へ出る印を付けない
+        # このサイトのページへの入口の数え方は変わらない（別のサイトへの行は別の名前で数え分ける）
         self.assertEqual(len(re.findall(r'<a class="route" href="[^"]+">', t)), len([x for x in CFG["tools"] if x.get("guide_title")]))
         self.assertEqual(len(re.findall(r'<a class="route route-sister"', t)), len(SISTERS))
 
-    def test_the_only_link_to_the_other_site_is_in_the_introduction(self):
+    def test_top_has_a_small_line_right_under_the_group_that_leads_to_the_cautions(self):
+        # 行から直接移るので、開く前に知っておくことと消し方への道を、行のあるまとまりのすぐ下に置く（行の行き先は変えない）
+        t = self.index
+        i = t.index(f'id="routes-{MICHI["group"]}"')
+        end_ul = t.index("</ul>", i) + len("</ul>")
+        note = f'<p class="small route-note"><a href="{INTRO}">別のサイト「ミチサキ」{NOTE_HTML}</a></p>'
+        self.assertEqual(text_of(note), NOTE_TEXT)   # 読む字は、リンクの文字で行き先の中身が分かる1文
+        self.assertEqual(t[end_ul:].lstrip()[:len(note)], note)
+        self.assertEqual(t.count("route-note"), len(SISTERS))
+        between = t[end_ul:t.index('<ul class="checks"')]   # 行のまとまりと約束のあいだにあるのは、この1行だけ。別のサイトへは移らない
+        self.assertEqual(between.strip(), note)
+        self.assertEqual(links(between), [])
+        # 押せる高さを取る（1行のときも 44px 以上）
+        css = (ROOT / "assets" / "site.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.route-note a \{[^}]*display: inline-block;[^}]*padding-block: 10px;")
+        # まとめた語にも、リンクの下線が続く（.nw は inline-block で、何もしないと、そこだけ下線が消える）。
+        # nowrap にはしない（幅 320px・文字2倍で横にはみ出す。scripts/design_audit.cjs が知らせる）
+        self.assertRegex(css, r"\.route-note \.nw \{ text-decoration: inherit; \}")
+        # 約束の2行は、どのサイトの約束かを字で言う（すぐ上に、別のサイトへ移る行があるため）
+        checks = t[t.index('<ul class="checks"'):]
+        checks = checks[:checks.index("</ul>")]
+        self.assertLess(t.index(note), t.index('<ul class="checks"'))
+        self.assertEqual(re.findall(r"<li>(.{6})", checks), ["このサイトは", "このサイトの"])
+
+    def test_links_to_the_other_site_are_only_the_top_row_and_the_introduction(self):
         found = {rel: links(page) for rel, page in self.pages.items() if links(page)}
-        self.assertEqual(found, {INTRO_REL: [GOOD_BUTTON]})
-        # リンクでなくても、アドレスが出るのは、案内と、運営者のページ（見分けるためのアドレスの表示）だけ
-        shown = {rel: page.count("michisaki") for rel, page in self.pages.items() if "michisaki" in page.lower()}
-        self.assertEqual(shown, {INTRO_REL: 1, "unei.html": 1})
+        self.assertEqual(found, {"index.html": [GOOD_ROW], INTRO_REL: [GOOD_BUTTON]})
+        # リンクでなくても、アドレスが出るのは、トップの行、案内、運営者のページ（見分けるためのアドレスの表示）だけ
+        shown = {rel: page.lower().count("michisaki") for rel, page in self.pages.items() if "michisaki" in page.lower()}
+        self.assertEqual(shown, {"index.html": 1, INTRO_REL: 1, "unei.html": 1})
         # スクリプトやスタイルから差し込むこともしない
         for f in self.out.rglob("*"):
             if f.suffix in (".js", ".css", ".json", ".xml", ".txt", ".webmanifest"):
@@ -162,7 +209,7 @@ class TestSisterSiteOnBuiltPages(unittest.TestCase):
         self.assertEqual(named, ["hajimete.html", "index.html", INTRO_REL, "unei.html"])
         to_intro = {rel: len(re.findall(rf'<a\b[^>]*href="[^"]*#{INTRO_ID}"', page)) for rel, page in self.pages.items()}
         self.assertEqual({rel: n for rel, n in to_intro.items() if n},
-                         {"index.html": 1, "hajimete.html": 1, "unei.html": 1, INTRO_REL: 3})   # 案内のページの中は、3つの場面から
+                         {"index.html": 1, "hajimete.html": 1, "unei.html": 1, INTRO_REL: 3})   # トップは、行のすぐ下の小さな1行（行そのものは直接移る）。案内のページの中は、3つの場面から
         # このサイトのページの一覧（メニュー、はじめての方への入口の一覧）には入れない
         for rel, page in self.pages.items():
             for nav in re.findall(r"<nav\b.*?</nav>", page, re.S):
@@ -175,7 +222,9 @@ class TestSisterSiteOnBuiltPages(unittest.TestCase):
 
     def test_pages_do_not_tell_the_destination_where_the_visitor_came_from(self):
         # 全ページに、送り元を渡さない指定がある（すぐ閉じるのため）。ミチサキへ移るリンクにも効く
-        self.assertIn('<meta name="referrer" content="no-referrer">', self.pages[INTRO_REL])
+        for rel in ("index.html", INTRO_REL):
+            self.assertIn('<meta name="referrer" content="no-referrer">', self.pages[rel], rel)
+            self.assertNotIn("<base", self.pages[rel].lower(), rel)   # リンクの開き方や行き先を、まとめて変える指定を入れない（同じ画面で開く）
 
     def test_not_in_sitemap_or_feed(self):
         for name in ("sitemap.xml", "feed.xml", "items.json"):
@@ -194,27 +243,50 @@ class TestSisterSiteOnEntrance(unittest.TestCase):
     def setUp(self):
         self.html = (ROOT / "host-root" / "index.html").read_text(encoding="utf-8")
 
-    def test_row_is_last_in_third_group_and_leads_to_the_introduction(self):
+    def test_row_is_last_in_third_group_and_goes_straight_to_the_other_site(self):
         body = self.html[self.html.index("<body"):]
         i = body.index('<details class="fold" id="korekara-list">')
         fold = body[i:body.index("</details>", i)]
         rows = re.findall(r'<li><a class="row" href="([^"]+)"', fold)
-        intro_path = INTRO[len("https://tako430ox-eng.github.io"):]
-        self.assertEqual(rows, ["/shien-news/shigoto/", "/shien-news/tatenaoshi/", intro_path])
+        self.assertEqual(rows, ["/shien-news/shigoto/", "/shien-news/tatenaoshi/", URL])
         row = fold[fold.rindex("<li>"):]
+        self.assertIn(GOOD_ENTRANCE_ROW, row)
+        self.assertNotIn("target=", row)
         title = re.search(r'<span class="row-title">(.*?)<span class="row-sub">(.*?)</span></span><svg', row, re.S)
         self.assertEqual(title.group(1), MICHI["route_title"])
         self.assertEqual(text_of(title.group(2)), MICHI["route_desc"])   # 折れる所を決める span は入っていてよい
         self.assertIn(build.Site.ROUTE_ICONS[MICHI["route_icon"]], row)
+        # 右端は、トップの行と同じ、外へ出る印。このページのほかの行には付けない
+        out_path = re.search(r'<path d="([^"]+)"/>', build.Site.ROUTE_OUT).group(1)
+        self.assertIn(f'<svg class="row-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="{out_path}"/></svg></a></li>', row)
+        self.assertEqual(self.html.count(out_path), 1)
         # 畳んでいるあいだに見える名前の並びにも入れる
         self.assertIn(f'暮らしを立て直す、{MICHI["route_title"]}</span>', fold)
         # 説明の行は、名前の下に別の行で出す
         self.assertRegex(self.html, r"\.row-sub \{[^}]*display: block")
 
-    def test_entrance_never_leaves_for_the_other_site_directly(self):
-        self.assertEqual(links(self.html), [])
-        self.assertNotIn("michisaki", self.html.lower())
+    def test_entrance_has_one_link_to_the_other_site_and_tells_where_the_cautions_are(self):
+        self.assertEqual(links(self.html), [GOOD_ENTRANCE_ROW])
+        self.assertEqual(self.html.lower().count("michisaki"), 1)
         self.assertNotIn("<base", self.html.lower())  # 相対のリンクの行き先を、まとめて変える指定を入れない
+        # 行から直接移るので、同じページの、押すと開く質問の欄（div.faq）に、行の名前で探せる質問を1つ置く：
+        # 別のサイトであること、残って次に開いた人に見えること、注意と消し方の場所（本サイトの中だと分かるリンクの文字）
+        faq = self.html[self.html.index('<div class="faq">'):]
+        faq = faq[:faq.index("</section>")]
+        q = f'<summary>「{MICHI["route_title"]}」を押すと、どこへ移りますか</summary>'
+        self.assertEqual(faq.count(q), 1)
+        i = faq.index(q)
+        answer = faq[i:faq.index("</details>", i)]
+        intro_path = INTRO[len("https://tako430ox-eng.github.io"):]
+        for phrase in ("運営者が作っている別のサイト「ミチサキ」に移ります", "くらしの助け舟のページではありません", "「すぐ閉じる」がありません",
+                       "結果を見たときなどに、この端末のブラウザの中に残り", "次に同じブラウザでミチサキを開いた人に見えます", "運営者には送られません",
+                       f'本サイトの<a href="{intro_path}">「仕事を探す・学び直す」のページの「仕事ごとの準備を比べたいとき」</a>に書いています'):
+            self.assertIn(phrase, answer, phrase)
+        self.assertEqual(self.html.count("ミチサキ"), answer.count("ミチサキ") + 1)   # ほかは、行の説明の1回だけ
+        # となりの質問の「保存の操作をしたときだけ」は、本サイトの話だと字で言う（ミチサキは、保存しなくても結果を出すと残る）
+        self.assertIn("本サイトで、書いたメモなどがこの端末に残るのは、一部のページで保存の操作をしたときだけです。", faq)
+        # 質問は開いたときだけ読める形（details）で、見出しの字に行の名前がある
+        self.assertRegex(faq, r"<details>\s*" + re.escape(q))
 
 
 class TestSisterSiteWording(unittest.TestCase):
@@ -252,6 +324,7 @@ class TestSisterSiteWording(unittest.TestCase):
         key = re.search(rf'<p class="more-key" id="{INTRO_ID}-key">([^<]+)</p>', self.shigoto).group(1)
         self.assertIn("別のサイト", key)
         self.assertIn("ミチサキ", key)
+        self.assertIn("消し方", key)   # 行から直接移った人が、あとから消し方を探す所でもある
 
     def test_introduction_tells_every_step_of_deleting_right_after_the_link(self):
         row = self.row
@@ -303,19 +376,25 @@ class TestSisterSiteWording(unittest.TestCase):
             self.assertIn(phrase, sec, phrase)
         self.assertRegex(sec, DATE + "に")
         self.assertEqual(links(self.unei), [])   # このページからは直接移らない。注意のある案内へ
+        self.assertIn(f'トップと入口のページの「{MICHI["route_title"]}」の行は、ミチサキに直接移ります', sec)   # 行がどこへ行くかを、ここにも書く
+        self.assertIn("次に同じブラウザでミチサキを開いた人に見えます", sec)   # 残ることを書く所では、次に開いた人に見えることまで書く
+        self.assertIn("開く前に知っておくことと、残った内容の消し方は", sec)
         # 正しいページの見分け方：くらしの助け舟のアドレスの説明は変えない。ミチサキのことは混ぜない
         addr = self.section(self.unei, "<h2>正しいページの見分け方</h2>")
         self.assertIn("くらしの助け舟の正しいアドレスは、<b>https://tako430ox-eng.github.io/shien-news/</b> で始まるものだけです。", addr)
         self.assertNotIn("ミチサキ", addr)
+        self.assertIn("運営者が作っている別のサイトへ移る行も1つあります", addr)   # 入口のページの説明（そのページから、別のサイトへ移る行がある）
 
     def test_hajimete_mentions_it_outside_the_list_and_points_to_the_introduction(self):
         t = self.hajimete
         self.assertEqual(links(t), [])
-        self.assertEqual(t.count("ミチサキ"), 1)
         i = t.index("ミチサキ")
         para = t[t.rindex("<p>", 0, i):t.index("</p>", i)]
-        for phrase in ("運営者が作っている別のサイト", "くらしの助け舟のページではありません", "「すぐ閉じる」がなく",
-                       "ブラウザの中に残ります", f'href="{INTRO_REL[:-len("index.html")]}#{INTRO_ID}"'):
+        self.assertEqual(t.count("ミチサキ"), para.count("ミチサキ"))   # 書くのは、この1段落だけ
+        for phrase in ("運営者が作っている別のサイト", "くらしの助け舟のページではありません",
+                       f'トップの「{MICHI["route_title"]}」の行を押すと、ミチサキに直接移ります', "ミチサキには「すぐ閉じる」がなく",
+                       "ブラウザの中に残り", "次に同じブラウザでミチサキを開いた人に見えます",
+                       "開く前に知っておくことと、残った内容の消し方は", f'href="{INTRO_REL[:-len("index.html")]}#{INTRO_ID}"'):
             self.assertIn(phrase, para, phrase)
 
 

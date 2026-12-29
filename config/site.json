@@ -25,14 +25,14 @@
  "analytics": {"goatcounter_code": "kotaro"},
  "repo_url": "https://github.com/tako430ox-eng/shien-news",
  "stale_hours": 72,
- "_別のサイトの説明": "運営者が作っている別のサイト。トップでは、group に書いたまとまり（build.py の ROUTE_GROUPS の記号）の最後に、当サイトの中の案内（intro）へ行く行を足す。行き先は別のサイトそのものではなく、開く前に知っておくことを書いた案内の節。入口のページ（host-root/index.html）の行は手で書いてあり、ここを変えても変わらない。くらしの助け舟のページではないので tools には入れない（メニュー・サイトマップ・相談先の欄・はじめての方への一覧には出さない）。intro は tools にあるページのアドレスに # と節の id を付けて書く。route_title は13字まで。route_desc は14字までで、「別のサイト」とそのサイトの名前を入れる。route_icon は build.py の ROUTE_ICONS にある名前。書き方が違うと build.py が、どこが違うかを言って止まる。案内をやめるときは空の一覧 [] にする。docs/michisaki.md",
+ "_別のサイトの説明": "運営者が作っている別のサイト。トップでは、group に書いたまとまり（build.py の ROUTE_GROUPS の記号）の最後に、そのサイト（url）へ直接移る行を足す（2026-12-29 運営者が選んだ形。行の説明と右端の印で、別のサイトだと分かるようにする）。intro は、開く前に知っておくことと消し方を書いた、当サイトの中の案内の節。行の行き先ではないが、別のサイトを載せるあいだは必ず置く。トップでは、その行のすぐ下に、name と intro から、案内の節への小さな1行も出る（build.py の sister_notes）。入口のページ（host-root/index.html）の行は手で書いてあり、ここを変えても変わらない。くらしの助け舟のページではないので tools には入れない（メニュー・サイトマップ・相談先の欄・はじめての方への一覧には出さない）。intro は tools にあるページのアドレスに # と節の id を付けて書く。route_title は13字まで。route_desc は14字までで、「別のサイト」とそのサイトの名前を入れる。route_icon は build.py の ROUTE_ICONS にある名前。書き方が違うと build.py が、どこが違うかを言って止まる。案内をやめるときは空の一覧 [] にする。docs/michisaki.md",
  "sister_sites": [
   {
    "name": "ミチサキ",
    "url": "https://michisaki.tako-430-ox.workers.dev/",
    "intro": "https://tako430ox-eng.github.io/shien-news/shigoto/#kuraberu",
    "route_title": "仕事ごとの準備を比べる",
-   "route_desc": "別のサイト「ミチサキ」の案内",
+   "route_desc": "別のサイト「ミチサキ」へ",
    "route_icon": "signpost",
    "group": "next"
   }

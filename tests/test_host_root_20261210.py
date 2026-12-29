@@ -24,6 +24,7 @@ class TestHostRoot(unittest.TestCase):
         cfg = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))
         slug = lambda t: t["url"].rstrip("/").rsplit("/", 1)[-1]
         self.title = {slug(t): t.get("route_title") or t["guide_title"] for t in cfg["tools"]}
+        self.sister_urls = {st["url"] for st in cfg.get("sister_sites", [])}
 
     def test_groups_order_and_names_match_top(self):
         sec = BODY[BODY.index('<section class="routes-sec"'):]
@@ -77,8 +78,10 @@ class TestHostRoot(unittest.TestCase):
         self.assertNotIn("unsafe-inline'; script", csp)
 
     def test_no_outside_resources_and_no_counting(self):
-        # 外の画像・書体・スクリプトを読み込まない。行き先は本サイトと、すぐ閉じるの天気予報だけ
-        self.assertEqual(set(re.findall(r'(?:href|src)="(https?://[^"]+)"', BODY)), {"https://tenki.jp/"})
+        # 外の画像・書体・スクリプトを読み込まない。行き先は本サイトと、すぐ閉じるの天気予報と、
+        # 運営者が作っている別のサイト（config/site.json の sister_sites。2026-12-29 から行が直接移る。tests/test_michisaki_20261228.py）だけ
+        self.assertEqual(set(re.findall(r'(?:href|src)="(https?://[^"]+)"', BODY)), {"https://tenki.jp/"} | self.sister_urls)
+        self.assertEqual(re.findall(r'\bsrc="https?://[^"]+"', BODY), [])
         self.assertNotIn("goatcounter", HTML.lower())
         self.assertNotIn("sendBeacon", HTML)
         # このページでは数えていないこと、本サイトの数え方の説明へのリンク
