@@ -174,6 +174,22 @@ def is_ok(item: dict, ok: list[dict], today: dt.date) -> bool:
     return False
 
 
+def due(ok: list[dict], today: dt.date, items: list[dict]) -> list[dict]:
+    """until の日が来た文は、日付の拾い方から外れていても出す（ページにその文が残っているかぎり）。"""
+    out = []
+    late = [o for o in ok if o.get("until") and dt.date.fromisoformat(o["until"]) <= today
+            and not any(o["text"] in i["context"] for i in items)]
+    if not late:
+        return out
+    texts = {page_name(p): body_text(p.read_text(encoding="utf-8")) for p in page_files()}
+    for o in late:
+        pages = [name for name, t in texts.items() if o["text"] in t]
+        if pages:
+            out.append({"pages": pages, "state": "見直す日が来た", "date": o["until"], "match": o["until"],
+                        "context": o["text"] + "（" + o.get("why", "") + "）"})
+    return out
+
+
 def sources() -> list[dict]:
     """出典を URL ごとにまとめ、いちばん古い確認日を付ける。"""
     by_url: dict[str, dict] = {}
@@ -217,6 +233,7 @@ def main() -> None:
     ok = load_ok()
     items = dated(today)
     fresh = items if a.all else [i for i in items if not is_ok(i, ok, today)]
+    fresh += due(ok, today, items)
     srcs = sources()
     oldest = srcs[: a.oldest]
 
@@ -239,7 +256,7 @@ def main() -> None:
     print(f"\n## 確認日の古い出典（全 {len(srcs)} 件のうち {len(oldest)} 件）")
     for s in oldest:
         print(f"- {s['date']}　{s['url']}　{s['title']}　{' '.join(s['pages'])}")
-    gone = [o["text"] for o in ok if not any(o["text"] in i["context"] for i in items)]
+    gone = [o["text"] for o in ok if not any(o["text"] in i["context"] for i in fresh + items)]
     if gone:
         print("\n## ok に書いたが、もう拾われない文（ok から消してよい）")
         print("\n".join(f"- {t}" for t in gone))

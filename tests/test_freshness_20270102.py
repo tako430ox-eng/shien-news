@@ -60,6 +60,18 @@ class TestOkList(unittest.TestCase):
         self.assertTrue(f.is_ok(item, ok, D(2027, 3, 28)))
         self.assertFalse(f.is_ok(item, ok, D(2027, 3, 29)))
 
+    def test_due_reminder_comes_back_even_when_the_date_is_no_longer_listed(self):
+        # 別の目の点検の指摘：until の日には、日付が「過ぎたばかり」の枠を外れていて、文が出てこなかった
+        ok = [{"text": "ミチサキについての説明は、2026年12月28日に", "why": "読み直す", "until": "2027-03-29"}]
+        day = D(2027, 3, 29)
+        items = f.dated(day)
+        self.assertFalse(any(ok[0]["text"] in i["context"] for i in items))
+        back = f.due(ok, day, items)
+        self.assertEqual([i["state"] for i in back], ["見直す日が来た"])
+        self.assertIn("/shigoto/", back[0]["pages"])
+        self.assertEqual(f.due(ok, D(2027, 3, 28), f.dated(D(2027, 3, 28))), [])
+        self.assertEqual(f.due([{"text": "どのページにもない文", "why": "x", "until": "2027-01-01"}], day, items), [])
+
     def test_config_is_well_formed(self):
         ok = json.loads((ROOT / "config" / "freshness.json").read_text(encoding="utf-8"))["ok"]
         for o in ok:
