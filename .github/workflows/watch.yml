@@ -49,6 +49,24 @@ jobs:
             git commit -m "出典ページの確認 $(TZ=Asia/Tokyo date '+%Y-%m-%d')"
             git pull --rebase && git push
           fi
+      # 出典が変わらなくても古くなる文（過ぎた期限、年度の限られた文など）を拾う。見張りの結果とは別の Issue にする。
+      # 同じ知らせの Issue が開いたままなら、新しく作らずに本文を今の一覧に書き替える。失敗しても見張りは成功のままにする
+      - name: 古くなる文があれば Issue で知らせる
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/freshness.py --issue freshness_report.md
+          if [ -f freshness_report.md ]; then
+            gh label create "古くなる文" --color 8A5A00 --force >/dev/null 2>&1 || true
+            n=$(gh issue list --state open --label "古くなる文" --json number --jq '.[0].number')
+            if [ -n "$n" ]; then
+              gh issue edit "$n" --body-file freshness_report.md
+            else
+              gh issue create --title "日付の入った文を確かめてください（古くなる文の点検）" --label "古くなる文" --body-file freshness_report.md
+            fi
+          fi
 
   # 見張りそのものが失敗した・時間切れで止まったときは、報告の Issue が出ないので、別の仕事で知らせる。
   # 同じ知らせの Issue が開いたままなら、新しく作らずにコメントを足す
